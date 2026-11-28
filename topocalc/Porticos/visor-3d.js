@@ -255,14 +255,15 @@ function abrir(o){
         + ".v3-info{position:absolute;top:58px;right:10px;width:min(300px,60vw);max-height:55%;overflow:auto;background:var(--paper-raised,#1A222C);border:1px solid var(--accent,#D9A272);border-radius:10px;padding:10px 12px;font-size:12.5px;display:none}"
         + ".v3-info table{width:100%;border-collapse:collapse}.v3-info td{padding:3px 0;vertical-align:top;border-top:1px solid var(--line-strong,#3a465b)}.v3-info td:first-child{color:var(--ink-soft,rgba(232,237,243,.68));padding-right:8px;white-space:nowrap}"
         + ".v3-lb{position:absolute;pointer-events:none;font-size:11px;white-space:nowrap;color:var(--ink,#E8EDF3);background:var(--paper-raised,#1A222C);border:1px solid var(--accent,#D9A272);border-radius:6px;padding:1px 6px;transform:translate(-100%,-50%)}"
+        + ".v3-leg{position:absolute;left:10px;top:76px;background:var(--paper-raised,#1A222C);border:1px solid var(--line-strong,#3a465b);border-radius:10px;font-size:12px;max-width:min(240px,70vw)}.v3-lg-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px;cursor:pointer;font-weight:700;font-size:12px;color:var(--ink,#E8EDF3)}.v3-lg-h .v3-lg-c{margin-left:auto;opacity:.7}.v3-lg-b{padding:0 10px 8px}.v3-leg.col .v3-lg-b{display:none}"
         + "@media (max-width:700px){.v3-info{top:auto;left:8px;right:8px;width:auto;bottom:var(--v3-bh,64px);max-height:38%}}";
       document.head.appendChild(stl);
     }
     var ov = document.createElement("div"); ov.className = "v3-ov";
     ov.innerHTML = '<div class="v3-win"><canvas style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><div class="v3-cot" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>'
-      + '<div style="position:absolute;top:0;left:0;right:46px;padding:10px 14px;pointer-events:none"><b style="font-size:15px">' + String(o.nombre || "").replace(/</g, "&lt;") + ' · 3D</b><div class="v3-sub" style="font-size:12px;color:var(--ink-soft,rgba(232,237,243,.68))"></div><div style="font-size:11px;color:var(--ink-soft,rgba(232,237,243,.68))">Plano HOLMING · Pórticos O\'Higgins MOP · 28-10-2026 · niveles en m (N.T. = ±0,00)</div></div>'
+      + '<div class="v3-hd" style="position:absolute;top:0;left:0;right:46px;padding:10px 14px;pointer-events:none"><b style="font-size:15px">' + String(o.nombre || "").replace(/</g, "&lt;") + ' · 3D</b><div class="v3-sub" style="font-size:12px;color:var(--ink-soft,rgba(232,237,243,.68))"></div><div style="font-size:11px;color:var(--ink-soft,rgba(232,237,243,.68))">Plano HOLMING · Pórticos O\'Higgins MOP · 28-10-2026 · niveles en m (N.T. = ±0,00)</div></div>'
       + '<button class="v3-x" aria-label="Cerrar" style="position:absolute;top:8px;right:10px;background:var(--paper-raised,#1A222C);color:var(--ink,#E8EDF3);border:1px solid var(--line-strong,#3a465b);border-radius:10px;font-size:18px;padding:4px 12px;cursor:pointer">✕</button>'
-      + '<div class="v3-leg" style="position:absolute;left:10px;top:76px;background:var(--paper-raised,#1A222C);border:1px solid var(--line-strong,#3a465b);border-radius:10px;padding:8px 10px;font-size:12px"></div>'
+      + '<div class="v3-leg"><button type="button" class="v3-lg-h" aria-label="Leyenda de capas"><span aria-hidden="true">\ud83c\udfa8</span><span>Leyenda</span><span class="v3-lg-c">\u25be</span></button><div class="v3-lg-b"></div></div>'
       + '<div class="v3-info"></div><div class="v3-hint" style="position:absolute;left:0;right:0;pointer-events:none;text-align:center;font-size:11.5px;color:var(--ink-soft,rgba(232,237,243,.68))"></div>'
       + '<div class="v3-sh" data-s="modelo"></div><div class="v3-sh" data-s="vista"></div><div class="v3-sh" data-s="capas"></div><div class="v3-sh" data-s="corte"></div><div class="v3-sh" data-s="notas"></div>'
       + '<div class="v3-bar" style="position:absolute;left:0;right:0;bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper-raised,#1A222C);border-top:1px solid var(--line-strong,#3a465b)"></div></div>';
@@ -317,7 +318,7 @@ function abrir(o){
         var tg = me.userData.tag, bb = new T.Box3().setFromObject(me), c = capaDe(tg.g);
         info.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b style="font-size:13.5px">' + tg.n + '</b><span class="v3-ix" style="cursor:pointer;padding:0 4px">✕</span></div><table>'
           + [["Capa", c >= 0 ? CAPAS[c][1] : "—"]].concat(tg.i).concat([["Cota inf. / sup.", fm(bb.min.y - Y_NT) + " / " + fm(bb.max.y - Y_NT) + " m (N.T.=0)"]]).map(function(f){ return "<tr><td>" + f[0] + "</td><td>" + f[1] + "</td></tr>"; }).join("") + "</table>";
-        info.style.display = "block"; info.querySelector(".v3-ix").onclick = function(){ selecciona(null); };
+        info.style.display = "block"; hint.style.display = "none"; info.querySelector(".v3-ix").onclick = function(){ selecciona(null); };
       } else info.style.display = "none";
     }
     function ejE(){ return S.completo ? TODO : o.ejec; }
@@ -328,7 +329,7 @@ function abrir(o){
       suelo.material.opacity = (ejE() && ejE()["Relleno"]) ? .35 : .08;
       win.querySelector(".v3-sub").textContent = (o.comuna ? o.comuna + " · " : "") + "Tipo " + tipo + " · brazo " + brazo + " m · fundación " + FUND[fund].nom + (sinTipo ? " (tipo no definido en la ficha)" : "") + " · modelo referencial";
       var e = ejE() || {}, li = function(ok, c, t){ return '<div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:' + (ok ? c : "transparent") + ';border:1px solid ' + (ok ? c : bp) + '"></span>' + t + (ok ? "" : " (pendiente)") + '</div>'; };
-      win.querySelector(".v3-leg").innerHTML = li(!!e["Emplantillado"], "#7a5230", "Emplantillado") + li(!!e["Inst. de Fundación"], "#b9b4a6", "Fundación") + li(!!e["Grouting"], "#ffd23f", "Grouting")
+      win.querySelector(".v3-lg-b").innerHTML = li(!!e["Emplantillado"], "#7a5230", "Emplantillado") + li(!!e["Inst. de Fundación"], "#b9b4a6", "Fundación") + li(!!e["Grouting"], "#ffd23f", "Grouting")
         + li(!!e["Inst. Poste V"], "#2f80ed", "Poste (mástil)") + li(!!e["Inst. Poste V"], "#e53935", "Placa base y cartelas") + li(!!e["Inst. Poste V"], "#ffffff", "Cabezal y punta") + li(!!e["Inst. Poste V"], "#00e5ff", "Pernos y anclajes") + li(!!e["Inst. Poste V"], "#ab47bc", "Coplas 1½\"") + li(!!e["Inst. Poste V"], "#1de9b6", "Soporte gabinete") + li(!!e["Inst. Brazo H"], "#ff9800", "Brazo");
       aplicaMateriales(); render();
     }
@@ -378,8 +379,8 @@ function abrir(o){
       var bh = bar.offsetHeight || 60; win.style.setProperty("--v3-bh", (bh + 6) + "px");
       win.querySelectorAll(".v3-sh").forEach(function(s){ s.style.display = s.dataset.s === S.sheet ? "block" : "none"; s.style.bottom = bh + "px"; });
       var sa = S.sheet && win.querySelector('[data-s="' + S.sheet + '"]'); shOff = sa ? sa.offsetHeight / 2 : 0;
-      hint.style.bottom = (bh + (S.sheet ? 0 : 6)) + "px"; hint.style.display = S.sheet ? "none" : "block";
-      hint.textContent = "Arrastra: girar · clic derecho / Shift / dos dedos: mover · rueda: zoom · toca una pieza: datos";
+      hint.style.bottom = (bh + (S.sheet ? 0 : 6)) + "px"; hint.style.display = (S.sheet || S.sel || hintVisto) ? "none" : "block";
+      hint.textContent = (window.matchMedia && matchMedia("(pointer:coarse)").matches) ? "Arrastra: girar \u00b7 2 dedos: mover y zoom \u00b7 toca una pieza: datos" : "Arrastra: girar \u00b7 clic derecho / Shift / dos dedos: mover \u00b7 rueda: zoom \u00b7 toca una pieza: datos";
     }
     function aplicaCorte(){ r.clippingPlanes = S.corte ? [plano] : []; plano.constant = Y_NT + S.cut + .002; }
     function tam(){ var w = win.clientWidth, h = win.clientHeight; r.setSize(w, h, false); camP.aspect = w / h; camP.updateProjectionMatrix(); }
@@ -395,9 +396,23 @@ function abrir(o){
         v3.copy(ejeP).project(cam); ejeL.style.display = "block"; ejeL.style.left = ((v3.x + 1) / 2 * w) + "px"; ejeL.style.top = ((1 - v3.y) / 2 * h) + "px";
       } else { rot.forEach(function(x){ x.el.style.display = "none"; }); ejeL.style.display = "none"; }
     }
-    var vivo = true; (function loop(){ if(!vivo) return; pinta(); requestAnimationFrame(loop); })();
+    var hintVisto = false, legManual = false, leg = win.querySelector(".v3-leg"), legH = leg.querySelector(".v3-lg-h"), hd = win.querySelector(".v3-hd"), legW = 0, legHh = 0, nfr = 0;
+    function legColapsa(c){ leg.classList.toggle("col", c); legH.querySelector(".v3-lg-c").textContent = c ? "\u25b8" : "\u25be"; legH.setAttribute("aria-expanded", c ? "false" : "true"); }
+    legH.onclick = function(){ var c = !leg.classList.contains("col"); legManual = !c; legColapsa(c); };
+    legColapsa(window.innerWidth <= 700);
+    function legRevisa(){   /* sube bajo el encabezado y se pliega solo si el modelo pasa por detrás */
+      leg.style.top = ((hd ? hd.offsetHeight : 66) + 4) + "px";
+      if(leg.classList.contains("col")){ return; }
+      legW = leg.offsetWidth; legHh = leg.offsetHeight;
+      if(legManual || !modelo) return;
+      var bb = new T.Box3().setFromObject(modelo), w = win.clientWidth, h = win.clientHeight, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, p = new T.Vector3();
+      for(var i = 0; i < 8; i++){ p.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).project(cam); x0 = Math.min(x0, (p.x + 1) / 2 * w); x1 = Math.max(x1, (p.x + 1) / 2 * w); y0 = Math.min(y0, (1 - p.y) / 2 * h); y1 = Math.max(y1, (1 - p.y) / 2 * h); }
+      var lx = leg.offsetLeft, ly = leg.offsetTop;
+      if(x1 > lx && x0 < lx + legW && y1 > ly && y0 < ly + legHh) legColapsa(true);
+    }
+    var vivo = true; (function loop(){ if(!vivo) return; pinta(); if((nfr++ % 20) === 0) legRevisa(); requestAnimationFrame(loop); })();
     var pts = {}, ini = null, rc = new T.Raycaster();
-    cv.addEventListener("pointerdown", function(e){ cv.setPointerCapture(e.pointerId); pts[e.pointerId] = e; ini = Object.keys(pts).length === 1 ? { x: e.clientX, y: e.clientY, mov: 0, t: Date.now() } : null; });
+    cv.addEventListener("pointerdown", function(e){ hintVisto = true; hint.style.display = "none"; cv.setPointerCapture(e.pointerId); pts[e.pointerId] = e; ini = Object.keys(pts).length === 1 ? { x: e.clientX, y: e.clientY, mov: 0, t: Date.now() } : null; });
     function pan(dx, dy){                       /* desplaza el centro de visión en el plano de la pantalla */
       var k = (S.ortho ? 2 * Math.tan(20 * Math.PI / 180) : .728) * st.dist / Math.max(300, win.clientHeight);
       st.tx -= Math.cos(st.yaw) * dx * k; st.tz += Math.sin(st.yaw) * dx * k; st.ty = Math.max(-3, Math.min(12, st.ty + dy * k));
