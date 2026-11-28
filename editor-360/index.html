@@ -27,7 +27,7 @@ button.danger{color:var(--bad)}
 button:disabled{opacity:.45;cursor:not-allowed}
 input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);border-color:transparent}
-#app{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100%}
+#app{display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100%}
 header{min-width:0}
 #btnMenu.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -37,6 +37,40 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .brand b{display:block;font-size:15px;line-height:1.2}
 #tourName{flex:1;min-width:140px;max-width:340px}
 .sp{flex:1}
+/* pestañas estilo 3DVista */
+#tabs{background:var(--navy);color:#fff;min-width:0}
+#tabRow,#subRow{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 10px}
+#tabRow::-webkit-scrollbar,#subRow::-webkit-scrollbar{display:none}
+#tabRow button{background:transparent;color:#c9d4e2;border:0;border-radius:0;border-bottom:3px solid transparent;padding:9px 16px 7px;font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#tabRow button:hover{color:#fff;background:#ffffff10}
+#tabRow button.on{color:#fff;border-bottom-color:var(--acc)}
+#subRow{background:var(--panel);border-bottom:1px solid var(--line);padding-top:4px;padding-bottom:4px}
+#subRow button{background:transparent;border:1px solid transparent;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+#subRow button:hover{color:var(--navy);background:rgba(10,34,64,.05)}
+#subRow button.on{color:var(--navy);border-color:var(--acc);background:#fff}
+#tabs:not(.pano) #subRow{display:none}
+#menu.tabbed .sec{display:none}
+#menu.tabbed[data-tab=skin] .t-skin,#menu.tabbed[data-tab=pano] .t-pano,#menu.tabbed[data-tab=plan] .t-plan,#menu.tabbed[data-tab=audio] .t-audio,#menu.tabbed[data-tab=notas] .t-notas,#menu.tabbed[data-tab=proy] .t-proy{display:block}
+#menu.tabbed[data-tab=pano][data-sub=lista] #secScene,#menu.tabbed[data-tab=pano]:not([data-sub=lista]) #secScenes{display:none}
+#menu.tabbed[data-tab=pano] #secScene>.sh{display:none}
+#menu.tabbed[data-tab=pano] #secScene>.sb{display:block}
+#menu.tabbed[data-sub=ajustes] #sceneTools>:not(#genBox):not(#dlBox):not(#orBox),
+#menu.tabbed[data-sub=hotspots] #sceneTools>:not(#hsBox),
+#menu.tabbed[data-sub=mejorar] #sceneTools>:not(#adjBox),
+#menu.tabbed[data-sub=capas] #sceneTools>:not(#layerBox):not(#epBox),
+#menu.tabbed[data-sub=piloto] #sceneTools>:not(#wpBox),
+#menu.tabbed[data-sub=fx] #sceneTools>:not(#fxBox){display:none}
+#hsUI .hsr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;cursor:pointer;background:#fff}
+#hsUI .hsr:hover{border-color:var(--acc)}
+#hsUI .hsr b{font-size:11px;color:var(--acc2);text-transform:uppercase;letter-spacing:.06em;min-width:74px}
+#hsUI .hsr span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.skc{display:flex;flex-direction:column;gap:5px;padding:6px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--navy)}
+.skc.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(212,154,106,.25)}
+.skc small{font-weight:500;color:var(--mut);font-size:11px;line-height:1.3;margin:0}
+.skm{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#6d8fa8,#c8b38f 60%,#7c8f5a)}
+.skm i{position:absolute;display:block;background:var(--skb,#0A2240)}
+.skm i.a{background:var(--ska,#D49A6A)}
 main{display:grid;grid-template-columns:316px minmax(0,1fr);min-height:0;position:relative;transition:grid-template-columns .25s ease}
 main.menu-closed{grid-template-columns:0 minmax(0,1fr)}
 main.menu-closed aside{visibility:hidden;border-right:0}
@@ -267,10 +301,33 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <input id="fileImgs" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
   <input id="fileZip" type="file" accept=".zip,application/zip" hidden>
 </header>
+<nav id="tabs" aria-label="Secciones del editor">
+  <div id="tabRow" role="tablist">
+    <button type="button" data-tab="skin" role="tab">Skin</button>
+    <button type="button" data-tab="pano" role="tab" class="on">Panoramas</button>
+    <button type="button" data-tab="plan" role="tab">Planos</button>
+    <button type="button" data-tab="audio" role="tab">Audios</button>
+    <button type="button" data-tab="notas" role="tab">Notas</button>
+    <button type="button" data-tab="proy" role="tab">Proyecto</button>
+  </div>
+  <div id="subRow" role="tablist" aria-label="Subpestañas de panoramas">
+    <button type="button" data-sub="lista" class="on">Lista</button>
+    <button type="button" data-sub="ajustes">Ajustes</button>
+    <button type="button" data-sub="hotspots">Hotspots</button>
+    <button type="button" data-sub="piloto">Piloto automático</button>
+    <button type="button" data-sub="mejorar">Mejorar</button>
+    <button type="button" data-sub="capas">Capas y fechas</button>
+    <button type="button" data-sub="fx">FX</button>
+  </div>
+</nav>
 <main>
-  <aside id="menu" aria-label="Menú del editor">
+  <aside id="menu" class="tabbed" data-tab="pano" data-sub="lista" aria-label="Menú del editor">
   <div id="menuScroll">
-    <section class="sec open" id="secScenes">
+    <section class="sec open t-skin" id="secSkin">
+      <button class="sh" type="button">Estilo de skin<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="skinTools"></div>
+    </section>
+    <section class="sec open t-pano" id="secScenes">
       <button class="sh" type="button">Escenas <span class="ct" id="count"></span><i>▾</i></button>
       <div class="sb">
         <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button">Abrir tour (ZIP)</button></div>
@@ -280,31 +337,31 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
         <div id="drop">Arrastra aquí tus panoramas<br>(equirectangulares 2:1 o .insp de Insta360)</div>
       </div>
     </section>
-    <section class="sec open" id="secScene">
+    <section class="sec open t-pano" id="secScene">
       <button class="sh" type="button">Esta escena <span class="ct" id="curName"></span><i>▾</i></button>
       <div class="sb" id="sceneTools"></div>
     </section>
-    <section class="sec" id="secPlan">
+    <section class="sec t-plan" id="secPlan">
       <button class="sh" type="button">Plano / mapa<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="planTools"></div>
     </section>
-    <section class="sec" id="secNotes">
+    <section class="sec t-notas" id="secNotes">
       <button class="sh" type="button">Notas de obra<span class="ct" id="noteCt"></span><i>▾</i></button>
       <div class="sb" id="noteTools"></div>
     </section>
-    <section class="sec" id="secBrand">
+    <section class="sec t-skin" id="secBrand">
       <button class="sh" type="button">Marca, tapa y carga<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="brandTools"></div>
     </section>
-    <section class="sec" id="secInfo">
+    <section class="sec t-skin" id="secInfo">
       <button class="sh" type="button">Info del tour<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="infoTools"></div>
     </section>
-    <section class="sec" id="secAudio">
+    <section class="sec t-audio" id="secAudio">
       <button class="sh" type="button">Audio y recorrido<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="audioTools"></div>
     </section>
-    <section class="sec" id="secSet">
+    <section class="sec t-proy" id="secSet">
       <button class="sh" type="button">Ajustes del tour<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="setTools"></div>
     </section>
@@ -395,7 +452,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
-var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
+var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
   brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
@@ -592,7 +649,7 @@ function onHotspotClick(h,el){
     else el.classList.toggle('open');
   }else openPanel(h,false);
 }
-function refreshCur(){if(S.cur)renderHotspots(S.cur);renderList()}
+function refreshCur(){if(S.cur)renderHotspots(S.cur);renderList();drawHsList()}
 
 /* ---------- notas de obra ---------- */
 function allNotes(){var r=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h){if(h.type==='nota')r.push({sc:sc,h:h})})});return r}
@@ -1116,18 +1173,33 @@ function setMenu(v){
   S.menu=v;$('main').className=v?'menu-open':'menu-closed';$('#btnMenu').classList.toggle('on',v);
   clearTimeout(rzT);rzT=setTimeout(function(){try{viewer.updateSize()}catch(e){}},320);
 }
-function openSec(id){var e=document.getElementById(id);if(e)e.classList.add('open')}
+function openSec(id){var e=document.getElementById(id);if(!e)return;e.classList.add('open');var m=/\bt-(\w+)/.exec(e.className);if(m)setTab(m[1],true)}
+var TAB_SEC={skin:['secSkin','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
+function setTab(t,keep){
+  var m=$('#menu');m.dataset.tab=t;$('#tabs').classList.toggle('pano',t==='pano');
+  Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
+  if(!keep)(TAB_SEC[t]||[]).forEach(function(id,i){var e=document.getElementById(id);if(e&&(i===0||t!=='skin'))e.classList.add('open')});
+  setMenu(true);$('#menuScroll').scrollTop=0;
+}
+function setSub(sb){
+  setTab('pano',true);$('#menu').dataset.sub=sb;
+  Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.classList.toggle('on',b.dataset.sub===sb)});
+  if(sb==='hotspots')drawHsList();$('#menuScroll').scrollTop=0;
+}
+Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
+$('#tabs').classList.add('pano');
 $('#btnMenu').onclick=function(){setMenu(!S.menu)};
 $('#scrim').onclick=function(){setMenu(false)};
 if(mq.addEventListener)mq.addEventListener('change',function(){setMenu(!mq.matches)});
 $('#menuScroll').addEventListener('click',function(e){var h=e.target.closest('.sh');if(h)h.parentNode.classList.toggle('open')});
 
 /* barra de iconos sobre el visor */
-function goSec(id){setMenu(true);['secScenes','secScene','secPlan','secAudio','secBrand','secInfo','secSet'].forEach(function(x){var e=document.getElementById(x);if(e&&x!==id)e.classList.remove('open')});openSec(id);
+function goSec(id){setMenu(true);if(id==='secScene'&&$('#menu').dataset.sub==='lista')setSub('ajustes');else if(id==='secScenes')setSub('lista');['secScenes','secScene','secPlan','secAudio','secBrand','secInfo','secSet'].forEach(function(x){var e=document.getElementById(x);if(e&&x!==id)e.classList.remove('open')});openSec(id);
   var e=document.getElementById(id);setTimeout(function(){if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},60)}
 $('#tbShare').onclick=openShare;
 $('#tbLink').onclick=function(){if(S.pub&&S.pub.url)copyText(S.pub.url,'Enlace copiado');else{toast('Aún no está publicado: publícalo para obtener el enlace');openShare()}};
-$('#tbColor').onclick=function(){goSec('secScene');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
+$('#tbColor').onclick=function(){setSub('mejorar');goSec('secScene');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
 function syncTb(){Array.prototype.forEach.call(document.querySelectorAll('#tbActs button'),function(b){b.disabled=!S.scenes.length})}
 
 var menuCur=undefined;
@@ -1517,11 +1589,12 @@ function renderMenu(){
   box.className='sb';
   var A=sc.adjust;
   var sl=function(id,k,txt){return '<label>'+txt+': <span id="'+id+'v">'+A[k]+'</span></label><input type="range" class="sldr" id="'+id+'" min="-100" max="100" step="1" value="'+A[k]+'">'};
-  box.innerHTML='<button class="wide" id="btnInit" type="button" title="Usa la dirección actual como vista de entrada a esta escena">Fijar vista inicial</button><small>Mira hacia donde quieras que parta esta escena y pulsa el botón.</small>'+
+  box.innerHTML='<div id="genBox"><button class="wide" id="btnInit" type="button" title="Usa la dirección actual como vista de entrada a esta escena">Fijar vista inicial</button><small>Mira hacia donde quieras que parta esta escena y pulsa el botón.</small>'+
     '<h5>Datos de la escena</h5><label for="scSub">Descripción corta (se ve bajo el título)</label><input type="text" id="scSub" maxlength="90" placeholder="Ej: Poste 12 · Colchagua" value="'+esc(sc.sub||'')+'" autocomplete="off">'+
     '<label for="scEn">Nombre en inglés (si el visor está en inglés)</label><input type="text" id="scEn" maxlength="60" value="'+esc(sc.nameEn||'')+'" autocomplete="off">'+
     '<label for="scTags">Etiquetas (separadas por coma)</label><input type="text" id="scTags" placeholder="Ej: Curicó, zona norte" value="'+esc((sc.tags||[]).join(', '))+'" autocomplete="off"><small>Sirven para filtrar escenas aquí y en el menú del visor.</small>'+
-    '<label for="scFx">Efecto de clima (se ve en Previsualizar)</label><select id="scFx"><option value="">Ninguno</option><option value="nieve"'+(sc.fx==='nieve'?' selected':'')+'>Nieve</option><option value="lluvia"'+(sc.fx==='lluvia'?' selected':'')+'>Lluvia</option><option value="polvo"'+(sc.fx==='polvo'?' selected':'')+'>Polvo / partículas</option></select>'+
+    '</div><div id="hsBox"><h5>Hotspots de esta escena</h5><small>Para agregar, usa los botones sobre el panorama (+ Enlace, + Info, + Contenido, + Imagen, pregunta, nota, video, galería, modelo 3D). Clic en uno para editarlo.</small><div id="hsUI"></div></div>'+
+    '<div id="fxBox"><h5>Efectos</h5><label for="scFx">Efecto de clima (se ve en Previsualizar)</label><select id="scFx"><option value="">Ninguno</option><option value="nieve"'+(sc.fx==='nieve'?' selected':'')+'>Nieve</option><option value="lluvia"'+(sc.fx==='lluvia'?' selected':'')+'>Lluvia</option><option value="polvo"'+(sc.fx==='polvo'?' selected':'')+'>Polvo / partículas</option></select></div>'+
     '<div id="dlBox"><h5>Enlace directo a esta escena</h5><div id="dlUI"></div></div>'+
     '<div id="orBox"><h5>Orientación de la panorama</h5></div>'+
     '<div id="adjBox"><h5>Ajustes de imagen</h5><small>No modifican tu archivo original.</small>'+sl('aB','b','Brillo')+sl('aC','c','Contraste')+sl('aS','s','Saturación')+
@@ -1534,12 +1607,20 @@ function renderMenu(){
   $('#scEn').oninput=function(e){sc.nameEn=e.target.value.trim()};
   $('#scTags').onchange=function(e){var seen={};sc.tags=e.target.value.split(',').map(function(t){return t.trim().slice(0,24)}).filter(function(t){if(!t||seen[t.toLowerCase()])return false;seen[t.toLowerCase()]=1;return true}).slice(0,8);renderList()};
   $('#scFx').onchange=function(e){sc.fx=e.target.value};
+  drawHsList();
   drawDeepLink();
   drawOrient();
   [['aB','b'],['aC','c'],['aS','s']].forEach(function(x){$('#'+x[0]).oninput=function(e){A[x[1]]=+e.target.value;$('#'+x[0]+'v').textContent=A[x[1]];applyScene(sc)}});
   $('#aReset').onclick=function(){A.b=A.c=A.s=0;['aB','aC','aS'].forEach(function(i){$('#'+i).value=0;$('#'+i+'v').textContent=0});applyScene(sc)};
   $('#aAll').onclick=function(){S.scenes.forEach(function(o){o.adjust={b:A.b,c:A.c,s:A.s};applyScene(o)});sc.adjust=A=Object.assign({},A);toast('Ajustes aplicados a todas las escenas')};
   drawLayer();drawEpochs();drawWps();
+}
+var HS_NOM={link:'Enlace',info:'Info',embed:'Contenido',imagen:'Imagen',video:'Video',galeria:'Galería',quiz:'Pregunta',nota:'Nota',modelo:'Modelo 3D'};
+function drawHsList(){
+  var u=$('#hsUI'),sc=S.cur;if(!u||!sc)return;
+  if(!sc.hs.length){u.innerHTML='<small>Esta escena aún no tiene hotspots.</small>';return}
+  u.innerHTML=sc.hs.map(function(h,i){var t=h.type==='link'?(byId(h.target)?'→ '+byId(h.target).name:'(sin destino)'):(h.title||'(sin título)');return '<div class="hsr" data-i="'+i+'"><b>'+(HS_NOM[h.type]||h.type)+'</b><span>'+esc(t)+'</span>'+(h.grp?'<small>'+esc(h.grp)+'</small>':'')+'</div>'}).join('');
+  Array.prototype.forEach.call(u.querySelectorAll('.hsr'),function(r){r.onclick=function(){var h=sc.hs[+r.dataset.i];if(!h)return;sc.ms.lookTo({yaw:h.yaw,pitch:h.pitch},{transitionDuration:500});openPanel(h,false)}});
 }
 function deepLink(withView){
   var sc=S.cur,u=S.pub&&S.pub.url;if(!sc||!u)return '';
@@ -1739,6 +1820,19 @@ var SETUI=[
   });
 })();
 /* ---------- plantillas de proyecto (.json) ---------- */
+var SKINS=[
+ ['clasico','Clásico','Barra superior y lista desplegable. El de siempre.','<i style="left:0;right:0;top:0;height:13%;opacity:.75"></i><i class="a" style="left:5%;top:3%;width:9%;height:7%"></i>'],
+ ['lateral','Menú lateral','Panel fijo con logo, descripción, escenas con miniatura y contacto (tipo Portfolio Side Menu).','<i style="left:0;top:0;bottom:0;width:30%"></i><i class="a" style="left:4%;top:6%;width:16%;height:8%"></i><i style="left:4%;top:24%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:38%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:52%;width:22%;height:10%;background:#fff6"></i>'],
+ ['miniaturas','Miniaturas abajo','Tira de miniaturas de escenas en la parte inferior (tipo Miniatura inferior).','<i style="left:0;right:0;top:0;height:11%;opacity:.6"></i><i style="left:0;right:0;bottom:0;height:22%;opacity:.8"></i><i class="a" style="left:4%;bottom:4%;width:18%;height:14%"></i><i style="left:25%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:46%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:67%;bottom:4%;width:18%;height:14%;background:#fff6"></i>'],
+ ['revista','Revista','Título grande arriba y barra inferior con botones rotulados (tipo Magazine Real Estate).','<i style="left:5%;top:7%;width:56%;height:11%;background:#fff"></i><i style="left:5%;top:21%;width:34%;height:5%;background:#fffa"></i><i style="left:16%;right:16%;bottom:6%;height:15%;border-radius:4px"></i><i class="a" style="left:66%;bottom:9%;width:12%;height:9%"></i>'],
+ ['empresa','Empresa','Barra superior sólida con nombre, menú de escenas y botones de contacto a la derecha (tipo Enterprise).','<i style="left:0;right:0;top:0;height:16%"></i><i class="a" style="left:0;right:0;top:16%;height:2.5%"></i><i style="left:4%;top:4%;width:24%;height:8%;background:#fff"></i><i class="a" style="right:5%;bottom:30%;width:8%;height:13%;border-radius:50%"></i><i class="a" style="right:5%;bottom:13%;width:8%;height:13%;border-radius:50%"></i>']];
+function drawSkin(){
+  var b=$('#skinTools');if(!b)return;var cur=S.set.skin||'clasico';
+  var css='--skb:'+((S.brand&&S.brand.bar)||'#0A2240')+';--ska:'+((S.brand&&S.brand.accent)||'#D49A6A');
+  b.innerHTML='<small>Distribución de la interfaz del tour. Los colores y el logo se toman de <b>Marca</b>. Pulsa Previsualizar para verlo con tus escenas.</small><div class="skg">'+SKINS.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
+  Array.prototype.forEach.call(b.querySelectorAll('.skc'),function(c){c.onclick=function(){S.set.skin=c.dataset.sk;drawSkin()}});
+  $('#skPrev').onclick=function(){openPreview()};
+}
 function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
 async function saveTemplate(){
@@ -1772,7 +1866,7 @@ $('#fileTpl').onchange=async function(e){
 function passNote(){var n=$('#passNote');if(!n)return;n.textContent=S.passTxt?'El visor pedirá esta contraseña al abrir el tour. Es una protección básica: sirve para evitar visitas casuales, pero alguien con conocimientos técnicos puede saltársela porque no hay servidor. No uses una contraseña que ya uses en otros sitios.':S.passHash?'Este tour ya tiene una contraseña definida. Escribe una nueva para cambiarla o deja el campo vacío y pulsa Quitar.':'Protección básica del lado del visitante (sin servidor).';
   if(S.passHash&&!S.passTxt&&!$('#passClr')){var b=document.createElement('button');b.id='passClr';b.type='button';b.textContent='Quitar contraseña';b.onclick=function(){S.passHash=null;b.remove();passNote()};n.parentNode.insertBefore(b,n.nextSibling)}
   if(!S.passHash&&$('#passClr'))$('#passClr').remove()}
-function syncSettings(){SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
+function syncSettings(){drawSkin();SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
 $('#tourName').oninput=function(e){S.name=e.target.value};
 $('#btnAdd').onclick=$('#btnAdd2').onclick=function(){$('#fileImgs').click()};
 $('#fileImgs').onchange=function(e){addFiles(e.target.files);e.target.value=''};
@@ -1811,6 +1905,7 @@ function buildData(pv,cube){
     var mds=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});
     if(mds.length)o.modelHotspots=mds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,icon:h.icon,color:h.color,grp:h.grp||undefined}});
     if(sc.fx)o.fx=sc.fx;
+    if(sc.thumb&&S.set.skin&&S.set.skin!=='clasico')o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
     if(sc.epochs&&sc.epochs.length){o.epochBase=sc.epochBase||'';o.epochs=sc.epochs.map(function(e,k){return {file:pv?e.url:'img/'+id+'_t'+k+'.'+ext(e.blob),width:e.width,label:e.label||''}})}
     if(sc.wps&&sc.wps.length)o.wps=sc.wps.map(function(w){return {yaw:w.yaw,pitch:w.pitch,fov:w.fov}});
     if(sc.tags&&sc.tags.length)o.tags=sc.tags.slice();if(sc.sub)o.sub=sc.sub;if(sc.nameEn)o.nameEn=sc.nameEn;
@@ -1876,6 +1971,7 @@ async function buildTourZip(o){
       sc.hs.filter(function(h){return h.type==='video'&&h.url}).forEach(function(h,k){zip.file(ds.videoHotspots[k].file,h.blob,{compression:'STORE'})});
       sc.hs.filter(function(h){return h.type==='modelo'&&h.url}).forEach(function(h,k){zip.file(ds.modelHotspots[k].file,h.blob,{compression:'STORE'})});
       if(sc.audio)zip.file(ds.audio.file,sc.audio.blob,{compression:'STORE'});
+      if(ds.thumb)zip.file(ds.thumb,dataToBlob(sc.thumb),{compression:'STORE'});
       if(cube){
         var im=await loadImg(sc.url);
         var r=await CubeGen.build(im,'img/'+sc.id,{onProgress:function(t){prog('Escena '+(i+1)+'/'+S.scenes.length+': '+t)}});
@@ -1987,7 +2083,7 @@ async function importZip(file){
     }
     S.info=Object.assign({title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''},data.info||{});
     G.applyBrand(S.brand);menuCur=undefined;passNote();
-    S.set=Object.assign({pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},data.settings||{});delete S.set.pass;
+    S.set=Object.assign({skin:'clasico',pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},data.settings||{});delete S.set.pass;
     renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();toast('Tour abierto');
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }
