@@ -966,6 +966,7 @@ body:not([data-mtab="porticos"]) #fichaPortico{ display:none !important; }
 .mapa-wrap{ margin-top:10px; background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow); overflow:hidden; }
 .mapa-info{ font-size:.74rem; color:var(--ink-soft); padding:8px 12px; border-bottom:1px solid var(--line); background:var(--paper-sunken); }
 .mapa-canvas{ height:440px; width:100%; background:var(--paper-sunken); }
+.lb-s{ display:none; }
 .mapa-leyenda{ display:flex; flex-wrap:wrap; gap:6px 12px; padding:8px 12px; font-size:.7rem; color:var(--ink-soft); border-top:1px solid var(--line); }
 .mapa-leyenda span{ display:inline-flex; align-items:center; gap:5px; }
 .mapa-leyenda i{ width:10px; height:10px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(10,34,64,.3); }
@@ -1338,6 +1339,33 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
   .ruta-panel{ padding:6px 10px; } .ruta-h{ font-size:.78rem; } .ruta-h span{ font-size:.66rem; }
   .ruta-acc{ gap:5px; } .ruta-acc .r-b{ min-height:32px; padding:3px 10px; font-size:.72rem; }
   .ruta-desde, .ruta-sal{ font-size:.74rem; }
+  .lb-l{ display:none; } .lb-s{ display:inline; }
+  .ruta-acc{ gap:5px; } .ruta-acc .r-b{ padding:3px 8px; gap:4px; font-size:.7rem; }
+  /* leyendas: una línea deslizable cada una */
+  .mapa-leyenda{ flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; } .mapa-leyenda::-webkit-scrollbar{ display:none; } .mapa-leyenda span{ flex:none; }
+  /* viajes programados: ruta sin punto = una sola fila (título + puntos de inicio/término) */
+  .ruta-panel:not(:has(.ruta-sc)){ display:flex; align-items:center; gap:8px; } .ruta-panel:not(:has(.ruta-sc))[hidden]{ display:none; }
+  .ruta-panel:not(:has(.ruta-sc)) .ruta-h span{ display:none; } .ruta-panel:not(:has(.ruta-sc)) .ruta-h{ flex:none; }
+  .ruta-bs{ margin:0; flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none; } .ruta-bs > span{ display:none; }
+  .ruta-bs .r-b{ flex:none; min-height:30px; padding:0 9px; display:inline-flex; align-items:center; font-size:.7rem; white-space:nowrap; }
+  .ruta-panel:has(.ruta-sc) .ruta-bs{ margin-top:6px; }
+  /* con puntos: cada punto en dos líneas (nombre + mover/quitar / estancia, tramo, llega, sale) en vez de tabla ancha */
+  .ruta-sc{ overflow-x:visible; } .ruta-sc .ruta-l{ min-width:0; max-height:none; margin:6px 0; }
+  .ruta-l li.r-hd{ display:none !important; }
+  .ruta-l li{ grid-template-columns:22px repeat(6,minmax(0,1fr)); row-gap:3px; column-gap:5px; padding:6px 0; }
+  .ruta-l li > b{ grid-row:1; grid-column:1; } .ruta-l li > .r-nm{ grid-row:1; grid-column:2 / 5; }
+  .ruta-l li > button[data-r="up"]{ grid-row:1; grid-column:5; } .ruta-l li > button[data-r="dn"]{ grid-row:1; grid-column:6; } .ruta-l li > button[data-r="rm"]{ grid-row:1; grid-column:7; }
+  .ruta-l li > .r-est{ grid-row:2; grid-column:2 / 4; } .ruta-l li > .r-tr{ grid-row:2; grid-column:4 / 6; text-align:left; }
+  .ruta-l li > .r-h[data-ll]{ grid-row:2; grid-column:6; } .ruta-l li > .r-h[data-sa]{ grid-row:2; grid-column:7; }
+  .ruta-l li .r-h::before{ display:block; font-size:.55rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
+  .ruta-l li .r-h[data-ll]::before{ content:"Llega"; } .ruta-l li .r-h[data-sa]::before{ content:"Sale"; }
+  .ruta-l li .r-tr::before{ content:"Tramo"; display:block; font-size:.55rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
+  .ruta-l li .r-est{ font-size:.7rem; }
+  .ruta-sal, .ruta-desde{ display:inline-flex; margin:6px 14px 0 0; } .ruta-sal > span{ display:none; }
+  .ruta-sal input[type=time]{ width:92px; min-height:30px; box-sizing:border-box; } .ruta-desde input{ width:16px; height:16px; }
+  .ruta-l li{ padding:4px 0 !important; row-gap:1px !important; } .ruta-l li > button{ height:28px; } .ruta-l li .r-est input{ padding:2px 5px; width:46px; }
+  .ruta-via{ padding:6px 8px; font-size:.76rem; } .ruta-via small{ display:none; } .ruta-via .rv-t{ gap:2px 12px; } .ruta-via .rv-t b{ font-size:.95rem; }
+  .ruta-nota{ margin:6px 0 0; font-size:.66rem; line-height:1.35; max-height:2.7em; overflow:hidden; cursor:pointer; } .ruta-nota.abierta{ max-height:none; }
   .ep-box{ margin-top:8px; } .ep-toggle{ font-size:.88rem; margin-bottom:4px; }
   .av-dist{ gap:2px 10px; font-size:.7rem; } .ep-acum{ display:none; }
   .ep-ctrl{ display:flex; flex-wrap:nowrap; gap:5px; align-items:stretch; margin:2px 0 6px; }
@@ -5235,14 +5263,14 @@ window.PORTICOS_LISTA = (function(){
       var u = base + "&destination=" + encodeURIComponent(ll(t[t.length - 1]));
       if(t.length > 1) u += "&origin=" + encodeURIComponent(ll(t[0]));
       if(t.length > 2) u += "&waypoints=" + encodeURIComponent(t.slice(1, -1).map(ll).join("|"));
-      return '<a class="r-b" href="' + u + '" target="_blank" rel="noopener" title="Muestra la ruta completa desde el primer punto (solo vista previa)">\ud83d\uddfa\ufe0f ' + (tramos.length > 1 ? 'Vista previa tramo ' + (k + 1) : 'Vista previa') + '</a>';
+      return '<a class="r-b" href="' + u + '" target="_blank" rel="noopener" title="Muestra la ruta completa desde el primer punto (solo vista previa)">\ud83d\uddfa\ufe0f <span class="lb-l">' + (tramos.length > 1 ? 'Vista previa tramo ' + (k + 1) : 'Vista previa') + '</span><span class="lb-s">' + (tramos.length > 1 ? 'Previa ' + (k + 1) : 'Previa') + '</span></a>';
     }).join("");
     /* navegar: sin origen fijo, Google Maps parte desde "Tu ubicaci\u00f3n" y entrega el bot\u00f3n Iniciar. M\u00e1x. 9 paradas intermedias + destino por enlace. */
     var NAVP = 10, navT = []; for(var q = 0; q < rc.length; q += NAVP) navT.push(rc.slice(q, q + NAVP));
     var nav = navT.map(function(t, k){
       var u = base + "&destination=" + encodeURIComponent(ll(t[t.length - 1]));
       if(t.length > 1) u += "&waypoints=" + encodeURIComponent(t.slice(0, -1).map(ll).join("|"));
-      return '<a class="r-b r-nav" href="' + u + '" target="_blank" rel="noopener" title="Abre Google Maps desde tu ubicaci\u00f3n actual con todos estos puntos como paradas; luego toca Iniciar">\u25b6 ' + (navT.length > 1 ? 'Navegar tramo ' + (k + 1) + ' de ' + navT.length + ' (' + t.length + ' pts)' : 'Navegar la ruta') + '</a>';
+      return '<a class="r-b r-nav" href="' + u + '" target="_blank" rel="noopener" title="Abre Google Maps desde tu ubicaci\u00f3n actual con todos estos puntos como paradas; luego toca Iniciar">\u25b6 <span class="lb-l">' + (navT.length > 1 ? 'Navegar tramo ' + (k + 1) + ' de ' + navT.length + ' (' + t.length + ' pts)' : 'Navegar la ruta') + '</span><span class="lb-s">' + (navT.length > 1 ? 'Tramo ' + (k + 1) + '/' + navT.length : 'Navegar') + '</span></a>';
     }).join("");
     var enlaces = nav + prev;
     var HH = horasRuta(rc, conMi), fh = function(t){ return fmtHora(t, salidaDate().getTime()); }, estT = rc.reduce(function(a, x){ return a + (x.it.est || 0); }, 0);
@@ -5271,8 +5299,8 @@ window.PORTICOS_LISTA = (function(){
           + '<label class="ruta-desde"><input type="checkbox" id="rutaAlmOn"' + (rutaAlmOn ? ' checked' : '') + '> \ud83c\udf7d Incluir almuerzo</label>'
           + (rutaAlmOn ? '<label class="ruta-sal">Almuerzo de <input type="number" id="rutaAlmMin" min="10" max="180" step="5" inputmode="numeric" value="' + rutaAlmMin + '" style="width:64px"> min, al terminar el primer punto que cierre desde las <input type="time" id="rutaAlmDesde" value="' + esc(rutaAlmDesde) + '"></label>' : '');
       })()
-      + '<div class="ruta-acc">' + (rp.length > 1 ? '<button type="button" class="r-b r-go" data-r="via"' + (rutaViaEstado === "cargando" ? ' disabled' : '') + '>\ud83d\ude97 ' + (rutaVia ? 'Recalcular ruta' : 'Calcular ruta (veh\u00edculo)') + '</button>' + (rutaVia ? '<button type="button" class="r-b r-go r-inf" data-r="inf" title="Informe A4 del viaje (PDF y PNG)">\ud83d\udcc4 Informe de viaje</button>' : '') + enlaces : '<a class="r-b r-go" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(ll(rc[0])) + '" target="_blank" rel="noopener">\ud83e\udded Ir al punto</a>')
-      + (rc.length > 2 ? '<button type="button" class="r-b" data-r="opt">Ordenar por cercan\u00eda</button>' : '') + '<button type="button" class="r-b" data-r="clr">Limpiar ruta</button></div>'
+      + '<div class="ruta-acc">' + (rp.length > 1 ? '<button type="button" class="r-b r-go" data-r="via"' + (rutaViaEstado === "cargando" ? ' disabled' : '') + '>\ud83d\ude97 <span class="lb-l">' + (rutaVia ? 'Recalcular ruta' : 'Calcular ruta (veh\u00edculo)') + '</span><span class="lb-s">' + (rutaVia ? 'Recalcular' : 'Calcular') + '</span></button>' + (rutaVia ? '<button type="button" class="r-b r-go r-inf" data-r="inf" title="Informe A4 del viaje (PDF y PNG)">\ud83d\udcc4 <span class="lb-l">Informe de viaje</span><span class="lb-s">Informe</span></button>' : '') + enlaces : '<a class="r-b r-go" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(ll(rc[0])) + '" target="_blank" rel="noopener">\ud83e\udded Ir al punto</a>')
+      + (rc.length > 2 ? '<button type="button" class="r-b" data-r="opt" title="Ordenar por cercan\u00eda" aria-label="Ordenar por cercan\u00eda"><span class="lb-l">Ordenar por cercan\u00eda</span><span class="lb-s">\u21c5</span></button>' : '') + '<button type="button" class="r-b" data-r="clr" title="Limpiar ruta" aria-label="Limpiar ruta"><span class="lb-l">Limpiar ruta</span><span class="lb-s">\ud83d\uddd1</span></button></div>'
       + (rp.length > 1 ? '<p class="ruta-nota">\u25b6 <b>Navegar</b> abre Maps desde tu ubicaci\u00f3n y pasa por los puntos en orden y deja la ruta completa lista: toca \u00abIniciar\u00bb. <b>Vista previa</b> muestra la ruta desde el primer punto: Maps no deja iniciar si no est\u00e1s ah\u00ed.' + (navT.length > 1 ? ' Maps admite 9 paradas por enlace: al terminar un tramo, abre el siguiente.' : '') + '</p>' : '');
     panel.hidden = false;
     refrescarPopups();
@@ -6489,6 +6517,10 @@ window.PORTICOS_LISTA = (function(){
     });
   }catch(e){}
 })();
+</script>
+<script>
+/* nota de la ruta: se ve acotada y se abre al tocarla */
+document.addEventListener("click",function(e){ var n=e.target.closest&&e.target.closest(".ruta-nota"); if(n && window.matchMedia("(max-width:860px)").matches) n.classList.toggle("abierta"); });
 </script>
 </body>
 </html>
