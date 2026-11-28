@@ -1546,6 +1546,13 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 }
 .pm-cond .cd-sv .t-i{ display:none; }
 @media (max-width:860px){ .pm-pan[data-pan="reg"] .pf-th:empty, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f:empty{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; } }
+
+@media (max-width:860px){
+  .pm-tab[data-pt="reg"]{ order:0; flex:0 0 auto; margin-right:auto; }
+  .pm-tab[data-pt="reg"] .pt-s{ display:none; } .pm-tab[data-pt="reg"] .pt-t{ display:inline; }
+  .pm-tab[data-pt="reg"].on{ flex:0 0 auto; }
+  .pm-tab[data-pt="clima"].on, .pm-tab[data-pt="hist"].on{ flex:1 1 0; min-width:0; }
+}
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -4597,8 +4604,8 @@ window.PORTICOS_LISTA = (function(){
       + '<div class="pm-body">'
       + '<div class="pm-label pm-l-est">Estado actual</div><div class="pm-estrow"><div id="pmEstado">'+estadoTxt()+'</div><div id="pmCond">'+condChips(num)+'</div></div>'
       + '<div class="pm-tabs" role="tablist" aria-label="Secciones del p\u00f3rtico">'
-        + '<button type="button" role="tab" class="pm-tab" data-pt="clima"><span aria-hidden="true">\u26c5</span><span class="pt-s">Clima</span><span class="pt-t">Clima en el sector</span></button>'
-        + '<button type="button" role="tab" class="pm-tab" data-pt="reg"><span aria-hidden="true">\u271a</span><span class="pt-s">Registrar</span><span class="pt-t">Registrar partida o comentario</span></button>'
+                + '<button type="button" role="tab" class="pm-tab" data-pt="reg"><span aria-hidden="true">\u271a</span><span class="pt-s">Registrar</span><span class="pt-t">Registrar partida</span></button>'
+        + '<button type="button" role="tab" class="pm-tab" data-pt="clima"><span aria-hidden="true">\u26c5</span><span class="pt-s">Clima</span><span class="pt-t">Clima</span></button>'
         + '<button type="button" role="tab" class="pm-tab" data-pt="hist"><span aria-hidden="true">\ud83d\udd58</span><span class="pt-s">Historial</span><span class="pt-t">Historial</span><b class="pt-n">'+hist.length+'</b></button></div>'
       + '<section class="pm-pan" data-pan="clima"><div id="pmClima" data-num="'+num+'">'+(window.PORTICOS_CLIMA ? PORTICOS_CLIMA.bloque(p) : '')+'</div></section>'
       + '<section class="pm-pan" data-pan="reg">'
