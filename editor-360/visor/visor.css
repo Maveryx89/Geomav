@@ -287,3 +287,14 @@ body.measuring .hs{pointer-events:none;opacity:.5}
 body.sk-revista #msr{top:110px}body.sk-empresa #msr{top:70px}
 @media (max-width:600px){#msr{top:auto;bottom:12px}}
 @media (max-width:600px){body.measuring #vc,body.measuring #lotL{display:none}}
+/* ===== menú configurable ===== */
+#tmDD{position:absolute;top:56px;left:12px;z-index:9;background:var(--v-pbg);border:1px solid #fff3;border-radius:12px;padding:6px;display:none;flex-direction:column;min-width:200px;box-shadow:0 8px 24px #0008}
+#tmDD.open{display:flex}
+body.sk-lateral #bTMenu,body.sk-lateral #tmDD{display:none!important}
+body.sk-revista #tmDD{top:auto;bottom:92px;left:50%;transform:translateX(-50%)}
+body.sk-empresa #tmDD{top:62px}
+body.sk-revista #magBar #bTMenu{font-size:13px}
+#txtW{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(460px,calc(100% - 28px));max-height:80vh;overflow:auto;background:var(--v-pbg);border:1px solid #fff3;border-radius:14px;padding:18px;box-shadow:0 10px 30px #0009;display:none}
+#txtW.open{display:block}
+#txtW .lx{position:absolute;top:10px;right:10px;background:transparent;color:#fff;border:1px solid #fff3;border-radius:8px;width:30px;height:28px;cursor:pointer}
+#txtW h3{margin:0 30px 8px 0;font-size:20px}#txtW p{margin:0;white-space:pre-line;line-height:1.5;font-size:14px;opacity:.9}
