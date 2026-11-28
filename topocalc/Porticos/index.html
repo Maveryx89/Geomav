@@ -1463,6 +1463,21 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
 .ind-acc:has(.ind-chip.on) #btnInforme .ch-l, .ind-acc:has(.ind-chip.on) #btnBitacora .ch-l{ display:none; }
 .ind-acc:has(.ind-chip.on) #btnInforme, .ind-acc:has(.ind-chip.on) #btnBitacora{ flex:0 0 auto; padding-left:10px; padding-right:10px; }
 @media (max-width:860px){ .ch-x{ display:none; } .ind-acc #btnInforme, .ind-acc #btnBitacora{ flex:1 1 0; } .ind-acc .ind-chip{ flex:0 0 auto; } .ind-acc .ind-chip.on{ flex:2 1 0; } }
+
+/* ===== Indicadores: segunda fila de paneles ===== */
+.ind-row2{ display:flex; gap:8px; margin:0 0 14px; flex-wrap:nowrap; }
+.ind-pchip{ all:unset; box-sizing:border-box; height:34px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; flex:0 0 auto; white-space:nowrap; overflow:hidden; cursor:pointer; font:inherit; font-size:.82rem; font-weight:600; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:8px; transition:flex-grow .2s; }
+.ind-pchip:focus-visible{ outline:2px solid var(--blueprint); outline-offset:2px; }
+.ind-pchip .pc-t{ display:none; }
+.ind-pchip.on{ flex:1 1 0; background:var(--blueprint-soft); border-color:var(--blueprint); color:var(--blueprint); }
+.ind-pchip.on .pc-s{ display:none; } .ind-pchip.on .pc-t{ display:inline; overflow:hidden; text-overflow:ellipsis; }
+#indBlock:not([data-indp="causas"]) .ind-p-causas, #indBlock:not([data-indp="estado"]) .ind-p-estado, #indBlock:not([data-indp="avance"]) .ind-p-avance{ display:none; }
+#indBlock:not([data-indp="causas"]) .ind-grid2{ grid-template-columns:minmax(0,1fr); }
+.ind-p-estado .ep-toggle{ display:none; } .ind-p-estado .ep-cuerpo[hidden]{ display:block !important; }
+.ind-p-estado.ep-box{ margin-top:0; }
+@media (max-width:860px){ .ind-row2{ gap:6px; margin:0 0 8px; } .ind-pchip{ flex:1 1 0; padding:0 8px; font-size:.78rem; } .ind-pchip.on{ flex:2.4 1 0; } }
+.ind-row2:has(.on) .ind-pchip:not(.on){ flex:0 0 auto; padding:0 12px; } .ind-row2:has(.on) .ind-pchip:not(.on) .pc-s{ display:none; }
+@media print{ #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ display:block !important; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -1707,10 +1722,15 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 
   <section class="ind-block" id="indBlock" aria-label="Indicadores">
     <div class="section-head ind-head"><h2>Indicadores del proyecto</h2><div class="ind-acc"><button type="button" class="btn-sm" id="btnInforme"><span aria-hidden="true">&#x1F4C4;</span><span class="ch-l">Informe<span class="ch-x"> semanal</span></span></button><button type="button" class="btn-sm" id="btnBitacora"><span aria-hidden="true">&#x1F4DC;</span><span class="ch-l">Bitácora</span></button><button type="button" class="btn-sm ind-chip" id="chRestr" data-box="restrBox" aria-expanded="false" title="Restricciones"><span aria-hidden="true">&#x1F6A7;</span><span class="ch-t">Restricciones</span><b class="ch-n" hidden></b></button><button type="button" class="btn-sm ind-chip" id="chOrg" data-box="orgBox" aria-expanded="false" title="Organigrama"><span aria-hidden="true">&#x1F465;</span><span class="ch-t">Organigrama</span></button></div><details class="ayuda ayuda-der"><summary aria-label="Ayuda: Indicadores" title="Ayuda">?</summary><div class="ayuda-pop hint" role="note"><b class="ay-t">Indicadores</b><ol class="ay-l"><li><b>PPC</b>: % de tareas comprometidas que se cumplieron (meta 80%).</li><li><b>Curva S</b>: si lo ejecutado va bajo lo programado, hay atraso.</li><li><b>Pareto</b>: causas de atraso, de mayor a menor.</li><li><b>▸ Restricciones</b>: lo que impide avanzar; rojo = vencida.</li></ol><a class="ay-m" href="manual.html#indicadores">Ver manual completo &rarr;</a></div></details></div>
+    <div class="ind-row2" id="indRow2" role="group" aria-label="Paneles de indicadores">
+      <button type="button" class="ind-pchip" data-p="causas" aria-expanded="false"><span aria-hidden="true">&#x26A0;&#xFE0F;</span><span class="pc-s">Causas</span><span class="pc-t">Causas de no cumplimiento</span></button>
+      <button type="button" class="ind-pchip" data-p="estado" aria-expanded="false"><span aria-hidden="true">&#x1F4CD;</span><span class="pc-s">Estado</span><span class="pc-t">Estado actual de los pórticos</span></button>
+      <button type="button" class="ind-pchip" data-p="avance" aria-expanded="false"><span aria-hidden="true">&#x1F4C8;</span><span class="pc-s">Avance</span><span class="pc-t">Avance por semana</span></button>
+    </div>
     <div id="restrBox" class="rs-box" aria-label="Restricciones"></div>
     <div id="orgBox" class="rs-box og-box" aria-label="Organigrama"></div>
     <div id="indBody"></div>
-    <div class="ind-box av-ind"><h3>Avance por semana</h3><div class="avance-wrap" id="avanceWrap"></div></div>
+    <div class="ind-box av-ind ind-p-avance"><h3>Avance por semana</h3><div class="avance-wrap" id="avanceWrap"></div></div>
   </section>
 
   <section class="rv-block" id="rvBlock" aria-label="Recorrido virtual">
@@ -5514,7 +5534,7 @@ window.PORTICOS_LISTA = (function(){
     var lbl = {}; (window.CAUSAS_LP || []).forEach(function(c){ lbl[c[0]] = c[1]; });
     var lst = Object.keys(causas).map(function(k){ return { k:k, n:causas[k], t: k === "__" ? "Sin causa asignada" : (lbl[k] ? k + ". " + lbl[k] : k) }; }).sort(function(a,b){ return b.n - a.n; });
     var acum = 0, maxN = lst.length ? lst[0].n : 1;
-    var par = '<div class="ind-box"><h3>Causas de no cumplimiento (Pareto)</h3>' + (lst.length ? '<div class="ind-pareto">' + lst.map(function(x){
+    var par = '<div class="ind-box ind-p-causas"><h3>Causas de no cumplimiento (Pareto)</h3>' + (lst.length ? '<div class="ind-pareto">' + lst.map(function(x){
         acum += x.n;
         return '<div class="par-row'+(x.k === "__" ? ' sin' : '')+'"><span class="par-t">'+esc(x.t)+'</span><span class="par-bar"><i style="width:'+(100 * x.n / maxN)+'%"></i></span><span class="par-n">'+x.n+'</span><span class="par-a">'+Math.round(100 * acum / nNo)+'%</span></div>';
       }).join("") + '</div>' + (function(){
@@ -5618,7 +5638,7 @@ window.PORTICOS_LISTA = (function(){
           }).join("") + '</ul>' : '<p class="pm-vacio ep-v">Sin tareas registradas.</p>')
         + '<button type="button" class="btn-link ep-ir" data-epabrir="'+num+'">Abrir historial y registrar \u2192</button> <button type="button" class="btn-link ep-ir" data-3d="'+num+'">\ud83e\uddca Ver en 3D</button></details>';
     }).join("");
-    return '<div class="ind-box ep-box'+(epCerrado?' ep-cerrado':'')+'"><button type="button" class="ep-toggle" aria-expanded="'+(epCerrado?'false':'true')+'"><span class="ep-caret" aria-hidden="true">'+(epCerrado?'\u25b8':'\u25be')+'</span><span class="ep-tit">Estado actual de los p\u00f3rticos</span><span class="ep-tot">'+lista().length+' p\u00f3rticos</span></button><div class="ep-cuerpo"'+(epCerrado?' hidden':'')+'>'
+    return '<div class="ind-box ep-box ind-p-estado'+(epCerrado?' ep-cerrado':'')+'"><button type="button" class="ep-toggle" aria-expanded="'+(epCerrado?'false':'true')+'"><span class="ep-caret" aria-hidden="true">'+(epCerrado?'\u25b8':'\u25be')+'</span><span class="ep-tit">Estado actual de los p\u00f3rticos</span><span class="ep-tot">'+lista().length+' p\u00f3rticos</span></button><div class="ep-cuerpo"'+(epCerrado?' hidden':'')+'>'
       + '<div class="av-dist"><span class="estado-none"><i class="dot dot-blanco"></i>Sin iniciar <b>'+sin+'</b></span>'
       + d.orden.map(function(n,i){ var t = window.PARTIDA_TONE[n]; return '<span class="av-it"><i class="dot dot-'+t+'"></i>'+esc(n)+' <b>'+dist[i]+'</b></span>'; }).join("") + '</div>'
       + '<p class="ind-nota ep-acum">Conteo acumulado: cada partida cuenta los p\u00f3rticos que ya la ejecutaron, aunque hayan avanzado a la siguiente.</p>'
@@ -6181,6 +6201,19 @@ window.PORTICOS_LISTA = (function(){
   sync();
 })();
 </script>
+<script>
+/* Indicadores: paneles Causas / Estado actual / Avance (uno a la vez) */
+(function(){
+  var blk = document.getElementById("indBlock"), row = document.getElementById("indRow2"); if(!blk || !row) return;
+  row.addEventListener("click", function(ev){
+    var b = ev.target.closest(".ind-pchip"); if(!b) return;
+    var p = b.getAttribute("data-p"), act = blk.getAttribute("data-indp") === p ? "" : p;
+    if(act) blk.setAttribute("data-indp", act); else blk.removeAttribute("data-indp");
+    [].forEach.call(row.querySelectorAll(".ind-pchip"), function(c){ var on = c.getAttribute("data-p") === act; c.classList.toggle("on", on); c.setAttribute("aria-expanded", on ? "true" : "false"); });
+  });
+})();
+</script>
+
 
 
 <script>
