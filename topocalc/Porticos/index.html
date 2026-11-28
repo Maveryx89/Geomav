@@ -1423,7 +1423,6 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
 .og-form .og-btns{ grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; }
 .og-nota{ margin:8px 0 0; font-size:.74rem; color:var(--ink-soft); }
 @media (max-width:860px){
-  .og-box{ margin:0 12px 14px; padding:12px; }
   .og-form{ grid-template-columns:1fr; } .og-form input, .og-form select{ font-size:16px; min-height:44px; }
   .og-wrap{ overflow-x:visible; }
   .og-tree > ul{ min-width:0; }
@@ -1438,6 +1437,32 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
   .og-card{ max-width:none; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; padding:6px 9px; flex-wrap:wrap; }
   .og-card .og-txt{ flex:1; min-width:0; } .og-act{ margin:0; }
 }
+
+/* ===== Indicadores: 4 botones en una fila que se expanden ===== */
+.ind-acc{ flex-wrap:nowrap; min-width:0; }
+.ind-acc .btn-sm{ white-space:nowrap; overflow:hidden; text-overflow:clip; min-width:0; }
+.ind-chip{ display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:0 0 auto; transition:flex-grow .2s, padding .2s; }
+.ind-chip .ch-t{ display:none; }
+.ind-chip.on{ flex:1.4 1 0; background:var(--blueprint-soft); border-color:var(--blueprint); color:var(--blueprint); }
+.ind-chip.on .ch-t{ display:inline; }
+.ind-chip .ch-n{ font-size:.7rem; background:var(--ink); color:var(--paper); border-radius:999px; padding:0 6px; line-height:16px; min-width:16px; }
+.ind-chip .ch-n.venc{ background:var(--danger); }
+#restrBox.cerrado, #orgBox.cerrado{ display:none; }
+#restrBox .rs-toggle, #orgBox .rs-toggle{ display:none; }
+#restrBox .rs-head:not(:has(.rs-add)){ display:none; }
+#restrBox .rs-head{ justify-content:flex-end; }
+#orgBox .og-head{ justify-content:flex-end; }
+@media (max-width:860px){
+  .ind-acc{ width:auto; flex:1; }
+  .ind-acc .btn-sm{ flex:1 1 0; padding-left:6px; padding-right:6px; font-size:.78rem; }
+  .ind-acc .ind-chip{ flex:0 0 auto; padding-left:10px; padding-right:10px; }
+  .ind-acc .ind-chip.on{ flex:1.5 1 0; }
+}
+
+.ind-acc .btn-sm{ display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.ind-acc:has(.ind-chip.on) #btnInforme .ch-l, .ind-acc:has(.ind-chip.on) #btnBitacora .ch-l{ display:none; }
+.ind-acc:has(.ind-chip.on) #btnInforme, .ind-acc:has(.ind-chip.on) #btnBitacora{ flex:0 0 auto; padding-left:10px; padding-right:10px; }
+@media (max-width:860px){ .ch-x{ display:none; } .ind-acc #btnInforme, .ind-acc #btnBitacora{ flex:1 1 0; } .ind-acc .ind-chip{ flex:0 0 auto; } .ind-acc .ind-chip.on{ flex:2 1 0; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -1681,7 +1706,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 
 
   <section class="ind-block" id="indBlock" aria-label="Indicadores">
-    <div class="section-head ind-head"><h2>Indicadores del proyecto</h2><div class="ind-acc"><button type="button" class="btn-sm" id="btnInforme"><span aria-hidden="true">&#x1F4C4;</span> Informe semanal</button><button type="button" class="btn-sm" id="btnBitacora"><span aria-hidden="true">&#x1F4DC;</span> Bitácora</button></div><details class="ayuda ayuda-der"><summary aria-label="Ayuda: Indicadores" title="Ayuda">?</summary><div class="ayuda-pop hint" role="note"><b class="ay-t">Indicadores</b><ol class="ay-l"><li><b>PPC</b>: % de tareas comprometidas que se cumplieron (meta 80%).</li><li><b>Curva S</b>: si lo ejecutado va bajo lo programado, hay atraso.</li><li><b>Pareto</b>: causas de atraso, de mayor a menor.</li><li><b>▸ Restricciones</b>: lo que impide avanzar; rojo = vencida.</li></ol><a class="ay-m" href="manual.html#indicadores">Ver manual completo &rarr;</a></div></details></div>
+    <div class="section-head ind-head"><h2>Indicadores del proyecto</h2><div class="ind-acc"><button type="button" class="btn-sm" id="btnInforme"><span aria-hidden="true">&#x1F4C4;</span><span class="ch-l">Informe<span class="ch-x"> semanal</span></span></button><button type="button" class="btn-sm" id="btnBitacora"><span aria-hidden="true">&#x1F4DC;</span><span class="ch-l">Bitácora</span></button><button type="button" class="btn-sm ind-chip" id="chRestr" data-box="restrBox" aria-expanded="false" title="Restricciones"><span aria-hidden="true">&#x1F6A7;</span><span class="ch-t">Restricciones</span><b class="ch-n" hidden></b></button><button type="button" class="btn-sm ind-chip" id="chOrg" data-box="orgBox" aria-expanded="false" title="Organigrama"><span aria-hidden="true">&#x1F465;</span><span class="ch-t">Organigrama</span></button></div><details class="ayuda ayuda-der"><summary aria-label="Ayuda: Indicadores" title="Ayuda">?</summary><div class="ayuda-pop hint" role="note"><b class="ay-t">Indicadores</b><ol class="ay-l"><li><b>PPC</b>: % de tareas comprometidas que se cumplieron (meta 80%).</li><li><b>Curva S</b>: si lo ejecutado va bajo lo programado, hay atraso.</li><li><b>Pareto</b>: causas de atraso, de mayor a menor.</li><li><b>▸ Restricciones</b>: lo que impide avanzar; rojo = vencida.</li></ol><a class="ay-m" href="manual.html#indicadores">Ver manual completo &rarr;</a></div></details></div>
     <div id="restrBox" class="rs-box" aria-label="Restricciones"></div>
     <div id="orgBox" class="rs-box og-box" aria-label="Organigrama"></div>
     <div id="indBody"></div>
@@ -6126,6 +6151,37 @@ window.PORTICOS_LISTA = (function(){
   pintar();
 })();
 </script>
+<script>
+/* Indicadores: chips Restricciones / Organigrama (una sola fila; el elegido se expande) */
+(function(){
+  var chips = [].slice.call(document.querySelectorAll(".ind-chip")); if(!chips.length) return;
+  function box(c){ return document.getElementById(c.getAttribute("data-box")); }
+  function sync(){
+    chips.forEach(function(c){
+      var b = box(c), on = !!b && !b.classList.contains("cerrado");
+      c.classList.toggle("on", on); c.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+    var rb = document.getElementById("restrBox"), n = document.querySelector("#chRestr .ch-n");
+    if(rb && n){
+      var m = /(\d+)\s+abierta/.exec((rb.querySelector(".rs-cnt") || {}).textContent || "") , c0 = m ? parseInt(m[1],10) : 0;
+      var cnt = rb.querySelector(".rs-cnt"); var venc = cnt ? /vencida/.test(cnt.textContent) : false;
+      if(cnt){ n.textContent = c0; n.hidden = !c0; n.classList.toggle("venc", venc); }
+    }
+  }
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      var b = box(c), abierta = b && !b.classList.contains("cerrado");
+      chips.forEach(function(o){ var ob = box(o); if(ob && o !== c && !ob.classList.contains("cerrado")){ var t = ob.querySelector(".rs-toggle"); if(t) t.click(); } });
+      if(!abierta){ var t2 = b.querySelector(".rs-toggle"); if(t2) t2.click(); }
+      else { var t3 = b.querySelector(".rs-toggle"); if(t3) t3.click(); }
+      sync();
+    });
+    var b = box(c); if(b) new MutationObserver(sync).observe(b, {attributes:true, attributeFilter:["class"], childList:true, subtree:true});
+  });
+  sync();
+})();
+</script>
+
 
 <script>
 /* ===== ayuda: cerrar al tocar fuera / abrir de a una ===== */
