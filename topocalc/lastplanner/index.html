@@ -1031,6 +1031,13 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
   .ev-chip.ok{ background:#D5EEDD; border-color:var(--success); } .ev-chip.mid{ background:#FBEFC8; border-color:#E3B63B; } .ev-chip.bad{ background:#F6D5D5; border-color:var(--danger); }
   .ev-chip:focus-visible{ outline:2px solid var(--blueprint); }
 }
+.ind-body .ind-tit .ind-flecha{ display:none; }
+@media (max-width:860px){
+  #indBody .ind-card > .ind-tit{ display:flex; align-items:center; gap:8px; margin-bottom:8px; cursor:pointer; min-height:32px; }
+  #indBody .ind-card > .ind-tit .ind-flecha{ display:inline-block; margin-left:auto; flex:none; width:8px; height:8px; border-right:2px solid var(--ink-soft); border-bottom:2px solid var(--ink-soft); transform:rotate(45deg); transition:transform .15s; }
+  #indBody .ind-card.ind-col > .ind-tit{ margin-bottom:0; } #indBody .ind-card.ind-col > .ind-tit .ind-flecha{ transform:rotate(-45deg); }
+  #indBody .ind-card.ind-col > :not(.ind-tit){ display:none !important; }
+}
 /* ===== celular: versión compacta (igual que Pórticos): botones chicos, menú ⋮ y filas únicas ===== */
 .sec-kebab{ display:none; } .lb-s{ display:none; } .rt-i{ display:none; }
 @media (max-width:860px){
@@ -5393,6 +5400,35 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
       if(e.target.closest(".toolbar, .sec-kebab, .lpf-pop")) return;
       Array.prototype.forEach.call(document.querySelectorAll(".pizarra-block.tb-open"), function(bl){ bl.classList.remove("tb-open"); var k = bl.querySelector(".sec-kebab"); if(k) k.setAttribute("aria-expanded", "false"); });
     });
+  }catch(e){}
+})();
+</script>
+<script>
+/* Indicadores (celular): cada tarjeta es desplegable; abierta la primera de cada sección */
+(function(){
+  try{
+    var mq = window.matchMedia("(max-width:860px)"), est = {}, cuerpo = document.getElementById("indBody"); if(!cuerpo) return;
+    function clave(c){ var t = c.querySelector(":scope > .ind-tit"); return t ? t.textContent.replace(/\(.*$/, "").trim() : ""; }
+    function aplicar(){
+      if(!mq.matches) return;
+      var cards = cuerpo.querySelectorAll(":scope .ind-card"), vistos = [];
+      Array.prototype.forEach.call(cards, function(c){
+        var t = c.querySelector(":scope > .ind-tit"); if(!t || c.closest(".ind-card") !== c) return;
+        if(!t.querySelector(".ind-flecha")){ var f = document.createElement("span"); f.className = "ind-flecha"; f.setAttribute("aria-hidden", "true"); t.appendChild(f); }
+        var primera = vistos.indexOf(c.parentNode) < 0; if(primera) vistos.push(c.parentNode);
+        var k = clave(c), abierta = k in est ? est[k] : primera;
+        c.classList.toggle("ind-col", !abierta); t.setAttribute("aria-expanded", abierta ? "true" : "false"); t.setAttribute("role", "button"); t.tabIndex = 0;
+      });
+    }
+    var busy = false;
+    new MutationObserver(function(){ if(busy) return; busy = true; setTimeout(function(){ aplicar(); busy = false; }, 0); }).observe(cuerpo, { childList:true });
+    cuerpo.addEventListener("click", function(e){
+      if(!mq.matches) return; var t = e.target.closest(".ind-tit"); if(!t || !t.parentNode.classList.contains("ind-card")) return;
+      var c = t.parentNode, k = clave(c); est[k] = c.classList.contains("ind-col"); aplicar();
+    });
+    cuerpo.addEventListener("keydown", function(e){ if((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ind-tit")){ e.preventDefault(); e.target.click(); } });
+    if(mq.addEventListener) mq.addEventListener("change", function(){ if(!mq.matches) Array.prototype.forEach.call(cuerpo.querySelectorAll(".ind-col"), function(c){ c.classList.remove("ind-col"); }); else aplicar(); });
+    aplicar();
   }catch(e){}
 })();
 </script>
