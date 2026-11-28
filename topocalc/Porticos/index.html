@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="dialogo.js?v=20261128a"></script>
 <script src="clima.js?v=20261020a"></script>
 <script src="estado-porticos.js?v=20261118a"></script>
 <script src="visor-3d.js?v=20261128a"></script>
@@ -443,7 +444,7 @@ footer.app-foot .foot-copy{ font-size:10px; opacity:.75; }
   .semanal-layout > .board-scroll{ padding:14px 0 24px; }
   .semanal-layout > .porticos-panel{ flex:none; margin:14px 0 24px 0; }
   .porticos-mapa{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) 460px; grid-template-rows:auto 1fr; column-gap:24px; align-items:stretch; margin:0 0 30px 0; }
-  .porticos-mapa > #mapaToggle, .porticos-mapa > #avanceToggle{ display:none; }
+  .porticos-mapa > #mapaToggle{ display:none; }
   .porticos-mapa > #mapaWrap{ grid-column:1; grid-row:1 / span 2; margin-top:0; }
   .porticos-mapa > #editBar{ grid-column:2; grid-row:1; }
   .porticos-mapa > #avanceWrap{ grid-column:2; grid-row:2; margin-top:0; max-height:none; min-height:0; contain:size; overflow:auto; }
@@ -753,8 +754,8 @@ body[data-mtab="recorrido"] .rv-block{ display:block; }
   body[data-mtab="porticos"] .semanal-layout > .porticos-panel{ grid-row:1; height:calc(100vh - 150px); margin:12px 12px 16px; }
   body[data-mtab="mapa"] .semanal-layout > .porticos-panel, body[data-mtab="avance"] .semanal-layout > .porticos-panel{ display:none !important; }
   body[data-mtab="mapa"] .porticos-mapa, body[data-mtab="avance"] .porticos-mapa{ grid-row:1; margin:12px; }
-  body[data-mtab="mapa"] #avanceToggle, body[data-mtab="mapa"] #avanceWrap, body[data-mtab="mapa"] #mapaToggle,
-  body[data-mtab="avance"] #mapaToggle, body[data-mtab="avance"] #mapaWrap, body[data-mtab="avance"] #avanceToggle{ display:none !important; }
+  body[data-mtab="mapa"] #avanceWrap, body[data-mtab="mapa"] #mapaToggle,
+  body[data-mtab="avance"] #mapaToggle, body[data-mtab="avance"] #mapaWrap{ display:none !important; }
   body[data-mtab="mapa"] .mapa-canvas{ height:calc(100vh - 250px); min-height:320px; }
   body[data-mtab="avance"] #avanceWrap{ max-height:none; }
   .app-foot{ display:none; }
@@ -1098,7 +1099,7 @@ body[data-mtab]:not([data-mtab="semanal"]):not([data-mtab="intermedio"]) .proyec
 
 /* ===== celular: mapa bajo el listado de pórticos ===== */
 @media (max-width:860px){
-  body[data-mtab="porticos"] #avanceToggle, body[data-mtab="porticos"] #avanceWrap,
+  body[data-mtab="porticos"] #avanceWrap,
   body[data-mtab="porticos"] #mapaToggle, body[data-mtab="porticos"] #editBar{ display:none !important; }
   body.pm-mapa[data-mtab="porticos"] .semanal-layout > .porticos-panel{ height:50vh; min-height:280px; margin-bottom:10px; }
   body.pm-mapa[data-mtab="porticos"] .porticos-mapa{ display:block !important; grid-row:2; margin:0 12px 16px; }
@@ -1581,8 +1582,7 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-tab[data-pt="reg"].on{ flex:0 0 auto; }
   .pm-tab[data-pt="clima"].on, .pm-tab[data-pt="hist"].on{ flex:1 1 0; min-width:0; }
 }
-</style>
-<style id="partida-trazado">
+/* ===== partida-trazado ===== */
 /* partida "Trazado": 8º color fijo (celeste) */
 :root{ --note-sky: rgba(63,143,196,.18); --stripe-sky:#3F8FC4; }
 :root[data-theme="dark"]{ --note-sky: rgba(110,176,224,.20); --stripe-sky:#6EB0E0; }
@@ -1594,8 +1594,7 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 .dot-sky{ background:var(--stripe-sky); }
 .note .portico-tag.tag-sky{ background:var(--stripe-sky); color:#fff; }
 .note.editing.note-sky{ background:var(--note-sky); }
-</style>
-<style id="partida-rose">
+/* ===== partida-rose ===== */
 /* partida 7.2 "Inst. Brazo H": 9º color fijo (rosa) */
 :root{ --note-rose: rgba(192,80,138,.18); --stripe-rose:#C0508A; }
 :root[data-theme="dark"]{ --note-rose: rgba(224,122,174,.20); --stripe-rose:#E07AAE; }
@@ -1607,8 +1606,7 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 .dot-rose{ background:var(--stripe-rose); }
 .note .portico-tag.tag-rose{ background:var(--stripe-rose); color:#fff; }
 .note.editing.note-rose{ background:var(--note-rose); }
-</style>
-<style>
+/* ===== bloque 4 ===== */
 /* ---- capas vectoriales del mapa ---- */
 .leaflet-tooltip.com-lbl{ background:transparent; border:0; box-shadow:none; color:#0A2240; font:700 11px/1.1 Inter, Arial, sans-serif; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; padding:0; white-space:nowrap; pointer-events:none; }
 .leaflet-tooltip.com-lbl.com-vec{ color:#6B7380; font-weight:600; font-style:italic; }
@@ -1635,15 +1633,13 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 .ipt-pt{ margin-top:5px; padding-top:5px; border-top:1px dashed var(--line-strong); font-size:.76rem; line-height:1.4; }
 .ipt-alerta{ color:#C0392B; font-weight:700; }
 .capas-ley.sin-com span:nth-child(-n+3), .capas-ley.sin-vial span:nth-child(4){ display:none; }
-</style>
-<style id="nota-cabecera">
+/* ===== nota-cabecera ===== */
 .note .note-head{ display:flex; align-items:center; flex-wrap:wrap; gap:2px 3px; margin-bottom:4px; }
 .note .note-head .portico-tag{ margin-bottom:0; max-width:100%; font-size:.6rem; padding:1px 5px; letter-spacing:0; }
 .note .note-head .badge-ok, .note .note-head .badge-no, .note .note-head .badge-warn{ margin-right:0; font-size:.78rem; line-height:1; }
 .note .note-head .pct{ font-family:var(--font-mono); font-size:9px; font-weight:600; color:var(--ink-soft); letter-spacing:-.2px; }
 @media (max-width:760px){ .note .note-head .pct{ font-size:9px; } }
-</style>
-<style id="ajustes-movil">
+/* ===== ajustes-movil ===== */
 .porticos-table .ubic-ic{ display:none; }   /* el ícono solo reemplaza al texto en teléfono */
 @media screen and (max-width:860px){
   /* Barra superior: cabe en 360 px y baja de alto */
@@ -1672,6 +1668,53 @@ footer.app-foot .foot-logo{ width:24px; height:24px; justify-self:end; }
 footer.app-foot > span:not([class]){ display:none; }
 footer.app-foot .foot-cta{ max-width:none; line-height:1.45; text-align:left; }
 footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:center; line-height:1.4; }
+/* ===== bloque 7 ===== */
+/* ---- restricciones en las tarjetas (solo lectura; se gestionan en el registro) ---- */
+.note .rs-linea{ margin-top:4px; font-size:10.5px; font-weight:700; line-height:1.25; color:var(--danger, #B23B3B); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.rs-nota{ display:flex; flex-direction:column; gap:6px; padding:8px 10px; border:1px dashed var(--line-strong); border-radius:8px; background:var(--paper); font-family:var(--font-body, inherit); }
+.rs-nota .rs-nl{ font-size:.82rem; font-weight:600; color:var(--ink); line-height:1.3; }
+.rs-nota .rs-nl small{ display:block; font-weight:400; color:var(--ink-soft); }
+.rs-nota .rs-nv{ font-size:.8rem; color:var(--ink-soft); }
+.rs-nota .rs-nb{ display:flex; flex-wrap:wrap; gap:6px; }
+.rs-nota .rs-nb button{ font-size:.8rem; }
+.rs-modal{ max-width:460px; }
+.rs-modal .rs-mh{ background:var(--paper-sunken); color:var(--ink); }
+.rs-modal .rs-form{ grid-template-columns:1fr; border:0; padding:0; margin:0; background:transparent; }
+.rs-modal .bg-msg{ font-size:.82rem; color:var(--danger, #B23B3B); min-height:1em; }
+@media (max-width:860px){ .m-notes .note .rs-linea{ font-size:.68rem; } }
+/* ---- guardado en segundo plano ---- */
+.note .pend-tag.env{ color:#8A6A00; }
+.pm-pend{ font-size:.68rem; font-weight:700; color:#8A6A00; background:#FFF4CC; border-radius:999px; padding:1px 7px; white-space:nowrap; }
+.pm-pend.err{ color:#fff; background:var(--danger, #B23B3B); }
+.pm-hist li.pm-espera{ opacity:.85; }
+.cola-box{ position:fixed; left:12px; bottom:12px; z-index:2100; width:max-content; max-width:min(360px, calc(100vw - 24px)); background:#0A2240; color:#fff; border-radius:12px; padding:9px 12px; font-size:.8rem; line-height:1.3; box-shadow:0 6px 24px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:6px; }
+.cola-box[hidden]{ display:none; }
+.cola-l{ font-weight:700; }
+.cola-bar{ height:4px; border-radius:2px; background:rgba(255,255,255,.25); overflow:hidden; min-width:180px; }
+.cola-bar i{ display:block; height:100%; background:#7CD992; transition:width .3s; }
+.cola-e{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:rgba(255,255,255,.12); border-radius:8px; padding:6px 8px; }
+.cola-e span{ flex:1 1 170px; }
+.cola-e button{ font:inherit; font-weight:700; border:0; border-radius:6px; padding:5px 9px; cursor:pointer; }
+.cola-e .re{ background:#fff; color:#0A2240; }
+.cola-e .de{ background:transparent; color:#fff; text-decoration:underline; }
+.toolbar .gt-btn{ background:#0A2240; color:#fff; border-color:#0A2240; font-weight:700; }
+@media (max-width:860px){
+  .cola-box{ bottom:calc(74px + env(safe-area-inset-bottom, 0px)); }
+  /* en el teléfono el botón queda flotando sobre la barra inferior: siempre a mano */
+  .toolbar .gt-btn{ position:fixed; right:12px; bottom:calc(74px + env(safe-area-inset-bottom, 0px)); z-index:70; padding:12px 16px; font-size:.9rem; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.3); }
+}
+@media print{ .cola-box{ display:none !important; } }
+/* ===== áreas táctiles (celular): punto medio entre el tamaño original y el recomendado ===== */
+@media (max-width:860px){
+  .estado-btn{ display:flex; align-items:center; min-height:29px; box-sizing:border-box; }
+  .app-foot a{ display:inline-block; padding:3.5px 0; }
+  .rv-ext{ display:inline-flex; align-items:center; min-height:26px; }
+  .ph-der .ayuda > summary{ width:30px; height:30px; font-size:13px; }
+}
+/* flechas de orden de la matriz: solo en tablets/pantallas táctiles anchas (en escritorio con mouse no cambia) */
+@media (min-width:861px) and (pointer:coarse){
+  .ep-ar button{ min-width:22px; height:20px; line-height:20px; font-size:9px; box-sizing:border-box; text-align:center; }
+}
 </style>
 </head>
 
@@ -1838,7 +1881,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 
   <section class="rv-block" id="rvBlock" aria-label="Recorrido virtual">
     <div class="section-head rv-head"><h2>Recorrido virtual</h2><a class="rv-ext" href="https://porticos-region-ohhiggins.netlify.app/" target="_blank" rel="noopener">Abrir aparte &#8599;</a></div>
-    <div class="rv-frame"><iframe id="rvIframe" title="Recorrido virtual de los pórticos" data-src="https://porticos-region-ohhiggins.netlify.app/" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; autoplay" allowfullscreen loading="lazy"></iframe>
+    <div class="rv-frame"><iframe id="rvIframe" title="Recorrido virtual de los pórticos" data-src="https://porticos-region-ohhiggins.netlify.app/" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; autoplay" loading="lazy"></iframe>
       <div class="rv-carga" id="rvCarga">Cargando recorrido&hellip;</div></div>
   </section>
 
@@ -2302,11 +2345,7 @@ window.PORTICOS_LISTA = (function(){
       for(var i=0;i<l.length;i++){ if(String(l[i].num || (i+1)) === s) return l[i]; }
       return { nombre:"P\u00f3rtico " + s, comuna:"" };
     }
-    function pedirPin(api){
-      var p = api.getPin(); if(p) return p;
-      if(window.PORTICOS_AUTOR) window.PORTICOS_AUTOR.pedir();
-      p = window.prompt("PIN de edici\u00f3n para guardar en la planilla compartida:"); return (p || "").trim();
-    }
+    function pedirPin(api){ return window.PORTICOS_UI.pin("PIN de edici\u00f3n para guardar"); }
     function cuerpoNota(note){
       if(!note.portico) return { error:"Selecciona el pórtico antes de guardar." };
       var cat = findCat(note.catId); if(!cat || !PARTIDA_TONE[cat.name]) return { error:"La partida de esta nota no es válida." };
@@ -2323,7 +2362,7 @@ window.PORTICOS_LISTA = (function(){
       var api = window.PORTICOS_API; if(!api){ alert("No hay conexión con la planilla."); return; }
       var c = cuerpoNota(note); if(c.error){ alert(c.error); return; }
       var fecha = c.fecha;
-      var pin = pedirPin(api); if(!pin) return;
+      pedirPin(api).then(function(pin){ if(!pin) return;
       if(api.rapido && api.rapido(pin)){
         /* guardado instantáneo: la nota queda lista y se envía por detrás */
         note.pendiente = false; note.remota = true; note.fecha = fecha;
@@ -2339,6 +2378,7 @@ window.PORTICOS_LISTA = (function(){
         state.editingNoteId = null; saveState();
         api.aplicar(j); render();
       }).catch(function(){ alert("Sin conexión: la nota no se guardó."); btn.disabled = false; btn.textContent = "Guardar"; });
+      });
     }
     /* Guarda de una vez todas las tareas con cambios pendientes del tablero */
     function guardarTodo(btn){
@@ -2347,7 +2387,7 @@ window.PORTICOS_LISTA = (function(){
       state.notes.filter(function(n){ return n.pendiente; }).forEach(function(n){ var c = cuerpoNota(n); if(c.error) malas++; else ok.push({ note:n, c:c }); });
       if(!ok.length){ alert(malas ? "Las tareas pendientes aún no tienen pórtico: elige el pórtico en cada una antes de guardar." : "No hay cambios pendientes."); return; }
       if(malas && !confirm(malas + (malas === 1 ? " tarea no tiene" : " tareas no tienen") + " pórtico y quedará" + (malas === 1 ? "" : "n") + " sin guardar. ¿Guardar las otras " + ok.length + "?")) return;
-      var pin = pedirPin(api); if(!pin) return;
+      pedirPin(api).then(function(pin){ if(!pin) return;
       var notas = ok.map(function(x){ return x.c.nota; });
       var listo = function(){ ok.forEach(function(x){ x.note.pendiente = false; x.note.remota = true; x.note.fecha = x.c.fecha; }); state.editingNoteId = null; saveState(); };
       if(api.rapido && api.rapido(pin)){ listo(); api.encolarNotas(notas, pin); render(); return; }
@@ -2360,6 +2400,7 @@ window.PORTICOS_LISTA = (function(){
         if(j && j.error){ if(/PIN/.test(j.error)) api.setPin(""); alert(j.error); }
         else alert("No se recibió confirmación. Revisa el tablero en unos segundos antes de reintentar.");
         btn.disabled = false; render();
+      });
       });
     }
     var state = loadState();
@@ -3323,7 +3364,7 @@ window.PORTICOS_LISTA = (function(){
       saveState(); render();
     }
     /* toda eliminaci\u00f3n pide el PIN, aunque ya se haya ingresado en la sesi\u00f3n */
-    function pinEliminar(){ if(window.PORTICOS_AUTOR) window.PORTICOS_AUTOR.pedir(); return (window.prompt("PIN de edici\u00f3n para eliminar:") || "").trim(); }
+    function pinEliminar(){ return window.PORTICOS_UI.pin("PIN de edici\u00f3n para eliminar", { siempre:true }); }
     function verificarPin(pin, ok){
       var api = window.PORTICOS_API; if(!api){ alert("Sin conexi\u00f3n: no se puede validar el PIN."); return; }
       api.enviar({ accion:"verificar", pin:pin }).then(function(j){ if(j && j.ok){ api.setPin(pin); ok(); } else { if(j && /PIN/.test(j.error || "")) api.setPin(""); alert((j && j.error) || "PIN incorrecto"); } })
@@ -3334,7 +3375,7 @@ window.PORTICOS_LISTA = (function(){
       var wl = findWeek(id), nom = wl && wl.label ? "\u00ab" + wl.label + "\u00bb" : "esta columna";
       if(!pinOk){
         if(!confirm(has ? "La columna " + nom + " tiene notas. \u00bfEliminarla junto con sus notas?" : "\u00bfEliminar la columna " + nom + "?")) return;
-        var pw = pinEliminar(); if(!pw) return; verificarPin(pw, function(){ delWeek(id, true); }); return;
+        pinEliminar().then(function(pw){ if(!pw) return; verificarPin(pw, function(){ delWeek(id, true); }); }); return;
       }
       state.weeks = state.weeks.filter(function(w){return w.id!==id;});
       state.notes = state.notes.filter(function(n){return n.weekId!==id;});
@@ -3353,11 +3394,11 @@ window.PORTICOS_LISTA = (function(){
       var nd = state.notes.find(function(n){ return n.id === id; });
       if(!pinOk && !(nd && nd.remota)){
         if(!confirm("\u00bfEliminar esta tarea?")) return;
-        var pl = pinEliminar(); if(!pl) return; verificarPin(pl, function(){ delNote(id, true); }); return;
+        pinEliminar().then(function(pl){ if(!pl) return; verificarPin(pl, function(){ delNote(id, true); }); }); return;
       }
       if(nd && nd.remota && window.PORTICOS_API){
         if(!confirm("\u00bfEliminar esta tarea de la programaci\u00f3n compartida? Se borrar\u00e1 para todos.")) return;
-        var api = window.PORTICOS_API, pin = pinEliminar(); if(!pin) return;
+        var api = window.PORTICOS_API; pinEliminar().then(function(pin){ if(!pin) return;
         api.enviar({ accion:"borrarNota", pin:pin, id:id }).then(function(j){
           if(!j || !j.ok){ if(j && /PIN/.test(j.error || "")) api.setPin(""); alert((j && j.error) || "No se pudo eliminar."); return; }
           api.setPin(pin);
@@ -3365,6 +3406,7 @@ window.PORTICOS_LISTA = (function(){
           if(state.editingNoteId === id) state.editingNoteId = null;
           saveState(); api.aplicar(j); render();
         }).catch(function(){ alert("Sin conexi\u00f3n: no se elimin\u00f3."); });
+        });
         return;
       }
       state.notes = state.notes.filter(function(n){return n.id!==id;});
@@ -3546,10 +3588,9 @@ window.PORTICOS_LISTA = (function(){
         }
       }
       else if(action === "reset"){
-        var okR = window.prompt("Esto borra las notas de este tablero SOLO en este equipo (la planilla compartida no cambia).\nPara confirmar escribe BORRAR:");
-        if(okR && okR.trim().toUpperCase() === "BORRAR"){
-          state = defaultState(); saveState(); render(); syncHeader();
-        }
+        window.PORTICOS_UI.pedir({ titulo:"Borrar notas de este equipo", texto:"Esto borra las notas de este tablero SOLO en este equipo (la planilla compartida no cambia).", campos:[{ id:"t", label:"Para confirmar escribe BORRAR" }], ok:"Borrar" }).then(function(v){
+          if(v && v.t.toUpperCase() === "BORRAR"){ state = defaultState(); saveState(); render(); syncHeader(); }
+        });
       }
     });
 
@@ -3759,43 +3800,6 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 
-<style>
-/* ---- restricciones en las tarjetas (solo lectura; se gestionan en el registro) ---- */
-.note .rs-linea{ margin-top:4px; font-size:10.5px; font-weight:700; line-height:1.25; color:var(--danger, #B23B3B); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.rs-nota{ display:flex; flex-direction:column; gap:6px; padding:8px 10px; border:1px dashed var(--line-strong); border-radius:8px; background:var(--paper); font-family:var(--font-body, inherit); }
-.rs-nota .rs-nl{ font-size:.82rem; font-weight:600; color:var(--ink); line-height:1.3; }
-.rs-nota .rs-nl small{ display:block; font-weight:400; color:var(--ink-soft); }
-.rs-nota .rs-nv{ font-size:.8rem; color:var(--ink-soft); }
-.rs-nota .rs-nb{ display:flex; flex-wrap:wrap; gap:6px; }
-.rs-nota .rs-nb button{ font-size:.8rem; }
-.rs-modal{ max-width:460px; }
-.rs-modal .rs-mh{ background:var(--paper-sunken); color:var(--ink); }
-.rs-modal .rs-form{ grid-template-columns:1fr; border:0; padding:0; margin:0; background:transparent; }
-.rs-modal .bg-msg{ font-size:.82rem; color:var(--danger, #B23B3B); min-height:1em; }
-@media (max-width:860px){ .m-notes .note .rs-linea{ font-size:.68rem; } }
-/* ---- guardado en segundo plano ---- */
-.note .pend-tag.env{ color:#8A6A00; }
-.pm-pend{ font-size:.68rem; font-weight:700; color:#8A6A00; background:#FFF4CC; border-radius:999px; padding:1px 7px; white-space:nowrap; }
-.pm-pend.err{ color:#fff; background:var(--danger, #B23B3B); }
-.pm-hist li.pm-espera{ opacity:.85; }
-.cola-box{ position:fixed; left:12px; bottom:12px; z-index:2100; width:max-content; max-width:min(360px, calc(100vw - 24px)); background:#0A2240; color:#fff; border-radius:12px; padding:9px 12px; font-size:.8rem; line-height:1.3; box-shadow:0 6px 24px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:6px; }
-.cola-box[hidden]{ display:none; }
-.cola-l{ font-weight:700; }
-.cola-bar{ height:4px; border-radius:2px; background:rgba(255,255,255,.25); overflow:hidden; min-width:180px; }
-.cola-bar i{ display:block; height:100%; background:#7CD992; transition:width .3s; }
-.cola-e{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:rgba(255,255,255,.12); border-radius:8px; padding:6px 8px; }
-.cola-e span{ flex:1 1 170px; }
-.cola-e button{ font:inherit; font-weight:700; border:0; border-radius:6px; padding:5px 9px; cursor:pointer; }
-.cola-e .re{ background:#fff; color:#0A2240; }
-.cola-e .de{ background:transparent; color:#fff; text-decoration:underline; }
-.toolbar .gt-btn{ background:#0A2240; color:#fff; border-color:#0A2240; font-weight:700; }
-@media (max-width:860px){
-  .cola-box{ bottom:calc(74px + env(safe-area-inset-bottom, 0px)); }
-  /* en el teléfono el botón queda flotando sobre la barra inferior: siempre a mano */
-  .toolbar .gt-btn{ position:fixed; right:12px; bottom:calc(74px + env(safe-area-inset-bottom, 0px)); z-index:70; padding:12px 16px; font-size:.9rem; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.3); }
-}
-@media print{ .cola-box{ display:none !important; } }
-</style>
 <script>
 /* ===== Listado de pórticos + avance compartido (Google Sheet vía Apps Script) ===== */
 (function(){
@@ -3945,8 +3949,12 @@ window.PORTICOS_LISTA = (function(){
       COLA = COLA.filter(function(x){ return x !== t; });
     } else {
       if(t.pinMalo){
-        var p = (window.prompt("PIN de edición:") || "").trim(); if(!p) return;
-        COLA.forEach(function(x){ if(x.pinMalo){ x.pinMalo = false; x.pin = p; if(x.body) x.body.pin = p; x.estado = "espera"; x.error = ""; } });
+        window.PORTICOS_UI.pin("PIN de edición", { siempre:true, autor:false }).then(function(p){
+          if(!p) return;
+          COLA.forEach(function(x){ if(x.pinMalo){ x.pinMalo = false; x.pin = p; if(x.body) x.body.pin = p; x.estado = "espera"; x.error = ""; } });
+          t.estado = "espera"; t.error = ""; proyectar(); pintarTodo(); pintarCola(); bombear();
+        });
+        return;
       }
       t.estado = "espera"; t.error = "";
     }
@@ -4038,13 +4046,14 @@ window.PORTICOS_LISTA = (function(){
     liberar: function(num, btn){
       var nombre = ""; lista().forEach(function(p,k){ if(numDe(p,k) === String(num)) nombre = p.nombre; });
       if(!confirm("\u00bfDar por liberada hoy la autorizaci\u00f3n de " + (nombre || ("P\u00f3rtico " + num)) + "?\nSe actualiza en la planilla para todos.")) return;
-      var pin = getPin(); if(!pin){ pedirAutor(); pin = (window.prompt("PIN de edici\u00f3n:") || "").trim(); }
+      window.PORTICOS_UI.pin("PIN de edici\u00f3n").then(function(pin){
       if(!pin) return;
       btn.disabled = true; btn.textContent = "Liberando\u2026";
       enviar({ accion:"liberarAutorizacion", portico:Number(num), fecha:hoyISO(), pin:pin }).then(function(j){
         if(!j || !j.ok){ if(j && /PIN/.test(j.error || "")) setPin(""); alert((j && j.error) || "No se pudo liberar."); btn.disabled = false; btn.textContent = "\u2713 Liberar hoy"; return; }
         setPin(pin); window.PORTICOS_API.aplicar(j);
       }).catch(function(){ alert("No se recibi\u00f3 confirmaci\u00f3n. Revisa en unos segundos."); btn.disabled = false; btn.textContent = "\u2713 Liberar hoy"; });
+      });
     },
     enviar: function(body){ return enviar(body); },
     condiciones: function(num, lista, pin){ return enviarConds(num, lista, pin); },
@@ -4070,17 +4079,21 @@ window.PORTICOS_LISTA = (function(){
   var SS_AUTOR = "porticos-autor";
   function getAutor(){ try{ return sessionStorage.getItem(SS_AUTOR) || ""; }catch(e){ return ""; } }
   function setAutor(a){ try{ if(a) sessionStorage.setItem(SS_AUTOR, a); }catch(e){} }
-  function pedirAutor(){
-    var a = getAutor(); if(a) return a;
-    a = (window.prompt("Tu nombre (queda en la bit\u00e1cora de cambios):") || "").trim();
-    if(a) setAutor(a);
-    return a;
+  /* el nombre se pide una sola vez (diálogo propio) justo antes del primer guardado; si lo omiten queda "Sin nombre" */
+  var pideAutor = null;
+  function asegurarAutor(body){
+    if(body.autor || getAutor() || !body.pin || /^(verificar|leerBitacora)$/.test(body.accion || "") || !window.PORTICOS_UI) return Promise.resolve();
+    if(!pideAutor) pideAutor = window.PORTICOS_UI.pedir({ titulo:"Tu nombre", texto:"Queda en la bit\u00e1cora de cambios.", campos:[{ id:"a", label:"Nombre" }], ok:"Continuar" })
+      .then(function(v){ pideAutor = null; if(v && v.a) setAutor(v.a); });
+    return pideAutor;
   }
-  window.PORTICOS_AUTOR = { get: getAutor, set: setAutor, pedir: pedirAutor };
+  window.PORTICOS_AUTOR = { get: getAutor, set: setAutor, pedir: getAutor };
   function enviarCrudo(body){
-    if(!body.autor) body.autor = getAutor() || "Sin nombre";
-    body.liviano = 1;      /* el script nuevo responde solo lo que cambió */
-    return fetch(API, { method:"POST", body: JSON.stringify(body), redirect:"follow" }).then(function(r){ return r.json(); });
+    return asegurarAutor(body).then(function(){
+      if(!body.autor) body.autor = getAutor() || "Sin nombre";
+      body.liviano = 1;      /* el script nuevo responde solo lo que cambió */
+      return fetch(API, { method:"POST", body: JSON.stringify(body), redirect:"follow" }).then(function(r){ return r.json(); });
+    });
   }
   function enviar(body){
     /* sin reintento automático: si la respuesta se pierde pero el servidor sí guardó, reintentar duplicaría el registro */
@@ -4574,8 +4587,8 @@ window.PORTICOS_LISTA = (function(){
   }
   function compartir(url, titulo){
     if(navigator.share && window.matchMedia("(max-width:860px)").matches){ navigator.share({ title: titulo, url: url }).catch(function(){}); return; }
-    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ avisoCopia("\u2713 Link copiado"); }, function(){ window.prompt("Copia este link:", url); }); }
-    else window.prompt("Copia este link:", url);
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ avisoCopia("\u2713 Link copiado"); }, function(){ window.PORTICOS_UI.copiar("Copia este link", url); }); }
+    else window.PORTICOS_UI.copiar("Copia este link", url);
   }
   window.PORTICOS_compartir = compartir;
   var bCompVista = document.getElementById("compVista");
@@ -4944,7 +4957,7 @@ window.PORTICOS_LISTA = (function(){
   function eliminarFoto(btn){
     var id = galIds[galPos]; if(!id) return;
     if(!confirm("\u00bfEliminar esta foto para todos?\nQueda 30 d\u00edas en la papelera de Drive por si necesitas recuperarla.")) return;
-    pedirAutor(); var pin = (window.prompt("PIN de edici\u00f3n para eliminar la foto:") || "").trim();
+    window.PORTICOS_UI.pin("PIN de edici\u00f3n para eliminar la foto", { siempre:true }).then(function(pin){
     if(!pin) return;
     var msg = gal.querySelector("#galMsg"); btn.disabled = true; if(msg) msg.textContent = "Eliminando\u2026";
     enviar({ accion:"borrarFoto", foto:id, pin:pin }).then(function(j){
@@ -4956,6 +4969,7 @@ window.PORTICOS_LISTA = (function(){
       else { if(galPos >= galIds.length) galPos = galIds.length - 1; pintarGaleria(); var m2 = gal.querySelector("#galMsg"); if(m2) m2.textContent = "\u2713 Foto eliminada"; }
       if(!modal.hidden && modal.dataset.num) abrirPortico(modal.dataset.num);
     }).catch(function(){ btn.disabled = false; if(msg) msg.textContent = "No se recibi\u00f3 confirmaci\u00f3n. Revisa en unos segundos."; });
+    });
   }
   function moverGaleria(d){ galPos = (galPos + d + galIds.length) % galIds.length; pintarGaleria(); }
   function cerrarGaleria(){ gal.hidden = true; gal.innerHTML = ""; }
@@ -5027,16 +5041,6 @@ window.PORTICOS_LISTA = (function(){
     wrap.innerHTML = resumen + semHtml;
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-ver]"), function(b){ b.onclick = function(){ abrirPortico(b.dataset.ver); }; });
   }
-  var btnAv = document.getElementById("avanceToggle"), wrapAv = document.getElementById("avanceWrap");
-  if(btnAv && wrapAv){
-    btnAv.addEventListener("click", function(){
-      var abrir = wrapAv.hidden; wrapAv.hidden = !abrir;
-      btnAv.setAttribute("aria-expanded", abrir ? "true" : "false");
-      btnAv.innerHTML = abrir ? "\u2715 Ocultar avance" : "\ud83d\udcc5 Avance por semana";
-      if(abrir) pintarAvance();
-    });
-  }
-
   /* ===== Mapa de pórticos (Leaflet, se carga solo al abrirlo) ===== */
   var TONE_HEX = { copper:"#D49A6A", neutral:"#8C949E", blueprint:"#2C6B7E", amber:"#D6A828", success:"#26694B", violet:"#7A52AA", sky:"#3F8FC4", rose:"#C0508A", danger:"#B23B3B" };
   var SIN_INICIAR_HEX = "#FFFFFF"; /* todos parten en blanco y avanzan con el color de su partida */
@@ -5549,7 +5553,6 @@ window.PORTICOS_LISTA = (function(){
   }
 
   if(window.matchMedia && window.matchMedia("(min-width:861px)").matches){
-    if(btnAv && wrapAv && wrapAv.hidden) btnAv.click();
     if(btnMapa && wrapMapa && wrapMapa.hidden) btnMapa.click();
   }
   /* ---------- celular: el mapa aparece bajo el listado al filtrar por comuna/estado o al tocar un pórtico ---------- */
@@ -5788,12 +5791,13 @@ window.PORTICOS_LISTA = (function(){
     });
     return p.then(function(j){ setPin(pin); pintarEditBar(); guardarCopia(); window.renderPorticos(); return j; });
   }
-  function pinCond(){ pedirAutor(); var pin = getPin(); if(!pin) pin = (window.prompt("PIN de edici\u00f3n:") || "").trim(); return pin; }
+  function pinCond(){ return window.PORTICOS_UI.pin("PIN de edici\u00f3n"); }
   function guardarCond(num, k, valor){
-    var pin = pinCond(); if(!pin) return;
+    pinCond().then(function(pin){ if(!pin) return;
     var sc = document.querySelector(".ep-box .ep-lista"), top = sc ? sc.scrollTop : 0, left = sc ? sc.scrollLeft : 0;
     enviarConds(num, [[k, valor]], pin).then(function(){ var n = document.querySelector(".ep-box .ep-lista"); if(n){ n.scrollTop = top; n.scrollLeft = left; } })
       .catch(function(e){ if(e && e.pin) setPin(""); alert(e && e.message ? e.message : "No se recibi\u00f3 confirmaci\u00f3n. Revisa en unos segundos antes de reintentar."); });
+    });
   }
   /* ventana del pórtico: chips con lo definido y bloque para elegir */
   function condChips(num){
@@ -5922,14 +5926,15 @@ window.PORTICOS_LISTA = (function(){
   }
   function abrirInforme(){
     var lun = lunesIso(hoyISO());
-    var v = window.prompt("Informe semanal: escribe cualquier fecha de la semana (dd-mm-aaaa).\nDeja la fecha propuesta para la semana actual.", fmt(lun));
-    if(v === null) return;
-    var m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(String(v).trim());
-    generarInforme(m ? lunesIso(m[3] + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0")) : lun);
+    window.PORTICOS_UI.pedir({ titulo:"Informe semanal", texto:"Escribe cualquier fecha de la semana (dd-mm-aaaa). Deja la propuesta para la semana actual.", campos:[{ id:"f", label:"Fecha", valor: fmt(lun) }], ok:"Generar" }).then(function(r){
+      if(!r) return;
+      var m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(String(r.f).trim());
+      generarInforme(m ? lunesIso(m[3] + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0")) : lun);
+    });
   }
   /* ---------- bitácora de cambios (requiere PIN) ---------- */
   function abrirBitacora(){
-    pedirAutor(); var pin = (window.prompt("PIN de edici\u00f3n para ver la bit\u00e1cora:") || "").trim(); if(!pin) return;
+    window.PORTICOS_UI.pin("PIN de edici\u00f3n para ver la bit\u00e1cora", { siempre:true, autor:false }).then(function(pin){ if(!pin) return;
     enviar({ accion:"leerBitacora", pin:pin }).then(function(j){
       if(!j || !j.ok){ alert((j && j.error) || "No se pudo leer la bit\u00e1cora."); return; }
       setPin(pin);
@@ -5948,6 +5953,7 @@ window.PORTICOS_LISTA = (function(){
       }
       ov.querySelector(".bi-q").addEventListener("input", pintarB); pintarB();
     }).catch(function(){ alert("Sin conexi\u00f3n: no se pudo leer la bit\u00e1cora."); });
+    });
   }
   document.addEventListener("click", function(e){
     if(e.target.closest("#btnInforme")) abrirInforme();
@@ -6067,20 +6073,17 @@ window.PORTICOS_LISTA = (function(){
   function lista(){ return window.PORTICOS_LISTA || []; }
   function nombreP(num){ var l = lista(), s = String(num); for(var i=0;i<l.length;i++){ if(String(l[i].num || (i+1)) === s) return l[i].nombre; } return "P\u00f3rtico " + s; }
   function datos(){ return window.RESTR_REMOTAS; }
-  function pedirPin(api){
-    var p = api.getPin(); if(p) return p;
-    if(window.PORTICOS_AUTOR) window.PORTICOS_AUTOR.pedir();
-    return (window.prompt("PIN de edici\u00f3n para guardar en la planilla compartida:") || "").trim();
-  }
+  function pedirPin(api){ return window.PORTICOS_UI.pin("PIN de edici\u00f3n para guardar"); }
   function mandar(body, btn){
     var api = window.PORTICOS_API; if(!api){ alert("No hay conexi\u00f3n con la planilla."); return; }
-    var pin = pedirPin(api); if(!pin) return;
+    pedirPin(api).then(function(pin){ if(!pin) return;
     body.pin = pin;
     if(btn){ btn.disabled = true; btn.textContent = "Guardando\u2026"; }
     api.enviar(body).then(function(j){
       if(!j || !j.ok){ if(j && /PIN/.test(j.error || "")) api.setPin(""); alert((j && j.error) || "No se pudo guardar."); pintar(); return; }
       api.setPin(pin); formAbierto = false; editId = null; api.aplicar(j);
     }).catch(function(){ alert("No se recibi\u00f3 confirmaci\u00f3n. Revisa en unos segundos."); pintar(); });
+    });
   }
   function delPrograma(){
     var vistos = {};
@@ -6169,7 +6172,7 @@ window.PORTICOS_LISTA = (function(){
     $('[data-rs="guardar"]').onclick = function(){
       var btn = this, msg = $(".bg-msg"), desc = $("#rmDesc").value.trim();
       if(!desc){ msg.textContent = "Escribe qu\u00e9 impide avanzar."; $("#rmDesc").focus(); return; }
-      var pin = pedirPin(api); if(!pin) return;
+      pedirPin(api).then(function(pin){ if(!pin) return;
       btn.disabled = true; btn.textContent = "Guardando\u2026"; msg.textContent = "";
       api.enviar({ accion:"guardarRestriccion", pin:pin, restriccion:{ id:"", descripcion:desc, portico:$("#rmPort").value, tipo:$("#rmTipo").value,
         responsable:$("#rmResp").value.trim(), compromiso:$("#rmComp").value, estado:"Abierta" } }).then(function(j){
@@ -6177,6 +6180,7 @@ window.PORTICOS_LISTA = (function(){
         api.setPin(pin); api.aplicar(j); cerrar();
         var bs = window.PIZARRA_BOARDS || {}; ["semanal","intermedio"].forEach(function(k){ if(bs[k] && bs[k].refrescar) bs[k].refrescar(); });
       }).catch(function(){ msg.textContent = "No se recibi\u00f3 confirmaci\u00f3n. Revisa el registro antes de reintentar."; btn.disabled = false; btn.textContent = "Agregar restricci\u00f3n"; });
+      });
     };
     setTimeout(function(){ $("#rmDesc").focus(); }, 30);
   }
