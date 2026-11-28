@@ -966,7 +966,7 @@ body:not([data-mtab="porticos"]) #fichaPortico{ display:none !important; }
 .mapa-wrap{ margin-top:10px; background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow); overflow:hidden; }
 .mapa-info{ font-size:.74rem; color:var(--ink-soft); padding:8px 12px; border-bottom:1px solid var(--line); background:var(--paper-sunken); }
 .mapa-canvas{ height:440px; width:100%; background:var(--paper-sunken); }
-.lb-s{ display:none; }
+.lb-s{ display:none; } .mapa-leyenda .lb-s{ display:none; }
 .mapa-leyenda{ display:flex; flex-wrap:wrap; gap:6px 12px; padding:8px 12px; font-size:.7rem; color:var(--ink-soft); border-top:1px solid var(--line); }
 .mapa-leyenda span{ display:inline-flex; align-items:center; gap:5px; }
 .mapa-leyenda i{ width:10px; height:10px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(10,34,64,.3); }
@@ -1342,7 +1342,7 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
   .lb-l{ display:none; } .lb-s{ display:inline; }
   .ruta-acc{ gap:5px; } .ruta-acc .r-b{ padding:3px 8px; gap:4px; font-size:.7rem; }
   /* leyendas: una línea deslizable cada una */
-  .mapa-leyenda{ flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; } .mapa-leyenda::-webkit-scrollbar{ display:none; } .mapa-leyenda span{ flex:none; }
+  .mapa-leyenda{ flex-wrap:wrap; gap:2px 9px; } .mapa-leyenda .lb-l{ display:none; } .mapa-leyenda .lb-s{ display:inline; }
   /* viajes programados: ruta sin punto = una sola fila (título + puntos de inicio/término) */
   .ruta-panel:not(:has(.ruta-sc)){ display:flex; align-items:center; gap:8px; } .ruta-panel:not(:has(.ruta-sc))[hidden]{ display:none; }
   .ruta-panel:not(:has(.ruta-sc)) .ruta-h span{ display:none; } .ruta-panel:not(:has(.ruta-sc)) .ruta-h{ flex:none; }
@@ -1849,7 +1849,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
           <div class="mapa-stage" id="mapaStage"><div class="mapa-canvas" id="mapaPorticos"></div>
           <div class="ficha-portico" id="fichaPortico" hidden aria-live="polite"></div></div>
           <div class="mapa-leyenda" id="mapaLeyenda"></div>
-          <div class="mapa-leyenda capas-ley" id="capasLeyenda"><span><i class="ly ly-prov"></i>L&iacute;mite provincial</span><span><i class="ly ly-com"></i>L&iacute;mite comunal</span><span><i class="ly ly-vec"></i>Comuna vecina (otra regi&oacute;n)</span><span><i class="ly ly-vial"></i>Ruta (rol MOP)</span></div>
+          <div class="mapa-leyenda capas-ley" id="capasLeyenda"><span><i class="ly ly-prov"></i><span class="lb-l">L&iacute;mite provincial</span><span class="lb-s">Provincial</span></span><span><i class="ly ly-com"></i><span class="lb-l">L&iacute;mite comunal</span><span class="lb-s">Comunal</span></span><span><i class="ly ly-vec"></i><span class="lb-l">Comuna vecina (otra regi&oacute;n)</span><span class="lb-s">Vecina</span></span><span><i class="ly ly-vial"></i><span class="lb-l">Ruta (rol MOP)</span><span class="lb-s">Ruta MOP</span></span></div>
           <div class="mapa-leyenda capas-ley ipt-ley" id="iptLeyenda" hidden><span><i class="ly ly-lu"></i>L&iacute;mite urbano</span><span><i class="sq" style="background:#E8A33D"></i>Urbana / mixta</span><span><i class="sq" style="background:#F3D36B"></i>Extensi&oacute;n urbana</span><span><i class="sq" style="background:#8E6CC0"></i>Industrial / productiva</span><span><i class="sq" style="background:#4CAF50"></i>&Aacute;rea verde</span><span><i class="sq" style="background:#E04B4B"></i>Riesgo</span><span><i class="sq" style="background:#6E7B8B"></i>Protecci&oacute;n / no edificable</span><span><i class="sq" style="background:#A5C88A"></i>Rural (PRI)</span></div>
           <div class="ruta-panel" id="rutaPanel" hidden></div>
         </div>
@@ -5385,7 +5385,8 @@ window.PORTICOS_LISTA = (function(){
   function pintarLeyenda(){
     var el = document.getElementById("mapaLeyenda"); if(!el) return;
     var html = (window.PARTIDAS_ORDEN ? window.PARTIDAS_ORDEN() : Object.keys(window.PARTIDA_TONE || {})).map(function(n){
-      return '<span><i style="background:'+TONE_HEX[window.PARTIDA_TONE[n]]+'"></i>'+esc(n)+'</span>';
+      var c = n.replace(/^Inst\.( de)? /, "");
+      return '<span><i style="background:'+TONE_HEX[window.PARTIDA_TONE[n]]+'"></i>'+(c === n ? esc(n) : '<span class="lb-l">'+esc(n)+'</span><span class="lb-s">'+esc(c)+'</span>')+'</span>';
     }).join("");
     el.innerHTML = '<span><i style="background:'+SIN_INICIAR_HEX+';border-color:#0A2240;box-shadow:none"></i>Sin iniciar</span>' + html;
   }
