@@ -983,6 +983,51 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
   .og-card .og-txt{ flex:1; min-width:0; } .og-act{ margin:0; }
 }
 
+/* ===== celular: versión compacta (igual que Pórticos): botones chicos, menú ⋮ y filas únicas ===== */
+.sec-kebab{ display:none; } .lb-s{ display:none; } .rt-i{ display:none; }
+@media (max-width:860px){
+  .proyecto-head{ padding:6px 12px 0; } .proyecto-tit{ font-size:16px; } .proyecto-sub{ font-size:11px; }
+  .pizarra-block .section-head{ padding:6px 12px 2px; gap:8px; align-items:center; } .section-head h2{ font-size:13px; } .section-head .idx{ width:22px; height:22px; font-size:12px; }
+  .pizarra-block .dategen{ padding:4px 12px 0; }
+  .btn-sm, .dategen .btn-sm{ min-height:32px; padding:3px 10px; font-size:.76rem; }
+  .sync-bar{ display:none !important; }
+  .pizarra-block .nav-semanas{ display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:5px; width:100%; margin-left:0; }
+  .pizarra-block .nav-semanas .btn-sm{ display:flex; align-items:center; justify-content:center; gap:4px; padding:3px 4px; font-size:.76rem; white-space:nowrap; }
+  .toolbar{ padding:6px 12px 0; gap:6px; align-items:center; }
+  .ayuda > summary{ width:30px; height:30px; font-size:13px; }
+  .m-chip{ min-height:36px; min-width:50px; padding:2px 8px; border-radius:8px; } .m-chip span{ font-size:.78rem; } .m-chip small{ font-size:.6rem; }
+  .m-chips{ gap:5px; padding:2px 0 6px; } .m-view{ padding:4px 12px 12px; }
+  .m-group{ padding:5px 8px 7px 11px; margin-bottom:7px; border-left-width:5px; } .m-group-head{ margin-bottom:4px; font-size:.84rem; } .m-add{ min-height:32px; font-size:.78rem; }
+  /* menú ⋮ (Semanal / Intermedio / Reunión): reúne los botones de la barra */
+  .pizarra-block{ position:relative; }
+  .sec-kebab{ all:unset; cursor:pointer; flex:none; width:34px; height:34px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper-raised); color:var(--ink); font-size:1.25rem; font-weight:800; line-height:1; }
+  .sec-kebab[aria-expanded="true"]{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .section-head > .sync-save{ margin-left:auto; min-height:34px; height:34px; padding:0 10px; } .section-head > .sync-save[hidden]{ display:none !important; }
+  .section-head > .sync-save + .sec-kebab{ margin-left:0; } .section-head > .sec-kebab:not(.sync-save + .sec-kebab){ margin-left:auto; }
+  .pizarra-block[data-board="semanal"] .toolbar, .pizarra-block[data-board="intermedio"] .toolbar, .pizarra-block[data-board="reunion"] .toolbar{ display:none; position:absolute; top:40px; right:12px; z-index:55; width:min(310px, calc(100% - 24px)); box-sizing:border-box; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:6px; padding:10px; background:var(--paper-raised); border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 30px -10px rgba(10,34,64,.45); }
+  .pizarra-block.tb-open .toolbar{ display:flex !important; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"],[data-board="reunion"]) .toolbar > .menu-mas > summary, .pizarra-block:is([data-board="semanal"],[data-board="intermedio"],[data-board="reunion"]) .toolbar > .ayuda > summary{ width:100%; height:36px; min-height:36px; box-sizing:border-box; display:flex; align-items:center; justify-content:flex-start; gap:8px; padding:0 12px; font-size:.84rem; border-radius:8px; text-align:left; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"],[data-board="reunion"]) .toolbar > .ayuda > summary::after{ content:"Ayuda"; font-weight:600; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"],[data-board="reunion"]) .toolbar > .menu-mas{ position:static; } .pizarra-block:is([data-board="semanal"],[data-board="intermedio"],[data-board="reunion"]) .toolbar .menu-pop{ position:static; box-shadow:none; border:0; padding:4px 0 0; margin:0; max-height:42vh; overflow:auto; width:auto; }
+  .toolbar > .lp-filtros{ display:flex; flex-direction:column; gap:6px; padding:0; }
+  .toolbar .lpf{ width:100%; } .toolbar .lpf > summary{ max-width:none; height:36px; min-height:36px; box-sizing:border-box; border-radius:8px; display:flex; align-items:center; font-size:.84rem; padding:0 24px 0 12px; }
+  .toolbar .lpf-all{ text-align:center; padding:6px; } .toolbar .lpf-cnt{ text-align:center; }
+  .toolbar > .fld{ display:flex; flex-direction:column; gap:3px; } .toolbar > .fld label{ font-family:var(--font-mono); font-size:10px; color:var(--ink-soft); }
+  .toolbar > .fld input{ min-height:40px; font-size:16px; width:100%; box-sizing:border-box; }
+  /* Plan Maestro: fechas en una fila y acciones en una fila */
+  .pizarra-block[data-board="maestro"] .dategen{ flex-wrap:nowrap; align-items:flex-end; gap:6px; }
+  .pizarra-block[data-board="maestro"] .dategen .fld:first-child{ flex:1.5 1 0; min-width:0; } .pizarra-block[data-board="maestro"] .dategen .fld:nth-child(2){ flex:0 0 64px; }
+  .pizarra-block[data-board="maestro"] .dategen input{ width:100%; min-width:0; min-height:34px; font-size:16px; box-sizing:border-box; padding:0 8px; } .pizarra-block[data-board="maestro"] .dategen label{ font-size:9px; white-space:nowrap; }
+  .pizarra-block[data-board="maestro"] .toolbar{ flex-wrap:wrap; } .pizarra-block[data-board="maestro"] .toolbar .btn-sm{ white-space:nowrap; padding:3px 9px; }
+  /* Indicadores: una sola fila de botones cortos */
+  .pizarra-block[data-board="indicadores"] .toolbar{ flex-wrap:nowrap; gap:5px; } .pizarra-block[data-board="indicadores"] .toolbar .btn-sm{ white-space:nowrap; padding:3px 8px; }
+  .lb-l{ display:none; } .lb-s{ display:inline; }
+  .ind-pchip{ padding:3px 7px; font-size:.74rem; gap:3px; white-space:nowrap; } #indRow2{ gap:5px; flex-wrap:nowrap; overflow-x:auto; }
+  .pizarra-block[data-board="indicadores"] .toolbar .sync-status{ display:none; }
+  /* Reunión: pestañas en una fila; la elegida se ensancha y muestra su nombre */
+  .reu-tabs{ flex-wrap:nowrap; gap:6px; } .reu-tabs button{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:34px; padding:0 12px; white-space:nowrap; overflow:hidden; }
+  .reu-tabs .rt-i{ display:inline; } .reu-tabs button:not(.on) .rt-t{ display:none; } .reu-tabs button.on{ flex:1 1 0; } .reu-tabs button.on .rt-t{ overflow:hidden; text-overflow:ellipsis; }
+}
 </style>
 </head>
 
@@ -1150,7 +1195,7 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
       <button class="btn-sm g-add" type="button" data-gantt="nueva">+ Actividad</button>
       <button class="btn-sm" data-action="add-category">+ Fase</button>
       <details class="menu-mas">
-        <summary class="btn-sm" aria-label="Más opciones"><span aria-hidden="true">&#8943;</span> Más opciones</summary>
+        <summary class="btn-sm" aria-label="Más opciones"><span aria-hidden="true">&#8943;</span><span class="lb-l"> Más opciones</span></summary>
         <div class="menu-pop">
           <button class="btn-sm" data-action="add-week">+ Mes</button>
           <div class="menu-sep">Exportar</div>
@@ -1178,11 +1223,11 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
     <div class="section-head"><span class="idx">4</span><h2>Indicadores &middot; PPC, causas y subcontratos</h2></div>
     <div class="toolbar">
       <button class="btn-sm sync-save" type="button" data-sync="guardar" hidden><span aria-hidden="true">&#x2601;</span> Guardar en planilla</button>
-      <button class="btn-sm" type="button" data-ind="informe"><span aria-hidden="true">&#x1F4C4;</span> Informe semanal</button>
-      <button class="btn-sm" type="button" data-ind="excel" title="Excel con Minuta, Last Planner, Restricciones, Consolidado, Evaluación y Plan Maestro"><span aria-hidden="true">&#x1F4CA;</span> Informe Excel</button>
+      <button class="btn-sm" type="button" data-ind="informe"><span aria-hidden="true">&#x1F4C4;</span> <span class="lb-l">Informe semanal</span><span class="lb-s">Informe</span></button>
+      <button class="btn-sm" type="button" data-ind="excel" title="Excel con Minuta, Last Planner, Restricciones, Consolidado, Evaluación y Plan Maestro"><span aria-hidden="true">&#x1F4CA;</span> <span class="lb-l">Informe Excel</span><span class="lb-s">Excel</span></button>
       <button class="btn-sm" type="button" data-ind="bitacora"><span aria-hidden="true">&#x1F4DC;</span> Bit&aacute;cora</button>
       <details class="menu-mas">
-        <summary class="btn-sm" aria-label="Más opciones"><span aria-hidden="true">&#8943;</span> Más opciones</summary>
+        <summary class="btn-sm" aria-label="Más opciones"><span aria-hidden="true">&#8943;</span><span class="lb-l"> Más opciones</span></summary>
         <div class="menu-pop">
           <div class="menu-sep">Datos de ejemplo</div>
           <button class="btn-sm ej" type="button" data-ind="historial"><span class="tag-ej">ejemplo</span>Historial Curanipe (61 semanas)</button>
@@ -4316,8 +4361,8 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
 
   function render(){
     var box = document.getElementById("reuBody"); if(!box) return;
-    var tabs = [["minuta","Minuta"],["asistencia","Asistencia"],["restricciones","Restricciones"],["evalconst","Eval. constructora"]];
-    box.innerHTML = '<div class="ind-rango reu-tabs">' + tabs.map(function(t){ return '<button type="button" data-vista="'+t[0]+'" class="'+(vista === t[0] ? "on" : "")+'">'+t[1]+'</button>'; }).join("") + '</div>'
+    var tabs = [["minuta","Minuta","\uD83D\uDCDD"],["asistencia","Asistencia","\u2705"],["restricciones","Restricciones","\uD83D\uDEA7"],["evalconst","Eval. constructora","\u2B50"]];
+    box.innerHTML = '<div class="ind-rango reu-tabs">' + tabs.map(function(t){ return '<button type="button" data-vista="'+t[0]+'" class="'+(vista === t[0] ? "on" : "")+'" aria-label="'+t[1]+'"><span class="rt-i" aria-hidden="true">'+t[2]+'</span><span class="rt-t">'+t[1]+'</span></button>'; }).join("") + '</div>'
       + (vista === "minuta" ? vMinuta() : vista === "asistencia" ? vAsistencia() : vista === "restricciones" ? vRestricciones() : vEvalConst());
   }
   function findR(id){ return st.restricciones.find(function(r){ return r.id === id; }); }
@@ -5265,6 +5310,42 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
     pintar();
   });
   pintar();
+})();
+</script>
+<script>
+/* menú ⋮ en celular: reúne los botones de la barra (Semanal / Intermedio / Reunión) y mueve el selector de fecha y "Guardar en planilla" */
+(function(){
+  try{
+    var mq = window.matchMedia("(max-width:860px)"), movidos = [];
+    var BLOQUES = ["semanal", "intermedio", "reunion"];
+    function mover(nodo, destino, antes){ movidos.push({ n:nodo, p:nodo.parentNode, s:nodo.nextSibling }); destino.insertBefore(nodo, antes || null); }
+    function armar(){
+      BLOQUES.concat(["maestro", "indicadores"]).forEach(function(k){
+        var bl = document.querySelector('.pizarra-block[data-board="'+k+'"]'); if(!bl) return;
+        var h = bl.querySelector(":scope > .section-head"), tb = bl.querySelector(":scope > .toolbar"); if(!h || !tb) return;
+        var ff = bl.querySelector(":scope > .lp-filtros"); if(ff && BLOQUES.indexOf(k) >= 0) mover(ff, tb, tb.firstChild);
+        var sv = tb.querySelector(".sync-save");
+        if(sv && sv.parentNode === tb){ mover(sv, h); }
+        if(BLOQUES.indexOf(k) < 0 || h.querySelector(".sec-kebab")) return;
+        var fl = bl.querySelectorAll(":scope > .dategen > .fld"); Array.prototype.forEach.call(fl, function(f){ mover(f, tb, tb.firstChild); });
+        var b = document.createElement("button"); b.type = "button"; b.className = "sec-kebab"; b.setAttribute("aria-label", "M\u00e1s opciones y filtros"); b.setAttribute("aria-expanded", "false"); b.textContent = "\u22ee";
+        b.addEventListener("click", function(e){ e.stopPropagation(); var on = !bl.classList.contains("tb-open"); bl.classList.toggle("tb-open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); });
+        h.appendChild(b); movidos.push({ n:b, p:null, s:null });
+      });
+    }
+    function deshacer(){
+      while(movidos.length){ var m = movidos.pop(); if(!m.p){ if(m.n.parentNode) m.n.parentNode.removeChild(m.n); } else m.p.insertBefore(m.n, m.s && m.s.parentNode === m.p ? m.s : null); }
+    }
+    function ajustar(){ if(mq.matches) armar(); else deshacer(); }
+    ajustar(); setTimeout(function(){ if(mq.matches) armar(); }, 800);
+    BLOQUES.forEach(function(k){ var bl = document.querySelector('.pizarra-block[data-board="'+k+'"]'); if(!bl || !window.MutationObserver) return;
+      new MutationObserver(function(){ if(!mq.matches) return; var f = bl.querySelector(":scope > .lp-filtros"), tb = bl.querySelector(":scope > .toolbar"); if(f && tb) mover(f, tb, tb.firstChild); }).observe(bl, { childList:true }); });
+    if(mq.addEventListener) mq.addEventListener("change", ajustar);
+    document.addEventListener("click", function(e){
+      if(e.target.closest(".toolbar, .sec-kebab, .lpf-pop")) return;
+      Array.prototype.forEach.call(document.querySelectorAll(".pizarra-block.tb-open"), function(bl){ bl.classList.remove("tb-open"); var k = bl.querySelector(".sec-kebab"); if(k) k.setAttribute("aria-expanded", "false"); });
+    });
+  }catch(e){}
 })();
 </script>
 <script src="../_comun/acerca-de.js" data-app="Pizarra de Planificación" data-desc="Pizarra digital de planificación de obra: post-its por categoría y semana, con control de avance (PPC)." data-host=".topbar" data-clase="theme-toggle" defer></script>
