@@ -20,6 +20,9 @@ G.ICONS={
   galeria:  {t:'Galería',    d:'M3 7h14v12H3zM7 7V4h14v12h-4M6 16l3-3 2 2 3-3 3 4'},
   pregunta: {t:'Pregunta',   d:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.7 9.3a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.6M12 16.8h.01'},
   nota:     {t:'Nota',       d:'M5 4h14v12l-5 4H5zM14 20v-4h5M8 9h8M8 12h5'},
+  lote:     {t:'Lote',       d:'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14'},
+  casa:     {t:'Casa',       d:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6'},
+  cubo:     {t:'Modelo 3D',  d:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'},
   web:      {t:'Web',        d:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z'}
 };
 // Íconos ofrecidos para cada tipo de hotspot.
@@ -29,7 +32,9 @@ G.SETS={
   embed:['video','mapa','documento','web','foto'],
   galeria:['galeria','foto','mas','punto','info'],
   quiz:['pregunta','alerta','info','punto','mas'],
-  nota:['nota','alerta','info','medida','punto']
+  nota:['nota','alerta','info','medida','punto'],
+  modelo:['cubo','info','medida','punto','mas'],
+  lote:['lote','casa','punto','mapa','medida']
 };
 G.COLORS=[
   {n:'Cobre',    v:'#D49A6A'},
@@ -38,11 +43,12 @@ G.COLORS=[
   {n:'Amarillo', v:'#F2C94C'},
   {n:'Rojo',     v:'#E5604D'}
 ];
-G.DEF={link:{icon:'flecha',color:'#D49A6A'},info:{icon:'info',color:'#6FD0C0'},embed:{icon:'video',color:'#FFFFFF'},galeria:{icon:'galeria',color:'#F2C94C'},quiz:{icon:'pregunta',color:'#F2C94C'},nota:{icon:'nota',color:'#E5604D'}};
+G.DEF={link:{icon:'flecha',color:'#D49A6A'},info:{icon:'info',color:'#6FD0C0'},embed:{icon:'video',color:'#FFFFFF'},galeria:{icon:'galeria',color:'#F2C94C'},quiz:{icon:'pregunta',color:'#F2C94C'},nota:{icon:'nota',color:'#E5604D'},modelo:{icon:'cubo',color:'#6FD0C0'},lote:{icon:'lote',color:'#3BB273'}};
+G.LOTE={disponible:{c:'#3BB273',es:'Disponible',en:'Available'},reservado:{c:'#F2C94C',es:'Reservado',en:'Reserved'},vendido:{c:'#E5604D',es:'Vendido',en:'Sold'}};
 
 G.esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 G.icon=function(type,h){var n=h&&h.icon;return (n&&G.ICONS[n])?n:G.DEF[type].icon};
-G.color=function(type,h){var c=h&&h.color;return (typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))?c:G.DEF[type].color};
+G.color=function(type,h){if(type==='lote')return (G.LOTE[h&&h.estado]||G.LOTE.disponible).c;var c=h&&h.color;return (typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))?c:G.DEF[type].color};
 G.svg=function(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+G.ICONS[name].d+'"/></svg>'};
 
 /* Elemento DOM de un hotspot. type: 'link' | 'info' | 'embed'. label: nombre mostrado bajo el ícono. */
@@ -55,6 +61,7 @@ G.hotspot=function(type,h,label){
   else html+='<div class="lbl">'+G.esc(label||'')+'</div>';
   el.innerHTML=html;
   if(type==='nota'&&h.estado==='resuelta')el.classList.add('res');
+  if(type==='lote')el.classList.add('e-'+(G.LOTE[h.estado]?h.estado:'disponible'));
   var rot=h.rotation!=null?h.rotation:h.rot;
   if(type==='link'&&rot)el.querySelector('svg').style.transform='rotate('+rot+'deg)';
   return el;

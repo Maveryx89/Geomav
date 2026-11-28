@@ -27,7 +27,7 @@ button.danger{color:var(--bad)}
 button:disabled{opacity:.45;cursor:not-allowed}
 input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);border-color:transparent}
-#app{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100%}
+#app{display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100%}
 header{min-width:0}
 #btnMenu.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -37,6 +37,53 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .brand b{display:block;font-size:15px;line-height:1.2}
 #tourName{flex:1;min-width:140px;max-width:340px}
 .sp{flex:1}
+/* pestañas estilo 3DVista */
+#tabs{background:var(--navy);color:#fff;min-width:0}
+#tabRow,#subRow{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 10px}
+#tabRow::-webkit-scrollbar,#subRow::-webkit-scrollbar{display:none}
+#tabRow button{background:transparent;color:#c9d4e2;border:0;border-radius:0;border-bottom:3px solid transparent;padding:9px 16px 7px;font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#tabRow button:hover{color:#fff;background:#ffffff10}
+#tabRow button.on{color:#fff;border-bottom-color:var(--acc)}
+#subRow{background:var(--panel);border-bottom:1px solid var(--line);padding-top:4px;padding-bottom:4px}
+#subRow button{background:transparent;border:1px solid transparent;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+#subRow button:hover{color:var(--navy);background:rgba(10,34,64,.05)}
+#subRow button.on{color:var(--navy);border-color:var(--acc);background:#fff}
+#tabs:not(.pano) #subRow{display:none}
+#menu.tabbed .sec{display:none}
+#menu.tabbed[data-tab=skin] .t-skin,#menu.tabbed[data-tab=pano] .t-pano,#menu.tabbed[data-tab=plan] .t-plan,#menu.tabbed[data-tab=audio] .t-audio,#menu.tabbed[data-tab=notas] .t-notas,#menu.tabbed[data-tab=media] .t-media,#menu.tabbed[data-tab=proy] .t-proy{display:block}
+#menu.tabbed[data-tab=pano][data-sub=lista] #secScene,#menu.tabbed[data-tab=pano]:not([data-sub=lista]) #secScenes{display:none}
+#menu.tabbed[data-tab=pano] #secScene>.sh{display:none}
+#menu.tabbed[data-tab=pano] #secScene>.sb{display:block}
+#menu.tabbed[data-sub=ajustes] #sceneTools>:not(#genBox):not(#dlBox):not(#orBox),
+#menu.tabbed[data-sub=hotspots] #sceneTools>:not(#hsBox),
+#menu.tabbed[data-sub=mejorar] #sceneTools>:not(#adjBox),
+#menu.tabbed[data-sub=capas] #sceneTools>:not(#layerBox):not(#epBox),
+#menu.tabbed[data-sub=piloto] #sceneTools>:not(#wpBox),
+#menu.tabbed[data-sub=fx] #sceneTools>:not(#fxBox){display:none}
+#hsUI .hsr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;cursor:pointer;background:#fff}
+#hsUI .hsr:hover{border-color:var(--acc)}
+#hsUI .hsr b{font-size:11px;color:var(--acc2);text-transform:uppercase;letter-spacing:.06em;min-width:74px}
+#hsUI .hsr span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.skdev{display:flex;gap:4px;margin:2px 0 8px;background:rgba(10,34,64,.06);border-radius:10px;padding:3px}
+.skdev button{flex:1;border:0;background:transparent;border-radius:8px;padding:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.skdev button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.skc{display:flex;flex-direction:column;gap:5px;padding:6px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--navy)}
+.skc.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(212,154,106,.25)}
+.skc small{font-weight:500;color:var(--mut);font-size:11px;line-height:1.3;margin:0}
+.skm{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#6d8fa8,#c8b38f 60%,#7c8f5a)}
+.skm i{position:absolute;display:block;background:var(--skb,#0A2240)}
+.skm i.a{background:var(--ska,#D49A6A)}
+.tmi{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#fff;display:flex;flex-direction:column;gap:5px}
+.tmi .arow{display:flex;gap:4px}.tmi .arow input{flex:1;min-width:0}.tmi .arow button{flex:none;width:30px;padding:4px 0}.tmi .tmI{width:54px;flex:none}
+.tmi select,.tmi input,.tmi textarea{width:100%;box-sizing:border-box}
+.alb{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#fff}
+.alb .arow{display:flex;gap:4px}.alb .arow input{flex:1;min-width:0}.alb .arow button{flex:none;width:32px;padding:4px 0}
+.athumbs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.athumbs span{position:relative;width:62px;height:44px}.athumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.athumbs button{position:absolute;top:1px;right:1px;padding:0 4px;font-size:10px;line-height:15px;border-radius:4px;background:#000a;color:#fff;border:0}
+.vid{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;margin:6px 0;background:#fff}
+.vid img{width:72px;border-radius:5px}.vid>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.vid input{width:100%;box-sizing:border-box}
 main{display:grid;grid-template-columns:316px minmax(0,1fr);min-height:0;position:relative;transition:grid-template-columns .25s ease}
 main.menu-closed{grid-template-columns:0 minmax(0,1fr)}
 main.menu-closed aside{visibility:hidden;border-right:0}
@@ -143,7 +190,8 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 .hs .dot svg{width:24px;height:24px;stroke:var(--c);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hs.info .dot{width:40px;height:40px}
 .hs .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;background:#0A2240ee;color:#fff;border:1px solid #ffffff26;padding:2px 9px;border-radius:999px;white-space:nowrap;font-size:12px;display:none}
-.hs:hover .lbl,.editing .hs .lbl{display:block}
+.hs:hover .lbl,.editing .hs .lbl,.hs.lote .lbl{display:block}
+.hs.lote .lbl{font-weight:700;border-color:var(--c)}
 .hs .bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:10px;width:230px;background:#0A2240f2;color:#fff;border:1px solid #ffffff26;border-radius:8px;padding:10px 12px;display:none;cursor:default;font-size:13px}
 .hs.open .bubble{display:block}
 .bubble b{display:block;margin-bottom:3px;color:var(--c)}
@@ -267,10 +315,34 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <input id="fileImgs" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
   <input id="fileZip" type="file" accept=".zip,application/zip" hidden>
 </header>
+<nav id="tabs" aria-label="Secciones del editor">
+  <div id="tabRow" role="tablist">
+    <button type="button" data-tab="skin" role="tab">Skin</button>
+    <button type="button" data-tab="pano" role="tab" class="on">Panoramas</button>
+    <button type="button" data-tab="plan" role="tab">Planos</button>
+    <button type="button" data-tab="media" role="tab">Fotos y videos</button>
+    <button type="button" data-tab="audio" role="tab">Audios</button>
+    <button type="button" data-tab="notas" role="tab">Notas</button>
+    <button type="button" data-tab="proy" role="tab">Proyecto</button>
+  </div>
+  <div id="subRow" role="tablist" aria-label="Subpestañas de panoramas">
+    <button type="button" data-sub="lista" class="on">Lista</button>
+    <button type="button" data-sub="ajustes">Ajustes</button>
+    <button type="button" data-sub="hotspots">Hotspots</button>
+    <button type="button" data-sub="piloto">Piloto automático</button>
+    <button type="button" data-sub="mejorar">Mejorar</button>
+    <button type="button" data-sub="capas">Capas y fechas</button>
+    <button type="button" data-sub="fx">FX</button>
+  </div>
+</nav>
 <main>
-  <aside id="menu" aria-label="Menú del editor">
+  <aside id="menu" class="tabbed" data-tab="pano" data-sub="lista" aria-label="Menú del editor">
   <div id="menuScroll">
-    <section class="sec open" id="secScenes">
+    <section class="sec open t-skin" id="secSkin">
+      <button class="sh" type="button">Estilo de skin<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="skinTools"></div>
+    </section>
+    <section class="sec open t-pano" id="secScenes">
       <button class="sh" type="button">Escenas <span class="ct" id="count"></span><i>▾</i></button>
       <div class="sb">
         <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button">Abrir tour (ZIP)</button></div>
@@ -280,31 +352,39 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
         <div id="drop">Arrastra aquí tus panoramas<br>(equirectangulares 2:1 o .insp de Insta360)</div>
       </div>
     </section>
-    <section class="sec open" id="secScene">
+    <section class="sec open t-pano" id="secScene">
       <button class="sh" type="button">Esta escena <span class="ct" id="curName"></span><i>▾</i></button>
       <div class="sb" id="sceneTools"></div>
     </section>
-    <section class="sec" id="secPlan">
+    <section class="sec t-plan" id="secPlan">
       <button class="sh" type="button">Plano / mapa<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="planTools"></div>
     </section>
-    <section class="sec" id="secNotes">
+    <section class="sec t-media" id="secMedia">
+      <button class="sh" type="button">Álbumes de fotos y videos<span class="ct" id="mediaCt"></span><i>▾</i></button>
+      <div class="sb" id="mediaTools"></div>
+    </section>
+    <section class="sec t-notas" id="secNotes">
       <button class="sh" type="button">Notas de obra<span class="ct" id="noteCt"></span><i>▾</i></button>
       <div class="sb" id="noteTools"></div>
     </section>
-    <section class="sec" id="secBrand">
+    <section class="sec t-skin" id="secTMenu">
+      <button class="sh" type="button">Menú de botones<span class="ct" id="tmCt"></span><i>▾</i></button>
+      <div class="sb" id="tmenuTools"></div>
+    </section>
+    <section class="sec t-skin" id="secBrand">
       <button class="sh" type="button">Marca, tapa y carga<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="brandTools"></div>
     </section>
-    <section class="sec" id="secInfo">
+    <section class="sec t-skin" id="secInfo">
       <button class="sh" type="button">Info del tour<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="infoTools"></div>
     </section>
-    <section class="sec" id="secAudio">
+    <section class="sec t-audio" id="secAudio">
       <button class="sh" type="button">Audio y recorrido<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="audioTools"></div>
     </section>
-    <section class="sec" id="secSet">
+    <section class="sec t-proy" id="secSet">
       <button class="sh" type="button">Ajustes del tour<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="setTools"></div>
     </section>
@@ -324,6 +404,8 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
         <button data-mode="nota" title="Agregar nota de obra (inspección, observación)" aria-label="Agregar nota"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12l-5 4H5zM14 20v-4h5M8 9h8M8 12h5"/></svg></button>
         <button data-mode="video" title="Agregar video sobre el panorama (se reproduce en bucle)" aria-label="Agregar video"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
         <button data-mode="galeria" title="Agregar galería de fotos" aria-label="Agregar galería de fotos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h14v12H3zM7 7V4h14v12h-4M6 16l3-3 2 2 3-3 3 4"/></svg></button>
+        <button data-mode="lote" title="Agregar lote (número, superficie, precio y estado)" aria-label="Agregar lote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></button>
+        <button data-mode="modelo" title="Agregar modelo 3D (.glb) que se abre en una ventana" aria-label="Agregar modelo 3D"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
       </div>
       <div class="seg" id="tbHist">
         <button id="tbUndo" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -352,7 +434,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <button id="pvClose" class="primary">← Volver al editor</button></div>
   <div id="pvWrap"><iframe id="pvFrame" title="Vista previa del tour" allow="fullscreen; gyroscope; accelerometer"></iframe></div>
 </div>
-<input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden>
+<input type="file" id="fileAlbum" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden><input type="file" id="fileHsGlb" accept=".glb,model/gltf-binary" hidden><input type="file" id="fileTpl" accept=".json,application/json" hidden>
 <div id="shMod"><div id="shBox" role="dialog" aria-label="Publicar y compartir">
   <h3>Publicar y compartir</h3><small>Sube el tour a Netlify y obtén el enlace para compartir, el QR y el código para insertar en tu web.</small>
   <h4>1 · Publicar en Netlify</h4>
@@ -394,8 +476,8 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
-var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
-  brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
+var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
+  albums:[],videos:[],tmenu:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
 /* ---------- utilidades ---------- */
@@ -476,7 +558,7 @@ async function addImage(file,meta){
   var base=meta&&meta.name||file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
   var sc={id:uniqueId(meta&&meta.id||slug(base)),name:base,blob:blob,url:url,width:w,height:h,thumb:t.toDataURL('image/jpeg',.7),
     init:meta&&meta.init||{yaw:0,pitch:0,fov:Math.PI/2},hs:meta&&meta.hs||[],ms:null,
-    adjust:meta&&meta.adjust||{b:0,c:0,s:0},layer:meta&&meta.layer||null,plan:meta&&meta.plan||null,audio:meta&&meta.audio||null,secs:meta&&meta.secs||0,skip:!!(meta&&meta.skip),tags:(meta&&meta.tags)||[],epochs:(meta&&meta.epochs)||[],epochBase:(meta&&meta.epochBase)||'',wps:(meta&&meta.wps)||[],sub:(meta&&meta.sub)||'',nameEn:(meta&&meta.nameEn)||'',
+    adjust:meta&&meta.adjust||{b:0,c:0,s:0},layer:meta&&meta.layer||null,plan:meta&&meta.plan||null,audio:meta&&meta.audio||null,secs:meta&&meta.secs||0,skip:!!(meta&&meta.skip),tags:(meta&&meta.tags)||[],epochs:(meta&&meta.epochs)||[],epochBase:(meta&&meta.epochBase)||'',wps:(meta&&meta.wps)||[],sub:(meta&&meta.sub)||'',nameEn:(meta&&meta.nameEn)||'',fx:(meta&&meta.fx)||'',camH:(meta&&meta.camH)||null,
     rot:{yaw:0,pitch:0,roll:0,tx:0,ty:0,tz:0,dist:30,h:1.6,model:'suelo'},base:{blob:blob,url:url,width:w,height:h},orig:(blob===file&&!/\.insp$/i.test(file.name))?file:blob};
   makeMScene(sc);
   S.scenes.push(sc);
@@ -567,7 +649,7 @@ function renderHotspots(sc){
       vi.addEventListener('click',function(ev){ev.stopPropagation();if(S.mode!=='view')openPanel(h,false)});
       sc.els.push(cont.createHotspot(vi,{yaw:h.yaw,pitch:h.pitch},G.imageOpts));return;
     }
-    var label=h.type==='link'?(byId(h.target)?byId(h.target).name:'(sin destino)'):(h.title||(h.type==='embed'?'Ver contenido':h.type==='galeria'?'Galería':h.type==='quiz'?'Pregunta':h.type==='nota'?'Nota':''));
+    var label=h.type==='link'?(byId(h.target)?byId(h.target).name:'(sin destino)'):(h.title||(h.type==='embed'?'Ver contenido':h.type==='galeria'?'Galería':h.type==='quiz'?'Pregunta':h.type==='nota'?'Nota':h.type==='modelo'?'Modelo 3D':h.type==='lote'?'Lote':''));
     var el=G.hotspot(h.type,h.imgUrl?Object.assign({},h,{imgSrc:h.imgUrl}):h,label);
     stopProp(el);
     el.addEventListener('click',function(ev){ev.stopPropagation();onHotspotClick(h,el)});
@@ -587,10 +669,12 @@ function onHotspotClick(h,el){
     else if(h.type==='embed')openEmbed(h);
     else if(h.type==='galeria'){if((h.images||[]).length)G.openGallery(h.images.map(function(x){return x.url}),h.title);else toast('Esta galería aún no tiene fotos',true)}
     else if(h.type==='quiz')toast('Pregunta: '+(h.title||'(sin texto)'));
+    else if(h.type==='modelo')toast('Modelo 3D: ábrelo en Previsualizar para girarlo');
+    else if(h.type==='lote')toast((h.title||'Lote')+' · '+((G.LOTE[h.estado]||G.LOTE.disponible).es)+(h.sup?' · '+h.sup+' m²':'')+(h.precio?' · '+h.precio:''));
     else el.classList.toggle('open');
   }else openPanel(h,false);
 }
-function refreshCur(){if(S.cur)renderHotspots(S.cur);renderList()}
+function refreshCur(){if(S.cur)renderHotspots(S.cur);renderList();drawHsList()}
 
 /* ---------- notas de obra ---------- */
 function allNotes(){var r=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h){if(h.type==='nota')r.push({sc:sc,h:h})})});return r}
@@ -620,7 +704,7 @@ paneEl.addEventListener('pointerup',function(e){
   if(S.mode==='view'){document.querySelectorAll('.hs.open').forEach(function(x){x.classList.remove('open')});return}
   if(S.pending||$('#panel').style.display==='block')return;
   var h={id:uid(),type:S.mode,yaw:c.yaw,pitch:c.pitch};
-  if(S.mode==='link')h.target=null;else if(S.mode==='info'){h.title='';h.text=''}else if(S.mode==='embed'){h.title='';h.url=''}else if(S.mode==='galeria'){h.title='';h.images=[]}else if(S.mode==='quiz'){h.title='';h.opts=['','',''];h.ok=0;h.points=10;h.expl=''}else if(S.mode==='nota'){h.title='';h.text='';h.estado='abierta';h.fecha=new Date().toISOString().slice(0,10)}else if(S.mode==='video'){h.title='';h.size=30;h.blob=null;h.url=null}else{h.title='';h.size=20;h.blob=null;h.url=null}
+  if(S.mode==='link')h.target=null;else if(S.mode==='info'){h.title='';h.text=''}else if(S.mode==='embed'){h.title='';h.url=''}else if(S.mode==='galeria'){h.title='';h.images=[]}else if(S.mode==='quiz'){h.title='';h.opts=['','',''];h.ok=0;h.points=10;h.expl=''}else if(S.mode==='nota'){h.title='';h.text='';h.estado='abierta';h.fecha=new Date().toISOString().slice(0,10)}else if(S.mode==='video'){h.title='';h.size=30;h.blob=null;h.url=null}else if(S.mode==='modelo'){h.title='';h.blob=null;h.url=null;h.fname='';h.spin=true}else if(S.mode==='lote'){h.title=nextLot();h.sup='';h.precio='';h.estado='disponible';h.text=''}else{h.title='';h.size=20;h.blob=null;h.url=null}
   openPanel(h,true);
 });
 
@@ -670,6 +754,17 @@ function openPanel(h,isNew){
     html='<h4>'+(isNew?'Nuevo video sobre el panorama':'Editar video')+'</h4><label>Video (MP4 o WebM, hasta 40 MB)</label><div class="row"><button id="vPick" type="button">'+(h.url?'Cambiar video…':'Elegir video…')+'</button></div><small id="vInfo">'+(h.url?'Video cargado.':'Aún no elegiste un video.')+' Se reproduce en bucle y sin sonido.</small>'+
       '<label>Tamaño: <span id="vSv">'+h.size+'</span>° de ancho</label><input type="range" class="sldr" id="vSz" min="6" max="90" step="1" value="'+h.size+'">'+
       '<label>Texto al pasar el cursor (opcional)</label><input type="text" id="pTi" value="'+esc(h.title||'')+'">';
+  }else if(h.type==='modelo'){
+    html='<h4>'+(isNew?'Nuevo modelo 3D':'Editar modelo 3D')+'</h4><label>Modelo (.glb, hasta 50 MB)</label><div class="row"><button id="mPick" type="button">'+(h.url?'Cambiar modelo…':'Elegir modelo…')+'</button></div><small id="mInfo">'+(h.url?'Modelo cargado'+(h.fname?': '+esc(h.fname):'')+'.':'Aún no elegiste un modelo.')+' Se abre en una ventana donde el visitante lo gira y acerca. Exporta GLB desde Metashape, Blender o SketchUp. Se ve en Previsualizar.</small>'+
+      '<label>Título</label><input type="text" id="pTi" value="'+esc(h.title||'')+'" placeholder="Ej: Modelo de la obra">'+
+      '<div class="chk"><input type="checkbox" id="mSpin"'+(h.spin!==false?' checked':'')+'><label for="mSpin" style="margin:0;color:inherit;font-size:13px">Girar solo al abrir</label></div>'+stylePicker(h);
+  }else if(h.type==='lote'){
+    html='<h4>'+(isNew?'Nuevo lote':'Editar lote')+'</h4><label>Nombre o número</label><input type="text" id="lTi" maxlength="40" value="'+esc(h.title||'')+'" placeholder="Ej: Lote 29">'+
+      '<div class="row"><div style="flex:1"><label>Superficie (m²)</label><input type="text" id="lSu" maxlength="20" value="'+esc(h.sup||'')+'" placeholder="500"></div><div style="flex:1"><label>Precio</label><input type="text" id="lPr" maxlength="30" value="'+esc(h.precio||'')+'" placeholder="UF 1.200"></div></div>'+
+      '<label>Estado</label><select id="lEs">'+Object.keys(G.LOTE).map(function(k){return '<option value="'+k+'"'+(h.estado===k?' selected':'')+'>'+G.LOTE[k].es+'</option>'}).join('')+'</select>'+
+      '<label>Descripción (opcional)</label><textarea id="lTx" rows="2" placeholder="Orientación norte, a 50 m del acceso…">'+esc(h.text||'')+'</textarea>'+
+      '<small>El color sale del estado. En el tour, la ventana del lote ofrece WhatsApp y correo con los datos de Info del tour y Botones (no en vendidos).</small>'+
+      '<label>Ícono</label><div class="pick" id="pIc">'+G.SETS.lote.map(function(n){return '<button type="button" data-ic="'+n+'" title="'+G.ICONS[n].t+'" class="'+(n===G.icon('lote',h)?'on':'')+'">'+G.svg(n)+'</button>'}).join('')+'</div>';
   }else if(h.type==='quiz'){
     html='<h4>'+(isNew?'Nueva pregunta':'Editar pregunta')+'</h4><label>Pregunta</label><input type="text" id="qTi" maxlength="140" value="'+esc(h.title||'')+'" placeholder="¿Qué EPP es obligatorio aquí?">'+
       '<label>Respuestas (una por línea, de 2 a 4)</label><textarea id="qOp" rows="4">'+esc((h.opts||[]).join('\n'))+'</textarea>'+
@@ -709,6 +804,19 @@ function openPanel(h,isNew){
     };
     $('#vSz').oninput=function(e){h.size=+e.target.value;$('#vSv').textContent=h.size;renderHotspots(sc)};
   }
+  if(h.type==='modelo'){
+    $('#mPick').onclick=function(){$('#fileHsGlb').click()};
+    $('#fileHsGlb').onchange=async function(e){
+      var f=e.target.files[0];e.target.value='';if(!f)return;
+      if(f.size>50*1024*1024){toast('El modelo pesa más de 50 MB. Simplifícalo (menos polígonos o texturas más chicas).',true);return}
+      var hd=new Uint8Array(await f.slice(0,4).arrayBuffer());
+      if(String.fromCharCode(hd[0],hd[1],hd[2],hd[3])!=='glTF'){toast('El archivo no es un GLB válido. Exporta en formato .glb (glTF binario).',true);return}
+      if(h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
+      h.blob=new Blob([f],{type:'model/gltf-binary'});h.url=URL.createObjectURL(h.blob);h.fname=f.name;
+      if(!$('#pTi').value)$('#pTi').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+      $('#mInfo').textContent='Modelo cargado: '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB). Míralo en Previsualizar.';$('#mPick').textContent='Cambiar modelo…';
+    };
+  }
   if(h.type==='info'){
     $('#pFoto').onclick=function(){$('#fileHsImg').click()};
     $('#fileHsImg').onchange=async function(e){
@@ -737,7 +845,7 @@ function openPanel(h,isNew){
   if(h.type==='link')$('#pR').oninput=function(e){h.rot=+e.target.value;$('#pRv').textContent=h.rot;renderHotspots(sc)};
   if(h.type==='embed'){$('#pMapB').onclick=function(){var q=$('#pMapQ').value.trim();if(!q){toast('Escribe una dirección o coordenadas',true);return}$('#pU').value=G.mapEmbed(q);if(!$('#pTi').value)$('#pTi').value='Ubicación'}}
   var cancel=function(){
-    if((h.type==='imagen'||h.type==='video')&&h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
+    if((h.type==='imagen'||h.type==='video'||h.type==='modelo')&&h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
     if(h.type==='info'){if(h.imgUrl&&h.imgUrl!==snap.imgUrl)URL.revokeObjectURL(h.imgUrl);h.imgBlob=snap.imgBlob;h.imgUrl=snap.imgUrl}
     if(h.type==='galeria'){h.images.forEach(function(x){if(!snap.images||!snap.images.some(function(y){return y.url===x.url}))URL.revokeObjectURL(x.url)});if(snap.images)h.images=snap.images}
     if(isNew){sc.hs=sc.hs.filter(function(x){return x!==h})}else{h.rot=snap.rot;h.icon=snap.icon;h.color=snap.color;h.size=snap.size;h.url=snap.url;h.blob=snap.blob}
@@ -756,6 +864,13 @@ function openPanel(h,isNew){
     else if(h.type==='nota'){
       var nt=$('#nTi').value.trim();if(!nt){toast('Escribe el asunto de la nota',true);return}
       h.title=nt;h.text=$('#nTx').value.trim();h.estado=$('#nEs').value;h.fecha=$('#nFe').value;
+    }else if(h.type==='lote'){
+      var lt=$('#lTi').value.trim();if(!lt){toast('Escribe el nombre o número del lote',true);return}
+      h.title=lt;h.sup=$('#lSu').value.trim();h.precio=$('#lPr').value.trim();h.estado=$('#lEs').value;h.text=$('#lTx').value.trim();
+    }else if(h.type==='modelo'){
+      if(!h.url){toast('Elige un modelo .glb',true);return}
+      h.title=$('#pTi').value.trim();h.spin=$('#mSpin').checked;
+      if(snap.url&&snap.url!==h.url)URL.revokeObjectURL(snap.url);
     }else if(h.type==='video'){
       if(!h.url){toast('Elige un video',true);return}
       h.title=$('#pTi').value.trim();
@@ -908,7 +1023,7 @@ function drawQR(canvas,text){
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(off+(c+quiet)*cell,off+(r+quiet)*cell,cell,cell);
 }
 function showShare(url){
-  S.pub=Object.assign({},S.pub,{url:url});
+  S.pub=Object.assign({},S.pub,{url:url});drawDeepLink();
   $('#shRes').className='on';$('#shLink').value=url;$('#shUrl').value=url;
   var big=document.createElement('canvas');big.width=1024;big.height=1024;drawQR(big,url);S.qrBig=big;
   drawQR($('#shQR'),url);
@@ -1000,7 +1115,7 @@ $('#shGo').onclick=async function(){
   var b=$('#shGo');b.disabled=true;shStat('Iniciando…');
   try{
     var r=await netlifyPublish(tok,S.shName,function(t){shStat(t)});
-    S.pub={siteId:r.siteId,url:r.url};showShare(r.url);
+    S.pub={siteId:r.siteId,url:r.url};showShare(r.url);drawDeepLink();
     shStat('¡Listo! Tu tour está publicado. Guarda el ZIP o el tour.json si quieres actualizarlo después en la misma dirección.');
     $('#shNameNote').textContent='Este tour ya está publicado: se actualizará en la misma dirección.';$('#shName').disabled=true;
   }catch(e){shStat(e.message||String(e),true)}
@@ -1093,18 +1208,111 @@ function setMenu(v){
   S.menu=v;$('main').className=v?'menu-open':'menu-closed';$('#btnMenu').classList.toggle('on',v);
   clearTimeout(rzT);rzT=setTimeout(function(){try{viewer.updateSize()}catch(e){}},320);
 }
-function openSec(id){var e=document.getElementById(id);if(e)e.classList.add('open')}
+function openSec(id){var e=document.getElementById(id);if(!e)return;e.classList.add('open');var m=/\bt-(\w+)/.exec(e.className);if(m)setTab(m[1],true)}
+var TAB_SEC={skin:['secSkin','secTMenu','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],media:['secMedia'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
+function setTab(t,keep){if(t==='media')drawMedia();if(t==='skin')drawTMenu();
+  var m=$('#menu');m.dataset.tab=t;$('#tabs').classList.toggle('pano',t==='pano');
+  Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
+  if(!keep)(TAB_SEC[t]||[]).forEach(function(id,i){var e=document.getElementById(id);if(e&&(i===0||t!=='skin'))e.classList.add('open')});
+  setMenu(true);$('#menuScroll').scrollTop=0;
+}
+function setSub(sb){
+  setTab('pano',true);$('#menu').dataset.sub=sb;
+  Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.classList.toggle('on',b.dataset.sub===sb)});
+  if(sb==='hotspots')drawHsList();$('#menuScroll').scrollTop=0;
+}
+/* ---------- menú de botones configurable (≈ botones del skin con acciones) ---------- */
+var TM_ACT=[['escena','Ir a una escena'],['album','Abrir álbum de fotos'],['videos','Abrir videos'],['ventana','Ventana de texto'],['contacto','Info y contacto del tour'],['plano','Abrir plano'],['url','Abrir enlace (https)']];
+var TM_ICO=['📍','🏠','🗺','📐','📁','🎬','📞','ℹ️','🌐','🏗','🌳','⭐'];
+function tmPreset(){
+  var first=S.scenes[0];
+  S.tmenu=[{label:'Fotos 360°',icon:'🏠',act:'escena',val:first?first.id:''},{label:'Ubicación',icon:'📍',act:'album',val:'Ubicación'},{label:'Planos',icon:'📐',act:'album',val:'Planos'},{label:'Proyecto',icon:'🏗',act:'album',val:'Proyecto'},{label:'Videos',icon:'🎬',act:'videos',val:''},{label:'Contacto',icon:'📞',act:'contacto',val:''}];
+  drawTMenu();
+}
+function drawTMenu(){
+  var b=$('#tmenuTools');if(!b)return;var M=S.tmenu;
+  $('#tmCt').textContent=M.length?' ('+M.length+')':'';
+  var valUI=function(m,i){
+    if(m.act==='escena')return '<select class="tmV">'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(sc.id===m.val?' selected':'')+'>'+esc(sc.name)+'</option>'}).join('')+'</select>';
+    if(m.act==='album')return '<select class="tmV">'+(S.albums.length?'':'<option value="">(crea álbumes en Fotos y videos)</option>')+S.albums.map(function(a){return '<option'+(a.name===m.val?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+(m.val&&!S.albums.some(function(a){return a.name===m.val})?'<option selected>'+esc(m.val)+'</option>':'')+'</select>';
+    if(m.act==='url')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="https://…">';
+    if(m.act==='ventana')return '<input type="text" class="tmT" value="'+esc(m.title||'')+'" placeholder="Título de la ventana" maxlength="60"><textarea class="tmX" rows="3" placeholder="Texto (ficha del proyecto, horarios, etc.)">'+esc(m.text||'')+'</textarea>';
+    return '';
+  };
+  b.innerHTML='<small>Botones propios del tour, como el menú de 3DVista (Ubicación, Planos, Proyecto, Contacto…). Cada uno abre una escena, un álbum, los videos, una ventana de texto, el plano, la info o un enlace. Con el skin Menú lateral van en el panel; en los demás, en el botón ▤ Menú.</small>'+
+    M.map(function(m,i){return '<div class="tmi" data-i="'+i+'"><div class="arow"><select class="tmI" aria-label="Ícono">'+TM_ICO.map(function(c){return '<option'+(c===m.icon?' selected':'')+'>'+c+'</option>'}).join('')+'</select><input type="text" class="tmL" value="'+esc(m.label)+'" maxlength="28" aria-label="Texto del botón"><button type="button" class="tmU" title="Subir">▲</button><button type="button" class="tmD" title="Bajar">▼</button><button type="button" class="tmX0 danger" title="Quitar">✕</button></div>'+
+      '<select class="tmA">'+TM_ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===m.act?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select>'+valUI(m,i)+'</div>'}).join('')+
+    '<div class="row"><button type="button" id="tmAdd"'+(M.length>=10?' disabled':'')+'>+ Botón</button>'+(M.length?'':'<button type="button" id="tmPre">Cargar menú tipo obra</button>')+'</div>';
+  Array.prototype.forEach.call(b.querySelectorAll('.tmi'),function(e){
+    var i=+e.dataset.i,m=M[i],q=function(c){return e.querySelector(c)};
+    q('.tmI').onchange=function(ev){m.icon=ev.target.value};
+    q('.tmL').oninput=function(ev){m.label=ev.target.value};
+    q('.tmA').onchange=function(ev){m.act=ev.target.value;m.val=m.act==='escena'&&S.scenes[0]?S.scenes[0].id:m.act==='album'&&S.albums[0]?S.albums[0].name:'';drawTMenu()};
+    if(q('.tmV'))q('.tmV').onchange=function(ev){m.val=ev.target.value.trim()};
+    if(q('.tmT'))q('.tmT').oninput=function(ev){m.title=ev.target.value};
+    if(q('.tmX'))q('.tmX').oninput=function(ev){m.text=ev.target.value};
+    q('.tmU').onclick=function(){if(i>0){M.splice(i-1,0,M.splice(i,1)[0]);drawTMenu()}};
+    q('.tmD').onclick=function(){if(i<M.length-1){M.splice(i+1,0,M.splice(i,1)[0]);drawTMenu()}};
+    q('.tmX0').onclick=function(){M.splice(i,1);drawTMenu()};
+  });
+  $('#tmAdd').onclick=function(){M.push({label:'Botón '+(M.length+1),icon:'📍',act:'escena',val:S.scenes[0]?S.scenes[0].id:''});drawTMenu()};
+  if($('#tmPre'))$('#tmPre').onclick=tmPreset;
+}
+/* ---------- álbumes de fotos y videos (≈ pestañas Fotos y Videos de 3DVista) ---------- */
+var albTarget=null;
+function ytThumb(u){var r=G.normEmbed(u);var m=r&&r.src&&/youtube-nocookie\.com\/embed\/([\w-]+)/.exec(r.src);return m?'https://img.youtube.com/vi/'+m[1]+'/mqdefault.jpg':''}
+function drawMedia(){
+  var b=$('#mediaTools');if(!b)return;
+  $('#mediaCt').textContent=(S.albums.length||S.videos.length)?S.albums.length+' álb · '+S.videos.length+' vid':'';
+  var h='<small>Láminas, planos, renders o fotos fijas agrupadas en álbumes (ej. Planos, Ubicación, Proyecto) y una lista de videos de YouTube o Vimeo. En el tour aparecen en el botón 🖼 y, con el skin Menú lateral, como accesos directos.</small><h5>Álbumes</h5>';
+  S.albums.forEach(function(a,i){
+    h+='<div class="alb" data-i="'+i+'"><div class="arow"><input type="text" class="aN" value="'+esc(a.name)+'" maxlength="40" aria-label="Nombre del álbum"><button type="button" class="aU" title="Subir">▲</button><button type="button" class="aD" title="Bajar">▼</button><button type="button" class="aX danger" title="Eliminar álbum">✕</button></div>'+
+      '<div class="athumbs">'+a.images.map(function(x,j){return '<span><img src="'+x.url+'" alt=""><button type="button" data-j="'+j+'" title="Quitar">✕</button></span>'}).join('')+'</div>'+
+      '<button type="button" class="aAdd">+ Fotos ('+a.images.length+')</button></div>';
+  });
+  h+='<button type="button" class="wide" id="albNew">+ Nuevo álbum</button><h5>Videos</h5>';
+  S.videos.forEach(function(v,i){var t=ytThumb(v.url);
+    h+='<div class="vid" data-i="'+i+'">'+(t?'<img src="'+t+'" alt="" onerror="this.remove()">':'')+'<div><input type="text" class="vT" value="'+esc(v.title)+'" placeholder="Título" maxlength="60"><input type="text" inputmode="url" class="vU" value="'+esc(v.url)+'" placeholder="https://www.youtube.com/watch?v=…"></div><button type="button" class="vX danger" title="Quitar">✕</button></div>'});
+  h+='<button type="button" class="wide" id="vidNew">+ Video</button>';
+  b.innerHTML=h;
+  Array.prototype.forEach.call(b.querySelectorAll('.alb'),function(e){
+    var i=+e.dataset.i,a=S.albums[i];
+    e.querySelector('.aN').oninput=function(ev){a.name=ev.target.value};
+    e.querySelector('.aU').onclick=function(){if(i>0){S.albums.splice(i-1,0,S.albums.splice(i,1)[0]);drawMedia()}};
+    e.querySelector('.aD').onclick=function(){if(i<S.albums.length-1){S.albums.splice(i+1,0,S.albums.splice(i,1)[0]);drawMedia()}};
+    e.querySelector('.aX').onclick=function(){if(!confirm('¿Eliminar el álbum "'+a.name+'"?'))return;a.images.forEach(function(x){URL.revokeObjectURL(x.url)});S.albums.splice(i,1);drawMedia()};
+    e.querySelector('.aAdd').onclick=function(){albTarget=a;$('#fileAlbum').click()};
+    Array.prototype.forEach.call(e.querySelectorAll('.athumbs button'),function(x){x.onclick=function(){var r=a.images.splice(+x.dataset.j,1)[0];URL.revokeObjectURL(r.url);drawMedia()}});
+  });
+  $('#albNew').onclick=function(){var a={name:['Planos','Ubicación','Proyecto'][S.albums.length]||'Álbum '+(S.albums.length+1),images:[]};S.albums.push(a);albTarget=a;drawMedia();$('#fileAlbum').click()};
+  Array.prototype.forEach.call(b.querySelectorAll('.vid'),function(e){
+    var v=S.videos[+e.dataset.i];
+    e.querySelector('.vT').oninput=function(ev){v.title=ev.target.value};
+    e.querySelector('.vU').onchange=function(ev){v.url=ev.target.value.trim();if(v.url&&!G.normEmbed(v.url).src)toast('Ese enlace no es de YouTube ni Vimeo.',true);drawMedia()};
+    e.querySelector('.vX').onclick=function(){S.videos.splice(+e.dataset.i,1);drawMedia()};
+  });
+  $('#vidNew').onclick=function(){S.videos.push({title:'',url:''});drawMedia();var l=b.querySelectorAll('.vU');if(l.length)l[l.length-1].focus()};
+}
+$('#fileAlbum').onchange=function(e){
+  var a=albTarget,fs=Array.prototype.slice.call(e.target.files);e.target.value='';if(!a)return;
+  fs.forEach(function(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return;if(f.size>15e6){toast(f.name+' pesa más de 15 MB; redúcela antes.',true);return}a.images.push({blob:f,url:URL.createObjectURL(f),name:f.name})});
+  drawMedia();
+};
+drawMedia();drawTMenu();
+Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
+$('#tabs').classList.add('pano');
 $('#btnMenu').onclick=function(){setMenu(!S.menu)};
 $('#scrim').onclick=function(){setMenu(false)};
 if(mq.addEventListener)mq.addEventListener('change',function(){setMenu(!mq.matches)});
 $('#menuScroll').addEventListener('click',function(e){var h=e.target.closest('.sh');if(h)h.parentNode.classList.toggle('open')});
 
 /* barra de iconos sobre el visor */
-function goSec(id){setMenu(true);['secScenes','secScene','secPlan','secAudio','secBrand','secInfo','secSet'].forEach(function(x){var e=document.getElementById(x);if(e&&x!==id)e.classList.remove('open')});openSec(id);
+function goSec(id){setMenu(true);if(id==='secScene'&&$('#menu').dataset.sub==='lista')setSub('ajustes');else if(id==='secScenes')setSub('lista');['secScenes','secScene','secPlan','secAudio','secBrand','secInfo','secSet'].forEach(function(x){var e=document.getElementById(x);if(e&&x!==id)e.classList.remove('open')});openSec(id);
   var e=document.getElementById(id);setTimeout(function(){if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},60)}
 $('#tbShare').onclick=openShare;
 $('#tbLink').onclick=function(){if(S.pub&&S.pub.url)copyText(S.pub.url,'Enlace copiado');else{toast('Aún no está publicado: publícalo para obtener el enlace');openShare()}};
-$('#tbColor').onclick=function(){goSec('secScene');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
+$('#tbColor').onclick=function(){setSub('mejorar');goSec('secScene');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
 function syncTb(){Array.prototype.forEach.call(document.querySelectorAll('#tbActs button'),function(b){b.disabled=!S.scenes.length})}
 
 var menuCur=undefined;
@@ -1494,10 +1702,14 @@ function renderMenu(){
   box.className='sb';
   var A=sc.adjust;
   var sl=function(id,k,txt){return '<label>'+txt+': <span id="'+id+'v">'+A[k]+'</span></label><input type="range" class="sldr" id="'+id+'" min="-100" max="100" step="1" value="'+A[k]+'">'};
-  box.innerHTML='<button class="wide" id="btnInit" type="button" title="Usa la dirección actual como vista de entrada a esta escena">Fijar vista inicial</button><small>Mira hacia donde quieras que parta esta escena y pulsa el botón.</small>'+
+  box.innerHTML='<div id="genBox"><button class="wide" id="btnInit" type="button" title="Usa la dirección actual como vista de entrada a esta escena">Fijar vista inicial</button><small>Mira hacia donde quieras que parta esta escena y pulsa el botón.</small>'+
     '<h5>Datos de la escena</h5><label for="scSub">Descripción corta (se ve bajo el título)</label><input type="text" id="scSub" maxlength="90" placeholder="Ej: Poste 12 · Colchagua" value="'+esc(sc.sub||'')+'" autocomplete="off">'+
     '<label for="scEn">Nombre en inglés (si el visor está en inglés)</label><input type="text" id="scEn" maxlength="60" value="'+esc(sc.nameEn||'')+'" autocomplete="off">'+
     '<label for="scTags">Etiquetas (separadas por coma)</label><input type="text" id="scTags" placeholder="Ej: Curicó, zona norte" value="'+esc((sc.tags||[]).join(', '))+'" autocomplete="off"><small>Sirven para filtrar escenas aquí y en el menú del visor.</small>'+
+    '<label for="scH">Altura de la cámara sobre el suelo (m), para medir</label><input type="number" id="scH" min="0.3" max="500" step="0.1" placeholder="1.6" value="'+(sc.camH||'')+'"><small>Trípode ≈ 1,6 m. Dron: altura de vuelo. La medición del tour supone suelo plano.</small>'+
+    '</div><div id="hsBox"><h5>Hotspots de esta escena</h5><small>Para agregar, usa los botones sobre el panorama (+ Enlace, + Info, + Contenido, + Imagen, pregunta, nota, video, galería, modelo 3D). Clic en uno para editarlo.</small><div id="hsUI"></div><h5>Lotes del tour</h5><small>Descarga la planilla, cambia estado, superficie o precio y vuelve a cargarla: se actualiza por nombre de lote en todas las escenas.</small><div class="row"><button type="button" id="lotCsv">Descargar lotes (.csv)</button><button type="button" id="lotUp">Actualizar desde .csv</button></div><input type="file" id="fileLotCsv" accept=".csv,text/csv" hidden></div>'+
+    '<div id="fxBox"><h5>Efectos</h5><label for="scFx">Efecto de clima (se ve en Previsualizar)</label><select id="scFx"><option value="">Ninguno</option><option value="nieve"'+(sc.fx==='nieve'?' selected':'')+'>Nieve</option><option value="lluvia"'+(sc.fx==='lluvia'?' selected':'')+'>Lluvia</option><option value="polvo"'+(sc.fx==='polvo'?' selected':'')+'>Polvo / partículas</option></select></div>'+
+    '<div id="dlBox"><h5>Enlace directo a esta escena</h5><div id="dlUI"></div></div>'+
     '<div id="orBox"><h5>Orientación de la panorama</h5></div>'+
     '<div id="adjBox"><h5>Ajustes de imagen</h5><small>No modifican tu archivo original.</small>'+sl('aB','b','Brillo')+sl('aC','c','Contraste')+sl('aS','s','Saturación')+
     '<div class="row"><button id="aReset" type="button">Restablecer</button><button id="aAll" type="button">Aplicar a todas</button></div></div>'+
@@ -1508,11 +1720,67 @@ function renderMenu(){
   $('#scSub').oninput=function(e){sc.sub=e.target.value.trim()};
   $('#scEn').oninput=function(e){sc.nameEn=e.target.value.trim()};
   $('#scTags').onchange=function(e){var seen={};sc.tags=e.target.value.split(',').map(function(t){return t.trim().slice(0,24)}).filter(function(t){if(!t||seen[t.toLowerCase()])return false;seen[t.toLowerCase()]=1;return true}).slice(0,8);renderList()};
+  $('#scFx').onchange=function(e){sc.fx=e.target.value};
+  $('#scH').oninput=function(e){var v=parseFloat(e.target.value);sc.camH=v>0?v:null};
+  drawHsList();
+  $('#lotCsv').onclick=lotCsvDown;$('#lotUp').onclick=function(){$('#fileLotCsv').click()};
+  $('#fileLotCsv').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(lotCsvUp)};
+  drawDeepLink();
   drawOrient();
   [['aB','b'],['aC','c'],['aS','s']].forEach(function(x){$('#'+x[0]).oninput=function(e){A[x[1]]=+e.target.value;$('#'+x[0]+'v').textContent=A[x[1]];applyScene(sc)}});
   $('#aReset').onclick=function(){A.b=A.c=A.s=0;['aB','aC','aS'].forEach(function(i){$('#'+i).value=0;$('#'+i+'v').textContent=0});applyScene(sc)};
   $('#aAll').onclick=function(){S.scenes.forEach(function(o){o.adjust={b:A.b,c:A.c,s:A.s};applyScene(o)});sc.adjust=A=Object.assign({},A);toast('Ajustes aplicados a todas las escenas')};
   drawLayer();drawEpochs();drawWps();
+}
+function allLots(){var r=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h){if(h.type==='lote')r.push({sc:sc,h:h})})});return r}
+function nextLot(){var mx=0;allLots().forEach(function(l){var m=/(\d+)\s*$/.exec(l.h.title||'');if(m)mx=Math.max(mx,+m[1])});return 'Lote '+(mx+1)}
+function lotCsvDown(){
+  var L=allLots();if(!L.length){toast('Aún no hay lotes. Usa el botón de lote sobre el panorama.',true);return}
+  var q=function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'},rows=['Lote;Superficie m2;Precio;Estado;Descripcion;Escena'];
+  L.forEach(function(l){rows.push([q(l.h.title),q(l.h.sup),q(l.h.precio),q((G.LOTE[l.h.estado]||G.LOTE.disponible).es),q(l.h.text),q(l.sc.name)].join(';'))});
+  saveBlob(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),slug(S.name)+'-lotes.csv');
+}
+function parseCsv(t){
+  t=t.replace(/^\ufeff/,'');var sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+  var rows=[],row=[],f='',q=false;
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'){row.push(f.replace(/\r$/,''));rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f.replace(/\r$/,''));rows.push(row)}
+  return rows.filter(function(r){return r.some(function(x){return x.trim()})});
+}
+function lotCsvUp(text){
+  var R=parseCsv(text);if(R.length<2){toast('La planilla está vacía',true);return}
+  var hd=R[0].map(function(x){return x.trim().toLowerCase()}),col=function(re){for(var i=0;i<hd.length;i++)if(re.test(hd[i]))return i;return -1};
+  var cL=col(/^lote|nombre|n[uú]mero/),cS=col(/superf|m2|m²/),cP=col(/precio|valor/),cE=col(/estado/),cD=col(/descr/);
+  if(cL<0){toast('Falta la columna "Lote"',true);return}
+  var map={};allLots().forEach(function(l){map[(l.h.title||'').trim().toLowerCase()]=l.h});
+  var est=function(v){v=(v||'').trim().toLowerCase();if(/^disp|^avail|^libre/.test(v))return 'disponible';if(/^res/.test(v))return 'reservado';if(/^vend|^sold/.test(v))return 'vendido';return null};
+  var ok=0,miss=[];
+  R.slice(1).forEach(function(r){var h=map[(r[cL]||'').trim().toLowerCase()];if(!h){if((r[cL]||'').trim())miss.push(r[cL].trim());return}
+    if(cS>=0)h.sup=(r[cS]||'').trim();if(cP>=0)h.precio=(r[cP]||'').trim();if(cD>=0)h.text=(r[cD]||'').trim();if(cE>=0){var e=est(r[cE]);if(e)h.estado=e}ok++});
+  refreshCur();toast(ok+' lotes actualizados'+(miss.length?'. Sin coincidencia: '+miss.slice(0,5).join(', ')+(miss.length>5?'…':''):''),!!miss.length);
+}
+var HS_NOM={link:'Enlace',info:'Info',embed:'Contenido',imagen:'Imagen',video:'Video',galeria:'Galería',quiz:'Pregunta',nota:'Nota',modelo:'Modelo 3D',lote:'Lote'};
+function drawHsList(){
+  var u=$('#hsUI'),sc=S.cur;if(!u||!sc)return;
+  if(!sc.hs.length){u.innerHTML='<small>Esta escena aún no tiene hotspots.</small>';return}
+  u.innerHTML=sc.hs.map(function(h,i){var t=h.type==='link'?(byId(h.target)?'→ '+byId(h.target).name:'(sin destino)'):(h.title||'(sin título)')+(h.type==='lote'?' · '+(G.LOTE[h.estado]||G.LOTE.disponible).es:'');return '<div class="hsr" data-i="'+i+'"><b>'+(HS_NOM[h.type]||h.type)+'</b><span>'+esc(t)+'</span>'+(h.grp?'<small>'+esc(h.grp)+'</small>':'')+'</div>'}).join('');
+  Array.prototype.forEach.call(u.querySelectorAll('.hsr'),function(r){r.onclick=function(){var h=sc.hs[+r.dataset.i];if(!h)return;sc.ms.lookTo({yaw:h.yaw,pitch:h.pitch},{transitionDuration:500});openPanel(h,false)}});
+}
+function deepLink(withView){
+  var sc=S.cur,u=S.pub&&S.pub.url;if(!sc||!u)return '';
+  var l=u.replace(/#.*$/,'')+'#escena='+encodeURIComponent(sc.id);
+  if(withView){var p=sc.ms.view().parameters(),r=function(x){return Math.round(x*1800/Math.PI)/10};l+='&yaw='+r(p.yaw)+'&pitch='+r(p.pitch)+'&fov='+r(p.fov)}
+  return l;
+}
+function drawDeepLink(){
+  var u=$('#dlUI'),sc=S.cur;if(!u||!sc)return;
+  var help='<small>Agrega al final del enlace: <code>#escena='+esc(sc.id)+'</code> (o el número de escena), <code>&amp;yaw=</code>, <code>&amp;pitch=</code> y <code>&amp;fov=</code> en grados, <code>&amp;ocultar=Grupo</code> o <code>&amp;grupos=A,B</code>, <code>&amp;etiqueta=</code> y <code>&amp;comparar=1</code> para abrir la cortina. Así tienes un enlace por lote o por cliente con el mismo tour.</small>';
+  if(!(S.pub&&S.pub.url)){u.innerHTML='<small>Publica el tour (☁ Publicar y compartir) para obtener el enlace.</small>'+help;return}
+  u.innerHTML='<div class="row"><input type="text" id="dlUrl" readonly value="'+esc(deepLink(false))+'"></div><div class="row"><button id="dlCopy" type="button">Copiar</button><button id="dlView" type="button" title="Incluye hacia dónde estás mirando y el zoom">Copiar con la vista actual</button></div>'+help;
+  $('#dlCopy').onclick=function(){copyText(deepLink(false),'Enlace a la escena copiado')};
+  $('#dlView').onclick=function(){copyText(deepLink(true),'Enlace con la vista actual copiado')};
 }
 function drawLayer(){
   var sc=S.cur,u=$('#layerUI');if(!sc||!u)return;var L=sc.layer;
@@ -1655,6 +1923,8 @@ var SETUI=[
   ['c','gyro','Botón de giroscopio (celulares)'],
   ['c','clickGo','Click & Go: clic en el suelo para avanzar a la escena enlazada'],
   ['c','tts','Leer en voz alta las fichas de información (voz del navegador)'],
+  ['c','measure','Botón Medir en el tour (distancias y áreas sobre el suelo)'],
+  ['c','share','Botón Compartir en el tour (enlace a la vista, WhatsApp, redes)'],
   ['s','ctrlMobile','Flechas y zoom en celular',[['show','Mostrar'],['hide','Ocultar (se navega con el dedo)']]],
   ['h','Recorrido automático'],
   ['c','pilot','Botón de recorrido automático (▶)'],
@@ -1683,8 +1953,11 @@ var SETUI=[
     else if(r[0]==='t')h+='<label for="set_'+r[1]+'">'+r[2]+'</label><input type="text" id="set_'+r[1]+'" placeholder="'+r[3]+'" autocomplete="off">'+(r[4]?'<small>'+r[4]+'</small>':'');
     else h+='<label for="set_'+r[1]+'">'+r[2]+'</label><select id="set_'+r[1]+'">'+r[3].map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select>'+(r[4]?'<small>'+r[4]+'</small>':'');
   });
+  h+='<h5>Plantilla de proyecto</h5><small>Guarda marca, logo, tapa, ficha de contacto, botones y estos ajustes en un archivo .json, y cárgalo en el siguiente tour para no configurarlo de nuevo. No incluye escenas ni la contraseña.</small><div class="row"><button id="tplSave" type="button">Guardar plantilla…</button><button id="tplLoad" type="button">Cargar plantilla…</button></div>';
   h+='<h5>Contraseña del tour</h5><label for="passIn">Contraseña (opcional)</label><input type="text" id="passIn" autocomplete="off" placeholder="Sin contraseña"><small id="passNote"></small>';
   $('#setTools').innerHTML=h;
+  $('#tplSave').onclick=saveTemplate;
+  $('#tplLoad').onclick=function(){$('#fileTpl').click()};
   $('#passIn').oninput=function(e){S.passTxt=e.target.value;if(!S.passTxt)S.passHash=null;passNote()};
   passNote();
   SETUI.forEach(function(r){
@@ -1693,10 +1966,57 @@ var SETUI=[
     if(r[0]==='t')el.oninput=el.onchange;
   });
 })();
+/* ---------- plantillas de proyecto (.json) ---------- */
+var SKINS=[
+ ['clasico','Clásico','Barra superior y lista desplegable. El de siempre.','<i style="left:0;right:0;top:0;height:13%;opacity:.75"></i><i class="a" style="left:5%;top:3%;width:9%;height:7%"></i>'],
+ ['lateral','Menú lateral','Panel fijo con logo, descripción, escenas con miniatura y contacto (tipo Portfolio Side Menu).','<i style="left:0;top:0;bottom:0;width:30%"></i><i class="a" style="left:4%;top:6%;width:16%;height:8%"></i><i style="left:4%;top:24%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:38%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:52%;width:22%;height:10%;background:#fff6"></i>'],
+ ['miniaturas','Miniaturas abajo','Tira de miniaturas de escenas en la parte inferior (tipo Miniatura inferior).','<i style="left:0;right:0;top:0;height:11%;opacity:.6"></i><i style="left:0;right:0;bottom:0;height:22%;opacity:.8"></i><i class="a" style="left:4%;bottom:4%;width:18%;height:14%"></i><i style="left:25%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:46%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:67%;bottom:4%;width:18%;height:14%;background:#fff6"></i>'],
+ ['revista','Revista','Título grande arriba y barra inferior con botones rotulados (tipo Magazine Real Estate).','<i style="left:5%;top:7%;width:56%;height:11%;background:#fff"></i><i style="left:5%;top:21%;width:34%;height:5%;background:#fffa"></i><i style="left:16%;right:16%;bottom:6%;height:15%;border-radius:4px"></i><i class="a" style="left:66%;bottom:9%;width:12%;height:9%"></i>'],
+ ['empresa','Empresa','Barra superior sólida con nombre, menú de escenas y botones de contacto a la derecha (tipo Enterprise).','<i style="left:0;right:0;top:0;height:16%"></i><i class="a" style="left:0;right:0;top:16%;height:2.5%"></i><i style="left:4%;top:4%;width:24%;height:8%;background:#fff"></i><i class="a" style="right:5%;bottom:30%;width:8%;height:13%;border-radius:50%"></i><i class="a" style="right:5%;bottom:13%;width:8%;height:13%;border-radius:50%"></i>']];
+var skDev='pc';
+function drawSkin(){
+  var b=$('#skinTools');if(!b)return;var mob=skDev==='mov',key=mob?'skinMobile':'skin',cur=S.set[key]||(mob?'igual':'clasico');
+  var list=mob?[['igual','Igual que escritorio','Usa el mismo skin en celulares y tablets chicas.','<i style="left:30%;right:30%;top:8%;bottom:8%;border-radius:6px;opacity:.85"></i><i class="a" style="left:40%;right:40%;top:14%;height:6%"></i>']].concat(SKINS):SKINS;
+  var css='--skb:'+((S.brand&&S.brand.bar)||'#0A2240')+';--ska:'+((S.brand&&S.brand.accent)||'#D49A6A');
+  b.innerHTML='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><small>'+(mob?'Skin para pantallas de hasta 760 px (celulares). Prueba con Previsualizar → Celular.':'Distribución de la interfaz del tour. Los colores y el logo se toman de <b>Marca</b>. Pulsa Previsualizar para verlo con tus escenas.')+'</small><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
+  Array.prototype.forEach.call(b.querySelectorAll('.skc'),function(c){c.onclick=function(){S.set[key]=c.dataset.sk;drawSkin()}});
+  Array.prototype.forEach.call(b.querySelectorAll('.skdev button'),function(x){x.onclick=function(){skDev=x.dataset.dev;drawSkin()}});
+  $('#skPrev').onclick=function(){openPreview().then(function(){if(mob){var m=document.querySelector('[data-pvm=m]');if(m)m.click()}})};
+}
+function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
+function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
+async function saveTemplate(){
+  var st=Object.assign({},S.set);delete st.pass;
+  var t={format:'geomav-plantilla-1',creada:new Date().toISOString().slice(0,10),settings:st,
+    brand:{accent:S.brand.accent||'',bar:S.brand.bar||'',logoLink:S.brand.logoLink||''},
+    info:Object.assign({},S.info),buttons:(S.buttons||[]).map(function(b){return {k:b.k,label:b.label,val:b.val}})};
+  if(S.brand.logo)t.brand.logo=await blobToData(S.brand.logo.blob);
+  if(S.cap&&S.cap.blob)t.cap={size:S.cap.size,img:await blobToData(S.cap.blob)};
+  await saveBlob(new Blob([JSON.stringify(t,null,1)],{type:'application/json'}),'plantilla-'+slug(S.name)+'.json');
+  toast('Plantilla guardada');
+}
+$('#fileTpl').onchange=async function(e){
+  var f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    var t=JSON.parse(await f.text());
+    if(!t||t.format!=='geomav-plantilla-1')throw new Error('no es una plantilla del editor GEOMAV');
+    if(t.settings&&typeof t.settings==='object'){var st=Object.assign({},t.settings);delete st.pass;S.set=Object.assign({},S.set,st)}
+    if(t.brand){
+      S.brand.accent=G.HEX.test(t.brand.accent)?t.brand.accent:'';S.brand.bar=G.HEX.test(t.brand.bar)?t.brand.bar:'';S.brand.logoLink=t.brand.logoLink||'';
+      var lb=t.brand.logo&&dataToBlob(t.brand.logo);
+      if(lb){if(S.brand.logo)URL.revokeObjectURL(S.brand.logo.url);S.brand.logo={blob:lb,url:URL.createObjectURL(lb)}}
+    }
+    var cb=t.cap&&dataToBlob(t.cap.img);
+    if(cb){if(S.cap)URL.revokeObjectURL(S.cap.url);S.cap={blob:cb,url:URL.createObjectURL(cb),size:+t.cap.size||30}}
+    if(t.info&&typeof t.info==='object')Object.keys(S.info).forEach(function(k){if(typeof t.info[k]==='string')S.info[k]=t.info[k]});
+    if(Array.isArray(t.buttons))S.buttons=t.buttons.slice(0,3).map(function(b){return {k:b.k||'url',label:b.label||'',val:b.val||''}});
+    syncSettings();applyBrandEditor();syncBrand();toast('Plantilla aplicada: marca, contacto y ajustes');
+  }catch(err){toast('No se pudo cargar la plantilla: '+(err&&err.message||err),true)}
+};
 function passNote(){var n=$('#passNote');if(!n)return;n.textContent=S.passTxt?'El visor pedirá esta contraseña al abrir el tour. Es una protección básica: sirve para evitar visitas casuales, pero alguien con conocimientos técnicos puede saltársela porque no hay servidor. No uses una contraseña que ya uses en otros sitios.':S.passHash?'Este tour ya tiene una contraseña definida. Escribe una nueva para cambiarla o deja el campo vacío y pulsa Quitar.':'Protección básica del lado del visitante (sin servidor).';
   if(S.passHash&&!S.passTxt&&!$('#passClr')){var b=document.createElement('button');b.id='passClr';b.type='button';b.textContent='Quitar contraseña';b.onclick=function(){S.passHash=null;b.remove();passNote()};n.parentNode.insertBefore(b,n.nextSibling)}
   if(!S.passHash&&$('#passClr'))$('#passClr').remove()}
-function syncSettings(){SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
+function syncSettings(){drawSkin();SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
 $('#tourName').oninput=function(e){S.name=e.target.value};
 $('#btnAdd').onclick=$('#btnAdd2').onclick=function(){$('#fileImgs').click()};
 $('#fileImgs').onchange=function(e){addFiles(e.target.files);e.target.value=''};
@@ -1732,6 +2052,13 @@ function buildData(pv,cube){
     if(S.set.notes){var nts=sc.hs.filter(function(h){return h.type==='nota'});if(nts.length)o.notaHotspots=nts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,text:h.text,estado:h.estado,fecha:h.fecha,icon:h.icon,color:h.color,grp:h.grp||undefined}})}
     var vds=sc.hs.filter(function(h){return h.type==='video'&&h.url});
     if(vds.length)o.videoHotspots=vds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),size:h.size,title:h.title,file:pv?h.url:'video/'+id+'_v'+k+'.'+(/webm/.test(h.blob.type)?'webm':'mp4'),grp:h.grp||undefined}});
+    var lts=sc.hs.filter(function(h){return h.type==='lote'});
+    if(lts.length)o.loteHotspots=lts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,sup:h.sup||undefined,precio:h.precio||undefined,estado:h.estado||'disponible',text:h.text||undefined,icon:h.icon,grp:h.grp||undefined}});
+    var mds=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});
+    if(mds.length)o.modelHotspots=mds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,icon:h.icon,color:h.color,grp:h.grp||undefined}});
+    if(sc.fx)o.fx=sc.fx;
+    if(sc.camH)o.camH=+sc.camH;
+    if(sc.thumb&&[S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','miniaturas','revista','empresa'].indexOf(k)>=0}))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
     if(sc.epochs&&sc.epochs.length){o.epochBase=sc.epochBase||'';o.epochs=sc.epochs.map(function(e,k){return {file:pv?e.url:'img/'+id+'_t'+k+'.'+ext(e.blob),width:e.width,label:e.label||''}})}
     if(sc.wps&&sc.wps.length)o.wps=sc.wps.map(function(w){return {yaw:w.yaw,pitch:w.pitch,fov:w.fov}});
     if(sc.tags&&sc.tags.length)o.tags=sc.tags.slice();if(sc.sub)o.sub=sc.sub;if(sc.nameEn)o.nameEn=sc.nameEn;
@@ -1751,7 +2078,14 @@ function buildData(pv,cube){
   if(S.passHash&&S.passHash.hash)out.settings.pass=S.passHash;
   if(!/^G-[A-Z0-9]{4,14}$/i.test(out.settings.gaId||''))delete out.settings.gaId;else out.settings.gaId=out.settings.gaId.toUpperCase();
   if(!out.settings.splash)delete out.settings.splashText;
-  if(S.pub&&!pv)out.publish={siteId:S.pub.siteId||null,url:S.pub.url};
+  var al=S.albums.filter(function(a){return a.images.length}).map(function(a,k){return {name:a.name||('Álbum '+(k+1)),files:a.images.map(function(x,j){return pv?x.url:'img/album'+k+'_'+j+'.'+ext(x.blob)})}});
+  if(al.length)out.albums=al;
+  var tm=S.tmenu.filter(function(m){return (m.label||'').trim()}).map(function(m){var o={label:m.label.trim(),icon:m.icon||'',act:m.act};
+    if(m.act==='escena'||m.act==='album')o.val=m.val||'';if(m.act==='url'){var u=G.https(m.val);if(!u)return null;o.val=u}if(m.act==='ventana'){o.title=m.title||'';o.text=m.text||''}return o}).filter(Boolean);
+  if(tm.length)out.menu=tm;
+  var vd=S.videos.filter(function(v){return v.url&&G.normEmbed(v.url).src}).map(function(v){return {title:v.title||'',url:v.url}});
+  if(vd.length)out.videos=vd;
+  if(S.pub&&S.pub.url)out.publish=pv?{url:S.pub.url}:{siteId:S.pub.siteId||null,url:S.pub.url};
   var B=S.brand,br={};
   if(G.HEX.test(B.accent))br.accent=B.accent;if(G.HEX.test(B.bar))br.bar=B.bar;
   if(B.logo)br.logo={file:pv?B.logo.url:'img/logo.'+ext(B.logo.blob),link:G.https(B.logoLink)||''};
@@ -1771,7 +2105,7 @@ function buildData(pv,cube){
   if(Object.keys(inf).length)out.info=inf;
   return out;
 }
-var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
+var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  modelos/     modelos 3D (.glb) y model-viewer.min.js (visor 3D, Apache-2.0), si el tour los usa\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nEnlaces directos: agrega al final de la dirección  #escena=ID&yaw=30&pitch=0&fov=80  (grados), &ocultar=Grupo, &etiqueta=Nombre o &comparar=1.\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
 var LICENSE_NOTE='Marzipano\r\nCopyright 2016 Google Inc.\r\nLicensed under the Apache License, Version 2.0\r\nhttp://www.apache.org/licenses/LICENSE-2.0\r\n\r\nEl visor incluido (marzipano.js) es una compilación de https://github.com/Maveryx89/marzipano-geomav, basada en https://github.com/google/marzipano.\r\ngyro.js está adaptado del demo "device-orientation" de Marzipano (Apache-2.0, Copyright 2016 Google Inc.). cubegen/teselas: código GEOMAV.\r\n';
 
 /* Arma el ZIP del tour. o.web: sin originales (para publicar). o.onProgress(texto). */
@@ -1784,6 +2118,7 @@ async function buildTourZip(o){
     zip.file('index.html',viewerHtml(data.name),D);
     zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);
     zip.file('LEEME.txt',LEEME,D);
+    if(data.scenes.some(function(x){return x.modelHotspots}))zip.file('model-viewer.min.js',await rd('visor/model-viewer.min.js'),D);
     zip.file('LICENSE-marzipano.txt',LICENSE_NOTE,D);
     for(var i=0;i<S.scenes.length;i++){
       var sc=S.scenes[i],ds=data.scenes[i];
@@ -1794,7 +2129,9 @@ async function buildTourZip(o){
       sc.hs.filter(function(h){return h.type==='info'}).forEach(function(h,k){if(h.imgBlob)zip.file(ds.infoHotspots[k].file,h.imgBlob,{compression:'STORE'})});
       (sc.epochs||[]).forEach(function(e,k){zip.file(ds.epochs[k].file,e.blob,{compression:'STORE'})});
       sc.hs.filter(function(h){return h.type==='video'&&h.url}).forEach(function(h,k){zip.file(ds.videoHotspots[k].file,h.blob,{compression:'STORE'})});
+      sc.hs.filter(function(h){return h.type==='modelo'&&h.url}).forEach(function(h,k){zip.file(ds.modelHotspots[k].file,h.blob,{compression:'STORE'})});
       if(sc.audio)zip.file(ds.audio.file,sc.audio.blob,{compression:'STORE'});
+      if(ds.thumb)zip.file(ds.thumb,dataToBlob(sc.thumb),{compression:'STORE'});
       if(cube){
         var im=await loadImg(sc.url);
         var r=await CubeGen.build(im,'img/'+sc.id,{onProgress:function(t){prog('Escena '+(i+1)+'/'+S.scenes.length+': '+t)}});
@@ -1804,6 +2141,7 @@ async function buildTourZip(o){
     }
     if(data.plan)zip.file(data.plan.file,S.plan.blob,{compression:'STORE'});
     if(data.music)zip.file(data.music.file,S.music.blob,{compression:'STORE'});
+    S.albums.filter(function(a){return a.images.length}).forEach(function(a,k){a.images.forEach(function(x,j){zip.file(data.albums[k].files[j],x.blob,{compression:'STORE'})})});
     if(S.brand.logo)zip.file(data.brand.logo.file,S.brand.logo.blob,{compression:'STORE'});
     if(data.cap)zip.file(data.cap.file,S.cap.blob,{compression:'STORE'});
     // data.js y tour.json se escriben al final, con las teselas ya registradas
@@ -1856,11 +2194,17 @@ async function importZip(file){
         for(var gj=0;gj<gh.files.length;gj++){var gz=zip.file(gh.files[gj]);if(!gz)continue;var gb=await gz.async('blob'),gt=/\.png$/i.test(gh.files[gj])?'image/png':/\.webp$/i.test(gh.files[gj])?'image/webp':'image/jpeg';gb=new Blob([gb],{type:gt});imgs.push({blob:gb,url:URL.createObjectURL(gb)})}
         hs.push({id:uid(),type:'galeria',yaw:gh.yaw,pitch:gh.pitch,title:gh.title||'',icon:gh.icon,color:gh.color,grp:gh.grp,images:imgs});
       }
+      (s.loteHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'lote',yaw:n.yaw,pitch:n.pitch,title:n.title||'',sup:n.sup||'',precio:n.precio||'',estado:n.estado||'disponible',text:n.text||'',icon:n.icon,grp:n.grp})});
       (s.notaHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'nota',yaw:n.yaw,pitch:n.pitch,title:n.title||'',text:n.text||'',estado:n.estado||'abierta',fecha:n.fecha||'',icon:n.icon,color:n.color,grp:n.grp})});
       for(var vk=0;vk<(s.videoHotspots||[]).length;vk++){
         var vh=s.videoHotspots[vk],vz=zip.file(vh.file);if(!vz)continue;
         var vb=await vz.async('blob');vb=new Blob([vb],{type:/\.webm$/i.test(vh.file)?'video/webm':'video/mp4'});
         hs.push({id:uid(),type:'video',yaw:vh.yaw,pitch:vh.pitch,size:vh.size||30,title:vh.title||'',grp:vh.grp,blob:vb,url:URL.createObjectURL(vb)});
+      }
+      for(var mk=0;mk<(s.modelHotspots||[]).length;mk++){
+        var mh=s.modelHotspots[mk],mz=zip.file(mh.file);if(!mz)continue;
+        var mb2=await mz.async('blob');mb2=new Blob([mb2],{type:'model/gltf-binary'});
+        hs.push({id:uid(),type:'modelo',yaw:mh.yaw,pitch:mh.pitch,title:mh.title||'',spin:mh.spin!==false,icon:mh.icon,color:mh.color,grp:mh.grp,blob:mb2,url:URL.createObjectURL(mb2),fname:mh.file.split('/').pop()});
       }
       var epochs=[];
       for(var ek=0;ek<(s.epochs||[]).length;ek++){
@@ -1875,11 +2219,17 @@ async function importZip(file){
         var lb=await zip.file(s.layer.file).async('blob'),lt=/\.png$/i.test(s.layer.file)?'image/png':/\.webp$/i.test(s.layer.file)?'image/webp':'image/jpeg';lb=new Blob([lb],{type:lt});
         layer={blob:lb,url:URL.createObjectURL(lb),width:s.layer.width||4096,name:s.layer.name||'Capa',opacity:s.layer.opacity==null?50:s.layer.opacity};
       }
-      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[]});
+      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[],fx:s.fx||'',camH:s.camH||null});
     }
     S.name=data.name||S.name;$('#tourName').value=S.name;
     S.pub=data.publish||null;
     if(S.plan)URL.revokeObjectURL(S.plan.url);if(S.music)URL.revokeObjectURL(S.music.url);S.plan=null;S.music=null;S.passTxt='';
+    S.albums.forEach(function(a){a.images.forEach(function(x){URL.revokeObjectURL(x.url)})});S.albums=[];
+    for(var ai=0;ai<(data.albums||[]).length;ai++){var A=data.albums[ai],na={name:A.name||'Álbum',images:[]};
+      for(var aj=0;aj<(A.files||[]).length;aj++){var fz=zip.file(A.files[aj]);if(!fz)continue;var ab=await fz.async('blob'),fn=A.files[aj];ab=new Blob([ab],{type:/\.png$/i.test(fn)?'image/png':/\.webp$/i.test(fn)?'image/webp':'image/jpeg'});na.images.push({blob:ab,url:URL.createObjectURL(ab),name:fn.split('/').pop()})}
+      S.albums.push(na)}
+    S.tmenu=(data.menu||[]).map(function(m){return {label:m.label||'',icon:m.icon||'📍',act:m.act||'escena',val:m.val||'',title:m.title||'',text:m.text||''}});drawTMenu();
+    S.videos=(data.videos||[]).map(function(v){return {title:v.title||'',url:v.url||''}});drawMedia();
     S.passHash=(data.settings&&data.settings.pass)||null;
     if(data.plan&&data.plan.file&&zip.file(data.plan.file)){
       var pb=await zip.file(data.plan.file).async('blob'),pt=/\.png$/i.test(data.plan.file)?'image/png':/\.webp$/i.test(data.plan.file)?'image/webp':'image/jpeg';pb=new Blob([pb],{type:pt});
@@ -1901,7 +2251,7 @@ async function importZip(file){
     }
     S.info=Object.assign({title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''},data.info||{});
     G.applyBrand(S.brand);menuCur=undefined;passNote();
-    S.set=Object.assign({pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false},data.settings||{});delete S.set.pass;
+    S.set=Object.assign({skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},data.settings||{});delete S.set.pass;
     renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();toast('Tour abierto');
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }
@@ -1910,7 +2260,7 @@ async function importZip(file){
 /* pv: null para exportar (archivos planos); con datos (JSON) para la vista previa (rutas del editor). */
 function viewerHtml(title,pv){
   var pre=pv?'visor/':'',lib=pv?'marzipano.min.js':'marzipano.js';
-  var data=pv?'<script>var APP_DATA='+pv.replace(/</g,'\\u003c')+';<\/script>':'<script src="data.js"><\/script>';
+  var data=pv?'<script>var APP_DATA='+pv.replace(/</g,'\\u003c')+';var GEOMAV_MV="visor/model-viewer.min.js";<\/script>':'<script src="data.js"><\/script>';
   return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'+
   '<title>'+esc(title)+'</title>\n<link rel="stylesheet" href="'+pre+'visor.css"></head><body>\n'+
@@ -1949,7 +2299,8 @@ $('#btnPrev').onclick=openPreview;
 $('#pvClose').onclick=closePreview;
 Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(b){
   b.onclick=function(){
-    $('#pvWrap').className=b.dataset.pvm==='m'?'m':'';
+    var was=$('#pvWrap').className;$('#pvWrap').className=b.dataset.pvm==='m'?'m':'';
+    if(was!==$('#pvWrap').className&&S.set.skinMobile&&S.set.skinMobile!=='igual'&&S.set.skinMobile!==S.set.skin){var f=$('#pvFrame'),x=f.srcdoc;f.srcdoc='';setTimeout(function(){f.srcdoc=x},30)}
     Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(x){x.classList.toggle('on',x===b)});
   };
 });
@@ -2047,7 +2398,7 @@ syncUI();
   var ROOTS='.sb,#shBox,#panel',openSet={},pend=false;
   function key(sm){return (sm.textContent||'').trim().slice(0,80)}
   function skip(sm){
-    if(sm.id||sm.closest('.nt'))return true;
+    if(sm.id||sm.closest('.nt,.skc'))return true;
     var t=(sm.textContent||'').trim();
     if(t.length<70)return true;
     if(/^(Haz clic en el plano|Sube una panorama|Agrega otra escena)/.test(t))return true;

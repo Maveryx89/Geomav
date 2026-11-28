@@ -1,0 +1,54 @@
+{
+  "name": "geomav-tours-360",
+  "productName": "GEOMAV Tours 360",
+  "version": "1.0.0",
+  "description": "Editor de tours virtuales 360° de GEOMAV para Windows",
+  "author": "GEOMAV SpA <contacto@geomav.me>",
+  "homepage": "https://geomav.me/editor-360/",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "preparar": "node scripts/preparar.js",
+    "start": "npm run preparar && electron .",
+    "instalador": "npm run preparar && electron-builder --win dir --x64 && node scripts/instalador.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "me.geomav.tours360",
+    "productName": "GEOMAV Tours 360",
+    "copyright": "© 2026 GEOMAV SpA",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*",
+      "package.json"
+    ],
+    "afterPack": "scripts/despues-empaquetar.js",
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Maveryx89/Geomav.git"
+  }
+}
