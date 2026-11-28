@@ -3849,6 +3849,7 @@ window.PORTICOS_LISTA = (function(){
     if(!DATOS) DATOS = { ok:true };
     var local = DATOS.version || "";
     ["porticos","avance","programacion","fichas","restricciones","partidas"].forEach(function(k){ if(Array.isArray(j[k])) DATOS[k] = j[k]; });
+    if(j.organigrama && Array.isArray(j.organigrama.nodos)) DATOS.organigrama = j.organigrama;
     if(j.registro && Array.isArray(DATOS.avance)) DATOS.avance.forEach(function(a){
       if(a.id === j.registro.id){ a.fotos = j.registro.fotos || []; a.nfotos = j.registro.nfotos || 0; a.fotosUrl = j.registro.fotosUrl || ""; }
     });
@@ -3885,6 +3886,8 @@ window.PORTICOS_LISTA = (function(){
     window.PORTICOS_PEND = pend;
     if(Array.isArray(D.fichas) && D.fichas.length && D.fichas !== fichasRef){ fichasRef = D.fichas; var fx = fichasDesdeFilas(D.fichas); if(Object.keys(fx).length) FICHAS = fx; }
     window.RESTR_REMOTAS = Array.isArray(D.restricciones) ? D.restricciones : null;
+    window.PORTICOS_ORG_REMOTO = (D.organigrama && Array.isArray(D.organigrama.nodos)) ? D.organigrama : null;
+    try{ document.dispatchEvent(new CustomEvent("porticos-org")); }catch(e){}
   }
   function aplicarRemoto(j){ if(!j || !j.ok) return; fusionar(j); proyectar(); }
   function guardarCopia(){ try{ if(DATOS) localStorage.setItem(LS_CACHE, JSON.stringify(DATOS)); }catch(e){} }
@@ -6244,7 +6247,33 @@ window.PORTICOS_LISTA = (function(){
   if(!Array.isArray(nodos) || !nodos.length) nodos = base();
   var abierto = false, editando = false, form = null; /* form: {id|null, padre} */
   try{ abierto = localStorage.getItem("porticos-org-abierto") === "1"; }catch(e){}
-  function guardar(){ try{ localStorage.setItem(KEY, JSON.stringify(nodos)); }catch(e){} }
+  var KEYP = "porticos-org-pend", remota = null, msgEstado = "";
+  function hayPend(){ try{ return localStorage.getItem(KEYP) === "1"; }catch(e){ return false; } }
+  function marcaPend(v){ try{ if(v) localStorage.setItem(KEYP, "1"); else localStorage.removeItem(KEYP); }catch(e){} }
+  function guardarLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(nodos)); }catch(e){} }
+  /* guarda en este equipo y lo comparte en la planilla (pide el PIN la primera vez) */
+  function guardar(){
+    guardarLocal(); marcaPend(true);
+    var api = window.PORTICOS_API, ui = window.PORTICOS_UI;
+    if(!api || !ui){ msgEstado = "Solo en este equipo"; return; }
+    ui.pin("PIN para compartir el organigrama").then(function(pin){
+      if(!pin){ msgEstado = "Solo en este equipo (sin PIN)"; pintar(); return; }
+      msgEstado = "Guardando\u2026"; pintar();
+      api.enviar({ accion:"guardarOrganigrama", pin:pin, nodos:nodos, liviano:1 }).then(function(j){
+        if(j && j.ok){ api.setPin(pin); api.aplicar(j); marcaPend(false); msgEstado = "\u2713 Compartido con el equipo"; }
+        else if(j && /PIN/.test(j.error || "")){ api.setPin(""); msgEstado = "PIN incorrecto \u00b7 solo en este equipo"; }
+        else if(j && /desconocida|reconoc/i.test(j.error || "")){ msgEstado = "Falta actualizar el script de la planilla \u00b7 solo en este equipo"; }
+        else msgEstado = (j && j.error) || "No se pudo compartir \u00b7 solo en este equipo";
+        pintar();
+      }).catch(function(){ msgEstado = "Sin conexi\u00f3n \u00b7 solo en este equipo"; pintar(); });
+    });
+  }
+  /* si la planilla trae un organigrama y aqu\u00ed no hay cambios sin compartir, se usa el de la planilla */
+  document.addEventListener("porticos-org", function(){
+    var r = window.PORTICOS_ORG_REMOTO; if(!r || hayPend()) return;
+    if(JSON.stringify(r.nodos) !== JSON.stringify(nodos)){ nodos = r.nodos; guardarLocal(); }
+    remota = r; msgEstado = "\u2713 Compartido" + (r.autor ? " \u00b7 " + r.autor : "") + (r.fecha ? " \u00b7 " + r.fecha : ""); pintar();
+  });
   function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
   function hijos(id){ return nodos.filter(function(n){ return (n.padre || "") === id; }); }
   function porId(id){ for(var i=0;i<nodos.length;i++){ if(nodos[i].id === id) return nodos[i]; } return null; }
@@ -6271,6 +6300,7 @@ window.PORTICOS_LISTA = (function(){
     box.classList.remove("cerrado");
     if(form) html += formHtml();
     html += '<div class="og-wrap"><div class="og-tree"><ul>'+raices.map(function(r){ return nodoHtml(r, 0); }).join("")+'</ul></div></div>';
+    if(msgEstado) html += '<p class="og-nota">' + esc(msgEstado) + '</p>';
     if(editando) html += '<p class="og-nota"><button type="button" class="rs-more" data-og="reset">Restaurar equipo base</button></p>';
     box.innerHTML = html;
   }

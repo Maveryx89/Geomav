@@ -2,7 +2,7 @@
 // v2: además de la app, guarda para uso SIN INTERNET las librerías externas (mapa, Excel, capturas), las tipografías
 //     y los mosaicos del mapa que ya se hayan visto (hasta MAX_TILES, para no llenar el teléfono).
 importScripts('precache.js');   // PRECACHE_NUEVO: menú por grupos, _comun/ y las carpetas de herramientas (generado)
-const CACHE_VERSION = 'topocalc-v33';
+const CACHE_VERSION = 'topocalc-v34';
 const SHARE_CACHE = 'topocalc-compartido';   // imágenes recibidas desde «Compartir» de la galería (se borran al abrirse en el visor 360°)
 const TILES_CACHE = 'topocalc-tiles-v1';
 const MAX_TILES = 300;
@@ -16,7 +16,18 @@ const APP_SHELL = [
   SCOPE + 'icons/icon-192.png',
   SCOPE + 'icons/icon-512.png',
   SCOPE + 'icons/icon-maskable-512.png',
-  ...PRECACHE_NUEVO
+  ...PRECACHE_NUEVO,
+  // Pizarra de Planificación (Last Planner): para que abra sin señal en terreno
+  SCOPE + 'lastplanner/index.html',
+  SCOPE + 'lastplanner/dialogo.js',
+  SCOPE + 'lastplanner/pac.js',
+  SCOPE + 'lastplanner/pac.css',
+  SCOPE + 'lastplanner/pac-data.js',
+  SCOPE + 'lastplanner/proyecto.js',
+  SCOPE + 'lastplanner/informe-lp.js',
+  SCOPE + 'lastplanner/informe-excel.js',
+  SCOPE + 'lastplanner/plantilla-informe.xlsx',
+  SCOPE + 'lastplanner/manual.html'
 ];
 
 // Recursos de otros dominios que la app pide (misma URL exacta que usa index.html)
@@ -25,7 +36,8 @@ const LIBS_EXTERNAS = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'   // Excel de la Pizarra (Last Planner)
 ];
 const FUENTES_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
 const HOSTS_EXTERNOS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
