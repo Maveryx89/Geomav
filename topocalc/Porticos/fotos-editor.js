@@ -192,7 +192,9 @@
     var fila = el("div", "pf-btns"), th = el("div", "pf-th"), msg = el("div", "pm-f"); msg.style.cssText = "font-size:.74rem;margin-top:6px";
     function inp(captura){ var i = el("input"); i.type = "file"; i.accept = "image/*"; if(captura) i.setAttribute("capture", "environment"); else i.multiple = true; i.style.display = "none"; i.onchange = function(){ var fs = i.files; if(fs && fs.length) agrega(fs, !!captura); i.value = ""; }; return i; }
     var iCam = inp(true), iGal = inp(false);
-    var bC = el("button", "pf-b p", "📷 Tomar foto"), bG = el("button", "pf-b", "🖼 Galería");
+    var bC = el("button", "pf-b p"), bG = el("button", "pf-b");
+    bC.innerHTML = '<span aria-hidden="true">📷</span><span class="pf-t"> Tomar foto</span>'; bG.innerHTML = '<span aria-hidden="true">🖼</span><span class="pf-t"> Galería</span>';
+    bC.setAttribute("aria-label", "Tomar foto"); bC.title = "Tomar foto"; bG.setAttribute("aria-label", "Galería"); bG.title = "Galería";
     bC.type = bG.type = "button"; bC.onclick = function(){ iCam.click(); }; bG.onclick = function(){ iGal.click(); };
     fila.appendChild(bC); fila.appendChild(bG); fila.appendChild(iCam); fila.appendChild(iGal);
     cont.appendChild(fila); cont.appendChild(th); cont.appendChild(msg);

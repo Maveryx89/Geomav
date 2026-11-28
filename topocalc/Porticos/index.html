@@ -20,7 +20,7 @@
 <script src="clima.js?v=20261020a"></script>
 <script src="estado-porticos.js?v=20261118a"></script>
 <script src="visor-3d.js?v=20261124a"></script>
-<script src="fotos-editor.js?v=20261126c"></script>
+<script src="fotos-editor.js?v=20261128a"></script>
 <script>
 /* Reintenta cargar ExcelJS bajo demanda (si falló al abrir la app sin conexión) */
 window.LP_cargarExcel = function(){
@@ -1528,6 +1528,24 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-hist li .btn-link{ min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; }
 }
 .pm-grid > label{ min-width:0; } .pm-grid input{ min-width:0; width:100%; box-sizing:border-box; }
+
+.lb .li{ display:none; font-style:normal; }
+@media (max-width:860px){
+  .pm-pan[data-pan="reg"]{ grid-template-columns:repeat(6, minmax(0,1fr)); }
+  .pm-pan[data-pan="reg"] > .pm-grid > label, .pm-pan[data-pan="reg"] > label.pm-full{ grid-column:span 3; position:relative; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmPartida) > label:first-child{ grid-column:1 / -1; }
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmObs){ grid-column:span 4; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox), .pm-pan[data-pan="reg"] #pmFotosBox{ display:contents; }
+  .pm-pan[data-pan="reg"] .pf-btns{ grid-column:span 2; align-self:end; } .pm-pan[data-pan="reg"] .pf-th, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f{ grid-column:1 / -1; }
+  .pm-pan[data-pan="reg"] .pf-btns .pf-b .pf-t{ display:none; } .pm-pan[data-pan="reg"] .pf-btns .pf-b{ font-size:1rem; }
+  .pm-pan .lb{ position:absolute; left:10px; bottom:0; height:38px; display:flex; align-items:center; pointer-events:none; z-index:1; }
+  .pm-pan .lb .lt{ display:none; } .pm-pan .lb .li{ display:inline; font-size:.95rem; }
+  .pm-pan label > select, .pm-pan label > input{ padding-left:32px; }
+  .pm-pan label > input[type="date"]{ padding-left:32px; }
+  .pm-cond .cd-sv .t-l{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; }
+}
+.pm-cond .cd-sv .t-i{ display:none; }
+@media (max-width:860px){ .pm-pan[data-pan="reg"] .pf-th:empty, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f:empty{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -4544,6 +4562,7 @@ window.PORTICOS_LISTA = (function(){
   document.body.appendChild(modal);
   modal.addEventListener("click", function(e){ if(e.target === modal) cerrarModal(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) cerrarModal(); });
+  function LB(ic, t){ return '<span class="lb"><i class="li" aria-hidden="true">'+ic+'</i><span class="lt">'+t+'</span></span>'; }
   var focoPrevio = null, pmPanel = "reg";
   function cerrarModal(){ modal.hidden = true; modal.innerHTML = ""; if(focoPrevio && focoPrevio.focus){ try{ focoPrevio.focus(); }catch(e){} } focoPrevio = null; }
   modal.addEventListener("keydown", function(e){
@@ -4584,14 +4603,14 @@ window.PORTICOS_LISTA = (function(){
       + '<section class="pm-pan" data-pan="clima"><div id="pmClima" data-num="'+num+'">'+(window.PORTICOS_CLIMA ? PORTICOS_CLIMA.bloque(p) : '')+'</div></section>'
       + '<section class="pm-pan" data-pan="reg">'
       + '<div class="pm-label">Registrar partida ejecutada o comentario</div>'
-      + '<div class="pm-grid"><label>Partida<select id="pmPartida">'+opts+'</select></label>'
-      + '<label>Fecha de ejecuci\u00f3n<input type="date" id="pmFecha" value="'+hoyISO()+'"></label></div>'
-      + '<label class="pm-full">Avance de la partida<select id="pmAvance">'
-        + ['100','75','50','25','0'].map(function(v){ return '<option value="'+v+'">'+v+'%'+(v==='100'?' (terminada)':'')+'</option>'; }).join('') + '</select></label>'
+      + '<div class="pm-grid"><label title="Partida">'+LB('\ud83c\udfd7\ufe0f','Partida')+'<select id="pmPartida" aria-label="Partida">'+opts+'</select></label>'
+      + '<label title="Fecha de ejecuci\u00f3n">'+LB('\ud83d\udcc5','Fecha de ejecuci\u00f3n')+'<input type="date" id="pmFecha" aria-label="Fecha de ejecuci\u00f3n" value="'+hoyISO()+'"></label></div>'
+      + '<label class="pm-full" title="Avance de la partida">'+LB('\ud83d\udcca','Avance de la partida')+'<select id="pmAvance" aria-label="Avance de la partida">'
+        + ['100','75','50','25','0'].map(function(v){ return '<option value="'+v+'">'+v+'%'+(v==='100'?' \u2713':'')+'</option>'; }).join('') + '</select></label>'
       + condBloque(num, d.orden[sig] || "")
-      + '<label class="pm-full">Observaci\u00f3n (opcional)<input type="text" id="pmObs" maxlength="300" placeholder="ej. hormigonado OK, falta curado"></label>'
+      + '<label class="pm-full" title="Observaci\u00f3n (opcional)">'+LB('\ud83d\udcac','Observaci\u00f3n (opcional)')+'<input type="text" id="pmObs" aria-label="Observaci\u00f3n" maxlength="300" placeholder="ej. hormigonado OK, falta curado"></label>'
       + '<div class="pm-full"><div class="pm-label" style="margin-top:6px">\ud83d\udcf7 Fotos (opcional, m\u00e1x. 10) \u00b7 con \u270e puedes agregar cotas y texto</div><div id="pmFotosBox"></div></div>'
-      + (getPin() ? '' : '<div class="pm-grid"><label>Tu nombre<input type="text" id="pmAutor" maxlength="60" autocomplete="name" value="'+esc(getAutor())+'" placeholder="Para la bit\u00e1cora"></label><label>PIN de edici\u00f3n<input type="password" id="pmPin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"></label></div>')
+      + (getPin() ? '' : '<div class="pm-grid"><label title="Tu nombre">'+LB('\ud83d\udc64','Tu nombre')+'<input type="text" id="pmAutor" aria-label="Tu nombre" maxlength="60" autocomplete="name" value="'+esc(getAutor())+'" placeholder="Para la bit\u00e1cora"></label><label title="PIN de edici\u00f3n">'+LB('\ud83d\udd12','PIN de edici\u00f3n')+'<input type="password" id="pmPin" aria-label="PIN de edici\u00f3n" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"></label></div>')
       + '<div class="pm-msg" id="pmMsg"></div>'
       + '<button type="button" class="pm-guardar" id="pmGuardar">Guardar avance</button></section>'
       + '<section class="pm-pan" data-pan="hist"><div class="pm-label">Historial del p\u00f3rtico</div><ul class="pm-hist">'+histHtml+'</ul></section>'
@@ -5751,7 +5770,7 @@ window.PORTICOS_LISTA = (function(){
       var vs = condVals(num, c);
       return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+'><span class="cd-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span>'
         + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'"'+(on?' checked':'')+'>'+esc(o[0])+'</label>'; }).join("") + '</div>';
-    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden>Guardar solo las condiciones</button></div>';
+    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe Guardar condiciones</span></button></div>';
   }
   function condCambios(box){
     var out = [], num = box.dataset.num;
