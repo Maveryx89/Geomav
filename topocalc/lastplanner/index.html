@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="dialogo.js"></script>
 <script>
 /* Reintenta cargar ExcelJS bajo demanda (si falló al abrir la app sin conexión) */
 window.LP_cargarExcel = function(){
@@ -839,8 +840,7 @@ section[data-board="maestro"] .m-view, section[data-board="maestro"] .board-scro
 .gal-prev{ left:10px; } .gal-next{ right:10px; }
 @media (max-width:860px){ .rg-body select, .rg-body input{ font-size:16px; min-height:40px; } .rg-grid{ grid-template-columns:1fr; } }
 @media print{ .rg-overlay, .gal-overlay{ display:none !important; } }
-</style>
-<style>
+/* ===== bloque 2 ===== */
 /* ===== v6: navegaci\u00f3n de semanas, solo lectura, restricciones, avisos inferiores ===== */
 .nav-semanas{ display:flex; gap:6px; flex-wrap:wrap; }
 .vista-banner{ margin:10px 16px 0; padding:10px 14px; border-radius:var(--radius-md); background:#FFF4CC; color:#5C4600; border:1px solid #E8D27A; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:.86rem; }
@@ -882,8 +882,7 @@ section[data-board="maestro"] .m-view, section[data-board="maestro"] .board-scro
 .cola-e .re{ background:#fff; color:#0A2240; } .cola-e .de{ background:transparent; color:#fff; text-decoration:underline; }
 @media (max-width:860px){ .cola-box{ bottom:calc(74px + env(safe-area-inset-bottom, 0px)); } .nav-semanas .btn-sm{ flex:1 1 auto; } }
 @media print{ .cola-box, .vista-banner{ display:none !important; } }
-</style>
-<style id="ajustes-movil">
+/* ===== ajustes-movil ===== */
 @media screen and (max-width:860px){
   /* Barra superior: cabe en 360 px y baja de alto */
   .topbar{ gap:6px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top)); }
@@ -908,6 +907,82 @@ footer.app-foot .foot-logo{ width:24px; height:24px; justify-self:end; }
 footer.app-foot > span:not([class]){ display:none; }
 footer.app-foot .foot-cta{ max-width:none; line-height:1.45; text-align:left; }
 footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:center; line-height:1.4; }
+/* ===== áreas táctiles (celular): punto medio entre el tamaño original y el recomendado ===== */
+@media (max-width:860px){
+  .lpf-op input[type=checkbox]{ width:28px; height:28px; }
+  .check-box{ width:27px; height:27px; }
+  .g-mes-x{ width:26px; height:26px; line-height:26px; font-size:11px; }
+  button[data-gantt="nueva"]{ min-width:30px; min-height:30px; }
+  .app-foot a{ display:inline-block; padding:3.5px 0; }
+  summary.sync-lbl{ display:block; padding:4px 0; }
+}
+/* ===== Indicadores: botones de paneles que se expanden ===== */
+.ind-row2{ display:flex; gap:8px; margin:12px 16px 0; flex-wrap:nowrap; }
+.ind-pchip{ all:unset; box-sizing:border-box; height:34px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; flex:0 0 auto; white-space:nowrap; overflow:hidden; cursor:pointer; font:inherit; font-size:.82rem; font-weight:600; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:8px; transition:flex-grow .2s; }
+.ind-pchip:focus-visible{ outline:2px solid var(--blueprint); outline-offset:2px; }
+.ind-pchip .pc-t{ display:none; }
+.ind-pchip.on{ flex:1 1 0; background:var(--blueprint-soft); border-color:var(--blueprint); color:var(--blueprint); }
+.ind-pchip.on .pc-s{ display:none; } .ind-pchip.on .pc-t{ display:inline; overflow:hidden; text-overflow:ellipsis; }
+.ind-row2:has(.on) .ind-pchip:not(.on){ flex:0 0 auto; padding:0 12px; } .ind-row2:has(.on) .ind-pchip:not(.on) .pc-s{ display:none; }
+@media (max-width:860px){ .ind-row2{ gap:6px; margin:10px 12px 0; } .ind-pchip{ flex:1 1 0; padding:0 8px; font-size:.78rem; } .ind-pchip.on{ flex:2.4 1 0; } }
+section[data-board="indicadores"][data-indp] #indBody .ind-p{ display:none; }
+section[data-board="indicadores"][data-indp="res"] #indBody .ind-p-res, section[data-board="indicadores"][data-indp="avance"] #indBody .ind-p-avance, section[data-board="indicadores"][data-indp="causas"] #indBody .ind-p-causas, section[data-board="indicadores"][data-indp="sub"] #indBody .ind-p-sub{ display:flex; flex-direction:column; gap:12px; }
+.ind-p{ display:flex; flex-direction:column; gap:12px; }
+section[data-board="indicadores"][data-indp="org"] #indBody{ display:none; }
+section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; }
+/* ===== Organigrama del equipo ===== */
+.og-box{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow); padding:14px 16px; margin:10px 12px 16px; max-width:980px; }
+.og-head h3{ margin:0; font-size:.95rem; }
+.btn-sm.rs-add{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.btn-sm.rs-ok{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.rs-more{ margin-top:10px; background:none; border:none; padding:4px 0; color:var(--blueprint); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+
+.og-box.cerrado{ padding-top:10px; padding-bottom:10px; }
+.og-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.og-head h3{ margin:0; font-family:var(--font-display); font-size:1rem; color:var(--ink); }
+.og-acc{ display:flex; gap:6px; flex:none; }
+.og-wrap{ margin-top:12px; overflow-x:auto; padding-bottom:6px; }
+.og-tree ul{ display:flex; justify-content:center; padding:16px 0 0; margin:0; position:relative; list-style:none; }
+.og-tree > ul{ padding-top:0; min-width:max-content; margin:0 auto; }
+.og-tree li{ list-style:none; text-align:center; position:relative; padding:16px 6px 0; display:flex; flex-direction:column; align-items:center; }
+.og-tree li::before, .og-tree li::after{ content:""; position:absolute; top:0; right:50%; width:50%; height:16px; border-top:1px solid var(--line-strong); }
+.og-tree li::after{ right:auto; left:50%; border-left:1px solid var(--line-strong); }
+.og-tree li:only-child::before, .og-tree li:only-child::after{ display:none; }
+.og-tree li:only-child{ padding-top:0; }
+.og-tree li:first-child::before, .og-tree li:last-child::after{ border:0 none; }
+.og-tree li:last-child::before{ border-right:1px solid var(--line-strong); border-radius:0 6px 0 0; }
+.og-tree li:first-child::after{ border-radius:6px 0 0 0; }
+.og-tree ul ul::before{ content:""; position:absolute; top:0; left:50%; border-left:1px solid var(--line-strong); height:16px; }
+.og-tree > ul > li{ padding-top:0; } .og-tree > ul > li::before, .og-tree > ul > li::after{ display:none; }
+.og-card{ min-width:112px; max-width:150px; border:1px solid var(--line-strong); border-top:3px solid var(--blueprint); border-radius:8px; background:var(--paper); padding:7px 9px; text-align:center; }
+.og-card.raiz{ border-top-color:var(--ink); }
+.og-cargo{ display:block; font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--blueprint); }
+.og-nom{ display:block; font-size:.84rem; font-weight:600; color:var(--ink); margin-top:2px; overflow-wrap:anywhere; }
+.og-nom.vacio{ font-weight:400; font-style:italic; color:var(--ink-soft); }
+.og-act{ display:flex; justify-content:center; gap:4px; margin-top:6px; }
+.og-act button{ all:unset; box-sizing:border-box; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; border:1px solid var(--line-strong); background:var(--paper-raised); cursor:pointer; font-size:.8rem; color:var(--ink); }
+.og-act button.del{ color:var(--danger); }
+.og-form{ margin:12px 0 4px; padding:12px; border:1px dashed var(--blueprint); border-radius:var(--radius-md); background:var(--paper); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.og-form label{ display:flex; flex-direction:column; gap:4px; font-size:.74rem; font-weight:700; color:var(--ink-soft); }
+.og-form input, .og-form select{ font:inherit; font-size:.9rem; font-weight:400; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:8px; padding:8px 10px; min-height:38px; box-sizing:border-box; width:100%; }
+.og-form .og-btns{ grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; }
+.og-nota{ margin:8px 0 0; font-size:.74rem; color:var(--ink-soft); }
+@media (max-width:860px){
+  .og-form{ grid-template-columns:1fr; } .og-form input, .og-form select{ font-size:16px; min-height:44px; }
+  .og-wrap{ overflow-x:visible; }
+  .og-tree > ul{ min-width:0; }
+  .og-tree ul{ display:block; padding:0 0 0 6px; margin-left:8px; border-left:1px solid var(--line-strong); }
+  .og-tree > ul{ padding-left:0; margin-left:0; border-left:0; }
+  .og-tree li{ display:block; text-align:left; padding:8px 0 0 10px; }
+  .og-tree li::before{ border:0; border-top:1px solid var(--line-strong); width:10px; height:0; right:auto; left:0; top:calc(8px + 22px); }
+  .og-tree li::after, .og-tree ul ul::before{ display:none; }
+  .og-tree li:only-child{ padding-top:8px; } .og-tree li:only-child::before{ display:block; }
+  .og-tree li:first-child::before, .og-tree li:last-child::before{ border:0; border-top:1px solid var(--line-strong); border-radius:0; }
+  .og-tree > ul > li{ padding-left:0; } .og-tree > ul > li::before{ display:none; }
+  .og-card{ max-width:none; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; padding:6px 9px; flex-wrap:wrap; }
+  .og-card .og-txt{ flex:1; min-width:0; } .og-act{ margin:0; }
+}
+
 </style>
 </head>
 
@@ -1119,7 +1194,15 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
       <details class="ayuda"><summary aria-label="Ayuda: Indicadores" title="Ayuda">?</summary><div class="ayuda-pop hint" role="note"><b class="ay-t">Indicadores</b><ol class="ay-l"><li>Cada semana cerrada en el Semanal suma un punto a la <b>curva PPC</b> (meta 80%).</li><li><b>Pareto</b>: causas de no cumplimiento, de mayor a menor.</li><li><b>Ranking</b>: cumplimiento por subcontrato o responsable.</li><li><b>Evaluación 1-3-5</b>: calidad, prevención, administración, plazo y compromiso.</li><li><b>📊 Informe Excel</b>: descarga la semana elegida en el formato de la obra (Minuta, Last Planner, Restricciones, Consolidado, Evaluación y Plan Maestro).</li></ol><a class="ay-m" href="manual.html#indicadores">Ver manual completo &rarr;</a></div></details>
       <span class="sync-status" aria-live="polite"></span>
     </div>
+    <div class="ind-row2" id="indRow2" role="group" aria-label="Paneles de indicadores">
+      <button type="button" class="ind-pchip" data-p="res" aria-expanded="false"><span aria-hidden="true">&#x1F4CA;</span><span class="pc-s">Resumen</span><span class="pc-t">Resumen del plan</span></button>
+      <button type="button" class="ind-pchip" data-p="avance" aria-expanded="false"><span aria-hidden="true">&#x1F4C8;</span><span class="pc-s">Avance</span><span class="pc-t">Avance por semana</span></button>
+      <button type="button" class="ind-pchip" data-p="causas" aria-expanded="false"><span aria-hidden="true">&#x26A0;&#xFE0F;</span><span class="pc-s">Causas</span><span class="pc-t">Causas de no cumplimiento</span></button>
+      <button type="button" class="ind-pchip" data-p="sub" aria-expanded="false"><span aria-hidden="true">&#x1F477;</span><span class="pc-s">Subcont.</span><span class="pc-t">Subcontratos</span></button>
+      <button type="button" class="ind-pchip" data-p="org" aria-expanded="false"><span aria-hidden="true">&#x1F465;</span><span class="pc-s">Equipo</span><span class="pc-t">Organigrama del equipo</span></button>
+    </div>
     <div id="indBody" class="ind-body"></div>
+    <div id="orgBox" class="og-box" aria-label="Organigrama del equipo"></div>
   </section>
   <section class="pizarra-block" data-board="reunion">
     <div class="section-head"><span class="idx">5</span><h2>Reuni&oacute;n semanal &middot; acta, asistencia y restricciones</h2></div>
@@ -1685,12 +1768,13 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     }
     /* toda eliminación pide el PIN (se valida en el servidor) */
     function conPin(cb){
-      var p = (window.prompt("PIN de edición para eliminar:") || "").trim(); if(!p) return;
+      PORTICOS_UI.pedir({ titulo:"PIN para eliminar", campos:[{ id:"p", label:"PIN de edici\u00f3n", tipo:"password" }], ok:"Continuar" }).then(function(v){ var p = v && v.p; if(!p) return;
       var api = window.LP_SYNC && window.LP_SYNC.api; if(!api){ cb(p); return; }
       var autor = ""; try{ autor = sessionStorage.getItem("lastplanner-autor") || ""; }catch(e){}
       fetch(api, { method:"POST", body: JSON.stringify({ accion:"verificar", pin:p, autor: autor || "Sin nombre" }), redirect:"follow" }).then(function(r){ return r.json(); }).then(function(j){
         if(j && j.ok){ try{ sessionStorage.setItem("lastplanner-pin", p); }catch(e){} cb(p); } else alert((j && j.error) || "PIN incorrecto");
       }).catch(function(){ alert("Sin conexión: no se pudo validar el PIN."); });
+      });
     }
     function guardarYa(){ if(window.LP_SYNC && window.LP_SYNC.guardar) setTimeout(function(){ window.LP_SYNC.guardar(cfg.key); }, 50); }
     function aviso(t){ if(window.LP_AVISOS) window.LP_AVISOS.flash(t); else alert(t); }
@@ -3060,8 +3144,8 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
         if(!ev.length){ alert("No hay tareas evaluadas (cumpli\u00f3 / no cumpli\u00f3) en esta semana."); return; }
         var hs = window.LP_IND ? window.LP_IND.semanas() : [];
         var nSug = hs.length ? hs[hs.length-1].n + 1 : 1;
-        var nIn = prompt("N\u00b0 de semana a registrar en Indicadores" + (pend ? "\n(" + pend + " tareas sin evaluar no se cuentan)" : ""), String(nSug));
-        if(nIn === null) return; var nSem = parseInt(nIn, 10); if(!nSem){ alert("N\u00b0 de semana inv\u00e1lido."); return; }
+        PORTICOS_UI.pedir({ titulo:"Registrar semana en Indicadores", texto: pend ? pend + " tareas sin evaluar no se cuentan." : "", campos:[{ id:"n", label:"N\u00b0 de semana", valor:String(nSug) }], ok:"Registrar" }).then(function(rn){
+        if(!rn) return; var nSem = parseInt(rn.n, 10); if(!nSem){ alert("N\u00b0 de semana inv\u00e1lido."); return; }
         var ini = parseInputDate(inicioDe(state));
         function iso(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
         var causas9 = [0,0,0,0,0,0,0,0,0], resp = {};
@@ -3073,6 +3157,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
         var log = ev.filter(function(n){ return n.cumplido; }).length;
         if(window.LP_IND) window.LP_IND.registrarSemana({ n: nSem, ini: iso(ini), fin: iso(addDays(ini, 6)), prog: ev.length, log: log, causas: causas9, resp: resp, ev: {} });
         alert("Semana " + nSem + " registrada en Indicadores: PPC " + Math.round(log/ev.length*100) + "% (" + log + " de " + ev.length + ").");
+        });
       }
       else if(action === "load-maestro"){
         if(!state.notes.length || confirm("Esto reemplaza este tablero por el Plan Maestro Curanipe (48 partidas, noviembre 2024 a diciembre 2025). \u00bfContinuar?")){
@@ -3532,8 +3617,8 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
   if(bSh) bSh.onclick = function(){
     var url = lpUrl(), tit = (document.title || "Last Planner");
     if(navigator.share && window.matchMedia("(max-width:860px)").matches){ navigator.share({ title: tit, url: url }).catch(function(){}); return; }
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ lpAviso("\u2713 Link copiado"); }, function(){ window.prompt("Copia este link:", url); });
-    else window.prompt("Copia este link:", url);
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ lpAviso("\u2713 Link copiado"); }, function(){ PORTICOS_UI.copiar("Copia este link", url); });
+    else PORTICOS_UI.copiar("Copia este link", url);
   };
   document.body.setAttribute("data-mtab", "semanal");
   if(TABS.indexOf(h0) > 0) setTimeout(function(){ irTab(h0); }, 0);
@@ -3842,7 +3927,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     });
   }
   function bitacora(){
-    var pin = (window.prompt("PIN de edición para ver la bitácora:") || "").trim(); if(!pin) return;
+    PORTICOS_UI.pedir({ titulo:"PIN para ver la bit\u00e1cora", campos:[{ id:"p", label:"PIN de edici\u00f3n", tipo:"password" }], ok:"Continuar" }).then(function(v){ var pin = v && v.p; if(!pin) return;
     var api = window.LP_SYNC && window.LP_SYNC.api; if(!api){ alert("Sin conexión con la planilla."); return; }
     var autor = ""; try{ autor = sessionStorage.getItem("lastplanner-autor") || ""; }catch(e){}
     fetch(api, { method:"POST", body: JSON.stringify({ accion:"leerBitacora", pin:pin, autor: autor || "Sin nombre" }), redirect:"follow" }).then(function(r){ return r.json(); }).then(function(j){
@@ -3859,11 +3944,14 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
       ov.querySelector(".bit-q").addEventListener("input", function(){ ov.querySelector(".bit-t tbody").innerHTML = filas(this.value); });
       ov.addEventListener("click", function(e){ if(e.target === ov || (e.target.dataset && e.target.dataset.c === "no")) ov.remove(); });
     }).catch(function(){ alert("Sin conexión: no se pudo leer la bitácora."); });
+    });
   }
   function render(){
     var box = document.getElementById("indBody"); if(!box) return;
-    box.innerHTML = kpis() + (st.semanas.length ? '<div class="ind-rango"><button type="button" data-rango="todo" class="'+(rango === "todo" ? "on" : "")+'">Todo el proyecto</button><button type="button" data-rango="12" class="'+(rango === "12" ? "on" : "")+'">\u00daltimas 12 semanas</button></div>' : "")
-      + curva() + curvaS() + pareto() + acciones() + ranking() + evaluacion();
+    box.innerHTML = '<div class="ind-p ind-p-res">' + kpis() + '</div>'
+      + '<div class="ind-p ind-p-avance">' + (st.semanas.length ? '<div class="ind-rango"><button type="button" data-rango="todo" class="'+(rango === "todo" ? "on" : "")+'">Todo el proyecto</button><button type="button" data-rango="12" class="'+(rango === "12" ? "on" : "")+'">\u00daltimas 12 semanas</button></div>' : "") + curva() + curvaS() + '</div>'
+      + '<div class="ind-p ind-p-causas">' + pareto() + acciones() + '</div>'
+      + '<div class="ind-p ind-p-sub">' + ranking() + evaluacion() + '</div>';
   }
 
   document.addEventListener("click", function(e){
@@ -4249,12 +4337,16 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     if(!(b = e.target.closest("[data-reu]"))) return;
     var a = b.dataset.reu, m = st.minutas[semMin];
     if(a === "nueva-minuta"){
-      var ks = nums(st.minutas), sug = ks.length ? ks[ks.length-1] + 1 : 1, n = parseInt(prompt("N\u00b0 de semana del acta", String(sug)), 10);
-      if(!n) return; if(!st.minutas[n]) st.minutas[n] = { fecha: hoyIso(), lugar: (m && m.lugar) || "", tema: "Plan Semanal", asistentes: [], realizada: true, temas: [] };
-      semMin = n;
+      var ks = nums(st.minutas), sug = ks.length ? ks[ks.length-1] + 1 : 1;
+      PORTICOS_UI.pedir({ titulo:"Nueva acta", campos:[{ id:"n", label:"N\u00b0 de semana del acta", valor:String(sug) }], ok:"Crear" }).then(function(r){
+        var n = r && parseInt(r.n, 10); if(!n) return;
+        if(!st.minutas[n]) st.minutas[n] = { fecha: hoyIso(), lugar: (m && m.lugar) || "", tema: "Plan Semanal", asistentes: [], realizada: true, temas: [] };
+        semMin = n; guardar(); render();
+      });
+      return;
     }
     else if(a === "asis" && m){ var nom = b.dataset.nom, i = m.asistentes.indexOf(nom); if(i >= 0) m.asistentes.splice(i,1); else m.asistentes.push(nom); m.realizada = true; }
-    else if(a === "add-per"){ var nn = prompt("Nombre del participante"); if(!nn || !nn.trim()) return; var cg = prompt("Cargo / empresa") || ""; if(!st.personas.some(function(p){ return p[0] === nn.trim(); })) st.personas.push([nn.trim(), cg.trim()]); nuevos[nn.trim()] = 1; }
+    else if(a === "add-per"){ PORTICOS_UI.pedir({ titulo:"Nuevo participante", campos:[{ id:"n", label:"Nombre" }, { id:"c", label:"Cargo / empresa" }], ok:"Agregar" }).then(function(r){ if(!r || !r.n) return; var nn = r.n, cg = r.c || ""; if(!st.personas.some(function(p){ return p[0] === nn; })) st.personas.push([nn, cg]); nuevos[nn] = 1; guardar(); render(); }); return; }
     else if(a === "ver-todos"){ verTodos = !verTodos; render(); return; }
     else if(a === "add-tema" && m){ m.temas.push(["", "", ""]); }
     else if(a === "del-tema" && m){ m.temas.splice(+b.dataset.i, 1); }
@@ -4271,7 +4363,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     else if(a === "reabrir"){ var r2 = findR(b.dataset.id); if(r2){ r2.ok = false; r2.lib = ""; } }
     else if(a === "imprimir-acta"){ imprimirActa(); return; }
     else if(a === "pasar"){ pasar("intermedio", String(b.dataset.id).replace(/^n:/, "")); return; }
-    else if(a === "add-evaluador"){ var ne = prompt("Subcontrato que eval\u00faa a la constructora"); if(!ne || !ne.trim()) return; var ev2 = st.evalConst[semEc] || (st.evalConst[semEc] = {}); if(!ev2[ne.trim()]) ev2[ne.trim()] = [null,null,null,null,null]; }
+    else if(a === "add-evaluador"){ PORTICOS_UI.pedir({ titulo:"Nuevo evaluador", campos:[{ id:"n", label:"Subcontrato que eval\u00faa a la constructora" }], ok:"Agregar" }).then(function(r){ if(!r || !r.n) return; var ev2 = st.evalConst[semEc] || (st.evalConst[semEc] = {}); if(!ev2[r.n]) ev2[r.n] = [null,null,null,null,null]; guardar(); render(); }); return; }
     else if(a === "historial"){ if((st.restricciones.length || nums(st.minutas).length) && !confirm("Esto reemplaza la reuni\u00f3n por el historial Curanipe (actas 15 a 65, 142 restricciones y evaluaci\u00f3n a la constructora). \u00bfContinuar?")) return; importar(); return; }
     else if(a === "borrar"){ if(!confirm("Esto borra actas, restricciones y evaluaciones de este equipo. \u00bfContinuar?")) return; st = vacio(); }
     guardar(); render();
@@ -4414,6 +4506,8 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     if(!j || !j.ok) throw new Error((j && j.error) || "error");
     remoto = j; desfasado = false;
     if(window.LP_setRegistros) window.LP_setRegistros(j.registros);
+    window.LP_ORG_REMOTO = (j.organigrama && Array.isArray(j.organigrama.nodos)) ? j.organigrama : null;
+    try{ document.dispatchEvent(new CustomEvent("lp-org")); }catch(e){}
     guardarCopia(); integrar();
   }
   function sinConexion(){ KEYS.forEach(function(k){ if(!pendiente(k)) estado(k, "Sin conexión con la planilla · tus cambios quedan en este equipo", "warn"); }); }
@@ -4528,6 +4622,17 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     historial: function(){ return (remoto && Array.isArray(remoto.historial)) ? remoto.historial : null; },
     semana: function(iso, k){ return fetch(API + "?semana=" + encodeURIComponent(iso) + "&tablero=" + (k || "semanal"), { cache:"no-store" }).then(function(r){ return r.json(); }); },
     v2: function(){ return !!(remoto && remoto.version); },
+    /* organigrama compartido: pide nombre y PIN (una vez por sesi\u00f3n) y lo guarda en la planilla */
+    org: function(nodos){
+      return credenciales().then(function(c){
+        if(!c) return { cancelado:true };
+        return enviar({ accion:"guardarOrganigrama", pin:c.pin, autor:c.autor, nodos:nodos }).then(function(j){
+          if(j && j.ok){ ss(SS_PIN, c.pin); ss(SS_AUTOR, c.autor); pintarEditBar(); if(j.organigrama) window.LP_ORG_REMOTO = j.organigrama; }
+          else if(j && /PIN/.test(j.error || "")) ss(SS_PIN, "");
+          return j;
+        });
+      });
+    },
     api: API
   };
   if(!/^https?:\/\//.test(API)) return;
@@ -4785,7 +4890,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
       if(t.estado !== "error") { A.quitar("reg-e" + t.uid); return; }
       A.poner("reg-e" + t.uid, { err: true, txt: "⚠ " + t.etiqueta + ": " + t.error, acciones: [
         ["Reintentar", function(){
-          if(t.pinMalo){ var p = (window.prompt("PIN de edición:") || "").trim(); if(!p) return; COLA.forEach(function(x){ if(x.pinMalo){ x.pinMalo = false; x.pin = p; if(x.body) x.body.pin = p; x.estado = "espera"; } }); }
+          if(t.pinMalo){ PORTICOS_UI.pedir({ titulo:"PIN de edici\u00f3n", campos:[{ id:"p", label:"PIN de edici\u00f3n", tipo:"password" }], ok:"Continuar" }).then(function(v){ var p = v && v.p; if(!p) return; COLA.forEach(function(x){ if(x.pinMalo){ x.pinMalo = false; x.pin = p; if(x.body) x.body.pin = p; x.estado = "espera"; } }); t.estado = "espera"; t.error = ""; refrescar(); pintarCola(); bombear(); }); return; }
           t.estado = "espera"; t.error = ""; refrescar(); pintarCola(); bombear(); }],
         ["Descartar", function(){ if(!confirm("¿Descartar este cambio? No quedará guardado en la planilla.")) return; COLA = COLA.filter(function(x){ return x !== t; }); window.LP_AVISOS.quitar("reg-e" + t.uid); refrescar(); pintarCola(); }]] });
     });
@@ -5033,7 +5138,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     if(n) n.onclick = function(){ gPos = (gPos + 1) % gIds.length; pintarGal(); };
     gal.querySelector(".gal-del").onclick = function(){
       if(!confirm("\u00bfEliminar esta foto para todos?\nQueda 30 d\u00edas en la papelera de Drive.")) return;
-      var pin = (window.prompt("PIN de edici\u00f3n para eliminar la foto:") || "").trim(); if(!pin) return;   /* toda eliminaci\u00f3n pide el PIN */
+      PORTICOS_UI.pedir({ titulo:"PIN para eliminar la foto", campos:[{ id:"p", label:"PIN de edici\u00f3n", tipo:"password" }], ok:"Continuar" }).then(function(v){ var pin = v && v.p; if(!pin) return;
       var m = gal.querySelector(".gal-msg"); m.textContent = "Eliminando\u2026";
       enviar({ accion:"borrarFoto", foto: id, pin: pin }).then(function(j){
         if(!j || !j.ok){ if(j && /PIN/.test(j.error || "")) ss(SS_PIN, ""); m.textContent = (j && j.error) || "No se pudo eliminar."; return; }
@@ -5041,6 +5146,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
         if(!gIds.length){ gal.hidden = true; gal.innerHTML = ""; } else { if(gPos >= gIds.length) gPos = gIds.length - 1; pintarGal(); }
         abrir(ctx.tablero, ctx.nota, ctx.fase);
       }).catch(function(){ m.textContent = "No se recibi\u00f3 confirmaci\u00f3n."; });
+      });
     };
   }
   function abrirGaleria(regId){
@@ -5061,6 +5167,106 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 <script src="pac.js"></script>
 <script>window.LP_GOOGLE_CLIENT_ID = "";</script>
 <script src="proyecto.js"></script>
+<script>
+/* ===== Indicadores: paneles que se expanden + organigrama del equipo ===== */
+(function(){
+  "use strict";
+  var sec = document.querySelector('section[data-board="indicadores"]'), row = document.getElementById("indRow2"), box = document.getElementById("orgBox");
+  if(!sec || !row || !box) return;
+  /* ---- chips: uno abierto muestra solo su panel; tocarlo de nuevo vuelve a mostrar todo ---- */
+  row.addEventListener("click", function(ev){
+    var b = ev.target.closest(".ind-pchip"); if(!b) return;
+    var p = b.getAttribute("data-p"), act = sec.getAttribute("data-indp") === p ? "" : p;
+    if(act) sec.setAttribute("data-indp", act); else sec.removeAttribute("data-indp");
+    [].forEach.call(row.querySelectorAll(".ind-pchip"), function(c){ var on = c.getAttribute("data-p") === act; c.classList.toggle("on", on); c.setAttribute("aria-expanded", on ? "true" : "false"); });
+  });
+  /* ---- organigrama ---- */
+  var KEY = "lastplanner-org-v1", KEYP = "lastplanner-org-pend";
+  function base(){ return [
+    {id:"o1", cargo:"Mandante", nombre:"", padre:""},
+    {id:"o2", cargo:"Gerencia", nombre:"", padre:"o1"},
+    {id:"o3", cargo:"Jefe de Obra", nombre:"", padre:"o2"},
+    {id:"o4", cargo:"Administrador", nombre:"", padre:"o3"},
+    {id:"o5", cargo:"Topógrafo", nombre:"", padre:"o3"},
+    {id:"o6", cargo:"Prevención", nombre:"", padre:"o3"},
+    {id:"o7", cargo:"Bodega", nombre:"", padre:"o3"},
+    {id:"o8", cargo:"Terreno", nombre:"", padre:"o3"}
+  ]; }
+  var nodos; try{ nodos = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ nodos = null; }
+  if(!Array.isArray(nodos) || !nodos.length) nodos = base();
+  var editando = false, form = null, msgEstado = "";
+  function hayPend(){ try{ return localStorage.getItem(KEYP) === "1"; }catch(e){ return false; } }
+  function marcaPend(v){ try{ if(v) localStorage.setItem(KEYP, "1"); else localStorage.removeItem(KEYP); }catch(e){} }
+  function guardarLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(nodos)); }catch(e){} }
+  function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+  function hijos(id){ return nodos.filter(function(n){ return (n.padre || "") === id; }); }
+  function porId(id){ for(var i=0;i<nodos.length;i++){ if(nodos[i].id === id) return nodos[i]; } return null; }
+  function descendientes(id){ var r = [id]; hijos(id).forEach(function(h){ r = r.concat(descendientes(h.id)); }); return r; }
+  /* guarda en este equipo y, en modo Equipo, lo comparte en la planilla (pide nombre y PIN la primera vez) */
+  function guardar(){
+    guardarLocal(); marcaPend(true);
+    var S = window.LP_SYNC;
+    if(!S || !S.org){ msgEstado = "Solo en este equipo"; return; }
+    msgEstado = "Guardando…"; pintar();
+    S.org(nodos).then(function(j){
+      if(j && j.cancelado) msgEstado = "Solo en este equipo (sin PIN)";
+      else if(j && j.ok){ marcaPend(false); msgEstado = "✓ Compartido con el equipo"; }
+      else if(j && /PIN/.test(j.error || "")) msgEstado = "PIN incorrecto · solo en este equipo";
+      else if(j && /desconocida|reconoc/i.test(j.error || "")) msgEstado = "Falta actualizar el script de la planilla · solo en este equipo";
+      else msgEstado = (j && j.error) || "No se pudo compartir · solo en este equipo";
+      pintar();
+    }).catch(function(){ msgEstado = "Sin conexión · solo en este equipo"; pintar(); });
+  }
+  /* si la planilla trae un organigrama y aquí no hay cambios sin compartir, se usa el de la planilla */
+  document.addEventListener("lp-org", function(){
+    var r = window.LP_ORG_REMOTO; if(!r || hayPend()) return;
+    if(JSON.stringify(r.nodos) !== JSON.stringify(nodos)){ nodos = r.nodos; guardarLocal(); }
+    msgEstado = "✓ Compartido" + (r.autor ? " · " + r.autor : "") + (r.fecha ? " · " + r.fecha : ""); pintar();
+  });
+  function nodoHtml(n, nivel){
+    var hs = hijos(n.id);
+    var acc = editando ? '<div class="og-act"><button type="button" data-og="add" data-id="'+n.id+'" title="Agregar a su cargo" aria-label="Agregar a su cargo">+</button><button type="button" data-og="edit" data-id="'+n.id+'" title="Editar" aria-label="Editar">✎</button><button type="button" class="del" data-og="del" data-id="'+n.id+'" title="Eliminar" aria-label="Eliminar">✕</button></div>' : '';
+    return '<li><div class="og-card'+(nivel===0?' raiz':'')+'"><div class="og-txt"><span class="og-cargo">'+esc(n.cargo)+'</span><span class="og-nom'+(n.nombre?'':' vacio')+'">'+(n.nombre ? esc(n.nombre) : 'Sin asignar')+'</span></div>'+acc+'</div>'
+      + (hs.length ? '<ul>'+hs.map(function(h){ return nodoHtml(h, nivel+1); }).join("")+'</ul>' : '') + '</li>';
+  }
+  function formHtml(){
+    var n = form.id ? porId(form.id) : null, ex = n ? descendientes(n.id) : [];
+    var opts = nodos.filter(function(o){ return ex.indexOf(o.id) < 0; }).map(function(o){ return '<option value="'+o.id+'"'+(o.id === (n ? n.padre : form.padre) ? ' selected' : '')+'>'+esc(o.cargo)+(o.nombre ? ' · '+esc(o.nombre) : '')+'</option>'; }).join("");
+    return '<div class="og-form"><label>Cargo<input id="ogCargo" type="text" value="'+esc(n ? n.cargo : "")+'" placeholder="Ej: Jefe de Obra"></label>'
+      + '<label>Nombre<input id="ogNombre" type="text" value="'+esc(n ? n.nombre : "")+'" placeholder="Persona a cargo"></label>'
+      + '<label>Depende de<select id="ogPadre"><option value=""'+((n && !n.padre) ? ' selected' : '')+'>— Sin superior —</option>'+opts+'</select></label>'
+      + '<div class="og-btns"><button type="button" class="btn-sm" data-og="cancel">Cancelar</button><button type="button" class="btn-sm rs-ok" data-og="ok">'+(n ? 'Guardar' : 'Agregar')+'</button></div></div>';
+  }
+  function pintar(){
+    var raices = nodos.filter(function(n){ return !n.padre || !porId(n.padre); });
+    var html = '<div class="og-head"><h3>👥 Organigrama del equipo</h3><div class="og-acc"><button type="button" class="btn-sm'+(editando?' rs-add':'')+'" data-og="modo">'+(editando?'Listo':'✎ Editar')+'</button></div></div>';
+    if(form) html += formHtml();
+    html += '<div class="og-wrap"><div class="og-tree"><ul>'+raices.map(function(r){ return nodoHtml(r, 0); }).join("")+'</ul></div></div>';
+    if(msgEstado) html += '<p class="og-nota">' + esc(msgEstado) + '</p>';
+    if(editando) html += '<p class="og-nota"><button type="button" class="rs-more" data-og="reset">Restaurar equipo base</button></p>';
+    box.innerHTML = html;
+  }
+  box.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-og]"); if(!b) return;
+    var a = b.getAttribute("data-og"), id = b.getAttribute("data-id");
+    if(a === "modo"){ editando = !editando; if(!editando) form = null; }
+    else if(a === "add"){ form = {id:null, padre:id}; }
+    else if(a === "edit"){ form = {id:id}; }
+    else if(a === "cancel"){ form = null; }
+    else if(a === "del"){ var n = porId(id), ds = descendientes(id); if(window.confirm('¿Eliminar "'+n.cargo+'"'+(ds.length>1 ? ' y '+(ds.length-1)+' cargo(s) dependiente(s)' : '')+'?')){ nodos = nodos.filter(function(x){ return ds.indexOf(x.id) < 0; }); guardar(); } }
+    else if(a === "reset"){ if(window.confirm("¿Restaurar el equipo base? Se pierden los cambios hechos.")){ nodos = base(); guardar(); form = null; } }
+    else if(a === "ok"){
+      var cargo = document.getElementById("ogCargo").value.trim(), nombre = document.getElementById("ogNombre").value.trim(), padre = document.getElementById("ogPadre").value;
+      if(!cargo){ document.getElementById("ogCargo").focus(); return; }
+      if(form.id){ var n2 = porId(form.id); n2.cargo = cargo; n2.nombre = nombre; n2.padre = padre; }
+      else nodos.push({id:"o"+Date.now().toString(36), cargo:cargo, nombre:nombre, padre:padre});
+      guardar(); form = null;
+    }
+    pintar();
+  });
+  pintar();
+})();
+</script>
 <script src="../_comun/acerca-de.js" data-app="Pizarra de Planificación" data-desc="Pizarra digital de planificación de obra: post-its por categoría y semana, con control de avance (PPC)." data-host=".topbar" data-clase="theme-toggle" defer></script>
 </body>
 </html>
