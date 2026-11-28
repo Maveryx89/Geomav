@@ -1546,6 +1546,23 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 }
 .pm-cond .cd-sv .t-i{ display:none; }
 @media (max-width:860px){ .pm-pan[data-pan="reg"] .pf-th:empty, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f:empty{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; } }
+
+.pm-cond .g-i, .pm-cond .o-i{ display:none; font-style:normal; }
+@media (max-width:860px){
+  .pm-cond .op{ display:none; } .pm-cond .pm-cl .g-i{ display:inline; }
+  .pm-cond.abierto{ display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .pm-cond.abierto > .pm-cl, .pm-cond.abierto > .cd-sv{ grid-column:1 / -1; }
+  .pm-cond.abierto > .cd-sv{ justify-self:end; margin:0; }
+  .pm-cond .cd-g{ display:flex; align-items:center; gap:6px; padding:2px 0; border:0 !important; flex-wrap:nowrap; min-width:0; }
+  .pm-cond .cd-g[hidden]{ display:none; }
+  .pm-cond .cd-t{ width:auto; flex:none; } .pm-cond .cd-t .g-t{ display:none; } .pm-cond .cd-t .g-i{ display:inline; font-size:1.1rem; }
+  .pm-body .pm-cond label.cd-o{ position:relative; width:36px; height:36px; justify-content:center; padding:0; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper-raised); }
+  .pm-body .pm-cond label.cd-o .o-t{ display:none; } .pm-body .pm-cond label.cd-o .o-i{ display:inline; font-size:1.1rem; line-height:1; }
+  .pm-body .pm-cond label.cd-o input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; min-height:0; padding:0; }
+  .pm-body .pm-cond label.cd-o.on{ background:color-mix(in srgb, var(--c) 18%, var(--paper-raised)); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+  .pm-body .pm-cond label.cd-o:has(input:focus-visible){ outline:2px solid var(--blueprint); outline-offset:2px; }
+  .pm-cond .cd-sv{ font-size:1.2rem; min-width:36px; min-height:36px; }
+}
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -5764,13 +5781,15 @@ window.PORTICOS_LISTA = (function(){
   function condChips(num){
     return CONDS.map(function(c){ return condVals(num, c).map(function(v){ return condPill(c, v, false); }).join(""); }).join("");
   }
+  var CD_G_IC = { fpos:"\ud83d\udcd0", ftipo:"\ud83e\uddf1", exc:"\u26cf\ufe0f", inst:"\ud83d\udd0c" };
+  var CD_O_IC = { "Centrada":"\ud83c\udfaf", "Exc\u00e9ntrica":"\u2197\ufe0f", "Prefabricada":"\ud83c\udfed", "In situ":"\ud83e\udea3", "A mano":"\u270b", "Con maquinaria":"\ud83d\ude9c", "El\u00e9ctrica":"\u26a1", "APR agua potable":"\ud83d\udca7" };
   function condBloque(num, partida){
     var mostrar = CD_POR[partida] || CONDS.map(function(c){ return c.k; });
-    return '<div class="pm-cond" id="pmCondBox" data-num="'+num+'"><div class="pm-cl">Condiciones (opcional)</div>' + CONDS.map(function(c){
+    return '<div class="pm-cond" id="pmCondBox" data-num="'+num+'"><div class="pm-cl"><span class="g-i" aria-hidden="true">\ud83c\udff7\ufe0f</span><span>Condiciones</span><span class="op"> (opcional)</span></div>' + CONDS.map(function(c){
       var vs = condVals(num, c);
-      return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+'><span class="cd-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span>'
-        + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'"'+(on?' checked':'')+'>'+esc(o[0])+'</label>'; }).join("") + '</div>';
-    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe Guardar condiciones</span></button></div>';
+      return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+' title="'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'"><span class="cd-t"><i class="g-i" aria-hidden="true">'+CD_G_IC[c.k]+'</i><span class="g-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span></span>'
+        + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'" title="'+esc(o[0])+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'" aria-label="'+esc(o[0])+'"'+(on?' checked':'')+'><span class="o-i" aria-hidden="true">'+(CD_O_IC[o[0]] || "")+'</span><span class="o-t">'+esc(o[0])+'</span></label>'; }).join("") + '</div>';
+    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe</span></button></div>';
   }
   function condCambios(box){
     var out = [], num = box.dataset.num;
