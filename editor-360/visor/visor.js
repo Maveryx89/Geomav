@@ -796,7 +796,7 @@ var MEDIA=(function(){
 
 /* ---------- skins: distribución de la interfaz (clásico, lateral, miniaturas, revista, empresa) ---------- */
 (function(){
-  var K=T.skin||'clasico';if(['lateral','miniaturas','revista','empresa'].indexOf(K)<0)return;
+  var K=T.skin||'clasico';if(T.skinMobile&&T.skinMobile!=='igual'&&window.matchMedia('(max-width:760px)').matches)K=T.skinMobile;if(['lateral','miniaturas','revista','empresa'].indexOf(K)<0)return;
   var body=document.body,I=d.info||{},marks=[];
   body.classList.add('sk-'+K);
   function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
