@@ -21,10 +21,10 @@ var LANG=(T.lang==='en'||(T.lang==='auto'&&/^en/i.test(navigator.language||'')))
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -732,6 +732,68 @@ var MEDIA=(function(){
   return {AL:AL,VD:VD,open:open,openAlbum:openAlbum};
 })();
 
+/* ---------- medición de distancias y áreas sobre el suelo (altura de cámara) ---------- */
+(function(){
+  if(T.measure===false)return;
+  var M={on:false,area:false,pts:[]},NS='http://www.w3.org/2000/svg';
+  var svg=document.createElementNS(NS,'svg');svg.id='msvg';document.body.appendChild(svg);
+  var p=document.createElement('div');p.id='msr';
+  p.innerHTML='<div class="mh"><b>'+tr('measure')+'</b><button type="button" class="mx" aria-label="'+tr('close')+'">✕</button></div>'+
+    '<div class="mm"><button type="button" data-m="d" class="on">'+tr('mDist')+'</button><button type="button" data-m="a">'+tr('mArea')+'</button></div>'+
+    '<div class="mv"></div><small class="mt"></small><div class="mb"><button type="button" class="mu">↶ '+tr('mUndo')+'</button><button type="button" class="mc">'+tr('mClear')+'</button></div>';
+  document.body.appendChild(p);stop(p);
+  var b=document.createElement('button');b.id='bMeasure';b.type='button';b.title=tr('measure');b.textContent='📏';
+  $('bar').insertBefore(b,$('bMedia')||$('bShare')||$('bFull'));
+  function H(){var h=+(cur&&cur.data.camH);return h>0?h:1.6}
+  function gp(c){var d=H()/Math.tan(c.pitch);return {x:d*Math.sin(c.yaw),z:d*Math.cos(c.yaw)}}
+  function back(g){return {yaw:Math.atan2(g.x,g.z),pitch:Math.atan2(H(),Math.hypot(g.x,g.z))}}
+  function dist(a,c){return Math.hypot(a.x-c.x,a.z-c.z)}
+  function fmt(v,u){return (v>=100?Math.round(v).toLocaleString(LANG==='en'?'en':'es-CL'):v.toLocaleString(LANG==='en'?'en':'es-CL',{maximumFractionDigits:2}))+' '+u}
+  function rect(){return $('pano').getBoundingClientRect()}
+  function draw(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    if(!M.on||!cur)return;
+    var v=cur.scene.view(),r=rect(),P=M.pts,segs=[];
+    var n=P.length,closed=M.area&&n>2;
+    for(var i=0;i<n-1+(closed?1:0);i++)segs.push([P[i],P[(i+1)%n]]);
+    segs.forEach(function(s){
+      var dd='',pen=false;
+      for(var k=0;k<=24;k++){var t=k/24,g={x:s[0].x+(s[1].x-s[0].x)*t,z:s[0].z+(s[1].z-s[0].z)*t},q=v.coordinatesToScreen(back(g));
+        if(!q){pen=false;continue}dd+=(pen?'L':'M')+(q.x+r.left).toFixed(1)+' '+(q.y+r.top).toFixed(1);pen=true}
+      var pa=document.createElementNS(NS,'path');pa.setAttribute('d',dd);svg.appendChild(pa);
+      var mid=v.coordinatesToScreen(back({x:(s[0].x+s[1].x)/2,z:(s[0].z+s[1].z)/2}));
+      if(mid){var tx=document.createElementNS(NS,'text');tx.setAttribute('x',mid.x+r.left);tx.setAttribute('y',mid.y+r.top-8);tx.textContent=fmt(dist(s[0],s[1]),'m');svg.appendChild(tx)}
+    });
+    P.forEach(function(g){var q=v.coordinatesToScreen(back(g));if(!q)return;var c=document.createElementNS(NS,'circle');c.setAttribute('cx',q.x+r.left);c.setAttribute('cy',q.y+r.top);c.setAttribute('r',6);svg.appendChild(c)});
+    var tot=0;for(var j=0;j<n-1;j++)tot+=dist(P[j],P[j+1]);
+    var out='';
+    if(M.area){if(n>2){var A=0;for(var m=0;m<n;m++){var a=P[m],c2=P[(m+1)%n];A+=a.x*c2.z-c2.x*a.z}tot+=dist(P[n-1],P[0]);out='<b>'+fmt(Math.abs(A)/2,'m²')+'</b><span>'+tr('mPer')+': '+fmt(tot,'m')+'</span>'}else out='<span>'+tr('mHintA')+'</span>'}
+    else out=n>1?'<b>'+fmt(tot,'m')+'</b>'+(n>2?'<span>'+(n-1)+' '+tr('mSegs')+'</span>':''):'<span>'+tr('mHintD')+'</span>';
+    p.querySelector('.mv').innerHTML=out;
+  }
+  function set(on){M.on=on;b.classList.toggle('on',on);p.className=on?'open':'';document.body.classList.toggle('measuring',on);if(!on)M.pts=[];
+    p.querySelector('.mt').textContent=tr('mNote').replace('{h}',fmt(H(),'m'));draw()}
+  b.onclick=function(){set(!M.on)};
+  p.querySelector('.mx').onclick=function(){set(false)};
+  p.querySelector('.mu').onclick=function(){M.pts.pop();draw()};
+  p.querySelector('.mc').onclick=function(){M.pts=[];draw()};
+  Array.prototype.forEach.call(p.querySelectorAll('.mm button'),function(x){x.onclick=function(){M.area=x.dataset.m==='a';Array.prototype.forEach.call(p.querySelectorAll('.mm button'),function(y){y.classList.toggle('on',y===x)});draw()}});
+  var dn=null,pe=$('pano');
+  pe.addEventListener('pointerdown',function(e){dn=M.on?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+  pe.addEventListener('pointerup',function(e){
+    if(!M.on||!dn||!cur)return;var q=dn;dn=null;
+    if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>6||Date.now()-q.t>700)return;
+    var r=rect(),c=cur.scene.view().screenToCoordinates({x:e.clientX-r.left,y:e.clientY-r.top});
+    if(!c||!(c.pitch>0.02)){toastM(tr('mGround'));return}
+    var g=gp(c);if(Math.hypot(g.x,g.z)>H()*60){toastM(tr('mFar'));return}
+    M.pts.push(g);draw();
+  },true);
+  var tm=null;function toastM(t){var el=p.querySelector('.mt'),o=el.textContent;el.textContent=t;el.classList.add('warn');clearTimeout(tm);tm=setTimeout(function(){el.textContent=o;el.classList.remove('warn')},2200)}
+  scenes.forEach(function(o){o.scene.view().addEventListener('change',function(){if(M.on&&cur===o)draw()})});
+  addEventListener('resize',draw);
+  var pv=window.__onGo;window.__onGo=function(o){if(pv)pv(o);if(M.on){M.pts=[];set(true)}};
+})();
+
 /* ---------- skins: distribución de la interfaz (clásico, lateral, miniaturas, revista, empresa) ---------- */
 (function(){
   var K=T.skin||'clasico';if(['lateral','miniaturas','revista','empresa'].indexOf(K)<0)return;
@@ -813,7 +875,7 @@ var MEDIA=(function(){
     Array.prototype.slice.call($('bar').children).forEach(function(c){
       if(c.id==='ttl'||c.id==='logo')return;
       if(c.id==='bInfo')c.textContent='ⓘ';
-      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points',bMedia:'media'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
+      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points',bMedia:'media',bMeasure:'measure'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
       if(c.style.display==='none')w.style.display='none';
       new MutationObserver(function(){w.style.display=c.style.display==='none'?'none':''}).observe(c,{attributes:true,attributeFilter:['style']});
       mb.appendChild(w);
