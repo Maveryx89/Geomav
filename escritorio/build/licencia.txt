@@ -1,0 +1,17 @@
+GEOMAV Tours 360
+Copyright (c) 2026 GEOMAV SpA. Todos los derechos reservados.
+
+Este programa es el editor de recorridos virtuales 360 de GEOMAV SpA (Talca, Chile).
+Puedes instalarlo y usarlo para crear y publicar tus propios tours.
+Los tours que crees con el programa son tuyos.
+
+El programa incluye componentes de terceros con sus propias licencias:
+- Electron y Chromium (MIT y licencias de Chromium)
+- Marzipano (Apache-2.0, Google Inc.) - visor 360
+- JSZip (MIT)
+- qrcode-generator (MIT)
+- OpenCV.js (Apache-2.0)
+- model-viewer (Apache-2.0, Google LLC)
+- Fuente Inter (SIL Open Font License 1.1)
+
+EL PROGRAMA SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO.

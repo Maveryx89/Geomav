@@ -1,0 +1,44 @@
+# Compila el instalador de Windows de GEOMAV Tours 360 (carpeta escritorio/).
+# - Manual: pestaña Actions > "App de escritorio (Windows)" > Run workflow  -> el .exe queda en Artifacts.
+# - Con un tag escritorio-v1.2.3 -> crea una Release con el instalador adjunto.
+name: App de escritorio (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['escritorio-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: escritorio/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Versión desde el tag
+        if: startsWith(github.ref, 'refs/tags/escritorio-v')
+        run: npm version --no-git-tag-version "${GITHUB_REF_NAME#escritorio-v}"
+      - run: npm ci
+      - run: npm run instalador
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GEOMAV-Tours-360-instalador
+          path: escritorio/dist/GEOMAV-Tours-360-Instalador-*.exe
+      - name: Publicar Release
+        if: startsWith(github.ref, 'refs/tags/escritorio-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/GEOMAV-Tours-360-Instalador-*.exe \
+            --title "GEOMAV Tours 360 ${GITHUB_REF_NAME#escritorio-v}" \
+            --notes "Instalador de Windows del editor de tours 360° de GEOMAV. Descarga el .exe y ejecútalo."
