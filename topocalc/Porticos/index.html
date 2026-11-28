@@ -1563,6 +1563,18 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-body .pm-cond label.cd-o:has(input:focus-visible){ outline:2px solid var(--blueprint); outline-offset:2px; }
   .pm-cond .cd-sv{ font-size:1.2rem; min-width:36px; min-height:36px; }
 }
+
+.pm-cond .g-s, .pm-cond .o-s{ display:none; }
+@media (max-width:860px){
+  .pm-cond.abierto{ display:block; }
+  .pm-cond .cd-g{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:4px 0; }
+  .pm-cond .cd-t{ width:96px; display:flex; align-items:center; gap:5px; } .pm-cond .cd-t .g-s{ display:inline; font-size:.74rem; font-weight:700; line-height:1.1; }
+  .pm-body .pm-cond label.cd-o{ width:auto; height:34px; padding:0 10px; gap:5px; }
+  .pm-body .pm-cond label.cd-o .o-s{ display:inline; font-size:.8rem; }
+  .pm-body .pm-cond label.cd-o.on .o-s{ font-weight:700; }
+  .pm-cond > .cd-sv{ display:flex; margin:4px 0 0 auto; width:auto; }
+}
+@media (max-width:860px){ .pm-cond .cd-t{ width:112px; } .pm-cond > .cd-sv{ font-size:.82rem !important; min-height:32px; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -5781,15 +5793,16 @@ window.PORTICOS_LISTA = (function(){
   function condChips(num){
     return CONDS.map(function(c){ return condVals(num, c).map(function(v){ return condPill(c, v, false); }).join(""); }).join("");
   }
+  var CD_G_SH = { fpos:"Fund. posici\u00f3n", ftipo:"Fund. tipo", exc:"Excavaci\u00f3n", inst:"Instalaciones" };
   var CD_G_IC = { fpos:"\ud83d\udcd0", ftipo:"\ud83e\uddf1", exc:"\u26cf\ufe0f", inst:"\ud83d\udd0c" };
   var CD_O_IC = { "Centrada":"\ud83c\udfaf", "Exc\u00e9ntrica":"\u2197\ufe0f", "Prefabricada":"\ud83c\udfed", "In situ":"\ud83e\udea3", "A mano":"\u270b", "Con maquinaria":"\ud83d\ude9c", "El\u00e9ctrica":"\u26a1", "APR agua potable":"\ud83d\udca7" };
   function condBloque(num, partida){
     var mostrar = CD_POR[partida] || CONDS.map(function(c){ return c.k; });
     return '<div class="pm-cond" id="pmCondBox" data-num="'+num+'"><div class="pm-cl"><span class="g-i" aria-hidden="true">\ud83c\udff7\ufe0f</span><span>Condiciones</span><span class="op"> (opcional)</span></div>' + CONDS.map(function(c){
       var vs = condVals(num, c);
-      return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+' title="'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'"><span class="cd-t"><i class="g-i" aria-hidden="true">'+CD_G_IC[c.k]+'</i><span class="g-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span></span>'
-        + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'" title="'+esc(o[0])+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'" aria-label="'+esc(o[0])+'"'+(on?' checked':'')+'><span class="o-i" aria-hidden="true">'+(CD_O_IC[o[0]] || "")+'</span><span class="o-t">'+esc(o[0])+'</span></label>'; }).join("") + '</div>';
-    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe</span></button></div>';
+      return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+' title="'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'"><span class="cd-t"><i class="g-i" aria-hidden="true">'+CD_G_IC[c.k]+'</i><span class="g-s">'+CD_G_SH[c.k]+'</span><span class="g-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span></span>'
+        + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'" title="'+esc(o[0])+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'" aria-label="'+esc(o[0])+'"'+(on?' checked':'')+'><span class="o-i" aria-hidden="true">'+(CD_O_IC[o[0]] || "")+'</span><span class="o-t">'+esc(o[0])+'</span><span class="o-s">'+esc(o[2] || o[0])+'</span></label>'; }).join("") + '</div>';
+    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe Guardar</span></button></div>';
   }
   function condCambios(box){
     var out = [], num = box.dataset.num;
