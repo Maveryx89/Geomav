@@ -1390,6 +1390,54 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
   .cd b{ font-size:.6rem; color:var(--ink-soft); font-weight:700; letter-spacing:.03em; margin-right:2px; }
   .cd-ic{ flex:none; margin-left:auto; text-decoration:none; font-size:1.3rem; line-height:1; padding:4px; }
 }
+
+/* ===== Organigrama ===== */
+.og-box.cerrado{ padding-top:10px; padding-bottom:10px; }
+.og-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.og-head h3{ margin:0; font-family:var(--font-display); font-size:1rem; color:var(--ink); }
+.og-acc{ display:flex; gap:6px; flex:none; }
+.og-wrap{ margin-top:12px; overflow-x:auto; padding-bottom:6px; }
+.og-tree ul{ display:flex; justify-content:center; padding:16px 0 0; margin:0; position:relative; list-style:none; }
+.og-tree > ul{ padding-top:0; min-width:max-content; margin:0 auto; }
+.og-tree li{ list-style:none; text-align:center; position:relative; padding:16px 6px 0; display:flex; flex-direction:column; align-items:center; }
+.og-tree li::before, .og-tree li::after{ content:""; position:absolute; top:0; right:50%; width:50%; height:16px; border-top:1px solid var(--line-strong); }
+.og-tree li::after{ right:auto; left:50%; border-left:1px solid var(--line-strong); }
+.og-tree li:only-child::before, .og-tree li:only-child::after{ display:none; }
+.og-tree li:only-child{ padding-top:0; }
+.og-tree li:first-child::before, .og-tree li:last-child::after{ border:0 none; }
+.og-tree li:last-child::before{ border-right:1px solid var(--line-strong); border-radius:0 6px 0 0; }
+.og-tree li:first-child::after{ border-radius:6px 0 0 0; }
+.og-tree ul ul::before{ content:""; position:absolute; top:0; left:50%; border-left:1px solid var(--line-strong); height:16px; }
+.og-tree > ul > li{ padding-top:0; } .og-tree > ul > li::before, .og-tree > ul > li::after{ display:none; }
+.og-card{ min-width:112px; max-width:150px; border:1px solid var(--line-strong); border-top:3px solid var(--blueprint); border-radius:8px; background:var(--paper); padding:7px 9px; text-align:center; }
+.og-card.raiz{ border-top-color:var(--ink); }
+.og-cargo{ display:block; font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--blueprint); }
+.og-nom{ display:block; font-size:.84rem; font-weight:600; color:var(--ink); margin-top:2px; overflow-wrap:anywhere; }
+.og-nom.vacio{ font-weight:400; font-style:italic; color:var(--ink-soft); }
+.og-act{ display:flex; justify-content:center; gap:4px; margin-top:6px; }
+.og-act button{ all:unset; box-sizing:border-box; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; border:1px solid var(--line-strong); background:var(--paper-raised); cursor:pointer; font-size:.8rem; color:var(--ink); }
+.og-act button.del{ color:var(--danger); }
+.og-form{ margin:12px 0 4px; padding:12px; border:1px dashed var(--blueprint); border-radius:var(--radius-md); background:var(--paper); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.og-form label{ display:flex; flex-direction:column; gap:4px; font-size:.74rem; font-weight:700; color:var(--ink-soft); }
+.og-form input, .og-form select{ font:inherit; font-size:.9rem; font-weight:400; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:8px; padding:8px 10px; min-height:38px; box-sizing:border-box; width:100%; }
+.og-form .og-btns{ grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; }
+.og-nota{ margin:8px 0 0; font-size:.74rem; color:var(--ink-soft); }
+@media (max-width:860px){
+  .og-box{ margin:0 12px 14px; padding:12px; }
+  .og-form{ grid-template-columns:1fr; } .og-form input, .og-form select{ font-size:16px; min-height:44px; }
+  .og-wrap{ overflow-x:visible; }
+  .og-tree > ul{ min-width:0; }
+  .og-tree ul{ display:block; padding:0 0 0 6px; margin-left:8px; border-left:1px solid var(--line-strong); }
+  .og-tree > ul{ padding-left:0; margin-left:0; border-left:0; }
+  .og-tree li{ display:block; text-align:left; padding:8px 0 0 10px; }
+  .og-tree li::before{ border:0; border-top:1px solid var(--line-strong); width:10px; height:0; right:auto; left:0; top:calc(8px + 22px); }
+  .og-tree li::after, .og-tree ul ul::before{ display:none; }
+  .og-tree li:only-child{ padding-top:8px; } .og-tree li:only-child::before{ display:block; }
+  .og-tree li:first-child::before, .og-tree li:last-child::before{ border:0; border-top:1px solid var(--line-strong); border-radius:0; }
+  .og-tree > ul > li{ padding-left:0; } .og-tree > ul > li::before{ display:none; }
+  .og-card{ max-width:none; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; padding:6px 9px; flex-wrap:wrap; }
+  .og-card .og-txt{ flex:1; min-width:0; } .og-act{ margin:0; }
+}
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -1635,6 +1683,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
   <section class="ind-block" id="indBlock" aria-label="Indicadores">
     <div class="section-head ind-head"><h2>Indicadores del proyecto</h2><div class="ind-acc"><button type="button" class="btn-sm" id="btnInforme"><span aria-hidden="true">&#x1F4C4;</span> Informe semanal</button><button type="button" class="btn-sm" id="btnBitacora"><span aria-hidden="true">&#x1F4DC;</span> Bitácora</button></div><details class="ayuda ayuda-der"><summary aria-label="Ayuda: Indicadores" title="Ayuda">?</summary><div class="ayuda-pop hint" role="note"><b class="ay-t">Indicadores</b><ol class="ay-l"><li><b>PPC</b>: % de tareas comprometidas que se cumplieron (meta 80%).</li><li><b>Curva S</b>: si lo ejecutado va bajo lo programado, hay atraso.</li><li><b>Pareto</b>: causas de atraso, de mayor a menor.</li><li><b>▸ Restricciones</b>: lo que impide avanzar; rojo = vencida.</li></ol><a class="ay-m" href="manual.html#indicadores">Ver manual completo &rarr;</a></div></details></div>
     <div id="restrBox" class="rs-box" aria-label="Restricciones"></div>
+    <div id="orgBox" class="rs-box og-box" aria-label="Organigrama"></div>
     <div id="indBody"></div>
     <div class="ind-box av-ind"><h3>Avance por semana</h3><div class="avance-wrap" id="avanceWrap"></div></div>
   </section>
@@ -6004,6 +6053,80 @@ window.PORTICOS_LISTA = (function(){
   pintar();
 })();
 </script>
+<script>
+/* ===== Organigrama del equipo de la obra (se guarda en este dispositivo) ===== */
+(function(){
+  "use strict";
+  var box = document.getElementById("orgBox"); if(!box) return;
+  var KEY = "porticos-org-v1";
+  function base(){ return [
+    {id:"o1", cargo:"Mandante", nombre:"", padre:""},
+    {id:"o2", cargo:"Gerencia", nombre:"", padre:"o1"},
+    {id:"o3", cargo:"Jefe de Obra", nombre:"Jos\u00e9 Ramirez", padre:"o2"},
+    {id:"o4", cargo:"Administrador", nombre:"Pedro Garcia", padre:"o3"},
+    {id:"o5", cargo:"Top\u00f3grafo", nombre:"Mario Verdugo", padre:"o3"},
+    {id:"o6", cargo:"Prevenci\u00f3n", nombre:"Erika", padre:"o3"},
+    {id:"o7", cargo:"Bodega", nombre:"Luis Vazquez", padre:"o3"},
+    {id:"o8", cargo:"PAC", nombre:"Carlos Chavez", padre:"o3"},
+    {id:"o9", cargo:"Terreno", nombre:"Oscar Gonz\u00e1lez", padre:"o3"}
+  ]; }
+  var nodos; try{ nodos = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ nodos = null; }
+  if(!Array.isArray(nodos) || !nodos.length) nodos = base();
+  var abierto = false, editando = false, form = null; /* form: {id|null, padre} */
+  try{ abierto = localStorage.getItem("porticos-org-abierto") === "1"; }catch(e){}
+  function guardar(){ try{ localStorage.setItem(KEY, JSON.stringify(nodos)); }catch(e){} }
+  function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+  function hijos(id){ return nodos.filter(function(n){ return (n.padre || "") === id; }); }
+  function porId(id){ for(var i=0;i<nodos.length;i++){ if(nodos[i].id === id) return nodos[i]; } return null; }
+  function descendientes(id){ var r = [id]; hijos(id).forEach(function(h){ r = r.concat(descendientes(h.id)); }); return r; }
+  function nodoHtml(n, nivel){
+    var hs = hijos(n.id);
+    var acc = editando ? '<div class="og-act"><button type="button" data-og="add" data-id="'+n.id+'" title="Agregar a su cargo" aria-label="Agregar a su cargo">+</button><button type="button" data-og="edit" data-id="'+n.id+'" title="Editar" aria-label="Editar">\u270E</button><button type="button" class="del" data-og="del" data-id="'+n.id+'" title="Eliminar" aria-label="Eliminar">\u00d7</button></div>' : '';
+    return '<li><div class="og-card'+(nivel===0?' raiz':'')+'"><div class="og-txt"><span class="og-cargo">'+esc(n.cargo)+'</span><span class="og-nom'+(n.nombre?'':' vacio')+'">'+(n.nombre ? esc(n.nombre) : 'Por definir')+'</span></div>'+acc+'</div>'
+      + (hs.length ? '<ul>'+hs.map(function(h){ return nodoHtml(h, nivel+1); }).join("")+'</ul>' : '') + '</li>';
+  }
+  function formHtml(){
+    var n = form.id ? porId(form.id) : null, ex = n ? descendientes(n.id) : [];
+    var opts = nodos.filter(function(o){ return ex.indexOf(o.id) < 0; }).map(function(o){ return '<option value="'+o.id+'"'+(o.id === (n ? n.padre : form.padre) ? ' selected' : '')+'>'+esc(o.cargo)+(o.nombre ? ' \u00b7 '+esc(o.nombre) : '')+'</option>'; }).join("");
+    return '<div class="og-form"><label>Cargo<input id="ogCargo" type="text" value="'+esc(n ? n.cargo : "")+'" placeholder="Ej: Jefe de Obra"></label>'
+      + '<label>Nombre<input id="ogNombre" type="text" value="'+esc(n ? n.nombre : "")+'" placeholder="Persona a cargo"></label>'
+      + '<label>Depende de<select id="ogPadre"><option value=""'+((n && !n.padre) ? ' selected' : '')+'>\u2014 Sin superior \u2014</option>'+opts+'</select></label>'
+      + '<div class="og-btns"><button type="button" class="btn-sm" data-og="cancel">Cancelar</button><button type="button" class="btn-sm rs-ok" data-og="ok">'+(n ? 'Guardar' : 'Agregar')+'</button></div></div>';
+  }
+  function pintar(){
+    var raices = nodos.filter(function(n){ return !n.padre || !porId(n.padre); });
+    var html = '<div class="og-head"><button type="button" class="rs-toggle" data-og="toggle" aria-expanded="'+(abierto?'true':'false')+'"><span class="rs-caret" aria-hidden="true">'+(abierto?'\u25be':'\u25b8')+'</span><span class="rs-tt"><h3>Organigrama</h3><span class="rs-cnt">Equipo de la obra \u00b7 '+nodos.length+' cargos</span></span></button>'
+      + (abierto ? '<div class="og-acc"><button type="button" class="btn-sm'+(editando?' rs-add':'')+'" data-og="modo">'+(editando?'Listo':'\u270E Editar')+'</button></div>' : '') + '</div>';
+    if(!abierto){ box.innerHTML = html; box.classList.add("cerrado"); return; }
+    box.classList.remove("cerrado");
+    if(form) html += formHtml();
+    html += '<div class="og-wrap"><div class="og-tree"><ul>'+raices.map(function(r){ return nodoHtml(r, 0); }).join("")+'</ul></div></div>';
+    if(editando) html += '<p class="og-nota">Se guarda en este dispositivo. <button type="button" class="rs-more" data-og="reset">Restaurar equipo base</button></p>';
+    box.innerHTML = html;
+  }
+  box.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-og]"); if(!b) return;
+    var a = b.getAttribute("data-og"), id = b.getAttribute("data-id");
+    if(a === "toggle"){ abierto = !abierto; try{ localStorage.setItem("porticos-org-abierto", abierto ? "1" : "0"); }catch(e){} if(!abierto){ editando = false; form = null; } }
+    else if(a === "modo"){ editando = !editando; if(!editando) form = null; }
+    else if(a === "add"){ form = {id:null, padre:id}; }
+    else if(a === "edit"){ form = {id:id}; }
+    else if(a === "cancel"){ form = null; }
+    else if(a === "del"){ var n = porId(id), ds = descendientes(id); if(window.confirm('\u00bfEliminar "'+n.cargo+'"'+(ds.length>1 ? ' y '+(ds.length-1)+' cargo(s) dependiente(s)' : '')+'?')){ nodos = nodos.filter(function(o){ return ds.indexOf(o.id) < 0; }); guardar(); } }
+    else if(a === "reset"){ if(window.confirm("\u00bfRestaurar el equipo base? Se pierden los cambios hechos en este dispositivo.")){ nodos = base(); guardar(); form = null; } }
+    else if(a === "ok"){
+      var cargo = document.getElementById("ogCargo").value.trim(), nombre = document.getElementById("ogNombre").value.trim(), padre = document.getElementById("ogPadre").value;
+      if(!cargo){ document.getElementById("ogCargo").focus(); return; }
+      if(form.id){ var n2 = porId(form.id); n2.cargo = cargo; n2.nombre = nombre; n2.padre = padre; }
+      else nodos.push({id:"o"+Date.now().toString(36), cargo:cargo, nombre:nombre, padre:padre});
+      guardar(); form = null;
+    }
+    pintar();
+  });
+  pintar();
+})();
+</script>
+
 <script>
 /* ===== ayuda: cerrar al tocar fuera / abrir de a una ===== */
 (function(){
