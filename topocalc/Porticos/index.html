@@ -1145,7 +1145,9 @@ section[data-board="intermedio"] .restrictions-panel{ display:none !important; }
 @media (max-width:860px){ .rs-item{ flex-direction:column; } .rs-acts{ justify-content:flex-start; } .rs-acts .btn-sm{ min-height:40px; } }
 .rs-vacio{ margin:12px 0 0; font-size:.82rem; color:var(--ink-soft); }
 .rs-more{ margin-top:10px; background:none; border:none; padding:4px 0; color:var(--blueprint); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
-.rs-sub{ margin:16px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:.78rem; font-weight:700; color:var(--ink-soft); }
+.rs-sub{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font-size:.78rem; font-weight:700; color:var(--ink-soft); display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:34px; }
+#restrBox .rs-head{ display:none; }
+.rs-head + .rs-sub{ margin-top:0; padding-top:0; border-top:0; }
 @media print{ .rs-box{ display:none !important; } }
 
 /* ===== ayuda contextual, manual y recorrido ===== */
@@ -1478,6 +1480,16 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
 @media (max-width:860px){ .ind-row2{ gap:6px; margin:0 0 8px; } .ind-pchip{ flex:1 1 0; padding:0 8px; font-size:.78rem; } .ind-pchip.on{ flex:2.4 1 0; } }
 .ind-row2:has(.on) .ind-pchip:not(.on){ flex:0 0 auto; padding:0 12px; } .ind-row2:has(.on) .ind-pchip:not(.on) .pc-s{ display:none; }
 @media print{ #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ display:block !important; } }
+
+/* Orden: cada panel aparece justo bajo la fila de su botón */
+body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
+#indBody, #indBody .ind-grid2{ display:contents; }
+#indBlock > .ind-head{ order:0; }
+#indBlock > #restrBox, #indBlock > #orgBox{ order:1; }
+#indBlock > #indRow2{ order:2; }
+#indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ order:3; margin-top:0; margin-bottom:12px; }
+#indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:5; margin-bottom:12px; }
+@media (max-width:860px){ #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance, #indBlock .ind-p-ppc, #indBlock .ind-curva{ margin-bottom:8px; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -5525,9 +5537,9 @@ window.PORTICOS_LISTA = (function(){
     });
     g += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(80)+'" y2="'+y(80)+'" class="ind-meta"/><text x="'+(W-pr)+'" y="'+(y(80) - 4)+'" class="ind-meta-t" text-anchor="end">meta 80%</text></svg>';
     var sinRep = ppcs.reduce(function(a,x){ return a + x.s.sin; }, 0);
-    var ppcHtml = '<div class="ind-box"><h3>Cumplimiento del plan semanal (PPC)</h3>'
+    var ppcHtml = '<div class="ind-box ind-p-ppc"><h3>Cumplimiento del plan semanal (PPC)</h3>'
       + (semanas.length ? g : '<p class="pm-vacio">A\u00fan no hay semanas con tareas comprometidas.</p>')
-      + '<p class="ind-nota">PPC = tareas ejecutadas \u00f7 tareas comprometidas de cada semana'+(prom !== null ? ' \u00b7 promedio '+prom+'%' : '')+(sinRep ? ' \u00b7 <b>'+sinRep+'</b> tareas pasadas a\u00fan sin reportar (no cuentan)' : '')+'.</p></div>';
+      + ((prom !== null || sinRep) ? '<p class="ind-nota">'+(prom !== null ? 'Promedio '+prom+'%' : '')+(sinRep ? (prom !== null ? ' \u00b7 ' : '')+'<b>'+sinRep+'</b> tareas pasadas sin reportar' : '')+'</p>' : '')+'</div>';
     /* Pareto */
     var causas = {}, nNo = 0;
     prog.forEach(function(r){ if(!/^no ejecutado/i.test(r.estado || "")) return; nNo++; var c = r.causa || "__"; causas[c] = (causas[c] || 0) + 1; });
@@ -5541,7 +5553,7 @@ window.PORTICOS_LISTA = (function(){
         var acc = prog.filter(function(r){ return /^no ejecutado/i.test(r.estado || "") && String(r.accion || "").trim(); }).sort(function(a,b){ return a.fecha < b.fecha ? 1 : -1; }).slice(0, 5);
         if(!acc.length) return "";
         return '<div class="par-acc"><div class="par-acc-t">Acciones correctivas recientes</div><ul>' + acc.map(function(r){ return '<li><b>'+esc(r.nombre || r.portico)+'</b> \u00b7 '+fmt(r.fecha)+(r.causa && lbl[r.causa] ? ' \u00b7 <i>'+esc(lbl[r.causa])+'</i>' : '')+'<br>\u2192 '+esc(r.accion)+'</li>'; }).join("") + '</ul></div>';
-      })() + '<p class="ind-nota">'+nNo+' tareas no cumplidas \u00b7 la columna derecha es el % acumulado. Asigna la causa en cada nota \u201cNo cumpli\u00f3\u201d del Semanal y gu\u00e1rdala.</p>'
+      })() + '<p class="ind-nota">'+nNo+' tareas no cumplidas</p>'
       : '<p class="pm-vacio">No hay tareas marcadas como \u201cNo cumpli\u00f3\u201d.</p>') + '</div>';
     /* curva S: partidas programadas vs ejecutadas, acumuladas por semana */
     var planK = {};
@@ -5571,7 +5583,7 @@ window.PORTICOS_LISTA = (function(){
       var iUlt = iHoy >= 0 ? iHoy : rv.length - 1, dif = (rv[iUlt] || 0) - pv[iUlt];
       curva += s + '<div class="ind-ley"><span><i class="lp"></i>Programado</span><span><i class="lr"></i>Ejecutado</span></div>'
         + '<p class="ind-nota">A la fecha: <b>'+(rv[iUlt] || 0)+'</b> partidas ejecutadas vs <b>'+pv[iUlt]+'</b> programadas \u00b7 '
-        + (dif >= 0 ? '<b style="color:var(--success)">al d\u00eda o adelantado (+'+dif+')</b>' : '<b style="color:var(--danger)">atraso de '+(-dif)+' partidas</b>') + '. Ejecutado = registros de avance al 100%.</p>';
+        + (dif >= 0 ? '<b style="color:var(--success)">al d\u00eda o adelantado (+'+dif+')</b>' : '<b style="color:var(--danger)">atraso de '+(-dif)+' partidas</b>') + '.</p>';
     } else curva += '<p class="pm-vacio">Sin programaci\u00f3n cargada.</p>';
     curva += '</div>';
     box.innerHTML = cards + '<div class="ind-grid2">' + ppcHtml + par + '</div>' + curva + estadoPorticosHtml();
@@ -5641,11 +5653,10 @@ window.PORTICOS_LISTA = (function(){
     return '<div class="ind-box ep-box ind-p-estado'+(epCerrado?' ep-cerrado':'')+'"><button type="button" class="ep-toggle" aria-expanded="'+(epCerrado?'false':'true')+'"><span class="ep-caret" aria-hidden="true">'+(epCerrado?'\u25b8':'\u25be')+'</span><span class="ep-tit">Estado actual de los p\u00f3rticos</span><span class="ep-tot">'+lista().length+' p\u00f3rticos</span></button><div class="ep-cuerpo"'+(epCerrado?' hidden':'')+'>'
       + '<div class="av-dist"><span class="estado-none"><i class="dot dot-blanco"></i>Sin iniciar <b>'+sin+'</b></span>'
       + d.orden.map(function(n,i){ var t = window.PARTIDA_TONE[n]; return '<span class="av-it"><i class="dot dot-'+t+'"></i>'+esc(n)+' <b>'+dist[i]+'</b></span>'; }).join("") + '</div>'
-      + '<p class="ind-nota ep-acum">Conteo acumulado: cada partida cuenta los p\u00f3rticos que ya la ejecutaron, aunque hayan avanzado a la siguiente.</p>'
       + '<div class="ep-ctrl"><input type="search" class="ep-buscar" placeholder="'+(window.matchMedia("(max-width:860px)").matches ? "Buscar" : "Buscar p\u00f3rtico o comuna")+'" aria-label="Buscar p\u00f3rtico" value="'+esc(epBusca)+'">'
       + '<label class="ep-ord"><span>Ordenar</span><select class="ep-orden" aria-label="Ordenar el listado">' + EP_ORDENES.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===epOrden?' selected':'')+'>'+o[1]+'</option>'; }).join("") + '</select></label></div>'
       + '<div class="ep-lista" style="--np:'+d.orden.length+'"><div class="ep-th"><span>P\u00f3rtico</span><span></span><span>Comuna</span>' + d.orden.map(function(n, i){ var on = function(dr){ return epCol && epCol.i === i && epCol.dir === dr ? ' on' : ''; }; return '<span class="ep-hc" title="'+esc(n)+'"><i class="dot dot-'+window.PARTIDA_TONE[n]+'"></i><span class="ep-hn">'+esc(n.replace(/^Inst\. (de )?/, ""))+'</span><span class="ep-ar"><button type="button" class="ep-up'+on(1)+'" data-epcol="'+i+'" data-dir="1" title="Ordenar por fecha de '+esc(n)+': m\u00e1s antigua primero" aria-label="Ordenar por fecha de '+esc(n)+' ascendente">\u25b2</button><button type="button" class="ep-dn'+on(-1)+'" data-epcol="'+i+'" data-dir="-1" title="Ordenar por fecha de '+esc(n)+': m\u00e1s reciente primero" aria-label="Ordenar por fecha de '+esc(n)+' descendente">\u25bc</button></span></span>'; }).join("") + CONDS.map(function(c, i){ return '<span class="ep-hc ep-hcd'+(i === 0 ? ' ep-hg' : '')+'">'+(c.multi ? '<i class="ep-ins" aria-hidden="true">\u26a1\ud83d\udca7</i>' : '<i class="dot dot-'+window.PARTIDA_TONE[c.partida]+'"></i>')+'<span class="ep-hn"><b>'+esc(c.titulo)+'</b><small>'+esc(c.sub)+'</small></span></span>'; }).join("") + '<span>Clima hoy</span><span>Notas</span><span></span></div>' + (filas || '<p class="pm-vacio">Ning\u00fan p\u00f3rtico coincide.</p>') + '</div>'
-      + '<p class="ind-nota">Toca un p\u00f3rtico para ver las tareas realizadas (m\u00e1s reciente primero).</p></div></div>';
+      + '</div></div>';
   }
   document.addEventListener("toggle", function(e){ var d = e.target; if(d && d.classList && d.classList.contains("ep-row")){ if(d.open) epAbiertos[d.dataset.ep] = 1; else delete epAbiertos[d.dataset.ep]; } }, true);
   if(window.PORTICOS_CLIMA){
@@ -6006,22 +6017,23 @@ window.PORTICOS_LISTA = (function(){
     var editando = editId ? regs.filter(function(r){ return r.id === editId; })[0] : null;
     var html = '<div class="rs-head"><button type="button" class="rs-toggle" data-rs="toggle" aria-expanded="'+(desplegado?'true':'false')+'"><span class="rs-caret" aria-hidden="true">'+(desplegado?'\u25be':'\u25b8')+'</span><span class="rs-tt"><h3>Restricciones</h3><span class="rs-cnt">'
       + (soporta ? abiertas.length+' abierta'+(abiertas.length===1?'':'s')+(venc ? ' \u00b7 <b>'+venc+' vencida'+(venc===1?'':'s')+'</b>' : '')+' \u00b7 '+liberadas.length+' liberada'+(liberadas.length===1?'':'s') : 'Lo que impide avanzar las tareas')
-      + '</span></span></button>' + (soporta && !formAbierto ? '<button type="button" class="btn-sm rs-add" data-rs="nueva">+ Agregar</button>' : '') + '</div>';
+      + '</span></span></button></div>';
     if(!desplegado){ box.innerHTML = html; box.classList.add("cerrado"); return; }
     box.classList.remove("cerrado");
     if(!soporta) html += '<p class="rs-aviso">Para guardar restricciones compartidas falta actualizar el script de la planilla.</p>';
     if(formAbierto) html += formHtml(editando);
     if(soporta){
-      html += abiertas.length ? '<ul class="rs-list">'+abiertas.map(itemHtml).join("")+'</ul>'
-        : '<p class="rs-vacio">No hay restricciones abiertas. Usa <b>+ Agregar</b> cuando algo impida avanzar una tarea (materiales, permisos, terreno\u2026).</p>';
+      if(abiertas.length) html += '<ul class="rs-list">'+abiertas.map(itemHtml).join("")+'</ul>';
       if(liberadas.length){
         html += '<button type="button" class="rs-more" data-rs="verlib">'+(verLib ? '\u25be Ocultar liberadas' : '\u25b8 Ver liberadas ('+liberadas.length+')')+'</button>';
         if(verLib) html += '<ul class="rs-list">'+liberadas.map(itemHtml).join("")+'</ul>';
       }
     }
     var prog = delPrograma();
+    var btnAdd = (soporta && !formAbierto) ? '<button type="button" class="btn-sm rs-add" data-rs="nueva">+ Agregar</button>' : '';
+    if(prog.length || btnAdd) html += '<div class="rs-sub"><span>'+(prog.length ? 'Marcadas en tareas del programa ('+prog.length+')' : '')+'</span>'+btnAdd+'</div>';
     if(prog.length){
-      html += '<div class="rs-sub">Marcadas en tareas del programa ('+prog.length+')</div><ul class="rs-list">' + prog.map(function(r){
+      html += '<ul class="rs-list">' + prog.map(function(r){
         var pend = /^pendiente/i.test(r.autorizacion || "");
         return '<li class="rs-item"><div class="rs-main"><b>'+esc(nombreP(r.portico))+' \u00b7 '+esc(r.partida || "")+'</b><div class="rs-meta">'
           + '<span class="rs-tag">'+esc(pend ? 'Autorizaci\u00f3n pendiente' : tipoTxt(r.restriccion))+'</span>'
@@ -6146,7 +6158,7 @@ window.PORTICOS_LISTA = (function(){
     box.classList.remove("cerrado");
     if(form) html += formHtml();
     html += '<div class="og-wrap"><div class="og-tree"><ul>'+raices.map(function(r){ return nodoHtml(r, 0); }).join("")+'</ul></div></div>';
-    if(editando) html += '<p class="og-nota">Se guarda en este dispositivo. <button type="button" class="rs-more" data-og="reset">Restaurar equipo base</button></p>';
+    if(editando) html += '<p class="og-nota"><button type="button" class="rs-more" data-og="reset">Restaurar equipo base</button></p>';
     box.innerHTML = html;
   }
   box.addEventListener("click", function(ev){
@@ -6205,8 +6217,12 @@ window.PORTICOS_LISTA = (function(){
 /* Indicadores: paneles Causas / Estado actual / Avance (uno a la vez) */
 (function(){
   var blk = document.getElementById("indBlock"), row = document.getElementById("indRow2"); if(!blk || !row) return;
+  ["chRestr","chOrg"].forEach(function(id){ var c = document.getElementById(id); if(c) c.addEventListener("click", function(){
+    if(c.classList.contains("on") && blk.getAttribute("data-indp")){ blk.removeAttribute("data-indp"); [].forEach.call(row.querySelectorAll(".ind-pchip"), function(x){ x.classList.remove("on"); x.setAttribute("aria-expanded","false"); }); }
+  }); });
   row.addEventListener("click", function(ev){
     var b = ev.target.closest(".ind-pchip"); if(!b) return;
+    if(blk.getAttribute("data-indp") !== b.getAttribute("data-p")) ["chRestr","chOrg"].forEach(function(id){ var c = document.getElementById(id); if(c && c.classList.contains("on")) c.click(); });
     var p = b.getAttribute("data-p"), act = blk.getAttribute("data-indp") === p ? "" : p;
     if(act) blk.setAttribute("data-indp", act); else blk.removeAttribute("data-indp");
     [].forEach.call(row.querySelectorAll(".ind-pchip"), function(c){ var on = c.getAttribute("data-p") === act; c.classList.toggle("on", on); c.setAttribute("aria-expanded", on ? "true" : "false"); });
