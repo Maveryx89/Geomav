@@ -93,6 +93,10 @@ var scenes=d.scenes.map(function(s){
     el.addEventListener('click',function(){var op=el.classList.toggle('open');speak(op?(h.title?h.title+'. ':'')+(h.text||''):'')});put(el,h);
   });
   (s.videoHotspots||[]).forEach(function(h){put(G.videoHotspot(h,h.file),h,G.imageOpts)});
+  (s.loteHotspots||[]).forEach(function(h){
+    var el=G.hotspot('lote',h,h.title||'Lote');
+    el.addEventListener('click',function(){if(LOT)LOT.open(h)});put(el,h);
+  });
   (s.modelHotspots||[]).forEach(function(h){
     if(!h.file)return;
     var el=G.hotspot('modelo',h,h.title||tr('model'));
@@ -356,7 +360,7 @@ var pilot={on:false,t:null};
 
 /* ---------- grupos de hotspots (mostrar u ocultar) y botones del tour ---------- */
 (function(){
-  var gs={},keys=['linkHotspots','infoHotspots','embedHotspots','imageHotspots','galleryHotspots','quizHotspots','notaHotspots','videoHotspots','modelHotspots'];
+  var gs={},keys=['linkHotspots','infoHotspots','embedHotspots','imageHotspots','galleryHotspots','quizHotspots','notaHotspots','videoHotspots','modelHotspots','loteHotspots'];
   d.scenes.forEach(function(s){keys.forEach(function(k){(s[k]||[]).forEach(function(h){if(h.grp)gs[h.grp]=1})})});
   var names=Object.keys(gs).sort(function(a,b){return a.localeCompare(b,LANG)});
   if(names.length){
@@ -658,6 +662,47 @@ addEventListener('hashchange',function(){applyLink(linkParams(),false)});
   }
   b.onclick=function(){var op=!box.classList.contains('open');if(op)draw();box.classList.toggle('open',op);b.className=op?'on':'';if(op&&GA)GA('event','share_open',{})};
   document.addEventListener('pointerdown',function(e){if(box.classList.contains('open')&&!box.contains(e.target)&&e.target!==b&&!b.contains(e.target)){box.classList.remove('open');b.className=''}});
+})();
+
+/* ---------- lotes: ventana reutilizable, leyenda y filtro por estado ---------- */
+var LOT=(function(){
+  var all=[];d.scenes.forEach(function(s){(s.loteHotspots||[]).forEach(function(h){all.push(h)})});
+  if(!all.length)return null;
+  function est(h){return G.LOTE[h.estado]?h.estado:'disponible'}
+  function lbl(k){return G.LOTE[k][LANG==='en'?'en':'es']}
+  var I=d.info||{},wa='';
+  (d.buttons||[]).forEach(function(b){if(!wa&&b.k==='wa'&&G.https(b.href)){var m=/wa\.me\/(\d+)/.exec(b.href)||/phone=(\d+)/.exec(b.href);if(m)wa=m[1]}});
+  if(!wa&&/^[+0-9 ()\-]{6,}$/.test(I.phone||''))wa=I.phone.replace(/\D/g,'');
+  var mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(I.email||'')?I.email:'';
+  var w=document.createElement('div');w.id='lotW';w.setAttribute('role','dialog');
+  w.innerHTML='<button type="button" class="lx" aria-label="'+tr('close')+'">✕</button><span class="lb"></span><h3></h3><div class="ld"></div><p></p><div class="la"></div>';
+  document.body.appendChild(w);stop(w);
+  w.querySelector('.lx').onclick=function(){w.className=''};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')w.className=''});
+  function open(h){
+    var k=est(h),b=w.querySelector('.lb');b.textContent=lbl(k);b.style.background=G.LOTE[k].c;
+    w.querySelector('h3').textContent=h.title||'';
+    var dd=[];if(h.sup)dd.push(h.sup+(/m/.test(String(h.sup))?'':' m²'));if(h.precio)dd.push(h.precio);
+    w.querySelector('.ld').textContent=dd.join(' · ');
+    w.querySelector('p').textContent=h.text||'';
+    var a=w.querySelector('.la');a.innerHTML='';
+    var msg=(LANG==='en'?'Hello, I am interested in ':'Hola, me interesa el ')+(h.title||'')+' ('+(d.name||'')+')';
+    if(k!=='vendido'){
+      if(wa){var x=document.createElement('a');x.className='cbtn';x.target='_blank';x.rel='noopener';x.href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg);x.textContent='💬 WhatsApp';a.appendChild(x)}
+      if(mail){var y=document.createElement('a');y.className='cbtn alt';y.href='mailto:'+mail+'?subject='+encodeURIComponent(h.title||'')+'&body='+encodeURIComponent(msg);y.textContent='✉ '+(LANG==='en'?'Email':'Correo');a.appendChild(y)}
+    }
+    w.className='open';
+  }
+  /* leyenda con conteo y filtro */
+  var cnt={disponible:0,reservado:0,vendido:0};all.forEach(function(h){cnt[est(h)]++});
+  var lg=document.createElement('div');lg.id='lotL';var hid={};
+  Object.keys(cnt).forEach(function(k){if(!cnt[k])return;
+    var b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+G.LOTE[k].c+'"></i>';b.appendChild(document.createTextNode(cnt[k]+' '+lbl(k)));
+    b.title=LANG==='en'?'Show / hide':'Mostrar / ocultar';b.setAttribute('aria-pressed','true');
+    b.onclick=function(){hid[k]=!hid[k];b.classList.toggle('off',!!hid[k]);b.setAttribute('aria-pressed',!hid[k]);document.body.classList.toggle('lh-'+k,!!hid[k])};
+    lg.appendChild(b)});
+  document.body.appendChild(lg);stop(lg);
+  return {open:open};
 })();
 
 /* ---------- álbumes de fotos y videos ---------- */

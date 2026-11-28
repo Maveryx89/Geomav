@@ -246,3 +246,26 @@ body.sk-empresa #grp,body.sk-empresa #plan,body.sk-empresa #shr{top:68px}
 
 #mgrid{z-index:21}
 .gc .gph{display:flex;align-items:center;justify-content:center;aspect-ratio:2/1;border-radius:6px;background:#fff1;font-style:normal;font-size:26px}
+/* ===== lotes ===== */
+.hs.lote .lbl{display:block;font-weight:700;border:1px solid var(--c)}
+.hs.lote.e-vendido{opacity:.85}
+body.lh-disponible .hs.e-disponible,body.lh-reservado .hs.e-reservado,body.lh-vendido .hs.e-vendido{display:none!important}
+#lotW{position:absolute;right:14px;top:64px;z-index:9;width:min(320px,calc(100% - 28px));background:var(--v-pbg);border:1px solid #fff3;border-radius:14px;padding:16px 16px 14px;box-shadow:0 10px 30px #0009;display:none}
+#lotW.open{display:block}
+#lotW .lx{position:absolute;top:10px;right:10px;background:transparent;color:#fff;border:1px solid #fff3;border-radius:8px;width:30px;height:28px;cursor:pointer}
+#lotW .lb{display:inline-block;color:#0A2240;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 10px}
+#lotW h3{margin:8px 0 2px;font-size:22px}
+#lotW .ld{font-size:15px;font-weight:600;opacity:.95}
+#lotW p{margin:8px 0 0;font-size:13.5px;line-height:1.45;opacity:.85;white-space:pre-line}
+#lotW p:empty{display:none}
+#lotW .la{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#lotW .cbtn{display:inline-block;background:var(--v-acc);color:var(--v-onacc);text-decoration:none;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13.5px}
+#lotW .cbtn.alt{background:transparent;color:#fff;border:1px solid #fff5}
+#lotL{position:absolute;left:12px;top:64px;z-index:5;display:flex;flex-direction:column;gap:5px}
+#lotL button{display:flex;align-items:center;gap:7px;background:var(--v-bar);color:#fff;border:1px solid #fff2;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+#lotL button i{width:11px;height:11px;border-radius:50%;display:block}
+#lotL button.off{opacity:.45;text-decoration:line-through}
+body.sk-lateral #lotL{left:calc(var(--side) + 12px)}
+body.sk-revista #lotL{top:auto;bottom:96px}
+body.sk-empresa #lotL,body.sk-empresa #lotW{top:70px}
+@media (max-width:600px){#lotW{top:auto;bottom:10px;right:10px;left:10px;width:auto}#lotL{flex-direction:row;flex-wrap:wrap;right:12px}}
