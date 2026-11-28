@@ -13,6 +13,35 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="dialogo.js"></script>
 <script>
+/* Evaluaciones (subcontratos / constructora): en celular cada tarjeta se colapsa a una línea y se abre al tocarla */
+window.LP_EV = (function(){
+  var ab = {}, CL = { 1:"bad", 3:"mid", 5:"ok" }, IC = { 1:"\u2639", 3:"\uD83D\uDE10", 5:"\u263A" };
+  return {
+    abierta: function(ambito, k){ return ab[ambito] === k ? " abierta" : ""; },
+    puntos: function(sc){ return '<span class="ev-dots" aria-hidden="true">'+[0,1,2,3,4].map(function(j){ return '<i class="'+(CL[sc[j]] || "")+'"></i>'; }).join("")+'</span><span class="ev-arr" aria-hidden="true"></span>'; },
+    chips: function(sc, crit){ return '<div class="ev-chips">'+crit.map(function(c, j){ var v = sc[j];
+      return '<button type="button" class="ev-chip '+(CL[v] || "")+'" data-evc="'+j+'" aria-label="'+String(c[1]).replace(/"/g,"")+': '+(v ? v : "sin nota")+'"><b>'+(IC[v] || "\u25CB")+'</b>'+String(c[1]).replace(/[<>&]/g,"").slice(0,7)+'</button>'; }).join("")+'</div>'; },
+    alternar: function(ambito, k){ ab[ambito] = ab[ambito] === k ? null : k; }
+  };
+})();
+document.addEventListener("click", function(e){
+  var ch = e.target.closest(".ev-chip");
+  if(ch){ /* rota ☹ → 😐 → ☺ → vacío usando los botones de siempre */
+    var card = ch.closest(".ev-card"), j = ch.dataset.evc;
+    var cs = card.querySelectorAll('.cara[data-ev-j="'+j+'"], .cara[data-j="'+j+'"]'), act = 0;
+    Array.prototype.forEach.call(cs, function(c){ if(c.classList.contains("on")) act = +(c.dataset.evV || c.dataset.v); });
+    var sig = act === 0 ? 1 : act === 1 ? 3 : act === 3 ? 5 : 5;
+    var objetivo = Array.prototype.filter.call(cs, function(c){ return +(c.dataset.evV || c.dataset.v) === sig; })[0];
+    if(objetivo) objetivo.click(); return;
+  }
+  var h = e.target.closest(".ev-head"); if(!h || !window.matchMedia("(max-width:860px)").matches) return;
+  var card2 = h.closest(".ev-card"), amb = card2.closest("#reuBody") ? "c" : "s", nom = (h.querySelector("b") || {}).textContent;
+  window.LP_EV.alternar(amb, nom);
+  Array.prototype.forEach.call(card2.parentNode.querySelectorAll(".ev-card.abierta"), function(o){ if(o !== card2) o.classList.remove("abierta"); });
+  card2.classList.toggle("abierta", window.LP_EV.abierta(amb, nom) !== "");
+});
+</script>
+<script>
 /* Reintenta cargar ExcelJS bajo demanda (si falló al abrir la app sin conexión) */
 window.LP_cargarExcel = function(){
   return new Promise(function(ok, no){
@@ -983,6 +1012,25 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
   .og-card .og-txt{ flex:1; min-width:0; } .og-act{ margin:0; }
 }
 
+/* evaluaciones: puntos/chips solo en celular */
+.ev-dots, .ev-arr, .ev-chips{ display:none; }
+@media (max-width:860px){
+  .ev-grid{ grid-template-columns:1fr; gap:6px; }
+  .ev-card{ padding:0; }
+  .ev-head{ margin:0; padding:9px 10px; min-height:44px; box-sizing:border-box; cursor:pointer; gap:8px; justify-content:flex-start; }
+  .ev-head .ev-prom{ margin-left:auto; }
+  .ev-dots{ display:inline-flex; gap:3px; } .ev-dots i{ width:9px; height:9px; border-radius:50%; background:var(--line-strong); display:block; }
+  .ev-dots i.ok{ background:var(--success); } .ev-dots i.mid{ background:#E3B63B; } .ev-dots i.bad{ background:var(--danger); }
+  .ev-arr{ display:inline-block; width:8px; height:8px; border-right:2px solid var(--ink-soft); border-bottom:2px solid var(--ink-soft); transform:rotate(-45deg); margin:0 4px 0 2px; transition:transform .15s; }
+  .ev-card.abierta .ev-arr{ transform:rotate(45deg); }
+  .ev-card .ev-row{ display:none; }
+  .ev-card.abierta .ev-chips{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:0 10px 10px; }
+  .ev-chip{ all:unset; cursor:pointer; box-sizing:border-box; min-height:48px; text-align:center; font-size:.62rem; line-height:1.25; color:var(--ink-soft); border:1px solid var(--line-strong); border-radius:8px; background:var(--paper-raised); padding:4px 1px; }
+  .ev-chip b{ display:block; font-size:1.15rem; font-weight:400; opacity:.45; filter:grayscale(1); }
+  .ev-chip.ok, .ev-chip.mid, .ev-chip.bad{ color:var(--ink); } .ev-chip.ok b, .ev-chip.mid b, .ev-chip.bad b{ opacity:1; filter:none; }
+  .ev-chip.ok{ background:#D5EEDD; border-color:var(--success); } .ev-chip.mid{ background:#FBEFC8; border-color:#E3B63B; } .ev-chip.bad{ background:#F6D5D5; border-color:var(--danger); }
+  .ev-chip:focus-visible{ outline:2px solid var(--blueprint); }
+}
 /* ===== celular: versión compacta (igual que Pórticos): botones chicos, menú ⋮ y filas únicas ===== */
 .sec-kebab{ display:none; } .lb-s{ display:none; } .rt-i{ display:none; }
 @media (max-width:860px){
@@ -3786,7 +3834,7 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
     var ops = s.map(function(x){ return '<option value="'+x.n+'"'+(x.n === semEval ? " selected" : "")+'>Semana '+x.n+' \u00b7 '+fcorta(x.ini)+'</option>'; }).join("");
     var cards = Object.keys(subs).sort().map(function(k){
       var sc = w.ev[k] || [null,null,null,null,null], p = prom(sc);
-      return '<div class="ev-card"><div class="ev-head"><b>'+esc(k)+'</b><span class="ev-prom '+semaforo(p)+'">'+(p == null ? "sin nota" : p.toFixed(1))+'</span></div>'
+      return '<div class="ev-card'+LP_EV.abierta("s", k)+'"><div class="ev-head"><b>'+esc(k)+'</b>'+LP_EV.puntos(sc)+'<span class="ev-prom '+semaforo(p)+'">'+(p == null ? "sin nota" : p.toFixed(1))+'</span></div>'+LP_EV.chips(sc, CRIT)
         + CRIT.map(function(c, j){ return '<div class="ev-row"><span title="'+esc(c[1])+'">'+esc(c[1])+'</span><div class="ev-caras">'
           + [1,3,5].map(function(v){ return '<button type="button" class="cara c'+v+(sc[j] === v ? " on" : "")+'" data-ev-sub="'+esc(k)+'" data-ev-j="'+j+'" data-ev-v="'+v+'" aria-label="'+esc(c[1])+' '+v+'" aria-pressed="'+(sc[j] === v)+'">'+(v === 1 ? "\u2639" : (v === 3 ? "\ud83d\ude10" : "\u263a"))+'</button>'; }).join("")
           + '</div></div>'; }).join("") + '</div>';
@@ -4299,7 +4347,7 @@ section[data-board="indicadores"]:not([data-indp="org"]) #orgBox{ display:none; 
     var porCrit = CRIT.map(function(c, j){ return prom(Object.keys(ev).map(function(k){ return ev[k][j]; })); });
     var cards = Object.keys(evaluadores).sort().map(function(k){
       var sc = ev[k] || [null,null,null,null,null], p = prom(sc);
-      return '<div class="ev-card"><div class="ev-head"><b>'+esc(k)+'</b><span class="ev-prom '+sem(p)+'">'+(p == null ? "sin nota" : p.toFixed(1))+'</span></div>'
+      return '<div class="ev-card'+LP_EV.abierta("c", k)+'"><div class="ev-head"><b>'+esc(k)+'</b>'+LP_EV.puntos(sc)+'<span class="ev-prom '+sem(p)+'">'+(p == null ? "sin nota" : p.toFixed(1))+'</span></div>'+LP_EV.chips(sc, CRIT)
         + CRIT.map(function(c, j){ return '<div class="ev-row"><span>'+esc(c[1])+'</span><div class="ev-caras">'
           + [1,3,5].map(function(v){ return '<button type="button" class="cara c'+v+(sc[j] === v ? " on" : "")+'" data-ec="'+esc(k)+'" data-j="'+j+'" data-v="'+v+'" aria-label="'+esc(c[1])+' '+v+'" aria-pressed="'+(sc[j] === v)+'">'+(v === 1 ? "\u2639" : (v === 3 ? "\ud83d\ude10" : "\u263a"))+'</button>'; }).join("")
           + '</div></div>'; }).join("") + '</div>';
