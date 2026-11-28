@@ -443,7 +443,7 @@ footer.app-foot .foot-copy{ font-size:10px; opacity:.75; }
   .semanal-layout > .board-scroll{ padding:14px 0 24px; }
   .semanal-layout > .porticos-panel{ flex:none; margin:14px 0 24px 0; }
   .porticos-mapa{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) 460px; grid-template-rows:auto 1fr; column-gap:24px; align-items:stretch; margin:0 0 30px 0; }
-  .porticos-mapa > #mapaToggle, .porticos-mapa > #avanceToggle{ display:none; }
+  .porticos-mapa > #mapaToggle{ display:none; }
   .porticos-mapa > #mapaWrap{ grid-column:1; grid-row:1 / span 2; margin-top:0; }
   .porticos-mapa > #editBar{ grid-column:2; grid-row:1; }
   .porticos-mapa > #avanceWrap{ grid-column:2; grid-row:2; margin-top:0; max-height:none; min-height:0; contain:size; overflow:auto; }
@@ -753,8 +753,8 @@ body[data-mtab="recorrido"] .rv-block{ display:block; }
   body[data-mtab="porticos"] .semanal-layout > .porticos-panel{ grid-row:1; height:calc(100vh - 150px); margin:12px 12px 16px; }
   body[data-mtab="mapa"] .semanal-layout > .porticos-panel, body[data-mtab="avance"] .semanal-layout > .porticos-panel{ display:none !important; }
   body[data-mtab="mapa"] .porticos-mapa, body[data-mtab="avance"] .porticos-mapa{ grid-row:1; margin:12px; }
-  body[data-mtab="mapa"] #avanceToggle, body[data-mtab="mapa"] #avanceWrap, body[data-mtab="mapa"] #mapaToggle,
-  body[data-mtab="avance"] #mapaToggle, body[data-mtab="avance"] #mapaWrap, body[data-mtab="avance"] #avanceToggle{ display:none !important; }
+  body[data-mtab="mapa"] #avanceWrap, body[data-mtab="mapa"] #mapaToggle,
+  body[data-mtab="avance"] #mapaToggle, body[data-mtab="avance"] #mapaWrap{ display:none !important; }
   body[data-mtab="mapa"] .mapa-canvas{ height:calc(100vh - 250px); min-height:320px; }
   body[data-mtab="avance"] #avanceWrap{ max-height:none; }
   .app-foot{ display:none; }
@@ -1098,7 +1098,7 @@ body[data-mtab]:not([data-mtab="semanal"]):not([data-mtab="intermedio"]) .proyec
 
 /* ===== celular: mapa bajo el listado de pórticos ===== */
 @media (max-width:860px){
-  body[data-mtab="porticos"] #avanceToggle, body[data-mtab="porticos"] #avanceWrap,
+  body[data-mtab="porticos"] #avanceWrap,
   body[data-mtab="porticos"] #mapaToggle, body[data-mtab="porticos"] #editBar{ display:none !important; }
   body.pm-mapa[data-mtab="porticos"] .semanal-layout > .porticos-panel{ height:50vh; min-height:280px; margin-bottom:10px; }
   body.pm-mapa[data-mtab="porticos"] .porticos-mapa{ display:block !important; grid-row:2; margin:0 12px 16px; }
@@ -5027,16 +5027,6 @@ window.PORTICOS_LISTA = (function(){
     wrap.innerHTML = resumen + semHtml;
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-ver]"), function(b){ b.onclick = function(){ abrirPortico(b.dataset.ver); }; });
   }
-  var btnAv = document.getElementById("avanceToggle"), wrapAv = document.getElementById("avanceWrap");
-  if(btnAv && wrapAv){
-    btnAv.addEventListener("click", function(){
-      var abrir = wrapAv.hidden; wrapAv.hidden = !abrir;
-      btnAv.setAttribute("aria-expanded", abrir ? "true" : "false");
-      btnAv.innerHTML = abrir ? "\u2715 Ocultar avance" : "\ud83d\udcc5 Avance por semana";
-      if(abrir) pintarAvance();
-    });
-  }
-
   /* ===== Mapa de pórticos (Leaflet, se carga solo al abrirlo) ===== */
   var TONE_HEX = { copper:"#D49A6A", neutral:"#8C949E", blueprint:"#2C6B7E", amber:"#D6A828", success:"#26694B", violet:"#7A52AA", sky:"#3F8FC4", rose:"#C0508A", danger:"#B23B3B" };
   var SIN_INICIAR_HEX = "#FFFFFF"; /* todos parten en blanco y avanzan con el color de su partida */
