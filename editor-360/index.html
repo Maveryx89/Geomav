@@ -50,7 +50,7 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 #subRow button.on{color:var(--navy);border-color:var(--acc);background:#fff}
 #tabs:not(.pano) #subRow{display:none}
 #menu.tabbed .sec{display:none}
-#menu.tabbed[data-tab=skin] .t-skin,#menu.tabbed[data-tab=pano] .t-pano,#menu.tabbed[data-tab=plan] .t-plan,#menu.tabbed[data-tab=audio] .t-audio,#menu.tabbed[data-tab=notas] .t-notas,#menu.tabbed[data-tab=proy] .t-proy{display:block}
+#menu.tabbed[data-tab=skin] .t-skin,#menu.tabbed[data-tab=pano] .t-pano,#menu.tabbed[data-tab=plan] .t-plan,#menu.tabbed[data-tab=audio] .t-audio,#menu.tabbed[data-tab=notas] .t-notas,#menu.tabbed[data-tab=media] .t-media,#menu.tabbed[data-tab=proy] .t-proy{display:block}
 #menu.tabbed[data-tab=pano][data-sub=lista] #secScene,#menu.tabbed[data-tab=pano]:not([data-sub=lista]) #secScenes{display:none}
 #menu.tabbed[data-tab=pano] #secScene>.sh{display:none}
 #menu.tabbed[data-tab=pano] #secScene>.sb{display:block}
@@ -71,6 +71,13 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skm{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#6d8fa8,#c8b38f 60%,#7c8f5a)}
 .skm i{position:absolute;display:block;background:var(--skb,#0A2240)}
 .skm i.a{background:var(--ska,#D49A6A)}
+.alb{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#fff}
+.alb .arow{display:flex;gap:4px}.alb .arow input{flex:1;min-width:0}.alb .arow button{flex:none;width:32px;padding:4px 0}
+.athumbs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.athumbs span{position:relative;width:62px;height:44px}.athumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.athumbs button{position:absolute;top:1px;right:1px;padding:0 4px;font-size:10px;line-height:15px;border-radius:4px;background:#000a;color:#fff;border:0}
+.vid{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;margin:6px 0;background:#fff}
+.vid img{width:72px;border-radius:5px}.vid>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.vid input{width:100%;box-sizing:border-box}
 main{display:grid;grid-template-columns:316px minmax(0,1fr);min-height:0;position:relative;transition:grid-template-columns .25s ease}
 main.menu-closed{grid-template-columns:0 minmax(0,1fr)}
 main.menu-closed aside{visibility:hidden;border-right:0}
@@ -306,6 +313,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <button type="button" data-tab="skin" role="tab">Skin</button>
     <button type="button" data-tab="pano" role="tab" class="on">Panoramas</button>
     <button type="button" data-tab="plan" role="tab">Planos</button>
+    <button type="button" data-tab="media" role="tab">Fotos y videos</button>
     <button type="button" data-tab="audio" role="tab">Audios</button>
     <button type="button" data-tab="notas" role="tab">Notas</button>
     <button type="button" data-tab="proy" role="tab">Proyecto</button>
@@ -344,6 +352,10 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <section class="sec t-plan" id="secPlan">
       <button class="sh" type="button">Plano / mapa<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="planTools"></div>
+    </section>
+    <section class="sec t-media" id="secMedia">
+      <button class="sh" type="button">Álbumes de fotos y videos<span class="ct" id="mediaCt"></span><i>▾</i></button>
+      <div class="sb" id="mediaTools"></div>
     </section>
     <section class="sec t-notas" id="secNotes">
       <button class="sh" type="button">Notas de obra<span class="ct" id="noteCt"></span><i>▾</i></button>
@@ -410,7 +422,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <button id="pvClose" class="primary">← Volver al editor</button></div>
   <div id="pvWrap"><iframe id="pvFrame" title="Vista previa del tour" allow="fullscreen; gyroscope; accelerometer"></iframe></div>
 </div>
-<input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden><input type="file" id="fileHsGlb" accept=".glb,model/gltf-binary" hidden><input type="file" id="fileTpl" accept=".json,application/json" hidden>
+<input type="file" id="fileAlbum" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden><input type="file" id="fileHsGlb" accept=".glb,model/gltf-binary" hidden><input type="file" id="fileTpl" accept=".json,application/json" hidden>
 <div id="shMod"><div id="shBox" role="dialog" aria-label="Publicar y compartir">
   <h3>Publicar y compartir</h3><small>Sube el tour a Netlify y obtén el enlace para compartir, el QR y el código para insertar en tu web.</small>
   <h4>1 · Publicar en Netlify</h4>
@@ -453,7 +465,7 @@ var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
 var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
-  brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
+  albums:[],videos:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
 /* ---------- utilidades ---------- */
@@ -1174,8 +1186,8 @@ function setMenu(v){
   clearTimeout(rzT);rzT=setTimeout(function(){try{viewer.updateSize()}catch(e){}},320);
 }
 function openSec(id){var e=document.getElementById(id);if(!e)return;e.classList.add('open');var m=/\bt-(\w+)/.exec(e.className);if(m)setTab(m[1],true)}
-var TAB_SEC={skin:['secSkin','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
-function setTab(t,keep){
+var TAB_SEC={skin:['secSkin','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],media:['secMedia'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
+function setTab(t,keep){if(t==='media')drawMedia();
   var m=$('#menu');m.dataset.tab=t;$('#tabs').classList.toggle('pano',t==='pano');
   Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
   if(!keep)(TAB_SEC[t]||[]).forEach(function(id,i){var e=document.getElementById(id);if(e&&(i===0||t!=='skin'))e.classList.add('open')});
@@ -1186,6 +1198,47 @@ function setSub(sb){
   Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.classList.toggle('on',b.dataset.sub===sb)});
   if(sb==='hotspots')drawHsList();$('#menuScroll').scrollTop=0;
 }
+/* ---------- álbumes de fotos y videos (≈ pestañas Fotos y Videos de 3DVista) ---------- */
+var albTarget=null;
+function ytThumb(u){var r=G.normEmbed(u);var m=r&&r.src&&/youtube-nocookie\.com\/embed\/([\w-]+)/.exec(r.src);return m?'https://img.youtube.com/vi/'+m[1]+'/mqdefault.jpg':''}
+function drawMedia(){
+  var b=$('#mediaTools');if(!b)return;
+  $('#mediaCt').textContent=(S.albums.length||S.videos.length)?S.albums.length+' álb · '+S.videos.length+' vid':'';
+  var h='<small>Láminas, planos, renders o fotos fijas agrupadas en álbumes (ej. Planos, Ubicación, Proyecto) y una lista de videos de YouTube o Vimeo. En el tour aparecen en el botón 🖼 y, con el skin Menú lateral, como accesos directos.</small><h5>Álbumes</h5>';
+  S.albums.forEach(function(a,i){
+    h+='<div class="alb" data-i="'+i+'"><div class="arow"><input type="text" class="aN" value="'+esc(a.name)+'" maxlength="40" aria-label="Nombre del álbum"><button type="button" class="aU" title="Subir">▲</button><button type="button" class="aD" title="Bajar">▼</button><button type="button" class="aX danger" title="Eliminar álbum">✕</button></div>'+
+      '<div class="athumbs">'+a.images.map(function(x,j){return '<span><img src="'+x.url+'" alt=""><button type="button" data-j="'+j+'" title="Quitar">✕</button></span>'}).join('')+'</div>'+
+      '<button type="button" class="aAdd">+ Fotos ('+a.images.length+')</button></div>';
+  });
+  h+='<button type="button" class="wide" id="albNew">+ Nuevo álbum</button><h5>Videos</h5>';
+  S.videos.forEach(function(v,i){var t=ytThumb(v.url);
+    h+='<div class="vid" data-i="'+i+'">'+(t?'<img src="'+t+'" alt="" onerror="this.remove()">':'')+'<div><input type="text" class="vT" value="'+esc(v.title)+'" placeholder="Título" maxlength="60"><input type="text" inputmode="url" class="vU" value="'+esc(v.url)+'" placeholder="https://www.youtube.com/watch?v=…"></div><button type="button" class="vX danger" title="Quitar">✕</button></div>'});
+  h+='<button type="button" class="wide" id="vidNew">+ Video</button>';
+  b.innerHTML=h;
+  Array.prototype.forEach.call(b.querySelectorAll('.alb'),function(e){
+    var i=+e.dataset.i,a=S.albums[i];
+    e.querySelector('.aN').oninput=function(ev){a.name=ev.target.value};
+    e.querySelector('.aU').onclick=function(){if(i>0){S.albums.splice(i-1,0,S.albums.splice(i,1)[0]);drawMedia()}};
+    e.querySelector('.aD').onclick=function(){if(i<S.albums.length-1){S.albums.splice(i+1,0,S.albums.splice(i,1)[0]);drawMedia()}};
+    e.querySelector('.aX').onclick=function(){if(!confirm('¿Eliminar el álbum "'+a.name+'"?'))return;a.images.forEach(function(x){URL.revokeObjectURL(x.url)});S.albums.splice(i,1);drawMedia()};
+    e.querySelector('.aAdd').onclick=function(){albTarget=a;$('#fileAlbum').click()};
+    Array.prototype.forEach.call(e.querySelectorAll('.athumbs button'),function(x){x.onclick=function(){var r=a.images.splice(+x.dataset.j,1)[0];URL.revokeObjectURL(r.url);drawMedia()}});
+  });
+  $('#albNew').onclick=function(){var a={name:['Planos','Ubicación','Proyecto'][S.albums.length]||'Álbum '+(S.albums.length+1),images:[]};S.albums.push(a);albTarget=a;drawMedia();$('#fileAlbum').click()};
+  Array.prototype.forEach.call(b.querySelectorAll('.vid'),function(e){
+    var v=S.videos[+e.dataset.i];
+    e.querySelector('.vT').oninput=function(ev){v.title=ev.target.value};
+    e.querySelector('.vU').onchange=function(ev){v.url=ev.target.value.trim();if(v.url&&!G.normEmbed(v.url).src)toast('Ese enlace no es de YouTube ni Vimeo.',true);drawMedia()};
+    e.querySelector('.vX').onclick=function(){S.videos.splice(+e.dataset.i,1);drawMedia()};
+  });
+  $('#vidNew').onclick=function(){S.videos.push({title:'',url:''});drawMedia();var l=b.querySelectorAll('.vU');if(l.length)l[l.length-1].focus()};
+}
+$('#fileAlbum').onchange=function(e){
+  var a=albTarget,fs=Array.prototype.slice.call(e.target.files);e.target.value='';if(!a)return;
+  fs.forEach(function(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return;if(f.size>15e6){toast(f.name+' pesa más de 15 MB; redúcela antes.',true);return}a.images.push({blob:f,url:URL.createObjectURL(f),name:f.name})});
+  drawMedia();
+};
+drawMedia();
 Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
 Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
 $('#tabs').classList.add('pano');
@@ -1925,6 +1978,10 @@ function buildData(pv,cube){
   if(S.passHash&&S.passHash.hash)out.settings.pass=S.passHash;
   if(!/^G-[A-Z0-9]{4,14}$/i.test(out.settings.gaId||''))delete out.settings.gaId;else out.settings.gaId=out.settings.gaId.toUpperCase();
   if(!out.settings.splash)delete out.settings.splashText;
+  var al=S.albums.filter(function(a){return a.images.length}).map(function(a,k){return {name:a.name||('Álbum '+(k+1)),files:a.images.map(function(x,j){return pv?x.url:'img/album'+k+'_'+j+'.'+ext(x.blob)})}});
+  if(al.length)out.albums=al;
+  var vd=S.videos.filter(function(v){return v.url&&G.normEmbed(v.url).src}).map(function(v){return {title:v.title||'',url:v.url}});
+  if(vd.length)out.videos=vd;
   if(S.pub&&S.pub.url)out.publish=pv?{url:S.pub.url}:{siteId:S.pub.siteId||null,url:S.pub.url};
   var B=S.brand,br={};
   if(G.HEX.test(B.accent))br.accent=B.accent;if(G.HEX.test(B.bar))br.bar=B.bar;
@@ -1981,6 +2038,7 @@ async function buildTourZip(o){
     }
     if(data.plan)zip.file(data.plan.file,S.plan.blob,{compression:'STORE'});
     if(data.music)zip.file(data.music.file,S.music.blob,{compression:'STORE'});
+    S.albums.filter(function(a){return a.images.length}).forEach(function(a,k){a.images.forEach(function(x,j){zip.file(data.albums[k].files[j],x.blob,{compression:'STORE'})})});
     if(S.brand.logo)zip.file(data.brand.logo.file,S.brand.logo.blob,{compression:'STORE'});
     if(data.cap)zip.file(data.cap.file,S.cap.blob,{compression:'STORE'});
     // data.js y tour.json se escriben al final, con las teselas ya registradas
@@ -2062,6 +2120,11 @@ async function importZip(file){
     S.name=data.name||S.name;$('#tourName').value=S.name;
     S.pub=data.publish||null;
     if(S.plan)URL.revokeObjectURL(S.plan.url);if(S.music)URL.revokeObjectURL(S.music.url);S.plan=null;S.music=null;S.passTxt='';
+    S.albums.forEach(function(a){a.images.forEach(function(x){URL.revokeObjectURL(x.url)})});S.albums=[];
+    for(var ai=0;ai<(data.albums||[]).length;ai++){var A=data.albums[ai],na={name:A.name||'Álbum',images:[]};
+      for(var aj=0;aj<(A.files||[]).length;aj++){var fz=zip.file(A.files[aj]);if(!fz)continue;var ab=await fz.async('blob'),fn=A.files[aj];ab=new Blob([ab],{type:/\.png$/i.test(fn)?'image/png':/\.webp$/i.test(fn)?'image/webp':'image/jpeg'});na.images.push({blob:ab,url:URL.createObjectURL(ab),name:fn.split('/').pop()})}
+      S.albums.push(na)}
+    S.videos=(data.videos||[]).map(function(v){return {title:v.title||'',url:v.url||''}});drawMedia();
     S.passHash=(data.settings&&data.settings.pass)||null;
     if(data.plan&&data.plan.file&&zip.file(data.plan.file)){
       var pb=await zip.file(data.plan.file).async('blob'),pt=/\.png$/i.test(data.plan.file)?'image/png':/\.webp$/i.test(data.plan.file)?'image/webp':'image/jpeg';pb=new Blob([pb],{type:pt});

@@ -21,10 +21,10 @@ var LANG=(T.lang==='en'||(T.lang==='auto'&&/^en/i.test(navigator.language||'')))
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -660,6 +660,33 @@ addEventListener('hashchange',function(){applyLink(linkParams(),false)});
   document.addEventListener('pointerdown',function(e){if(box.classList.contains('open')&&!box.contains(e.target)&&e.target!==b&&!b.contains(e.target)){box.classList.remove('open');b.className=''}});
 })();
 
+/* ---------- álbumes de fotos y videos ---------- */
+var MEDIA=(function(){
+  var AL=(d.albums||[]).filter(function(a){return a.files&&a.files.length}),VD=(d.videos||[]).filter(function(v){return G.normEmbed(v.url).src});
+  if(!AL.length&&!VD.length)return null;
+  function yt(u){var m=/youtube-nocookie\.com\/embed\/([\w-]+)/.exec(G.normEmbed(u).src||'');return m?'https://img.youtube.com/vi/'+m[1]+'/mqdefault.jpg':''}
+  function openAlbum(i){var a=AL[i];if(a)G.openGallery(a.files,a.name)}
+  var ov=null;
+  function close(){if(ov)ov.className=''}
+  function card(img,txt,fn,badge){var b=document.createElement('button');b.type='button';b.className='gc';
+    var ph=document.createElement('i');ph.className='gph';ph.textContent='▶';if(img){var im=document.createElement('img');im.src=img;im.alt='';im.loading='lazy';im.onerror=function(){im.replaceWith(ph)};b.appendChild(im)}else b.appendChild(ph)
+    var s=document.createElement('span');s.textContent=txt+(badge?' · '+badge:'');b.appendChild(s);b.onclick=function(){close();fn()};return b}
+  function open(only){
+    if(!ov){ov=document.createElement('div');ov.id='mgrid';document.body.appendChild(ov);stop(ov);
+      ov.addEventListener('click',function(e){if(e.target===ov)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})}
+    ov.innerHTML='';var bx=document.createElement('div');bx.className='gbox';
+    var hd=document.createElement('div');hd.className='ghd';var t=document.createElement('b');t.textContent=only==='v'?tr('videos'):only==='a'?tr('photos'):tr('media');hd.appendChild(t);
+    var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label',tr('close'));x.onclick=close;hd.appendChild(x);bx.appendChild(hd);
+    var gl=document.createElement('div');gl.className='glist';
+    if(only!=='v')AL.forEach(function(a,i){gl.appendChild(card(a.files[0],a.name,function(){openAlbum(i)},a.files.length+' 📷'))});
+    if(only!=='a')VD.forEach(function(v){gl.appendChild(card(yt(v.url),v.title||tr('videos'),function(){openModal({url:v.url,title:v.title})}))});
+    bx.appendChild(gl);ov.appendChild(bx);ov.className='open';
+  }
+  var bar0=$('bar'),b=document.createElement('button');b.id='bMedia';b.type='button';b.title=tr('media');b.textContent='🖼';
+  b.onclick=function(){open()};bar0.insertBefore(b,$('bShare')||$('bFull'));
+  return {AL:AL,VD:VD,open:open,openAlbum:openAlbum};
+})();
+
 /* ---------- skins: distribución de la interfaz (clásico, lateral, miniaturas, revista, empresa) ---------- */
 (function(){
   var K=T.skin||'clasico';if(['lateral','miniaturas','revista','empresa'].indexOf(K)<0)return;
@@ -716,6 +743,8 @@ addEventListener('hashchange',function(){applyLink(linkParams(),false)});
     side.appendChild(hd);
     var nav=el('div','snav');
     [proxy('bInfo',tr('info'),'ⓘ'),proxy('bPlan',tr('plan'),'🗺'),proxy('bPilot',tr('tour'),'▶'),proxy('bShare',tr('share'),'⤴')].forEach(function(b){if(b)nav.appendChild(b)});
+    if(MEDIA){MEDIA.AL.forEach(function(a,i){var x=el('button','sk-b');x.type='button';x.innerHTML='<i>📁</i>';x.appendChild(el('span',null,a.name));x.onclick=function(){MEDIA.openAlbum(i)};nav.appendChild(x)});
+      if(MEDIA.VD.length){var y=el('button','sk-b');y.type='button';y.innerHTML='<i>🎬</i>';y.appendChild(el('span',null,tr('videos')));y.onclick=function(){MEDIA.open('v')};nav.appendChild(y)}}
     if(nav.childNodes.length)side.appendChild(nav);
     if(scenes.length>1){side.appendChild(el('h5',null,tr('scenes')));var sl=el('div','slist');scenes.forEach(function(o){sl.appendChild(card(o,'sc'))});side.appendChild(sl)}
     var ft=el('div','sft');if(contacts(ft,false))side.appendChild(ft);
@@ -739,7 +768,7 @@ addEventListener('hashchange',function(){applyLink(linkParams(),false)});
     Array.prototype.slice.call($('bar').children).forEach(function(c){
       if(c.id==='ttl'||c.id==='logo')return;
       if(c.id==='bInfo')c.textContent='ⓘ';
-      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
+      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points',bMedia:'media'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
       if(c.style.display==='none')w.style.display='none';
       new MutationObserver(function(){w.style.display=c.style.display==='none'?'none':''}).observe(c,{attributes:true,attributeFilter:['style']});
       mb.appendChild(w);
