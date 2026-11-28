@@ -20,7 +20,7 @@
 <script src="clima.js?v=20261020a"></script>
 <script src="estado-porticos.js?v=20261118a"></script>
 <script src="visor-3d.js?v=20261124a"></script>
-<script src="fotos-editor.js?v=20261126c"></script>
+<script src="fotos-editor.js?v=20261128a"></script>
 <script>
 /* Reintenta cargar ExcelJS bajo demanda (si falló al abrir la app sin conexión) */
 window.LP_cargarExcel = function(){
@@ -1490,6 +1490,62 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ order:3; margin-top:0; margin-bottom:12px; }
 #indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:5; margin-bottom:12px; }
 @media (max-width:860px){ #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance, #indBlock .ind-p-ppc, #indBlock .ind-curva{ margin-bottom:8px; } }
+
+/* ===== Ventana del pórtico: compacta en móvil (pestañas expansibles) ===== */
+.pm-tabs{ display:none; }
+.pm-hist .t-i{ display:none; }
+@media (max-width:860px){
+  .pm-overlay{ padding:8px; align-items:flex-start; }
+  .pm-card{ max-height:calc(100dvh - 16px); }
+  .pm-head{ padding:7px 10px; gap:6px; } .pm-head strong{ font-size:.95rem; line-height:1.15; } .pm-head span{ font-size:.72rem; }
+  .pm-body{ padding:8px 10px 10px; }
+  .pm-body .pm-l-est{ display:none; }
+  .pm-estrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-bottom:8px; } .pm-estrow #pmCond{ display:contents; } .pm-estrow #pmEstado{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .pm-tabs{ display:flex; gap:6px; margin:0 0 8px; }
+  .pm-tab{ all:unset; box-sizing:border-box; height:34px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 12px; flex:0 0 auto; white-space:nowrap; overflow:hidden; cursor:pointer; font-size:.8rem; font-weight:600; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:8px; transition:flex-grow .2s; }
+  .pm-tab:focus-visible{ outline:2px solid var(--blueprint); outline-offset:2px; }
+  .pm-tab .pt-t, .pm-tab .pt-s{ display:none; }
+  .pm-tab.on{ flex:1 1 0; background:var(--blueprint-soft); border-color:var(--blueprint); color:var(--blueprint); }
+  .pm-tab.on .pt-t{ display:inline; overflow:hidden; text-overflow:ellipsis; }
+  .pm-tab .pt-n{ font-size:.7rem; background:var(--ink); color:var(--paper); border-radius:999px; padding:0 6px; line-height:16px; min-width:16px; text-align:center; }
+  .pm-body[data-pp="clima"] .pm-pan:not([data-pan="clima"]), .pm-body[data-pp="reg"] .pm-pan:not([data-pan="reg"]), .pm-body[data-pp="hist"] .pm-pan:not([data-pan="hist"]){ display:none; }
+  .pm-pan > .pm-label{ display:none; }
+  .pm-pan .wx-box{ margin:0; padding:8px 10px; } .pm-pan .wx-t{ display:none; } .pm-pan .wx-hoy .wx-i{ width:32px; height:32px; } .pm-pan .wx-tp b{ font-size:1.05rem; } .pm-pan .wx-dias{ margin-top:6px; gap:4px; } .pm-pan .wx-f{ margin-top:5px; }
+  .pm-pan[data-pan="reg"]{ display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; }
+  .pm-pan[data-pan="reg"] > *{ grid-column:1 / -1; min-width:0; } .pm-pan[data-pan="reg"] > .pm-grid{ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-grid > label, .pm-pan[data-pan="reg"] > label.pm-full{ grid-column:auto; min-width:0; margin:0; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmPartida) > label:first-child, .pm-pan[data-pan="reg"] > label.pm-full:has(#pmObs){ grid-column:1 / -1; }
+  .pm-body label{ font-size:.66rem; gap:2px; } .pm-full{ margin-top:0; }
+  .pm-body select, .pm-body input{ min-height:38px; padding:5px 8px; }
+  .pm-cond{ margin:0; padding:6px 10px; } .pm-cond .pm-cl{ margin:0; font-size:.78rem; cursor:pointer; display:flex; align-items:center; gap:6px; min-height:22px; } .pm-cond .pm-cl::before{ content:"\25b8"; color:var(--blueprint); } .pm-cond.abierto .pm-cl::before{ content:"\25be"; }
+  .pm-cond:not(.abierto) > :not(.pm-cl){ display:none !important; }
+  .pm-cond .cd-g{ gap:2px 10px; padding:4px 0; } .pm-cond .cd-t{ width:100%; font-size:.74rem; } .pm-body .pm-cond label.cd-o{ font-size:.8rem; }
+  .pm-pan[data-pan="reg"] .pm-full > .pm-label{ display:none; }
+  .pf-btns{ display:flex; gap:6px; } .pf-btns .pf-b{ flex:1; min-height:34px; padding:0 10px; font-size:.8rem; }
+  .pm-msg{ margin:2px 0; } .pm-msg:empty{ display:none; }
+  .pm-guardar{ padding:0; height:40px; }
+  .pm-hist li{ padding:6px 0; gap:3px 6px; } .pm-hist .t-l{ display:none; } .pm-hist .t-i{ display:inline; }
+  .pm-hist li .btn-link{ min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; }
+}
+.pm-grid > label{ min-width:0; } .pm-grid input{ min-width:0; width:100%; box-sizing:border-box; }
+
+.lb .li{ display:none; font-style:normal; }
+@media (max-width:860px){
+  .pm-pan[data-pan="reg"]{ grid-template-columns:repeat(6, minmax(0,1fr)); }
+  .pm-pan[data-pan="reg"] > .pm-grid > label, .pm-pan[data-pan="reg"] > label.pm-full{ grid-column:span 3; position:relative; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmPartida) > label:first-child{ grid-column:1 / -1; }
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmObs){ grid-column:span 4; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox), .pm-pan[data-pan="reg"] #pmFotosBox{ display:contents; }
+  .pm-pan[data-pan="reg"] .pf-btns{ grid-column:span 2; align-self:end; } .pm-pan[data-pan="reg"] .pf-th, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f{ grid-column:1 / -1; }
+  .pm-pan[data-pan="reg"] .pf-btns .pf-b .pf-t{ display:none; } .pm-pan[data-pan="reg"] .pf-btns .pf-b{ font-size:1rem; }
+  .pm-pan .lb{ position:absolute; left:10px; bottom:0; height:38px; display:flex; align-items:center; pointer-events:none; z-index:1; }
+  .pm-pan .lb .lt{ display:none; } .pm-pan .lb .li{ display:inline; font-size:.95rem; }
+  .pm-pan label > select, .pm-pan label > input{ padding-left:32px; }
+  .pm-pan label > input[type="date"]{ padding-left:32px; }
+  .pm-cond .cd-sv .t-l{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; }
+}
+.pm-cond .cd-sv .t-i{ display:none; }
+@media (max-width:860px){ .pm-pan[data-pan="reg"] .pf-th:empty, .pm-pan[data-pan="reg"] #pmFotosBox > .pm-f:empty{ display:none; } .pm-cond .cd-sv .t-i{ display:inline; } }
 </style>
 <style id="partida-trazado">
 /* partida "Trazado": 8º color fijo (celeste) */
@@ -4506,7 +4562,8 @@ window.PORTICOS_LISTA = (function(){
   document.body.appendChild(modal);
   modal.addEventListener("click", function(e){ if(e.target === modal) cerrarModal(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) cerrarModal(); });
-  var focoPrevio = null;
+  function LB(ic, t){ return '<span class="lb"><i class="li" aria-hidden="true">'+ic+'</i><span class="lt">'+t+'</span></span>'; }
+  var focoPrevio = null, pmPanel = "reg";
   function cerrarModal(){ modal.hidden = true; modal.innerHTML = ""; if(focoPrevio && focoPrevio.focus){ try{ focoPrevio.focus(); }catch(e){} } focoPrevio = null; }
   modal.addEventListener("keydown", function(e){
     if(e.key !== "Tab" || modal.hidden) return;
@@ -4528,9 +4585,9 @@ window.PORTICOS_LISTA = (function(){
           +(a._pend ? '<span class="pm-pend'+(a._pend==="error"?' err':'')+'">'+(a._pend==="error"?'\u26a0 sin guardar':'\u23f3 guardando\u2026')+'</span>' : '')
           +(a.nfotos ? '<button type="button" class="pm-fotos-link" data-galeria="'+esc(a.id)+'">\ud83d\udcf7 '+a.nfotos+' foto'+(a.nfotos===1?'':'s')+'</button>' : '')
           +(a._sub ? '<span class="pm-pend'+(a._subErr?' err':'')+'">\ud83d\udcf7 '+esc(a._sub)+'</span>' : '')
-          +(a._pend || (a._sub && !a._subErr) ? '' : '<button type="button" class="btn-link" data-addfotos="'+esc(a.id)+'">+ Fotos</button>')
-          +(a._pend ? '' : '<button type="button" class="btn-link" data-editar="'+esc(a.id)+'">Editar</button>'
-          +'<button type="button" class="btn-link danger" data-anular="'+esc(a.id)+'">Anular</button>')+'</li>';
+          +(a._pend || (a._sub && !a._subErr) ? '' : '<button type="button" class="btn-link" data-addfotos="'+esc(a.id)+'" aria-label="Agregar fotos" title="Agregar fotos"><span class="t-l">+ Fotos</span><span class="t-i" aria-hidden="true">\ud83d\udcf7+</span></button>')
+          +(a._pend ? '' : '<button type="button" class="btn-link" data-editar="'+esc(a.id)+'" aria-label="Editar" title="Editar"><span class="t-l">Editar</span><span class="t-i" aria-hidden="true">\u270e</span></button>'
+          +'<button type="button" class="btn-link danger" data-anular="'+esc(a.id)+'" aria-label="Anular" title="Anular"><span class="t-l">Anular</span><span class="t-i" aria-hidden="true">\ud83d\uddd1</span></button>')+'</li>';
       }).join("") : '<li class="pm-vacio">Sin registros todav\u00eda</li>'; };
     var estadoTxt = function(){ return st ? chip(st.name)+' <span class="pm-f">'+subEstado(st)+'</span>' : '<span class="estado-none"><i class="dot dot-blanco"></i>Sin iniciar</span>'; };
     var histHtml = hacerHist();
@@ -4538,20 +4595,34 @@ window.PORTICOS_LISTA = (function(){
       + '<div class="pm-head"><div><strong>'+esc(p.nombre)+'</strong><span>'+esc(p.comuna)+'</span></div>'
       + '<button type="button" class="pm-comp" aria-label="Compartir el historial de este p\u00f3rtico" title="Compartir historial"><span aria-hidden="true">\ud83d\udd17</span></button><button type="button" class="pm-3d" aria-label="Ver el p\u00f3rtico en 3D" title="Ver en 3D" style="margin-right:6px;height:34px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 9px;font-size:.78rem;cursor:pointer;color:var(--ink)">\ud83e\uddca 3D</button><button type="button" class="pm-x" aria-label="Cerrar">\u2715</button></div>'
       + '<div class="pm-body">'
-      + '<div class="pm-label">Estado actual</div><div id="pmEstado">'+estadoTxt()+'</div><div id="pmCond">'+condChips(num)+'</div><div id="pmClima" data-num="'+num+'">'+(window.PORTICOS_CLIMA ? PORTICOS_CLIMA.bloque(p) : '')+'</div>'
+      + '<div class="pm-label pm-l-est">Estado actual</div><div class="pm-estrow"><div id="pmEstado">'+estadoTxt()+'</div><div id="pmCond">'+condChips(num)+'</div></div>'
+      + '<div class="pm-tabs" role="tablist" aria-label="Secciones del p\u00f3rtico">'
+        + '<button type="button" role="tab" class="pm-tab" data-pt="clima"><span aria-hidden="true">\u26c5</span><span class="pt-s">Clima</span><span class="pt-t">Clima en el sector</span></button>'
+        + '<button type="button" role="tab" class="pm-tab" data-pt="reg"><span aria-hidden="true">\u271a</span><span class="pt-s">Registrar</span><span class="pt-t">Registrar partida o comentario</span></button>'
+        + '<button type="button" role="tab" class="pm-tab" data-pt="hist"><span aria-hidden="true">\ud83d\udd58</span><span class="pt-s">Historial</span><span class="pt-t">Historial</span><b class="pt-n">'+hist.length+'</b></button></div>'
+      + '<section class="pm-pan" data-pan="clima"><div id="pmClima" data-num="'+num+'">'+(window.PORTICOS_CLIMA ? PORTICOS_CLIMA.bloque(p) : '')+'</div></section>'
+      + '<section class="pm-pan" data-pan="reg">'
       + '<div class="pm-label">Registrar partida ejecutada o comentario</div>'
-      + '<div class="pm-grid"><label>Partida<select id="pmPartida">'+opts+'</select></label>'
-      + '<label>Fecha de ejecuci\u00f3n<input type="date" id="pmFecha" value="'+hoyISO()+'"></label></div>'
-      + '<label class="pm-full">Avance de la partida<select id="pmAvance">'
-        + ['100','75','50','25','0'].map(function(v){ return '<option value="'+v+'">'+v+'%'+(v==='100'?' (terminada)':'')+'</option>'; }).join('') + '</select></label>'
+      + '<div class="pm-grid"><label title="Partida">'+LB('\ud83c\udfd7\ufe0f','Partida')+'<select id="pmPartida" aria-label="Partida">'+opts+'</select></label>'
+      + '<label title="Fecha de ejecuci\u00f3n">'+LB('\ud83d\udcc5','Fecha de ejecuci\u00f3n')+'<input type="date" id="pmFecha" aria-label="Fecha de ejecuci\u00f3n" value="'+hoyISO()+'"></label></div>'
+      + '<label class="pm-full" title="Avance de la partida">'+LB('\ud83d\udcca','Avance de la partida')+'<select id="pmAvance" aria-label="Avance de la partida">'
+        + ['100','75','50','25','0'].map(function(v){ return '<option value="'+v+'">'+v+'%'+(v==='100'?' \u2713':'')+'</option>'; }).join('') + '</select></label>'
       + condBloque(num, d.orden[sig] || "")
-      + '<label class="pm-full">Observaci\u00f3n (opcional)<input type="text" id="pmObs" maxlength="300" placeholder="ej. hormigonado OK, falta curado"></label>'
+      + '<label class="pm-full" title="Observaci\u00f3n (opcional)">'+LB('\ud83d\udcac','Observaci\u00f3n (opcional)')+'<input type="text" id="pmObs" aria-label="Observaci\u00f3n" maxlength="300" placeholder="ej. hormigonado OK, falta curado"></label>'
       + '<div class="pm-full"><div class="pm-label" style="margin-top:6px">\ud83d\udcf7 Fotos (opcional, m\u00e1x. 10) \u00b7 con \u270e puedes agregar cotas y texto</div><div id="pmFotosBox"></div></div>'
-      + (getPin() ? '' : '<div class="pm-grid"><label>Tu nombre<input type="text" id="pmAutor" maxlength="60" autocomplete="name" value="'+esc(getAutor())+'" placeholder="Para la bit\u00e1cora"></label><label>PIN de edici\u00f3n<input type="password" id="pmPin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"></label></div>')
+      + (getPin() ? '' : '<div class="pm-grid"><label title="Tu nombre">'+LB('\ud83d\udc64','Tu nombre')+'<input type="text" id="pmAutor" aria-label="Tu nombre" maxlength="60" autocomplete="name" value="'+esc(getAutor())+'" placeholder="Para la bit\u00e1cora"></label><label title="PIN de edici\u00f3n">'+LB('\ud83d\udd12','PIN de edici\u00f3n')+'<input type="password" id="pmPin" aria-label="PIN de edici\u00f3n" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"></label></div>')
       + '<div class="pm-msg" id="pmMsg"></div>'
-      + '<button type="button" class="pm-guardar" id="pmGuardar">Guardar avance</button>'
-      + '<div class="pm-label">Historial del p\u00f3rtico</div><ul class="pm-hist">'+histHtml+'</ul>'
+      + '<button type="button" class="pm-guardar" id="pmGuardar">Guardar avance</button></section>'
+      + '<section class="pm-pan" data-pan="hist"><div class="pm-label">Historial del p\u00f3rtico</div><ul class="pm-hist">'+histHtml+'</ul></section>'
       + '</div></div>';
+    if(modal.hidden) pmPanel = "reg";
+    (function(){
+      var body = modal.querySelector(".pm-body");
+      function mostrar(k){ pmPanel = k; body.setAttribute("data-pp", k); Array.prototype.forEach.call(modal.querySelectorAll(".pm-tab"), function(t){ var on = t.getAttribute("data-pt") === k; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); }); }
+      modal.querySelector(".pm-tabs").onclick = function(e){ var t = e.target.closest(".pm-tab"); if(t) mostrar(t.getAttribute("data-pt")); };
+      var cl = modal.querySelector("#pmCondBox .pm-cl"); if(cl){ cl.setAttribute("role","button"); cl.tabIndex = 0; var tg = function(){ modal.querySelector("#pmCondBox").classList.toggle("abierto"); }; cl.onclick = tg; cl.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tg(); } }; }
+      mostrar(pmPanel);
+    })();
     modal.dataset.num = num;
     if(modal.hidden) focoPrevio = document.activeElement;
     modal.hidden = false;
@@ -5699,7 +5770,7 @@ window.PORTICOS_LISTA = (function(){
       var vs = condVals(num, c);
       return '<div class="cd-g" data-k="'+c.k+'"'+(mostrar.indexOf(c.k) < 0 ? ' hidden' : '')+'><span class="cd-t">'+esc(c.titulo)+(c.k === "ftipo" ? " \u00b7 tipo" : (c.k === "fpos" ? " \u00b7 posici\u00f3n" : ""))+'</span>'
         + c.ops.map(function(o){ var on = vs.indexOf(o[0]) >= 0; return '<label class="cd-o'+(on?' on':'')+'" style="--c:'+o[1]+'"><input type="'+(c.multi?'checkbox':'radio')+'" name="cd-'+c.k+'" value="'+esc(o[0])+'"'+(on?' checked':'')+'>'+esc(o[0])+'</label>'; }).join("") + '</div>';
-    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden>Guardar solo las condiciones</button></div>';
+    }).join("") + '<button type="button" class="btn-link cd-sv" id="pmCondSv" hidden aria-label="Guardar solo las condiciones" title="Guardar solo las condiciones"><span class="t-l">Guardar solo las condiciones</span><span class="t-i" aria-hidden="true">\ud83d\udcbe Guardar condiciones</span></button></div>';
   }
   function condCambios(box){
     var out = [], num = box.dataset.num;
