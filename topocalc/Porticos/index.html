@@ -1338,6 +1338,31 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
   .ruta-panel{ padding:6px 10px; } .ruta-h{ font-size:.78rem; } .ruta-h span{ font-size:.66rem; }
   .ruta-acc{ gap:5px; } .ruta-acc .r-b{ min-height:32px; padding:3px 10px; font-size:.72rem; }
   .ruta-desde, .ruta-sal{ font-size:.74rem; }
+  /* leyendas: una línea deslizable cada una */
+  .mapa-leyenda{ flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; } .mapa-leyenda::-webkit-scrollbar{ display:none; } .mapa-leyenda span{ flex:none; }
+  /* viajes programados: ruta sin punto = una sola fila (título + puntos de inicio/término) */
+  .ruta-panel:not(:has(.ruta-sc)){ display:flex; align-items:center; gap:8px; } .ruta-panel:not(:has(.ruta-sc))[hidden]{ display:none; }
+  .ruta-panel:not(:has(.ruta-sc)) .ruta-h span{ display:none; } .ruta-panel:not(:has(.ruta-sc)) .ruta-h{ flex:none; }
+  .ruta-bs{ margin:0; flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none; } .ruta-bs > span{ display:none; }
+  .ruta-bs .r-b{ flex:none; min-height:30px; padding:0 9px; display:inline-flex; align-items:center; font-size:.7rem; white-space:nowrap; }
+  .ruta-panel:has(.ruta-sc) .ruta-bs{ margin-top:6px; }
+  /* con puntos: cada punto en dos líneas (nombre + mover/quitar / estancia, tramo, llega, sale) en vez de tabla ancha */
+  .ruta-sc{ overflow-x:visible; } .ruta-sc .ruta-l{ min-width:0; max-height:none; margin:6px 0; }
+  .ruta-l li.r-hd{ display:none !important; }
+  .ruta-l li{ grid-template-columns:22px repeat(6,minmax(0,1fr)); row-gap:3px; column-gap:5px; padding:6px 0; }
+  .ruta-l li > b{ grid-row:1; grid-column:1; } .ruta-l li > .r-nm{ grid-row:1; grid-column:2 / 5; }
+  .ruta-l li > button[data-r="up"]{ grid-row:1; grid-column:5; } .ruta-l li > button[data-r="dn"]{ grid-row:1; grid-column:6; } .ruta-l li > button[data-r="rm"]{ grid-row:1; grid-column:7; }
+  .ruta-l li > .r-est{ grid-row:2; grid-column:2 / 4; } .ruta-l li > .r-tr{ grid-row:2; grid-column:4 / 6; text-align:left; }
+  .ruta-l li > .r-h[data-ll]{ grid-row:2; grid-column:6; } .ruta-l li > .r-h[data-sa]{ grid-row:2; grid-column:7; }
+  .ruta-l li .r-h::before{ display:block; font-size:.55rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
+  .ruta-l li .r-h[data-ll]::before{ content:"Llega"; } .ruta-l li .r-h[data-sa]::before{ content:"Sale"; }
+  .ruta-l li .r-tr::before{ content:"Tramo"; display:block; font-size:.55rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
+  .ruta-l li .r-est{ font-size:.7rem; }
+  .ruta-sal, .ruta-desde{ display:inline-flex; margin:6px 14px 0 0; } .ruta-sal > span{ display:none; }
+  .ruta-sal input[type=time]{ width:92px; min-height:30px; box-sizing:border-box; } .ruta-desde input{ width:16px; height:16px; }
+  .ruta-l li{ padding:4px 0 !important; row-gap:1px !important; } .ruta-l li > button{ height:28px; } .ruta-l li .r-est input{ padding:2px 5px; width:46px; }
+  .ruta-via{ padding:6px 8px; font-size:.76rem; } .ruta-via small{ display:none; } .ruta-via .rv-t{ gap:2px 12px; } .ruta-via .rv-t b{ font-size:.95rem; }
+  .ruta-nota{ margin:6px 0 0; font-size:.66rem; line-height:1.35; max-height:2.7em; overflow:hidden; cursor:pointer; } .ruta-nota.abierta{ max-height:none; }
   .ep-box{ margin-top:8px; } .ep-toggle{ font-size:.88rem; margin-bottom:4px; }
   .av-dist{ gap:2px 10px; font-size:.7rem; } .ep-acum{ display:none; }
   .ep-ctrl{ display:flex; flex-wrap:nowrap; gap:5px; align-items:stretch; margin:2px 0 6px; }
@@ -6489,6 +6514,10 @@ window.PORTICOS_LISTA = (function(){
     });
   }catch(e){}
 })();
+</script>
+<script>
+/* nota de la ruta: se ve acotada y se abre al tocarla */
+document.addEventListener("click",function(e){ var n=e.target.closest&&e.target.closest(".ruta-nota"); if(n && window.matchMedia("(max-width:860px)").matches) n.classList.toggle("abierta"); });
 </script>
 </body>
 </html>
