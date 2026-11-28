@@ -74,6 +74,9 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skm{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#6d8fa8,#c8b38f 60%,#7c8f5a)}
 .skm i{position:absolute;display:block;background:var(--skb,#0A2240)}
 .skm i.a{background:var(--ska,#D49A6A)}
+.tmi{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#fff;display:flex;flex-direction:column;gap:5px}
+.tmi .arow{display:flex;gap:4px}.tmi .arow input{flex:1;min-width:0}.tmi .arow button{flex:none;width:30px;padding:4px 0}.tmi .tmI{width:54px;flex:none}
+.tmi select,.tmi input,.tmi textarea{width:100%;box-sizing:border-box}
 .alb{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#fff}
 .alb .arow{display:flex;gap:4px}.alb .arow input{flex:1;min-width:0}.alb .arow button{flex:none;width:32px;padding:4px 0}
 .athumbs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
@@ -365,6 +368,10 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
       <button class="sh" type="button">Notas de obra<span class="ct" id="noteCt"></span><i>▾</i></button>
       <div class="sb" id="noteTools"></div>
     </section>
+    <section class="sec t-skin" id="secTMenu">
+      <button class="sh" type="button">Menú de botones<span class="ct" id="tmCt"></span><i>▾</i></button>
+      <div class="sb" id="tmenuTools"></div>
+    </section>
     <section class="sec t-skin" id="secBrand">
       <button class="sh" type="button">Marca, tapa y carga<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="brandTools"></div>
@@ -470,7 +477,7 @@ var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
 var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
-  albums:[],videos:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
+  albums:[],videos:[],tmenu:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
 /* ---------- utilidades ---------- */
@@ -1202,8 +1209,8 @@ function setMenu(v){
   clearTimeout(rzT);rzT=setTimeout(function(){try{viewer.updateSize()}catch(e){}},320);
 }
 function openSec(id){var e=document.getElementById(id);if(!e)return;e.classList.add('open');var m=/\bt-(\w+)/.exec(e.className);if(m)setTab(m[1],true)}
-var TAB_SEC={skin:['secSkin','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],media:['secMedia'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
-function setTab(t,keep){if(t==='media')drawMedia();
+var TAB_SEC={skin:['secSkin','secTMenu','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],media:['secMedia'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
+function setTab(t,keep){if(t==='media')drawMedia();if(t==='skin')drawTMenu();
   var m=$('#menu');m.dataset.tab=t;$('#tabs').classList.toggle('pano',t==='pano');
   Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
   if(!keep)(TAB_SEC[t]||[]).forEach(function(id,i){var e=document.getElementById(id);if(e&&(i===0||t!=='skin'))e.classList.add('open')});
@@ -1213,6 +1220,43 @@ function setSub(sb){
   setTab('pano',true);$('#menu').dataset.sub=sb;
   Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.classList.toggle('on',b.dataset.sub===sb)});
   if(sb==='hotspots')drawHsList();$('#menuScroll').scrollTop=0;
+}
+/* ---------- menú de botones configurable (≈ botones del skin con acciones) ---------- */
+var TM_ACT=[['escena','Ir a una escena'],['album','Abrir álbum de fotos'],['videos','Abrir videos'],['ventana','Ventana de texto'],['contacto','Info y contacto del tour'],['plano','Abrir plano'],['url','Abrir enlace (https)']];
+var TM_ICO=['📍','🏠','🗺','📐','📁','🎬','📞','ℹ️','🌐','🏗','🌳','⭐'];
+function tmPreset(){
+  var first=S.scenes[0];
+  S.tmenu=[{label:'Fotos 360°',icon:'🏠',act:'escena',val:first?first.id:''},{label:'Ubicación',icon:'📍',act:'album',val:'Ubicación'},{label:'Planos',icon:'📐',act:'album',val:'Planos'},{label:'Proyecto',icon:'🏗',act:'album',val:'Proyecto'},{label:'Videos',icon:'🎬',act:'videos',val:''},{label:'Contacto',icon:'📞',act:'contacto',val:''}];
+  drawTMenu();
+}
+function drawTMenu(){
+  var b=$('#tmenuTools');if(!b)return;var M=S.tmenu;
+  $('#tmCt').textContent=M.length?' ('+M.length+')':'';
+  var valUI=function(m,i){
+    if(m.act==='escena')return '<select class="tmV">'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(sc.id===m.val?' selected':'')+'>'+esc(sc.name)+'</option>'}).join('')+'</select>';
+    if(m.act==='album')return '<select class="tmV">'+(S.albums.length?'':'<option value="">(crea álbumes en Fotos y videos)</option>')+S.albums.map(function(a){return '<option'+(a.name===m.val?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+(m.val&&!S.albums.some(function(a){return a.name===m.val})?'<option selected>'+esc(m.val)+'</option>':'')+'</select>';
+    if(m.act==='url')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="https://…">';
+    if(m.act==='ventana')return '<input type="text" class="tmT" value="'+esc(m.title||'')+'" placeholder="Título de la ventana" maxlength="60"><textarea class="tmX" rows="3" placeholder="Texto (ficha del proyecto, horarios, etc.)">'+esc(m.text||'')+'</textarea>';
+    return '';
+  };
+  b.innerHTML='<small>Botones propios del tour, como el menú de 3DVista (Ubicación, Planos, Proyecto, Contacto…). Cada uno abre una escena, un álbum, los videos, una ventana de texto, el plano, la info o un enlace. Con el skin Menú lateral van en el panel; en los demás, en el botón ▤ Menú.</small>'+
+    M.map(function(m,i){return '<div class="tmi" data-i="'+i+'"><div class="arow"><select class="tmI" aria-label="Ícono">'+TM_ICO.map(function(c){return '<option'+(c===m.icon?' selected':'')+'>'+c+'</option>'}).join('')+'</select><input type="text" class="tmL" value="'+esc(m.label)+'" maxlength="28" aria-label="Texto del botón"><button type="button" class="tmU" title="Subir">▲</button><button type="button" class="tmD" title="Bajar">▼</button><button type="button" class="tmX0 danger" title="Quitar">✕</button></div>'+
+      '<select class="tmA">'+TM_ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===m.act?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select>'+valUI(m,i)+'</div>'}).join('')+
+    '<div class="row"><button type="button" id="tmAdd"'+(M.length>=10?' disabled':'')+'>+ Botón</button>'+(M.length?'':'<button type="button" id="tmPre">Cargar menú tipo obra</button>')+'</div>';
+  Array.prototype.forEach.call(b.querySelectorAll('.tmi'),function(e){
+    var i=+e.dataset.i,m=M[i],q=function(c){return e.querySelector(c)};
+    q('.tmI').onchange=function(ev){m.icon=ev.target.value};
+    q('.tmL').oninput=function(ev){m.label=ev.target.value};
+    q('.tmA').onchange=function(ev){m.act=ev.target.value;m.val=m.act==='escena'&&S.scenes[0]?S.scenes[0].id:m.act==='album'&&S.albums[0]?S.albums[0].name:'';drawTMenu()};
+    if(q('.tmV'))q('.tmV').onchange=function(ev){m.val=ev.target.value.trim()};
+    if(q('.tmT'))q('.tmT').oninput=function(ev){m.title=ev.target.value};
+    if(q('.tmX'))q('.tmX').oninput=function(ev){m.text=ev.target.value};
+    q('.tmU').onclick=function(){if(i>0){M.splice(i-1,0,M.splice(i,1)[0]);drawTMenu()}};
+    q('.tmD').onclick=function(){if(i<M.length-1){M.splice(i+1,0,M.splice(i,1)[0]);drawTMenu()}};
+    q('.tmX0').onclick=function(){M.splice(i,1);drawTMenu()};
+  });
+  $('#tmAdd').onclick=function(){M.push({label:'Botón '+(M.length+1),icon:'📍',act:'escena',val:S.scenes[0]?S.scenes[0].id:''});drawTMenu()};
+  if($('#tmPre'))$('#tmPre').onclick=tmPreset;
 }
 /* ---------- álbumes de fotos y videos (≈ pestañas Fotos y Videos de 3DVista) ---------- */
 var albTarget=null;
@@ -1254,7 +1298,7 @@ $('#fileAlbum').onchange=function(e){
   fs.forEach(function(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return;if(f.size>15e6){toast(f.name+' pesa más de 15 MB; redúcela antes.',true);return}a.images.push({blob:f,url:URL.createObjectURL(f),name:f.name})});
   drawMedia();
 };
-drawMedia();
+drawMedia();drawTMenu();
 Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
 Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
 $('#tabs').classList.add('pano');
@@ -2036,6 +2080,9 @@ function buildData(pv,cube){
   if(!out.settings.splash)delete out.settings.splashText;
   var al=S.albums.filter(function(a){return a.images.length}).map(function(a,k){return {name:a.name||('Álbum '+(k+1)),files:a.images.map(function(x,j){return pv?x.url:'img/album'+k+'_'+j+'.'+ext(x.blob)})}});
   if(al.length)out.albums=al;
+  var tm=S.tmenu.filter(function(m){return (m.label||'').trim()}).map(function(m){var o={label:m.label.trim(),icon:m.icon||'',act:m.act};
+    if(m.act==='escena'||m.act==='album')o.val=m.val||'';if(m.act==='url'){var u=G.https(m.val);if(!u)return null;o.val=u}if(m.act==='ventana'){o.title=m.title||'';o.text=m.text||''}return o}).filter(Boolean);
+  if(tm.length)out.menu=tm;
   var vd=S.videos.filter(function(v){return v.url&&G.normEmbed(v.url).src}).map(function(v){return {title:v.title||'',url:v.url}});
   if(vd.length)out.videos=vd;
   if(S.pub&&S.pub.url)out.publish=pv?{url:S.pub.url}:{siteId:S.pub.siteId||null,url:S.pub.url};
@@ -2181,6 +2228,7 @@ async function importZip(file){
     for(var ai=0;ai<(data.albums||[]).length;ai++){var A=data.albums[ai],na={name:A.name||'Álbum',images:[]};
       for(var aj=0;aj<(A.files||[]).length;aj++){var fz=zip.file(A.files[aj]);if(!fz)continue;var ab=await fz.async('blob'),fn=A.files[aj];ab=new Blob([ab],{type:/\.png$/i.test(fn)?'image/png':/\.webp$/i.test(fn)?'image/webp':'image/jpeg'});na.images.push({blob:ab,url:URL.createObjectURL(ab),name:fn.split('/').pop()})}
       S.albums.push(na)}
+    S.tmenu=(data.menu||[]).map(function(m){return {label:m.label||'',icon:m.icon||'📍',act:m.act||'escena',val:m.val||'',title:m.title||'',text:m.text||''}});drawTMenu();
     S.videos=(data.videos||[]).map(function(v){return {title:v.title||'',url:v.url||''}});drawMedia();
     S.passHash=(data.settings&&data.settings.pass)||null;
     if(data.plan&&data.plan.file&&zip.file(data.plan.file)){

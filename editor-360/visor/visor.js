@@ -21,10 +21,10 @@ var LANG=(T.lang==='en'||(T.lang==='auto'&&/^en/i.test(navigator.language||'')))
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -732,6 +732,31 @@ var MEDIA=(function(){
   return {AL:AL,VD:VD,open:open,openAlbum:openAlbum};
 })();
 
+/* ---------- menú de botones configurable ---------- */
+var TMENU=(function(){
+  var L=(d.menu||[]).filter(function(m){return m&&m.label});if(!L.length)return null;
+  var w=document.createElement('div');w.id='txtW';w.setAttribute('role','dialog');
+  w.innerHTML='<button type="button" class="lx" aria-label="'+tr('close')+'">✕</button><h3></h3><p></p>';document.body.appendChild(w);stop(w);
+  w.querySelector('.lx').onclick=function(){w.className=''};document.addEventListener('keydown',function(e){if(e.key==='Escape'){w.className='';dd.className=''}});
+  function run(m){
+    dd.className='';
+    if(m.act==='escena'){if(byId[m.val])go(m.val)}
+    else if(m.act==='album'){if(MEDIA){var i=-1;MEDIA.AL.forEach(function(a,k){if(i<0&&a.name===m.val)i=k});if(i>=0)MEDIA.openAlbum(i);else MEDIA.open('a')}}
+    else if(m.act==='videos'){if(MEDIA)MEDIA.open('v')}
+    else if(m.act==='ventana'){w.querySelector('h3').textContent=m.title||m.label;w.querySelector('p').textContent=m.text||'';w.className='open'}
+    else if(m.act==='contacto'){var b=$('bInfo');if(b)b.click()}
+    else if(m.act==='plano'){var p=$('bPlan');if(p)p.click()}
+    else if(m.act==='url'){var u=G.https(m.val);if(u)window.open(u,'_blank','noopener')}
+  }
+  function item(m,cls){var b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML='<i></i>';b.firstChild.textContent=m.icon||'•';var s=document.createElement('span');s.textContent=m.label;b.appendChild(s);b.onclick=function(){run(m)};return b}
+  var dd=document.createElement('div');dd.id='tmDD';L.forEach(function(m){dd.appendChild(item(m,'sk-b'))});document.body.appendChild(dd);stop(dd);
+  var bt=document.createElement('button');bt.id='bTMenu';bt.type='button';bt.title=tr('menu');bt.textContent='▤ '+tr('menu');
+  bt.onclick=function(){dd.className=dd.className?'':'open'};
+  var bar0=$('bar');bar0.insertBefore(bt,$('ttl').nextSibling);
+  $('pano').addEventListener('pointerdown',function(){dd.className=''});
+  return {L:L,item:item};
+})();
+
 /* ---------- medición de distancias y áreas sobre el suelo (altura de cámara) ---------- */
 (function(){
   if(T.measure===false)return;
@@ -850,7 +875,8 @@ var MEDIA=(function(){
     side.appendChild(hd);
     var nav=el('div','snav');
     [proxy('bInfo',tr('info'),'ⓘ'),proxy('bPlan',tr('plan'),'🗺'),proxy('bPilot',tr('tour'),'▶'),proxy('bShare',tr('share'),'⤴')].forEach(function(b){if(b)nav.appendChild(b)});
-    if(MEDIA){MEDIA.AL.forEach(function(a,i){var x=el('button','sk-b');x.type='button';x.innerHTML='<i>📁</i>';x.appendChild(el('span',null,a.name));x.onclick=function(){MEDIA.openAlbum(i)};nav.appendChild(x)});
+    if(TMENU){nav.innerHTML='';TMENU.L.forEach(function(m){nav.appendChild(TMENU.item(m,'sk-b'))});var sh=proxy('bShare',tr('share'),'⤴');if(sh)nav.appendChild(sh)}
+    else if(MEDIA){MEDIA.AL.forEach(function(a,i){var x=el('button','sk-b');x.type='button';x.innerHTML='<i>📁</i>';x.appendChild(el('span',null,a.name));x.onclick=function(){MEDIA.openAlbum(i)};nav.appendChild(x)});
       if(MEDIA.VD.length){var y=el('button','sk-b');y.type='button';y.innerHTML='<i>🎬</i>';y.appendChild(el('span',null,tr('videos')));y.onclick=function(){MEDIA.open('v')};nav.appendChild(y)}}
     if(nav.childNodes.length)side.appendChild(nav);
     if(scenes.length>1){side.appendChild(el('h5',null,tr('scenes')));var sl=el('div','slist');scenes.forEach(function(o){sl.appendChild(card(o,'sc'))});side.appendChild(sl)}
@@ -874,8 +900,8 @@ var MEDIA=(function(){
     var mb=el('div');mb.id='magBar';
     Array.prototype.slice.call($('bar').children).forEach(function(c){
       if(c.id==='ttl'||c.id==='logo')return;
-      if(c.id==='bInfo')c.textContent='ⓘ';
-      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points',bMedia:'media',bMeasure:'measure'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
+      if(c.id==='bInfo')c.textContent='ⓘ';if(c.id==='bTMenu')c.textContent='▤';
+      var w=el('div','mi');w.appendChild(c);var SL={bList:'scenes',bInfo:'info',bPlan:'plan',bPilot:'sTour',bGyro:'gyro',bAuto:'sAuto',bFull:'sFull',bSnd:'sound',bCmp:'sCmp',bShare:'share',bQuiz:'points',bMedia:'media',bMeasure:'measure',bTMenu:'menu'},lb=SL[c.id]?tr(SL[c.id]):(c.title||c.textContent||'');w.appendChild(el('small',null,lb));
       if(c.style.display==='none')w.style.display='none';
       new MutationObserver(function(){w.style.display=c.style.display==='none'?'none':''}).observe(c,{attributes:true,attributeFilter:['style']});
       mb.appendChild(w);
