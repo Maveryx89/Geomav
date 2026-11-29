@@ -272,7 +272,8 @@ G.mvHs=function(v,list,onClick){
   (list||[]).forEach(function(x,i){if(!x||!x.pos)return;
     var b=document.createElement('button');b.type='button';b.className='mvhs';b.slot='hotspot-'+i;b.dataset.position=x.pos;b.dataset.normal=x.nrm||'0m 1m 0m';
     b.style.cssText='width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:'+(/^#[0-9a-f]{3,8}$/i.test(x.color||'')?x.color:'#D49A6A')+';box-shadow:0 1px 4px #0008;cursor:pointer;padding:0;position:relative;font:600 12px system-ui,sans-serif;color:#fff';
-    b.textContent=String(i+1);
+    if(x.kind==='pano'){b.style.width=b.style.height='26px';b.style.background=/^#[0-9a-f]{3,8}$/i.test(x.color||'')?x.color:'#1F9BDE';b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><circle cx="12" cy="12" r="3"/><path d="M3 9a9 9 0 0 1 18 0"/><path d="M3 15a9 9 0 0 0 18 0"/></svg>'}
+    else b.textContent=String(i+1);
     var t=document.createElement('span');t.style.cssText='position:absolute;left:28px;top:50%;transform:translateY(-50%);background:#fffffff0;color:#111;border-radius:6px;padding:5px 8px;white-space:nowrap;max-width:240px;text-align:left;font-weight:600;box-shadow:0 2px 8px #0004;pointer-events:none';
     t.textContent=x.title||'';if(!x.title)t.style.display='none';
     var d=document.createElement('div');d.style.cssText='font-weight:400;white-space:normal;margin-top:2px;display:none;width:200px';d.textContent=x.text||'';t.appendChild(d);b.appendChild(t);

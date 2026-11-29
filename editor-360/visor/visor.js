@@ -679,7 +679,45 @@ function openModel(h){
     if(m.className!=='open')return;
     var v=document.createElement('model-viewer');
     v.setAttribute('src',h.file);G.mvApply(v,h);w.style.background=h.bg==='transp'?'transparent':'';
-    G.mvHs(v,h.mhs,function(x){if(x.target&&byId[x.target]){m.className='';w.innerHTML='';go(x.target);return false}});
+    /* panorámicas ubicadas dentro del modelo: punto por cada una y vuelo hasta ella */
+    var PA=(h.panos||[]).filter(function(x){return x&&x.pos&&byId[x.id]});
+    var cerrar=function(){m.className='';w.innerHTML=''};
+    function xyz(p){var a=String(p).trim().split(/\s+/).map(function(t){return parseFloat(t)||0});return [a[0]||0,a[1]||0,a[2]||0]}
+    function volar(p,luego){
+      var secs=Math.max(0.3,Math.min(6,+h.panoSecs||1.5));
+      if(h.panoFly===false){luego();return}
+      try{
+        v.removeAttribute('min-camera-orbit');
+        v.setAttribute('interpolation-decay',String(Math.round(secs*130)));
+        var o=v.getCameraOrbit();
+        v.cameraTarget=p;
+        v.cameraOrbit=o.theta+'rad '+o.phi+'rad 0.8m';
+      }catch(e){}
+      setTimeout(luego,secs*1000);
+    }
+    function irA(id,p){
+      if(!byId[id])return;
+      volar(p,function(){if(m.className!=='open')return;cerrar();go(id)});
+    }
+    var lista=(h.mhs||[]).concat(PA.map(function(x){return {pos:x.pos,nrm:x.nrm,kind:'pano',title:(byId[x.id]||{}).name||'',target:x.id,__pano:1}}));
+    G.mvHs(v,lista,function(x){
+      if(x.__pano){irA(x.target,x.pos);return false}
+      if(x.target&&byId[x.target]){cerrar();go(x.target);return false}
+    });
+    /* Click & Go: clic en cualquier parte del modelo → panorámica más cercana */
+    if(h.panoGo&&PA.length){
+      var dn=null;
+      v.addEventListener('pointerdown',function(e){dn=[e.clientX,e.clientY]});
+      v.addEventListener('pointerup',function(e){
+        if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+        if(e.target&&e.target.closest&&e.target.closest('.mvhs'))return;
+        var hit=v.positionAndNormalFromPoint&&v.positionAndNormalFromPoint(e.clientX,e.clientY);
+        if(!hit)return;
+        var q=xyz(hit.position.toString()),mejor=null,dm=Infinity;
+        PA.forEach(function(x){var a=xyz(x.pos),d=(a[0]-q[0])*(a[0]-q[0])+(a[1]-q[1])*(a[1]-q[1])+(a[2]-q[2])*(a[2]-q[2]);if(d<dm){dm=d;mejor=x}});
+        if(mejor)irA(mejor.id,mejor.pos);
+      });
+    }
     if(h.varUI)v.addEventListener('load',function(){var V=v.availableVariants||[];if(V.length<2)return;var sl=document.createElement('select');sl.className='mvVar';sl.setAttribute('aria-label','Variante');
       V.forEach(function(n){var o=document.createElement('option');o.textContent=n;o.value=n;if(n===h.variant)o.selected=true;sl.appendChild(o)});
       sl.onchange=function(){v.variantName=sl.value};sl.style.cssText='position:absolute;left:10px;bottom:10px;z-index:2;padding:6px 8px;border-radius:8px;border:1px solid #0003;font:14px system-ui,sans-serif';w.style.position='relative';w.appendChild(sl)});
