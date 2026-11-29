@@ -563,6 +563,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <div class="row"><input type="text" id="shLink" readonly><button id="shCopy" type="button">Copiar</button><button id="shOpen" type="button">Abrir</button></div>
     <div class="shGrid"><div><h4>Código QR</h4><canvas id="shQR" width="176" height="176"></canvas><div class="row"><button id="shQRdl" type="button">Descargar QR</button></div></div>
     <div style="flex:1;min-width:230px"><h4>Compartir</h4><div class="shBtns" id="shSoc"></div></div></div>
+    <small id="shPrevNote" style="background:#fff4e0;border-radius:8px;padding:8px 10px;display:none">Ya quedó guardada esta dirección. <b>Publica una vez más</b> para que al pegar el enlace en WhatsApp o redes se vea el título y una imagen del tour.</small>
     <h4>Código para insertar en una web</h4>
     <textarea id="shEmb" rows="3" readonly></textarea><div class="row"><button id="shCopyEmb" type="button">Copiar código</button></div>
   </div>
@@ -1196,6 +1197,9 @@ function drawQR(canvas,text){
 }
 function showShare(url){
   S.pub=Object.assign({},S.pub,{url:url});drawDeepLink();
+  /* Guarda la dirección para que la próxima publicación lleve la vista previa del enlace. */
+  if((S.set.siteUrl||'').trim()!==url){S.set.siteUrl=url;var su=$('#set_siteUrl');if(su)su.value=url;
+    $('#shPrevNote').style.display=''}
   $('#shRes').className='on';$('#shLink').value=url;$('#shUrl').value=url;
   var big=document.createElement('canvas');big.width=1024;big.height=1024;drawQR(big,url);S.qrBig=big;
   drawQR($('#shQR'),url);
@@ -2463,7 +2467,12 @@ var SETUI=[
   ['s','idleSecs','Volver al inicio si nadie lo usa',[['0','Nunca'],['60','1 minuto'],['120','2 minutos'],['300','5 minutos']],'Para pantallas en sala de ventas o ferias. Si “Iniciar solo al abrir” está activo, retoma el recorrido automático.'],
   ['h','Estadísticas'],
   ['t','gaId','ID de Google Analytics','G-XXXXXXXXXX','Mide visitas y escenas más vistas. Déjalo vacío para no medir.'],
+  ['h','Al compartir el enlace (WhatsApp, redes)'],
+  ['t','siteUrl','Dirección web del tour','https://mi-tour.netlify.app','Con esta dirección, al pegar el enlace en WhatsApp o redes aparece el título, la descripción y una imagen del tour. Se llena sola al publicar en Netlify.'],
+  ['t','ogDesc','Descripción al compartir','Ej: Avance de obra · noviembre 2026','Si lo dejas vacío se usa el nombre del tour.'],
   ['h','Exportación'],
+  ['s','imgOpt','Optimizar imágenes al exportar',[['','No, dejarlas tal cual'],['85','Alta calidad (85%)'],['75','Equilibrada (75%) — recomendada'],['65','Liviana (65%)']],'Vuelve a guardar las fotos JPG con menos peso al exportar. Las PNG (planos, logos) no se tocan. Tus archivos originales no se modifican.'],
+  ['s','imgMax','Tamaño máximo de las panorámicas',[['','Sin límite'],['8192','8192 px (muy nítida)'],['6144','6144 px'],['4096','4096 px (liviana, ideal celular)']],'Reduce el ancho de las fotos 360 al exportar. 6144 px se ve bien en pantalla y pesa la mitad que 12000 px.'],
   ['s','quality','Calidad de imagen',[['standard','Estándar: 1 imagen por escena (rápido)'],['cube','Alta: multiresolución en cubo (más nítida)']],'La calidad alta genera teselas en tu navegador y tarda más al exportar. La vista previa siempre usa la imagen única.']
 ];
 (function(){
@@ -2882,10 +2891,15 @@ var LICENSE_NOTE='Marzipano\r\nCopyright 2016 Google Inc.\r\nLicensed under the 
 async function buildTourZip(o){
   o=o||{};await flushRot();var prog=o.onProgress||function(){};
   {
+    var opt=await optExport(prog);
+    try{
     var cube=S.set.quality==='cube',data=buildData(false,cube),zip=new JSZip(),D={compression:'DEFLATE'};
     var rd=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('No se pudo leer '+u);return r.text()})};
     var res=await Promise.all([rd('marzipano.min.js'),rd('visor/visor.js'),rd('visor/visor.css'),rd('visor/icons.js'),rd('visor/gyro.js')]);
-    zip.file('index.html',viewerHtml(data.name),D);
+    var ico=await iconPng(),prev=S.scenes[0]?await previewJpg(S.scenes[0],opt.url(S.scenes[0].id)):null;
+    if(ico)zip.file('icono.png',ico,{compression:'STORE'});
+    if(prev)zip.file('vista-previa.jpg',prev,{compression:'STORE'});
+    zip.file('index.html',viewerHtml(data.name,null,{url:(S.set.siteUrl||'').trim(),desc:(S.set.ogDesc||'').trim(),icon:!!ico,prev:!!prev}),D);
     zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);
     zip.file('LEEME.txt',LEEME,D);
     TM_BLOBS.forEach(function(x){zip.file(x[0],x[1],{compression:'STORE'})});
@@ -2905,7 +2919,7 @@ async function buildTourZip(o){
       if(ds.thumb)zip.file(ds.thumb,dataToBlob(sc.thumb),{compression:'STORE'});
       if(sc.vid&&ds.video360)zip.file(ds.video360.file,sc.vid.blob,{compression:'STORE'});
       if(cube){
-        var im=await loadImg(sc.url);
+        var im=await loadImg(opt.url(sc.id)||sc.url);
         var r=await CubeGen.build(im,'img/'+sc.id,{onProgress:function(t){prog('Escena '+(i+1)+'/'+S.scenes.length+': '+t)}});
         r.files.forEach(function(f){zip.file(f.path,f.blob,{compression:'STORE'})});
         ds.multires={levels:r.levels,tiles:r.tiles,preview:r.preview};
@@ -2922,6 +2936,7 @@ async function buildTourZip(o){
     prog('Comprimiendo…');
     var blob=await zip.generateAsync({type:'blob'});
     return {blob:blob,name:slug(data.name)+'.zip',data:data};
+    }finally{opt.restore()}
   }
 }
 async function saveBlob(blob,name){
@@ -3035,14 +3050,108 @@ async function importZip(file){
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }
 
+/* ---------- optimización de imágenes al exportar ----------
+   Cambia temporalmente los blobs del proyecto por versiones más livianas, construye el ZIP
+   y deja todo como estaba. Solo toca JPG; las PNG (planos, logos con transparencia) se respetan. */
+async function optJpg(blob,q,maxDim){
+  if(!blob||blob.type!=='image/jpeg')return null;
+  var url=URL.createObjectURL(blob),im;
+  try{im=await loadImg(url)}catch(e){URL.revokeObjectURL(url);return null}
+  var w=im.naturalWidth,h=im.naturalHeight,k=maxDim&&Math.max(w,h)>maxDim?maxDim/Math.max(w,h):1;
+  var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  var nb=await canvasBlob(c,'image/jpeg',q);
+  URL.revokeObjectURL(url);
+  if(!nb||(k===1&&nb.size>=blob.size*0.97))return null;   // no vale la pena
+  return {blob:nb,w:c.width,h:c.height};
+}
+async function optExport(prog){
+  var q=parseInt(S.set.imgOpt,10),mx=parseInt(S.set.imgMax,10)||0;
+  if(!q&&!mx)return {restore:function(){},url:function(){return null}};
+  q=(q||88)/100;
+  var piezas=[],urls={};
+  S.scenes.forEach(function(sc){
+    piezas.push({o:sc,dim:true,max:mx});
+    if(sc.layer)piezas.push({o:sc.layer,dim:true,max:mx});
+    (sc.epochs||[]).forEach(function(e){piezas.push({o:e,dim:true,max:mx})});
+    sc.hs.forEach(function(h){
+      if(h.type==='imagen'&&h.blob)piezas.push({o:h,max:1600});
+      if(h.type==='info'&&h.imgBlob)piezas.push({o:h,campo:'imgBlob',max:1400});
+      if(h.type==='galeria'&&h.images)h.images.forEach(function(x){piezas.push({o:x,max:1920})});
+    });
+  });
+  S.albums.forEach(function(a){a.images.forEach(function(x){piezas.push({o:x,max:1920})})});
+  if(S.plan)piezas.push({o:S.plan,dim:true,max:3000});
+  var atras=[],n=0;
+  for(var i=0;i<piezas.length;i++){
+    var p=piezas[i],campo=p.campo||'blob',r=await optJpg(p.o[campo],q,p.max);
+    if(!r)continue;
+    var prev={blob:p.o[campo]};if(p.dim){prev.width=p.o.width;prev.height=p.o.height}
+    atras.push({o:p.o,campo:campo,prev:prev});
+    p.o[campo]=r.blob;if(p.dim){p.o.width=r.w;p.o.height=r.h}
+    if(p.o.id&&p.dim)urls[p.o.id]=URL.createObjectURL(r.blob);
+    n++;if(n%4===0)prog('Optimizando imágenes… '+n);
+  }
+  if(n)prog(n+' imágenes optimizadas');
+  return {
+    url:function(id){return urls[id]||null},
+    restore:function(){
+      atras.forEach(function(a){a.o[a.campo]=a.prev.blob;if('width' in a.prev){a.o.width=a.prev.width;a.o.height=a.prev.height}});
+      Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});
+    }
+  };
+}
+/* Imagen de vista previa (1200x630) recortada de la escena inicial, para WhatsApp y redes. */
+async function previewJpg(sc,url){
+  try{
+    var im=await loadImg(url||sc.url),w=im.naturalWidth,h=im.naturalHeight;
+    var sw=Math.min(w,Math.round(w*100/360)),sh=Math.min(h,Math.round(sw*630/1200));
+    var cx=w/2+(((sc.init&&sc.init.yaw)||0)/(2*Math.PI))*w, cy=h/2+(((sc.init&&sc.init.pitch)||0)/Math.PI)*h;
+    var sx=Math.max(0,Math.min(w-sw,Math.round(cx-sw/2))),sy=Math.max(0,Math.min(h-sh,Math.round(cy-sh/2)));
+    var c=document.createElement('canvas');c.width=1200;c.height=630;
+    c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,1200,630);
+    return await canvasBlob(c,'image/jpeg',.82);
+  }catch(e){return null}
+}
+/* Ícono del tour (256x256) a partir del logo, la tapa o la escena inicial. */
+async function iconPng(){
+  var src=(S.brand.logo&&S.brand.logo.url)||(S.cap&&S.cap.url)||(S.scenes[0]&&S.scenes[0].url);
+  if(!src)return null;
+  try{
+    var im=await loadImg(src),c=document.createElement('canvas');c.width=c.height=256;
+    var g=c.getContext('2d');
+    g.fillStyle=/^#[0-9a-f]{6}$/i.test(S.brand.bar||'')?S.brand.bar:'#0a2240';g.fillRect(0,0,256,256);
+    var w=im.naturalWidth,h=im.naturalHeight;
+    if(S.brand.logo&&S.brand.logo.url===src){var k=Math.min(200/w,200/h);g.drawImage(im,(256-w*k)/2,(256-h*k)/2,w*k,h*k)}
+    else{var m=Math.min(w,h);g.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,256,256)}
+    return await canvasBlob(c,'image/png');
+  }catch(e){return null}
+}
+
 /* ---------- visor exportado (index.html del tour) ---------- */
 /* pv: null para exportar (archivos planos); con datos (JSON) para la vista previa (rutas del editor). */
-function viewerHtml(title,pv){
+function viewerHtml(title,pv,sh){
   var pre=pv?'visor/':'',lib=pv?'marzipano.min.js':'marzipano.js';
+  /* Datos para la vista previa del enlace (WhatsApp, Facebook, LinkedIn). Necesitan dirección absoluta. */
+  var meta='';
+  if(sh){
+    var base=/^https?:\/\//i.test(sh.url)?sh.url.replace(/\/+$/,'')+'/':'';
+    var desc=sh.desc||title;
+    if(sh.icon)meta+='<link rel="icon" type="image/png" href="icono.png">';
+    meta+='<meta name="description" content="'+esc(desc)+'">'+
+      '<meta property="og:type" content="website"><meta property="og:site_name" content="'+esc(title)+'">'+
+      '<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'">';
+    if(base)meta+='<meta property="og:url" content="'+esc(base)+'">';
+    if(sh.prev&&base)meta+='<meta property="og:image" content="'+esc(base+'vista-previa.jpg')+'">'+
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'+
+      '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+esc(base+'vista-previa.jpg')+'">';
+    meta+='<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(desc)+'">';
+    meta+='\n';
+  }
   var data=pv?'<script>var APP_DATA='+pv.replace(/</g,'\\u003c')+';var GEOMAV_MV="visor/model-viewer.min.js";<\/script>':'<script src="data.js"><\/script>';
   return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'+
-  '<title>'+esc(title)+'</title>\n<link rel="stylesheet" href="'+pre+'visor.css"></head><body>\n'+
+  '<title>'+esc(title)+'</title>\n'+meta+'<link rel="stylesheet" href="'+pre+'visor.css"></head><body>\n'+
   '<div id="pano"></div>\n'+
   '<div id="bar"><button id="bList" title="Escenas">&#9776;</button><h1 id="ttl"></h1>'+
   '<button id="bGyro" title="Giroscopio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button>'+
