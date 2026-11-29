@@ -48,12 +48,21 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 #subRow button{background:transparent;border:1px solid transparent;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
 #subRow button:hover{color:var(--navy);background:rgba(10,34,64,.05)}
 #subRow button.on{color:var(--navy);border-color:var(--acc);background:#fff}
-#tabs:not(.pano) #subRow{display:none}
 #menu.tabbed .sec{display:none}
-#menu.tabbed[data-tab=skin] .t-skin,#menu.tabbed[data-tab=pano] .t-pano,#menu.tabbed[data-tab=plan] .t-plan,#menu.tabbed[data-tab=audio] .t-audio,#menu.tabbed[data-tab=notas] .t-notas,#menu.tabbed[data-tab=media] .t-media,#menu.tabbed[data-tab=proy] .t-proy{display:block}
-#menu.tabbed[data-tab=pano][data-sub=lista] #secScene,#menu.tabbed[data-tab=pano]:not([data-sub=lista]) #secScenes{display:none}
-#menu.tabbed[data-tab=pano] #secScene>.sh{display:none}
-#menu.tabbed[data-tab=pano] #secScene>.sb{display:block}
+#menu.tabbed .sec.vis{display:block}
+#menu.tabbed .sec.solo>.sh{display:none}
+#menu.tabbed .sec.solo>.sb{display:block}
+#menu.tabbed .gh{display:none!important}
+#tabRow button.gx{font-style:italic}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:#fff;font-size:13px}
+.mrow.ck{cursor:pointer}.mrow.ck:hover{border-color:var(--acc)}
+.mrow img{width:44px;height:26px;object-fit:cover;border-radius:4px;flex:none}
+.mrow b{font-size:11px;color:var(--acc2);text-transform:uppercase;letter-spacing:.05em;min-width:64px}
+.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
+.tcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin:4px 0 10px}
+.tcard h4{margin:0 0 4px;font-size:15px;color:var(--navy)}
+.tcard small{display:block}
 #menu.tabbed[data-sub=ajustes] #sceneTools>:not(#genBox):not(#dlBox):not(#orBox),
 #menu.tabbed[data-sub=hotspots] #sceneTools>:not(#hsBox),
 #menu.tabbed[data-sub=mejorar] #sceneTools>:not(#adjBox),
@@ -321,24 +330,8 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <input id="fileZip" type="file" accept=".zip,application/zip" hidden>
 </header>
 <nav id="tabs" aria-label="Secciones del editor">
-  <div id="tabRow" role="tablist">
-    <button type="button" data-tab="skin" role="tab">Skin</button>
-    <button type="button" data-tab="pano" role="tab" class="on">Panoramas</button>
-    <button type="button" data-tab="plan" role="tab">Planos</button>
-    <button type="button" data-tab="media" role="tab">Fotos y videos</button>
-    <button type="button" data-tab="audio" role="tab">Audios</button>
-    <button type="button" data-tab="notas" role="tab">Notas</button>
-    <button type="button" data-tab="proy" role="tab">Proyecto</button>
-  </div>
-  <div id="subRow" role="tablist" aria-label="Subpestañas de panoramas">
-    <button type="button" data-sub="lista" class="on">Lista</button>
-    <button type="button" data-sub="ajustes">Ajustes</button>
-    <button type="button" data-sub="hotspots">Hotspots</button>
-    <button type="button" data-sub="piloto">Piloto automático</button>
-    <button type="button" data-sub="mejorar">Mejorar</button>
-    <button type="button" data-sub="capas">Capas y fechas</button>
-    <button type="button" data-sub="fx">FX</button>
-  </div>
+  <div id="tabRow" role="tablist"></div>
+  <div id="subRow" role="tablist" aria-label="Subpestañas"></div>
 </nav>
 <main>
   <aside id="menu" class="tabbed" data-tab="pano" data-sub="lista" aria-label="Menú del editor">
@@ -388,6 +381,26 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <section class="sec t-audio" id="secAudio">
       <button class="sh" type="button">Audio y recorrido<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="audioTools"></div>
+    </section>
+    <section class="sec" id="secTours">
+      <button class="sh" type="button">Mis tours<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="toursTools"></div>
+    </section>
+    <section class="sec" id="secV360">
+      <button class="sh" type="button">Videos 360<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="v360Tools"></div>
+    </section>
+    <section class="sec" id="secM3d">
+      <button class="sh" type="button">Modelos 3D<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="m3dTools"></div>
+    </section>
+    <section class="sec" id="secMList">
+      <button class="sh" type="button">Lista de media<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="mlistTools"></div>
+    </section>
+    <section class="sec" id="secLearn">
+      <button class="sh" type="button">E-Learning<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="learnTools"></div>
     </section>
     <section class="sec t-proy" id="secSet">
       <button class="sh" type="button">Ajustes del tour<span class="sp2"></span><i>▾</i></button>
@@ -1278,19 +1291,116 @@ function setMenu(v){
   S.menu=v;$('main').className=v?'menu-open':'menu-closed';$('#btnMenu').classList.toggle('on',v);
   clearTimeout(rzT);rzT=setTimeout(function(){try{viewer.updateSize()}catch(e){}},320);
 }
-function openSec(id){var e=document.getElementById(id);if(!e)return;e.classList.add('open');var m=/\bt-(\w+)/.exec(e.className);if(m)setTab(m[1],true)}
-var TAB_SEC={skin:['secSkin','secTMenu','secBrand','secInfo'],pano:['secScenes','secScene'],plan:['secPlan'],media:['secMedia'],audio:['secAudio'],notas:['secNotes'],proy:['secSet']};
-function setTab(t,keep){if(t==='media')drawMedia();if(t==='skin')drawTMenu();
-  var m=$('#menu');m.dataset.tab=t;$('#tabs').classList.toggle('pano',t==='pano');
+/* ---------- pestañas en el orden de 3DVista ---------- */
+/* sub: [clave, nombre, [[sección, grupos h5 (opcional; '!' al inicio = excluir)]...], alDibujar] */
+var TABS=[
+ {id:'tours',n:'Mis Tours',subs:[['lista','Lista',[['secTours']],function(){drawTours()}]]},
+ {id:'skin',n:'Skin',subs:[['estilo','Estilo',[['secSkin']]],['menu','Menú de botones',[['secTMenu']],function(){drawTMenu()}],['marca','Logo y colores',[['secBrand',['Logo','Colores']]]],['info','Info y contacto',[['secInfo']]]]},
+ {id:'pano',n:'Panoramas',subs:[['lista','Lista',[['secScenes']]],['ajustes','Ajustes',[['secScene']]],['hotspots','Hotspots',[['secScene']],function(){drawHsList()}],['piloto','Piloto automático',[['secScene']]],['audio','Audio',[['secAudio',['Esta escena']]]],['mejorar','Mejorar',[['secScene']]],['fx','FX',[['secScene']]],['caps','Caps',[['secBrand',['Tapa de trípode']]]],['capas','Capas y fechas',[['secScene']]]]},
+ {id:'fotos',n:'Fotos',subs:[['lista','Lista',[['secMedia',['','Álbumes']]],function(){drawMedia()}]]},
+ {id:'videos',n:'Videos',subs:[['lista','Lista',[['secMedia',['Videos']]],function(){drawMedia()}]]},
+ {id:'v360',n:'360 Videos',subs:[['lista','Lista',[['secV360']],function(){drawV360()}],['ajustes','Ajustes',[['secScene']]],['hotspots','Hotspots',[['secScene']],function(){drawHsList()}]]},
+ {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}]]},
+ {id:'plan',n:'Planos',subs:[['lista','Lista',[['secPlan',['!','Conectar automáticamente']]]],['hotspots','Hotspots',[['secPlan',['Conectar automáticamente']]],null,'Primero sube el plano y ubica las escenas en Planos › Lista.']]},
+ {id:'audio',n:'Audios',subs:[['lista','Lista',[['secAudio',['Música de fondo']]]],['ajustes','Ajustes',[['secAudio',['Esta escena']]]]]},
+ {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
+ {id:'notas',n:'Notas',gx:1,subs:[['lista','Lista',[['secNotes']]]]}
+];
+var CUR={tab:'pano',sub:'lista'},LASTSUB={};
+function tabDef(t){for(var i=0;i<TABS.length;i++)if(TABS[i].id===t)return TABS[i]}
+function subDef(t,k){var d=tabDef(t);if(!d)return null;for(var i=0;i<d.subs.length;i++)if(d.subs[i][0]===k)return d.subs[i];return d.subs[0]}
+function grpMatch(g,cur){if(!g)return true;var ex=g[0]==='!',L=ex?g.slice(1):g,hit=L.some(function(x){return x===''?cur==='':cur.indexOf(x)===0});return ex?!hit:hit}
+function applyGroups(){
+  var d=subDef(CUR.tab,CUR.sub);if(!d)return;var want={};d[2].forEach(function(r){want[r[0]]=r[1]||null});
+  Array.prototype.forEach.call(document.querySelectorAll('#menuScroll>.sec'),function(sec){
+    var on=sec.id in want;sec.classList.toggle('vis',on);sec.classList.toggle('solo',on);
+    var sb=sec.querySelector('.sb');if(!sb)return;var g=on?want[sec.id]:null,cur='';
+    var vis=0,gn=sb.querySelector(':scope>.gnote');
+    Array.prototype.forEach.call(sb.children,function(el){if(el===gn)return;if(el.tagName==='H5')cur=el.textContent.trim();var h=!!g&&!grpMatch(g,cur);el.classList.toggle('gh',h);if(!h)vis++});
+    var need=on&&g&&!vis;if(need&&!gn){gn=document.createElement('small');gn.className='gnote';sb.appendChild(gn)}
+    if(gn){if(need)gn.textContent=d[4]||'Nada que mostrar aquí todavía.';else gn.remove()}
+  });
+}
+function drawTabs(){
+  $('#tabRow').innerHTML=TABS.map(function(t){return '<button type="button" role="tab" data-tab="'+t.id+'"'+(t.gx?' class="gx" title="Mejora propia de GEOMAV"':'')+'>'+t.n+'</button>'}).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+}
+function setTab(t,keep,sub){
+  var d=tabDef(t)||TABS[2];t=d.id;
+  sub=sub||(keep&&CUR.tab===t?CUR.sub:LASTSUB[t])||d.subs[0][0];
+  CUR.tab=t;var m=$('#menu');m.dataset.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
-  if(!keep)(TAB_SEC[t]||[]).forEach(function(id,i){var e=document.getElementById(id);if(e&&(i===0||t!=='skin'))e.classList.add('open')});
-  setMenu(true);$('#menuScroll').scrollTop=0;
+  $('#subRow').innerHTML=d.subs.map(function(x){return '<button type="button" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
+  setSub(sub,true);setMenu(true);
 }
-function setSub(sb){
-  setTab('pano',true);$('#menu').dataset.sub=sb;
+function setSub(sb,inner){
+  if(!inner&&!subDef(CUR.tab,sb))return;var d=subDef(CUR.tab,sb);sb=d[0];
+  CUR.sub=sb;LASTSUB[CUR.tab]=sb;$('#menu').dataset.sub=sb;
   Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.classList.toggle('on',b.dataset.sub===sb)});
-  if(sb==='hotspots')drawHsList();$('#menuScroll').scrollTop=0;
+  if(d[3])try{d[3]()}catch(e){console.error(e)}
+  applyGroups();$('#menuScroll').scrollTop=0;
 }
+/* abre la pestaña/sub-pestaña que contiene una sección (guía, atajos) */
+function openSec(id,pref){
+  var e=document.getElementById(id);if(!e)return;e.classList.add('open');
+  var d=subDef(CUR.tab,CUR.sub);if(d&&d[2].some(function(r){return r[0]===id})&&!pref){applyGroups();return}
+  for(var i=0;i<TABS.length;i++)for(var j=0;j<TABS[i].subs.length;j++){var x=TABS[i].subs[j];
+    if((!pref||x[0]===pref)&&x[2].some(function(r){return r[0]===id&&!r[1]})){setTab(TABS[i].id,false,x[0]);return}}
+  for(i=0;i<TABS.length;i++)for(j=0;j<TABS[i].subs.length;j++)if(TABS[i].subs[j][2].some(function(r){return r[0]===id})){setTab(TABS[i].id,false,TABS[i].subs[j][0]);return}
+}
+/* listas nuevas: Mis Tours, 360 Videos, 3D, Lista de media, E-Learning */
+function fmtMB(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function allHs(type){var r=[];S.scenes.forEach(function(sc){(sc.hs||[]).forEach(function(h){if(h.type===type)r.push({sc:sc,h:h})})});return r}
+function goHs(sc,h){select(sc);setTimeout(function(){try{sc.ms&&sc.ms.lookTo({yaw:h.yaw,pitch:h.pitch},{transitionDuration:500})}catch(e){}openPanel(h,false)},80)}
+function hsRows(u,list,label,empty){
+  u.innerHTML=list.length?list.map(function(o,i){return '<div class="mrow ck" data-i="'+i+'"><img src="'+o.sc.thumb+'" alt=""><span>'+esc(o.h.title||label)+'</span><em>'+esc(o.sc.name)+'</em></div>'}).join(''):'<small>'+empty+'</small>';
+  Array.prototype.forEach.call(u.querySelectorAll('.mrow'),function(r){r.onclick=function(){var o=list[+r.dataset.i];goHs(o.sc,o.h)}});
+}
+function drawTours(){
+  var u=$('#toursTools');if(!u)return;var nh=0,pw=0;S.scenes.forEach(function(sc){nh+=(sc.hs||[]).length;pw+=sc.blob?sc.blob.size:0});
+  u.innerHTML='<div class="tcard"><h4>'+esc(S.name||$('#tourName').value||'Mi tour 360°')+'</h4><small>'+S.scenes.length+' panoramas · '+nh+' hotspots · '+(pw?fmtMB(pw):'sin imágenes')+'</small><small>El tour vive en esta ventana: guárdalo como ZIP para reabrirlo después.</small></div>'+
+    '<div class="row"><button class="primary" type="button" id="trOpen">Abrir tour (ZIP)</button><button type="button" id="trNew">+ Nuevo tour</button></div>'+
+    '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
+    '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>';
+  $('#trOpen').onclick=function(){$('#fileZip').click()};
+  $('#trNew').onclick=function(){if(!S.scenes.length||confirm('¿Empezar un tour nuevo? Se pierde lo que no hayas guardado como ZIP.')){window.onbeforeunload=null;location.reload()}};
+  $('#trPrev').onclick=function(){$('#btnPrev').click()};
+  $('#trSave').onclick=function(){openShare()};
+}
+function drawV360(){
+  var u=$('#v360Tools');if(!u)return;var L=S.scenes.filter(function(sc){return sc.vid});
+  u.innerHTML='<small>Videos equirectangulares 2:1 (MP4 o WebM). Cada video es una escena: se reproduce en bucle y admite hotspots como una panorama.</small><button class="primary wide" type="button" id="v3Add">+ Añadir video 360</button>'+
+    (L.length?L.map(function(sc){return '<div class="mrow ck" data-id="'+sc.id+'"><img src="'+sc.thumb+'" alt=""><span>'+esc(sc.name)+'</span><em>'+(sc.vid.blob?fmtMB(sc.vid.blob.size):'')+'</em></div>'}).join(''):'<small>Aún no hay videos 360.</small>');
+  $('#v3Add').onclick=function(){$('#fileImgs').click()};
+  Array.prototype.forEach.call(u.querySelectorAll('.mrow'),function(r){r.onclick=function(){select(byId(r.dataset.id));setSub('ajustes')}});
+}
+function drawM3d(){
+  var u=$('#m3dTools');if(!u)return;
+  u.innerHTML='<small>Modelos .glb del tour. Para agregar uno, ve a la escena y usa el botón Modelo 3D sobre el panorama. Clic en un modelo para editar animación, cámara, luz y fondo.</small><div id="m3L"></div>';
+  hsRows($('#m3L'),allHs('modelo'),'Modelo 3D','Aún no hay modelos 3D.');
+}
+function drawLearn(){
+  var u=$('#learnTools');if(!u)return;var L=allHs('quiz');
+  u.innerHTML='<small>Preguntas de capacitación del tour ('+L.length+'). Se agregan con el botón Pregunta sobre el panorama; el visitante ve su puntaje al responder.</small><div id="lrL"></div>';
+  hsRows($('#lrL'),L,'Pregunta','Aún no hay preguntas.');
+}
+function drawMList(){
+  var u=$('#mlistTools');if(!u)return;var R=[],T=0;
+  function add(k,n,b,th){if(!b)return;var z=b.size||0;T+=z;R.push('<div class="mrow">'+(th?'<img src="'+th+'" alt="">':'')+'<b>'+k+'</b><span>'+esc(n||'')+'</span><em>'+fmtMB(z)+'</em></div>')}
+  S.scenes.forEach(function(sc){add(sc.vid?'Video 360':'Panorama',sc.name,sc.vid?sc.vid.blob:sc.blob,sc.thumb);if(sc.audio)add('Narración',sc.name,sc.audio.blob)});
+  S.albums.forEach(function(a){a.images.forEach(function(x){add('Foto',a.name+' · '+(x.name||''),x.blob,x.url)})});
+  if(S.plan)add('Plano',S.plan.name||'Plano',S.plan.blob,S.plan.url);
+  if(S.music)add('Música',S.music.name,S.music.blob);
+  if(S.brand&&S.brand.logo)add('Logo','Logo',S.brand.logo.blob,S.brand.logo.url);
+  if(S.cap)add('Tapa','Tapa de trípode',S.cap.blob,S.cap.url);
+  u.innerHTML='<small>'+R.length+' archivos · '+fmtMB(T)+' en total (antes de exportar).</small>'+(R.join('')||'<small>Aún no hay archivos.</small>');
+}
+(function(){var mo=new MutationObserver(function(){if(mo.p)return;mo.p=1;requestAnimationFrame(function(){mo.p=0;applyGroups()})});
+  ['secScene','secBrand','secAudio','secMedia','secPlan','secSet'].forEach(function(id){var e=document.querySelector('#'+id+' .sb');if(e)mo.observe(e,{childList:true})})
+  var mo2=new MutationObserver(function(){if(mo2.p)return;mo2.p=1;requestAnimationFrame(function(){mo2.p=0;if(/^(tours|v360|m3d|proy)$/.test(CUR.tab)){var d=subDef(CUR.tab,CUR.sub);if(d&&d[3])try{d[3]()}catch(e){}}})});
+  var li=document.getElementById('list');if(li)mo2.observe(li,{childList:true,subtree:true});
+})();
 /* ---------- menú de botones configurable (≈ botones del skin con acciones) ---------- */
 var TM_ACT=[['escena','Ir a una escena'],['album','Abrir álbum de fotos'],['videos','Abrir videos'],['ventana','Ventana de texto'],['contacto','Info y contacto del tour'],['plano','Abrir plano'],['url','Abrir enlace (https)']];
 var TM_ICO=['📍','🏠','🗺','📐','📁','🎬','📞','ℹ️','🌐','🏗','🌳','⭐'];
@@ -1369,20 +1479,21 @@ $('#fileAlbum').onchange=function(e){
   drawMedia();
 };
 drawMedia();drawTMenu();
-Array.prototype.forEach.call(document.querySelectorAll('#tabRow button'),function(b){b.onclick=function(){setTab(b.dataset.tab)}});
-Array.prototype.forEach.call(document.querySelectorAll('#subRow button'),function(b){b.onclick=function(){setSub(b.dataset.sub)}});
-$('#tabs').classList.add('pano');
+drawTabs();setTab('pano',false,'lista');
 $('#btnMenu').onclick=function(){setMenu(!S.menu)};
 $('#scrim').onclick=function(){setMenu(false)};
 if(mq.addEventListener)mq.addEventListener('change',function(){setMenu(!mq.matches)});
 $('#menuScroll').addEventListener('click',function(e){var h=e.target.closest('.sh');if(h)h.parentNode.classList.toggle('open')});
 
 /* barra de iconos sobre el visor */
-function goSec(id){setMenu(true);if(id==='secScene'&&$('#menu').dataset.sub==='lista')setSub('ajustes');else if(id==='secScenes')setSub('lista');['secScenes','secScene','secPlan','secAudio','secBrand','secInfo','secSet'].forEach(function(x){var e=document.getElementById(x);if(e&&x!==id)e.classList.remove('open')});openSec(id);
+var BOXSUB={genBox:'ajustes',dlBox:'ajustes',orBox:'ajustes',hsBox:'hotspots',wpBox:'piloto',adjBox:'mejorar',fxBox:'fx',layerBox:'capas',epBox:'capas'};
+function goSec(id,pref){setMenu(true);
+  if(id==='secScene'){if(pref||!((CUR.tab==='pano'||CUR.tab==='v360')&&CUR.sub!=='lista'))setTab('pano',false,pref||'ajustes')}
+  else if(id==='secScenes')setTab('pano',false,'lista');else openSec(id,pref);
   var e=document.getElementById(id);setTimeout(function(){if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},60)}
 $('#tbShare').onclick=openShare;
 $('#tbLink').onclick=function(){if(S.pub&&S.pub.url)copyText(S.pub.url,'Enlace copiado');else{toast('Aún no está publicado: publícalo para obtener el enlace');openShare()}};
-$('#tbColor').onclick=function(){setSub('mejorar');goSec('secScene');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
+$('#tbColor').onclick=function(){goSec('secScene','mejorar');var a=document.querySelector('#sceneTools [data-adj],#sceneTools .adj');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})};
 function syncTb(){Array.prototype.forEach.call(document.querySelectorAll('#tbActs button'),function(b){b.disabled=!S.scenes.length})}
 
 var menuCur=undefined;
@@ -2056,8 +2167,9 @@ var SETUI=[
   ['s','transition','Transición al usar un enlace',[['zoom','Girar y acercar hacia el enlace'],['fade','Fundido simple']]],
   ['h','Notas de obra'],
   ['c','notes','Mostrar las notas en el tour publicado (por defecto solo se ven en el editor)'],
-  ['h','Idioma y pantalla de carga'],
+  ['h','Idioma'],
   ['s','lang','Idioma de los botones del visor',[['es','Español'],['en','English'],['auto','Automático (según el navegador)']]],
+  ['h','Pantalla de carga'],
   ['c','splash','Pantalla de carga con logo y nombre del tour'],
   ['t','splashText','Eslogan de la pantalla de carga','Ej: Recorridos 360° · GEOMAV'],
   ['c','splashBar','Barra de progreso real de la carga'],
@@ -2490,7 +2602,7 @@ function guideGo(d){
 }
 function guideShow(){
   var st=GUIDE[gi],e=gEls();
-  if(st.menu){setMenu(true);openSec(st.menu)}else if(mq.matches)setMenu(false);
+  if(st.menu){setMenu(true);openSec(st.menu,BOXSUB[(st.sel||'').replace('#','')])}else if(mq.matches)setMenu(false);
   if(!document.querySelector(st.sel)){guideGo(1);return}
   if(st.menu){var te=document.querySelector(st.sel);if(te.scrollIntoView)te.scrollIntoView({block:'nearest'})}
   e.b.style.display=e.s.style.display=e.c.style.display='block';
