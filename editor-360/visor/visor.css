@@ -323,3 +323,61 @@ body.nohs #pano .hs,body.nohs #polyV,body.nohs #flare{display:none!important}
 #imgW img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #imgW figcaption{color:#fff;font:600 15px system-ui,sans-serif}
 #imgW .lx{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
+
+/* ---------- estilos de botonera (Proyecto › Ajustes › Estilo de botonera) ----------
+   Cambian el aspecto de la barra superior y del cuadro de flechas; el diseño es propio. */
+body[data-bs] #bar button,body[data-bs] #vc button{transition:background .15s,box-shadow .15s,border-color .15s,color .15s}
+
+/* Aluminio horizontal: botones metálicos juntos en una tira */
+body[data-bs="alum"] #bar{gap:0}
+body[data-bs="alum"] #bar button,body[data-bs="alum"] #vc button{
+  background:linear-gradient(#5b636d,#2b3139);border:1px solid #767e88;border-radius:0;color:#f2f4f7;
+  box-shadow:inset 0 1px 0 #ffffff40,0 1px 3px #0007;margin:0 -1px 0 0}
+body[data-bs="alum"] #bar button:hover,body[data-bs="alum"] #vc button:hover{background:linear-gradient(#6d757f,#363d46)}
+body[data-bs="alum"] #bar button.on{background:linear-gradient(var(--v-acc),#a9794f);border-color:var(--v-acc);color:#1b1206}
+body[data-bs="alum"] #vc{gap:0}
+
+/* Aluminio radial: el cuadro de flechas en cruz, botones redondos metálicos */
+body[data-bs="radial"] #bar button,body[data-bs="radial"] #vc button{
+  background:radial-gradient(circle at 35% 30%,#79828d,#262c33 72%);border:1px solid #868f99;border-radius:50%;
+  color:#f2f4f7;box-shadow:0 2px 6px #0008;min-width:40px;width:40px;height:40px;padding:0}
+body[data-bs="radial"] #bar button.on{background:radial-gradient(circle at 35% 30%,#e8b98f,var(--v-acc) 72%);color:#1b1206}
+body[data-bs="radial"] #vc{gap:6px}
+
+/* Borde circular: círculos con anillo de color */
+body[data-bs="aro"] #bar button,body[data-bs="aro"] #vc button{
+  background:#0a1118cc;border:2px solid var(--v-acc);border-radius:50%;color:#fff;
+  min-width:40px;width:40px;height:40px;padding:0}
+body[data-bs="aro"] #bar button:hover,body[data-bs="aro"] #vc button:hover{background:var(--v-acc);color:var(--v-onacc)}
+body[data-bs="aro"] #bar button.on{background:var(--v-acc);color:var(--v-onacc)}
+
+/* Contorno circular: sólo el contorno, fondo transparente */
+body[data-bs="contorno"] #bar button,body[data-bs="contorno"] #vc button{
+  background:transparent;border:1.5px solid #ffffffd0;border-radius:50%;color:#fff;
+  min-width:40px;width:40px;height:40px;padding:0;text-shadow:0 1px 3px #000c}
+body[data-bs="contorno"] #bar button:hover,body[data-bs="contorno"] #vc button:hover{background:#ffffff22}
+body[data-bs="contorno"] #bar button.on{background:#fff;color:#0a1118;border-color:#fff}
+
+/* Neón: halo de color alrededor */
+body[data-bs="neon"] #bar button,body[data-bs="neon"] #vc button{
+  background:#06101acc;border:1.5px solid var(--v-acc);border-radius:50%;color:var(--v-acc);
+  min-width:40px;width:40px;height:40px;padding:0;
+  box-shadow:0 0 10px color-mix(in srgb,var(--v-acc) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--v-acc) 30%,transparent)}
+body[data-bs="neon"] #bar button:hover,body[data-bs="neon"] #vc button:hover{
+  box-shadow:0 0 18px var(--v-acc),inset 0 0 12px color-mix(in srgb,var(--v-acc) 45%,transparent)}
+body[data-bs="neon"] #bar button.on{background:var(--v-acc);color:var(--v-onacc);box-shadow:0 0 18px var(--v-acc)}
+
+/* Cuadros redondeados: contorno claro con esquinas suaves */
+body[data-bs="cuadro"] #bar button,body[data-bs="cuadro"] #vc button{
+  background:#0a111866;border:1.5px solid #ffffffcc;border-radius:12px;color:#fff;min-width:40px;height:40px}
+body[data-bs="cuadro"] #bar button:hover,body[data-bs="cuadro"] #vc button:hover{background:#ffffff26}
+body[data-bs="cuadro"] #bar button.on{background:#fff;color:#0a1118}
+
+/* Cuadros sólidos: bloque lleno, esquinas rectas */
+body[data-bs="solido"] #bar button,body[data-bs="solido"] #vc button{
+  background:#fff;border:1.5px solid #fff;border-radius:0;color:#0a1118;min-width:40px;height:40px;font-weight:600}
+body[data-bs="solido"] #bar button:hover,body[data-bs="solido"] #vc button:hover{background:#e6eaef}
+body[data-bs="solido"] #bar button.on{background:var(--v-acc);border-color:var(--v-acc);color:var(--v-onacc)}
+
+/* Cruz de flechas para el estilo radial y el aro */
+body[data-bs="radial"] #vc,body[data-bs="aro"] #vc,body[data-bs="neon"] #vc{grid-template-columns:repeat(3,44px);grid-auto-rows:44px}

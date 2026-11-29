@@ -1452,6 +1452,7 @@ function intro(o){
 function startTour(){
   if(scenes.length){var lp=linkParams();applyLink(lp,true);setAuto(on);if(T.intro==='planeta'&&lp.yaw==null&&cur)intro(cur)}
   if(T.pilotStart&&window.setPilot)window.setPilot(true);
+  if(/^(alum|radial|aro|contorno|neon|cuadro|solido)$/.test(T.barStyle||''))document.body.setAttribute('data-bs',T.barStyle);
   if(window.__tmAuto)setTimeout(window.__tmAuto,900);
   if(M3T.h)setTimeout(m3tPrep,1200);   /* precarga el modelo para las transiciones */
 }
