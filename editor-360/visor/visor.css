@@ -313,3 +313,13 @@ body.lh-disponible #polyV .e-disponible,body.lh-reservado #polyV .e-reservado,bo
 #vid360.show{display:flex}#vid360 button{background:var(--v-bar);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:14px;cursor:pointer}
 #splash .sbar{display:block;width:180px;height:4px;border-radius:4px;background:#fff3;overflow:hidden}#splash .sbar b{display:block;height:100%;width:0;background:var(--v-acc);transition:width .2s}
 #splash .spc{font-size:12px;opacity:.7}
+
+/* acciones de botones */
+.tmhid{display:none!important}
+body.nohs #pano .hs,body.nohs #polyV,body.nohs #flare{display:none!important}
+#imgW{position:fixed;inset:0;z-index:60;background:rgba(5,10,20,.86);display:none;align-items:center;justify-content:center;padding:24px}
+#imgW.open{display:flex}
+#imgW figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+#imgW img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#imgW figcaption{color:#fff;font:600 15px system-ui,sans-serif}
+#imgW .lx{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
