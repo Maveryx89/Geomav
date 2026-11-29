@@ -298,3 +298,18 @@ body.sk-revista #magBar #bTMenu{font-size:13px}
 #txtW.open{display:block}
 #txtW .lx{position:absolute;top:10px;right:10px;background:transparent;color:#fff;border:1px solid #fff3;border-radius:8px;width:30px;height:28px;cursor:pointer}
 #txtW h3{margin:0 30px 8px 0;font-size:20px}#txtW p{margin:0;white-space:pre-line;line-height:1.5;font-size:14px;opacity:.9}
+
+/* polígonos, video 360, destello, precarga */
+#polyEd,#polyV{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#polyEd .pg,#polyV .pg{transition:fill-opacity .15s}
+#polyEd .pgt,#polyV .pgt{fill:#fff;font:600 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}
+#polyEd .pgd{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:6 4}
+#polyEd .pgv{fill:#fff;stroke:#000;stroke-width:1.5}#polyEd .pgv.first{fill:#F2C94C}
+body.lh-disponible #polyV .e-disponible,body.lh-reservado #polyV .e-reservado,body.lh-vendido #polyV .e-vendido,#polyV .ghid{display:none}
+#polyC{position:fixed;z-index:30;max-width:min(320px,86vw);background:var(--v-bar);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0008;display:none;font-size:14px}
+#polyC.open{display:block}#polyC b{display:block;font-size:15px;margin-bottom:4px}#polyC .pd{color:var(--v-acc);font-weight:600;margin-bottom:4px}#polyC p{margin:4px 0 0;white-space:pre-line}#polyC .px{position:absolute;top:4px;right:6px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+#flare{position:absolute;inset:0;pointer-events:none;z-index:2;width:100%;height:100%;mix-blend-mode:screen}
+#vid360{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:12;display:none;gap:6px}
+#vid360.show{display:flex}#vid360 button{background:var(--v-bar);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:14px;cursor:pointer}
+#splash .sbar{display:block;width:180px;height:4px;border-radius:4px;background:#fff3;overflow:hidden}#splash .sbar b{display:block;height:100%;width:0;background:var(--v-acc);transition:width .2s}
+#splash .spc{font-size:12px;opacity:.7}
