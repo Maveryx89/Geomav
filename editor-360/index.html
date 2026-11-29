@@ -144,6 +144,15 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skdv{margin-left:auto;display:flex;gap:2px}
 .skdv button{border:0;background:transparent;padding:2px 6px;border-radius:6px;opacity:.45;font-size:15px}
 .skdv button.on{opacity:1;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.recG{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0}
+.recC{position:relative;background:#f3f5f8;border:1px solid #dde3ea;border-radius:10px;padding:6px;cursor:pointer;overflow:hidden}
+.recC:hover,.recC:focus{border-color:var(--acc);outline:none}
+.recC img{display:block;width:100%;height:52px;object-fit:cover;border-radius:6px;background:#0a2240}
+.recC .recNo{height:52px;border-radius:6px;background:#0a2240;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.recC b{display:block;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recC em{display:block;font-size:11px;color:var(--mut);font-style:normal}
+.recC .recX{position:absolute;top:4px;right:4px;min-height:0;padding:1px 5px;font-size:11px;border-radius:6px;opacity:0;background:#fff;border:1px solid #dde3ea}
+.recC:hover .recX,.recC:focus-within .recX{opacity:1}
 .skt{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:4px 0;max-height:420px;overflow:auto}
 .skAdd{gap:4px;margin:4px 0}.skAdd{flex-wrap:wrap}.skAdd button{flex:1;padding:6px 4px;font-size:12px}.skAdd select{flex-basis:100%;font-size:12px;padding:5px 8px}
 .etqs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.etq{display:inline-flex;align-items:center;gap:4px;background:#e8eef6;color:#0a2240;border-radius:12px;padding:3px 4px 3px 10px;font-size:12px;font-weight:600}.etq.all{background:#f3ede6;color:#6b4a2b;padding-right:10px}.etq button{border:0;background:transparent;cursor:pointer;color:inherit;padding:0 4px;min-height:0;font-size:11px}
@@ -1307,7 +1316,8 @@ $('#shUse').onclick=function(){
 $('#shScorm').onclick=function(){descargarScorm()};
 $('#shZip').onclick=async function(){
   var b=$('#shZip');b.disabled=true;
-  try{var z=await buildTourZip({web:true,onProgress:function(t){shStat(t)}});await saveBlob(z.blob,z.name);shStat('ZIP descargado. Arrástralo a app.netlify.com/drop y pega la dirección aquí.')}
+  try{var z=await guardarTour(function(){return buildTourZip({web:true,onProgress:function(t){shStat(t)}})},slug(S.name||'tour')+'.zip');
+    if(z)shStat('ZIP guardado. Arrástralo a app.netlify.com/drop y pega la dirección aquí.');else shStat('')}
   catch(e){shStat('No se pudo generar el ZIP: '+(e.message||e),true)}
   finally{b.disabled=false}
 };
@@ -1453,7 +1463,101 @@ function hsRows(u,list,label,empty){
   u.innerHTML=list.length?list.map(function(o,i){return '<div class="mrow ck" data-i="'+i+'"><img src="'+o.sc.thumb+'" alt=""><span>'+esc(o.h.title||label)+'</span><em>'+esc(o.sc.name)+'</em></div>'}).join(''):'<small>'+empty+'</small>';
   Array.prototype.forEach.call(u.querySelectorAll('.mrow'),function(r){r.onclick=function(){var o=list[+r.dataset.i];goHs(o.sc,o.h)}});
 }
-var GE_VER='v1.2';
+/* ---------- tours recientes ----------
+   Guarda en este navegador (o en esta app) una referencia a los ZIP abiertos y guardados,
+   para volver a abrirlos con un clic. Necesita Chrome, Edge o la app de escritorio. */
+var RECOK=!!(window.indexedDB&&window.showOpenFilePicker);
+var RECDB=null;
+function recDB(){
+  if(RECDB)return RECDB;
+  RECDB=new Promise(function(res,rej){
+    var r=indexedDB.open('geomav-editor',1);
+    r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('recent'))r.result.createObjectStore('recent',{keyPath:'id'})};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+  });
+  return RECDB;
+}
+async function recAll(){
+  if(!RECOK)return [];
+  try{var db=await recDB();
+    return await new Promise(function(res){
+      var q=db.transaction('recent').objectStore('recent').getAll();
+      q.onsuccess=function(){res((q.result||[]).sort(function(a,b){return b.at-a.at}).slice(0,12))};
+      q.onerror=function(){res([])};
+    });
+  }catch(e){return []}
+}
+async function recPut(h,nombre){
+  if(!RECOK||!h)return;
+  try{var db=await recDB();
+    db.transaction('recent','readwrite').objectStore('recent').put({
+      id:h.name,h:h,name:nombre||S.name||h.name,at:Date.now(),
+      n:S.scenes.length,thumb:(S.scenes[0]&&S.scenes[0].thumb)||(S.cap&&S.cap.url&&null)||null
+    });
+  }catch(e){}
+}
+async function recDel(id){
+  if(!RECOK)return;
+  try{var db=await recDB();db.transaction('recent','readwrite').objectStore('recent').delete(id)}catch(e){}
+}
+/* Abre con el selector del sistema para poder recordar el archivo */
+async function abrirTour(){
+  if(!RECOK){$('#fileZip').click();return}
+  var h;
+  try{
+    var r=await window.showOpenFilePicker({multiple:false,types:[{description:'Tour GEOMAV (.zip)',accept:{'application/zip':['.zip']}}]});
+    h=r[0];
+  }catch(e){return}   /* el usuario canceló */
+  try{
+    await importZip(await h.getFile());
+    await recPut(h);
+    drawTours();
+  }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
+}
+/* Guarda el ZIP del tour. Primero pregunta dónde (mientras el clic sigue "fresco":
+   si se espera a que el ZIP esté listo, el navegador ya no deja abrir el diálogo),
+   después construye el archivo y lo escribe ahí. Si no hay diálogo, lo descarga. */
+async function guardarTour(armar,nombre){
+  var h=null;
+  if(RECOK&&window.showSaveFilePicker){
+    try{h=await window.showSaveFilePicker({suggestedName:nombre,types:[{description:'Tour GEOMAV (.zip)',accept:{'application/zip':['.zip']}}]})}
+    catch(e){if(e&&e.name==='AbortError')return null;h=null}
+  }
+  var z=await armar();
+  if(h){
+    try{var w=await h.createWritable();await w.write(z.blob);await w.close();await recPut(h);drawTours();return z}
+    catch(e){}
+  }
+  await saveBlob(z.blob,z.name||nombre);return z;
+}
+async function recHtml(){
+  var L=await recAll();
+  if(!RECOK)return '<small>Para ver aquí tus tours recientes, usa Chrome, Edge o la app de escritorio de GEOMAV.</small>';
+  if(!L.length)return '<small>Cuando abras o guardes un tour aparecerá aquí para volver a él con un clic.</small>';
+  return '<div class="recG">'+L.map(function(x){
+    var f=new Date(x.at),fs=('0'+f.getDate()).slice(-2)+'-'+('0'+(f.getMonth()+1)).slice(-2)+'-'+f.getFullYear();
+    return '<div class="recC" data-rec="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(x.id)+'">'+
+      (x.thumb?'<img src="'+esc(x.thumb)+'" alt="">':'<div class="recNo">360°</div>')+
+      '<b>'+esc(x.name||x.id)+'</b><em>'+fs+(x.n?' · '+x.n+' escenas':'')+'</em>'+
+      '<button type="button" class="recX" data-recx="'+esc(x.id)+'" aria-label="Quitar de la lista" title="Quitar de la lista">✕</button></div>';
+  }).join('')+'</div>';
+}
+async function recAbrir(id){
+  var L=await recAll(),x=L.filter(function(y){return y.id===id})[0];
+  if(!x||!x.h)return;
+  try{
+    var p=await x.h.queryPermission({mode:'read'});
+    if(p!=='granted')p=await x.h.requestPermission({mode:'read'});
+    if(p!=='granted'){toast('No se pudo abrir el archivo: falta permiso',true);return}
+    await importZip(await x.h.getFile());
+    await recPut(x.h);drawTours();
+  }catch(e){
+    toast('Ese archivo ya no está donde estaba. Se quita de la lista.',true);
+    await recDel(id);drawTours();
+  }
+}
+
+var GE_VER='v1.4';
 function drawTours(){
   var u=$('#toursTools');if(!u)return;var nh=0,pw=0;S.scenes.forEach(function(sc){nh+=(sc.hs||[]).length;pw+=sc.blob?sc.blob.size:0});
   u.innerHTML='<div class="tcard"><h4>'+esc(S.name||$('#tourName').value||'Mi tour 360°')+'</h4><small>'+S.scenes.length+' panoramas · '+nh+' hotspots · '+(pw?fmtMB(pw):'sin imágenes')+'</small><small>El tour vive en esta ventana: guárdalo como ZIP para reabrirlo después.</small></div>'+
@@ -1461,11 +1565,19 @@ function drawTours(){
     '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
     '<div class="row"><button type="button" id="trDup"'+(S.scenes.length?'':' disabled')+'>Duplicar tour (descargar copia)</button></div>'+
     '<div class="row"><button type="button" id="trVid"'+(S.scenes.length?'':' disabled')+'>Exportar recorrido en video…</button></div>'+
+    '<h5>Tours recientes</h5><div id="recL"><small>Cargando…</small></div>'+
     '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>'+
     '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
     '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>'+
     '<div class="row"><button type="button" id="trPref">Preferencias del editor…</button></div>';
-  $('#trOpen').onclick=function(){$('#fileZip').click()};
+  $('#trOpen').onclick=abrirTour;
+  recHtml().then(function(h){var u2=$('#recL');if(!u2)return;u2.innerHTML=h;
+    Array.prototype.forEach.call(u2.querySelectorAll('[data-rec]'),function(c){
+      c.onclick=function(e){if(e.target.closest('[data-recx]'))return;recAbrir(c.dataset.rec)};
+      c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();recAbrir(c.dataset.rec)}}});
+    Array.prototype.forEach.call(u2.querySelectorAll('[data-recx]'),function(b2){
+      b2.onclick=function(e){e.stopPropagation();recDel(b2.dataset.recx).then(drawTours)}});
+  });
   $('#trNew').onclick=function(){if(!S.scenes.length||confirm('¿Empezar un tour nuevo? Se pierde lo que no hayas guardado como ZIP.')){window.onbeforeunload=null;location.reload()}};
   $('#trPrev').onclick=function(){$('#btnPrev').click()};
   $('#trSave').onclick=function(){openShare()};
@@ -1473,8 +1585,8 @@ function drawTours(){
     var nom=prompt('Nombre de la copia:',(S.name||'Mi tour 360°')+' (copia)');
     if(nom===null)return;nom=nom.trim()||((S.name||'Tour')+' (copia)');
     var bt=$('#trDup'),ant=S.name;bt.disabled=true;bt.textContent='Preparando la copia…';
-    try{S.name=nom;var z=await buildTourZip({onProgress:function(t){bt.textContent=t}});await saveBlob(z.blob,z.name);
-      toast('Copia descargada: '+z.name+'. Ábrela con “Abrir tour (ZIP)” cuando quieras trabajar en ella.')}
+    try{S.name=nom;var z=await guardarTour(function(){return buildTourZip({onProgress:function(t){bt.textContent=t}})},slug(nom)+'.zip');
+      if(z)toast('Copia guardada: '+(z.name||nom)+'. Ábrela con “Abrir tour (ZIP)” cuando quieras trabajar en ella.')}
     catch(e){toast('No se pudo duplicar: '+(e&&e.message||e),true)}
     finally{S.name=ant;bt.disabled=false;bt.textContent='Duplicar tour (descargar copia)'}
   };
