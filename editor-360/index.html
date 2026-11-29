@@ -1393,7 +1393,7 @@ var TABS=[
  {id:'fotos',n:'Fotos',subs:[['lista','Lista',[['secMedia',['','Álbumes']]],function(){drawMedia()}],['foto','Foto',[['secFoto']],function(){drawFoto()}]]},
  {id:'videos',n:'Videos',subs:[['lista','Lista',[['secMedia',['Videos']]],function(){drawMedia()}]]},
  {id:'v360',n:'360 Videos',subs:[['lista','Lista',[['secV360']],function(){drawV360()}],['ajustes','Ajustes',[['secScene']]],['hotspots','Hotspots',[['secScene']],function(){drawHsList()}]]},
- {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}],['ajustes','Ajustes',[['secM3dEd']],function(){drawM3dEd()}],['camara','Cámara',[['secM3dEd']],function(){drawM3dEd()}],['hotspots','Hotspots',[['secM3dEd']],function(){drawM3dEd()}],['panos','Panoramas',[['secM3dEd']],function(){drawM3dEd()}],['entorno','Entorno',[['secM3dEd']],function(){drawM3dEd()}],['luces','Luces',[['secM3dEd']],function(){drawM3dEd()}],['animaciones','Animaciones',[['secM3dEd']],function(){drawM3dEd()}],['objetos','Objetos',[['secM3dEd']],function(){drawM3dEd()}],['variantes','Variantes',[['secM3dEd']],function(){drawM3dEd()}]]},
+ {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}],['ajustes','Ajustes',[['secM3dEd']],function(){drawM3dEd()}],['camara','Cámara',[['secM3dEd']],function(){drawM3dEd()}],['hotspots','Hotspots',[['secM3dEd']],function(){drawM3dEd()}],['panos','Panoramas',[['secM3dEd']],function(){drawM3dEd()}],['entorno','Entorno',[['secM3dEd']],function(){drawM3dEd()}],['luces','Luces',[['secM3dEd']],function(){drawM3dEd()}],['animaciones','Animaciones',[['secM3dEd']],function(){drawM3dEd()}],['objetos','Objetos',[['secM3dEd']],function(){drawM3dEd()}],['variantes','Variantes',[['secM3dEd']],function(){drawM3dEd()}],['fx','FX',[['secM3dEd']],function(){drawM3dEd()}]]},
  {id:'plan',n:'Planos',subs:[['lista','Lista',[['secPlan',['!','Conectar automáticamente','Radar']]]],['hotspots','Hotspots',[['secPlan',['Conectar automáticamente']]],null,'Primero sube el plano y ubica las escenas en Planos › Lista.'],['radar','Radar',[['secPlan',['Radar']]],null,'Primero sube el plano en Planos › Lista.']]},
  {id:'audio',n:'Audios',subs:[['lista','Lista',[['secAudio',['Música de fondo']]]],['ajustes','Ajustes',[['secAudio',['Esta escena']]]]]},
  {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
@@ -1450,16 +1450,36 @@ function hsRows(u,list,label,empty){
   u.innerHTML=list.length?list.map(function(o,i){return '<div class="mrow ck" data-i="'+i+'"><img src="'+o.sc.thumb+'" alt=""><span>'+esc(o.h.title||label)+'</span><em>'+esc(o.sc.name)+'</em></div>'}).join(''):'<small>'+empty+'</small>';
   Array.prototype.forEach.call(u.querySelectorAll('.mrow'),function(r){r.onclick=function(){var o=list[+r.dataset.i];goHs(o.sc,o.h)}});
 }
+var GE_VER='v1.2';
 function drawTours(){
   var u=$('#toursTools');if(!u)return;var nh=0,pw=0;S.scenes.forEach(function(sc){nh+=(sc.hs||[]).length;pw+=sc.blob?sc.blob.size:0});
   u.innerHTML='<div class="tcard"><h4>'+esc(S.name||$('#tourName').value||'Mi tour 360°')+'</h4><small>'+S.scenes.length+' panoramas · '+nh+' hotspots · '+(pw?fmtMB(pw):'sin imágenes')+'</small><small>El tour vive en esta ventana: guárdalo como ZIP para reabrirlo después.</small></div>'+
     '<div class="row"><button class="primary" type="button" id="trOpen">Abrir tour (ZIP)</button><button type="button" id="trNew">+ Nuevo tour</button></div>'+
     '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
-    '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>';
+    '<div class="row"><button type="button" id="trDup"'+(S.scenes.length?'':' disabled')+'>Duplicar tour (descargar copia)</button></div>'+
+    '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>'+
+    '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
+    '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>';
   $('#trOpen').onclick=function(){$('#fileZip').click()};
   $('#trNew').onclick=function(){if(!S.scenes.length||confirm('¿Empezar un tour nuevo? Se pierde lo que no hayas guardado como ZIP.')){window.onbeforeunload=null;location.reload()}};
   $('#trPrev').onclick=function(){$('#btnPrev').click()};
   $('#trSave').onclick=function(){openShare()};
+  $('#trDup').onclick=async function(){
+    var nom=prompt('Nombre de la copia:',(S.name||'Mi tour 360°')+' (copia)');
+    if(nom===null)return;nom=nom.trim()||((S.name||'Tour')+' (copia)');
+    var bt=$('#trDup'),ant=S.name;bt.disabled=true;bt.textContent='Preparando la copia…';
+    try{S.name=nom;var z=await buildTourZip({onProgress:function(t){bt.textContent=t}});await saveBlob(z.blob,z.name);
+      toast('Copia descargada: '+z.name+'. Ábrela con “Abrir tour (ZIP)” cuando quieras trabajar en ella.')}
+    catch(e){toast('No se pudo duplicar: '+(e&&e.message||e),true)}
+    finally{S.name=ant;bt.disabled=false;bt.textContent='Duplicar tour (descargar copia)'}
+  };
+  $('#trNotas').onclick=function(){window.open('https://github.com/Maveryx89/Geomav/releases','_blank','noopener')};
+  $('#trBug').onclick=function(){
+    var d=['Qué estabas haciendo:','','Qué esperabas que pasara:','','Qué pasó:','','---','Editor '+GE_VER,
+      'Escenas: '+S.scenes.length,'Navegador: '+navigator.userAgent].join('\n');
+    window.open('mailto:contacto@geomav.me?subject='+encodeURIComponent('Editor 360 '+GE_VER+' · problema')+'&body='+encodeURIComponent(d),'_blank');
+    toast('Se abre un borrador de correo en tu programa de correo. Revísalo y envíalo tú.');
+  };
 }
 function drawV360(){
   var u=$('#v360Tools');if(!u)return;var L=S.scenes.filter(function(sc){return sc.vid});
@@ -1495,7 +1515,7 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
     u.innerHTML=V.length?'<label>Variante inicial</label><select id="m3Va"><option value="">Por defecto</option>'+V.map(function(n){return '<option'+(h.variant===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>':'<small>Este modelo no trae variantes (extensión KHR_materials_variants del GLB).</small>';
     if($('#m3Va'))$('#m3Va').onchange=function(e){h.variant=e.target.value;m3Upd()}}
 }
-function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
+function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
   var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||'',ic:x.ic||'',vis:!!x.vis}});if(L.length)o.mhs=L;
   var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||''}});
@@ -1569,6 +1589,11 @@ function drawM3dEd(){
   else if(sb==='objetos')b='<h5>Objetos</h5><small>Partes del modelo según sus materiales. Desmarca para ocultarlas en el tour (ej. andamios, vegetación, un piso).</small><div id="m3Dyn"><small>Leyendo materiales del modelo…</small></div>';
   else if(sb==='variantes')b='<h5>Variantes</h5><small>Versiones de materiales que trae el GLB (ej. colores de fachada, terminaciones).</small><div id="m3Dyn"><small>Leyendo variantes del modelo…</small></div>'+
     chk('varUI','Mostrar selector de variantes al visitante',!!h.varUI);
+  else if(sb==='fx')b='<h5>Viñeteado</h5><small>Oscurece los bordes para centrar la atención en el modelo.</small>'+
+    rng('vig','Intensidad',0,100,5,0)+'<label>Color</label><input type="color" data-k="vigc" value="'+(/^#[0-9a-f]{6}$/i.test(h.vigc||'')?h.vigc:'#000000')+'">'+
+    '<h5>Niebla</h5><small>Vela el modelo con un color, como neblina o polvo en suspensión.</small>'+
+    rng('fog','Densidad',0,100,5,0)+'<label>Color</label><input type="color" data-k="fogc" value="'+(/^#[0-9a-f]{6}$/i.test(h.fogc||'')?h.fogc:'#dfe6ef')+'">'+
+    '<small>La oclusión ambiental y el desenfoque de movimiento de 3DVista no existen en el visor web de modelos: conviene dejarlos cocinados en la textura al exportar el GLB.</small>';
   else b='<h5>Luces</h5>'+rng('exp','Exposición',0.3,2.5,0.1,1)+rng('shadow','Intensidad de sombra',0,2,0.1,1)+rng('soft','Suavidad de sombra',0,1,0.05,1)+
     sel('tone','Tono de color',[['','Estándar'],['neutral','Neutro (colores fieles)'],['aces','Cinematográfico (ACES)'],['agx','Natural (AgX)']])+
     '<small>“Neutro” muestra los colores de la textura sin alterar: útil en modelos de fotogrametría.</small>';
