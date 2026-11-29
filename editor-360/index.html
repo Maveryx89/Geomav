@@ -143,7 +143,7 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skdv button{border:0;background:transparent;padding:2px 6px;border-radius:6px;opacity:.45;font-size:15px}
 .skdv button.on{opacity:1;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .skt{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:4px 0;max-height:420px;overflow:auto}
-.skAdd{gap:4px;margin:4px 0}.skAdd button{flex:1;padding:6px 4px;font-size:12px}
+.skAdd{gap:4px;margin:4px 0}.skAdd{flex-wrap:wrap}.skAdd button{flex:1;padding:6px 4px;font-size:12px}.skAdd select{flex-basis:100%;font-size:12px;padding:5px 8px}
 .etqs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.etq{display:inline-flex;align-items:center;gap:4px;background:#e8eef6;color:#0a2240;border-radius:12px;padding:3px 4px 3px 10px;font-size:12px;font-weight:600}.etq.all{background:#f3ede6;color:#6b4a2b;padding-right:10px}.etq button{border:0;background:transparent;cursor:pointer;color:inherit;padding:0 4px;min-height:0;font-size:11px}
 .skr{display:flex;align-items:center;gap:4px;padding:3px 8px;font-size:13px;cursor:pointer}
 .skr:hover{background:rgba(10,34,64,.05)}
@@ -2548,7 +2548,8 @@ var SKEL=[
  ['pan','Paneles',[['list','Lista de escenas'],['side','Panel lateral (Menú lateral)'],['sTog','Botón abrir/cerrar panel'],['thumbs','Miniaturas (Miniaturas abajo)'],['magBar','Barra inferior (Revista)'],['tags','Filtro de etiquetas'],['tl','Versiones / fechas'],['grp','Grupos de hotspots']]],
  ['nav','Navegación',[['vc','Flechas y zoom','viewControls'],['radar','Radar del plano'],['capa','Deslizador de capa']]]
 ];
-var FREE_N={contenedor:'Contenedor',texto:'Texto',imagen:'Imagen',boton:'Botón'};
+var FREE_N={contenedor:'Contenedor',texto:'Texto',imagen:'Imagen',boton:'Botón',icono:'Botón de ícono',cerrar:'Botón de cerrar',web:'Visor web',pestanas:'Pestañas',desplegable:'Menú desplegable',miniaturas:'Lista de miniaturas'};
+var FREE_IC={casa:'Inicio',info:'Información',mapa:'Mapa',foto:'Fotos',video:'Video',plano:'Plano',contacto:'Contacto',descarga:'Descargar',compartir:'Compartir',ayuda:'Ayuda',mas:'Más',menos:'Menos'};
 function skKids(c){return (S.set.free||[]).filter(function(f){return f.parent===c.id})}
 function skCont(f){var p=f&&f.parent&&skFree(f.parent);return p&&p.type==='contenedor'?p:null}
 function skGroups(){var F=S.set.free||[],L=[],nm=function(f){return f.name||FREE_N[f.type]||'Elemento'};
@@ -2562,6 +2563,12 @@ function skFree(id){return (S.set.free||[]).filter(function(f){return f.id===id}
 function skAddFree(t){var F=S.set.free=S.set.free||[],n=1;F.forEach(function(f){n=Math.max(n,(+f.id.slice(1)||0)+1)});
   var k=F.filter(function(f){return f.type===t}).length+1,f={id:'u'+n,type:t,name:FREE_N[t]+' '+k,text:t==='imagen'?'':t==='boton'?'Ver más':'Texto',fs:t==='texto'?20:15,fc:'#ffffff',bg:'#0a2240',bgOn:t==='boton',br:t==='boton'?8:0,bold:t!=='imagen',al:'left',act:t==='boton'?'ventana':'',val:'',title:'',wtext:''};
   if(t==='contenedor')Object.assign(f,{text:'',bold:false,act:'',lay:'columna',gap:8,pad:14,bg:'#0a2240',bgA:75,bc:'#ffffff',bw:0,br:12,ai:'start',blur:false});
+  if(t==='icono')Object.assign(f,{text:'',ic:'info',bgOn:true,br:50,fs:20,act:'ventana'});
+  if(t==='cerrar')Object.assign(f,{text:'✕',bgOn:true,br:50,fs:16,act:'',cierra:''});
+  if(t==='web')Object.assign(f,{text:'',act:'',val:'https://'});
+  if(t==='pestanas')Object.assign(f,{text:'',act:'',bgOn:true,br:8,fs:14,tabs:[{label:'Pestaña 1',tag:''},{label:'Pestaña 2',tag:''}]});
+  if(t==='desplegable')Object.assign(f,{text:'Ir a…',act:'',bgOn:true,br:8,fs:14});
+  if(t==='miniaturas')Object.assign(f,{text:'',act:'',fs:13,bgOn:false,thW:110});
   var sel=skFree(skSel),host=t!=='contenedor'&&sel?(sel.type==='contenedor'?sel:skCont(sel)):null;
   F.push(f);var P=S.set.pos=S.set.pos||{};
   if(host){f.parent=host.id;skChildPos(f,host)}
@@ -2617,13 +2624,27 @@ function skFreeUI(f){
     '<div class="row"><div style="flex:1"><label>Borde</label><input type="color" id="fr_bc" value="'+hx6(f.bc,'#ffffff')+'"></div><div style="flex:1"><label>Grosor (px)</label><input type="number" id="fr_bw" min="0" max="20" value="'+(+f.bw||0)+'"></div></div>'+
     '<div class="chk"><input type="checkbox" id="fr_blur"'+(f.blur?' checked':'')+'><label for="fr_blur">Desenfocar lo que queda detrás (vidrio)</label></div>'+
     '<small>'+skKids(f).length+' elemento(s) dentro. Con el contenedor seleccionado, +Texto/+Imagen/+Botón los agrega adentro. Imagen de fondo opcional con 📂 en Opciones avanzadas.</small>';
-  return '<h5>'+(f.type==='contenedor'?'Contenedor':'Elemento libre')+'</h5><div class="skf"><label for="fr_name">Nombre</label><input type="text" id="fr_name" value="'+esc(f.name||'')+'" maxlength="40"></div>'+parentUI+
-    (f.type==='contenedor'?contUI:f.type!=='imagen'?'<label for="fr_text">Texto</label><textarea id="fr_text" rows="2" maxlength="300">'+esc(f.text||'')+'</textarea>'+
+  var tagOps=function(v,vac){return '<option value="">'+(vac||'— Elige una etiqueta —')+'</option>'+Object.keys(skEtqAll()).map(function(t){return '<option value="'+esc(t)+'"'+(v===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')};
+  var icoUI='<label for="fr_ic">Ícono</label>'+sel('fr_ic',Object.keys(FREE_IC).map(function(k){return [k,FREE_IC[k]]}),f.ic);
+  var cerrarUI='<label for="fr_cierra">Qué cierra</label><select id="fr_cierra">'+
+      '<option value=""'+(!f.cierra?' selected':'')+'>El contenedor donde está</option>'+
+      Object.keys(skEtqAll()).map(function(t){return '<option value="etq:'+esc(t)+'"'+(f.cierra==='etq:'+t?' selected':'')+'>Todo lo que tenga la etiqueta: '+esc(t)+'</option>'}).join('')+'</select>'+
+      '<small>Pensado para ponerlo dentro de un contenedor: lo oculta al pulsarlo.</small>';
+  var webUI='<label for="fr_val">Dirección (URL)</label><input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="https://… (mapa, video de YouTube, página)"><small>Se muestra incrustada dentro del tour. Algunas páginas no permiten incrustarse; los mapas de Google y los videos de YouTube sí.</small>';
+  var TB=f.tabs=f.tabs||[];
+  var tabsUI='<small>Cada pestaña muestra los elementos con su etiqueta y esconde los de las otras. Etiqueta los elementos en Skin › Etiquetas.</small>'+
+      TB.map(function(t,i){return '<div class="row" style="align-items:center"><input type="text" data-tb="'+i+'" data-tk="label" value="'+esc(t.label||'')+'" maxlength="24" style="flex:1"><select data-tb="'+i+'" data-tk="tag" style="flex:1">'+tagOps(t.tag)+'</select><button type="button" data-tbx="'+i+'" style="flex:none;min-height:0;padding:4px 8px">✕</button></div>'}).join('')+
+      '<div class="row"><button type="button" id="fr_tbadd">+ Añadir pestaña</button></div>';
+  var miniUI='<div class="skf"><label for="fr_thW">Ancho de cada miniatura (px)</label><input type="number" id="fr_thW" min="60" max="240" value="'+(+f.thW||110)+'"></div><small>Muestra todas las escenas del tour en fila. Al pulsar una, el tour cambia a esa escena.</small>';
+  var deskUI='<small>Lista desplegable con todas las escenas del tour para saltar a cualquiera.</small>';
+  return '<h5>'+(FREE_N[f.type]||'Elemento libre')+'</h5><div class="skf"><label for="fr_name">Nombre</label><input type="text" id="fr_name" value="'+esc(f.name||'')+'" maxlength="40"></div>'+parentUI+
+    (f.type==='contenedor'?contUI:f.type==='web'?webUI:f.type==='miniaturas'?miniUI:f.type==='desplegable'?deskUI:f.type!=='imagen'?'<label for="fr_text">Texto</label><textarea id="fr_text" rows="2" maxlength="300">'+esc(f.text||'')+'</textarea>'+
       '<div class="row"><div style="flex:1"><label>Tamaño (px)</label><input type="number" id="fr_fs" min="8" max="80" value="'+(f.fs||16)+'"></div><div style="flex:1"><label>Color</label><input type="color" id="fr_fc" value="'+(/^#[0-9a-f]{6}$/i.test(f.fc||'')?f.fc:'#ffffff')+'"></div><div style="flex:1"><label>Alinear</label><select id="fr_al">'+[['left','Izq.'],['center','Centro'],['right','Der.']].map(function(x){return '<option value="'+x[0]+'"'+((f.al||'left')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div></div>'+
       '<div class="chk"><input type="checkbox" id="fr_bold"'+(f.bold?' checked':'')+'><label for="fr_bold">Negrita</label></div>'+
       '<div class="chk"><input type="checkbox" id="fr_bgOn"'+(f.bgOn?' checked':'')+'><label for="fr_bgOn">Fondo</label><input type="color" id="fr_bg" value="'+(/^#[0-9a-f]{6}$/i.test(f.bg||'')?f.bg:'#0a2240')+'" style="margin-left:auto;width:44px"'+(f.bgOn?'':' disabled')+'></div>'+
-      '<div class="skf"><label for="fr_br">Radio de borde (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(f.br||0)+'"></div>':'<small>Imagen: elígela con 📂 en Opciones avanzadas. Ajusta el tamaño en Tamaño y Posición.</small>')+
-    '<label for="fr_act">Acción al hacer clic</label><select id="fr_act">'+acts+'</select>'+val+
+      '<div class="skf"><label for="fr_br">Radio de borde (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(f.br||0)+'"></div>'+
+      (f.type==='icono'?icoUI:'')+(f.type==='cerrar'?cerrarUI:'')+(f.type==='pestanas'?tabsUI:''):'<small>Imagen: elígela con 📂 en Opciones avanzadas. Ajusta el tamaño en Tamaño y Posición.</small>')+
+    (/^(web|miniaturas|desplegable|pestanas|cerrar)$/.test(f.type)?'':'<label for="fr_act">Acción al hacer clic</label><select id="fr_act">'+acts+'</select>'+val)+
     (f.act==='ventana'?'<input type="text" id="fr_title" value="'+esc(f.title||'')+'" placeholder="Título de la ventana"><textarea id="fr_wtext" rows="3" placeholder="Texto de la ventana">'+esc(f.wtext||'')+'</textarea>':'')+
     '<div class="row"><button type="button" class="danger" id="fr_del">Eliminar '+(f.type==='contenedor'?'contenedor (los elementos de adentro quedan sueltos)':'elemento')+'</button></div>';
 }
@@ -2634,9 +2655,13 @@ function skFreeBind(f){
   on('fr_val','val',$('#fr_val')&&$('#fr_val').tagName==='SELECT'?'onchange':'oninput');on('fr_title','title');on('fr_wtext','wtext');
   if($('#fr_name'))$('#fr_name').oninput=function(e){f.name=e.target.value.trim()||f.name;var t=document.querySelector('.skt [data-id="'+f.id+'"] .n');if(t)t.textContent=(f.type==='contenedor'?'▣ ':skCont(f)?'↳ ':'')+f.name};
   if($('#fr_bgOn'))$('#fr_bgOn').onchange=function(e){f.bgOn=e.target.checked;$('#fr_bg').disabled=!f.bgOn};
-  $('#fr_act').onchange=function(e){f.act=e.target.value;f.val=f.act==='escena'&&S.scenes[0]?S.scenes[0].id:f.act==='album'&&S.albums[0]?S.albums[0].name:'';drawSkin()};
+  if($('#fr_act'))$('#fr_act').onchange=function(e){f.act=e.target.value;f.val=f.act==='escena'&&S.scenes[0]?S.scenes[0].id:f.act==='album'&&S.albums[0]?S.albums[0].name:'';drawSkin()};
   on('fr_gap','gap','onchange',function(e){return +e.value||0});on('fr_pad','pad','onchange',function(e){return +e.value||0});on('fr_ai','ai','onchange');on('fr_bc','bc');on('fr_bw','bw','onchange',function(e){return +e.value||0});on('fr_blur','blur','onchange',function(e){return e.checked});
   if($('#fr_bgA'))$('#fr_bgA').oninput=function(e){f.bgA=+e.target.value;$('#fr_bgAv').textContent=f.bgA+'%'};
+  on('fr_ic','ic','onchange');on('fr_cierra','cierra','onchange');on('fr_thW','thW','onchange',function(e){return +e.value||110});
+  Array.prototype.forEach.call(document.querySelectorAll('#skinTools [data-tb]'),function(el){el[el.tagName==='SELECT'?'onchange':'oninput']=function(){f.tabs[+el.dataset.tb][el.dataset.tk]=el.value}});
+  Array.prototype.forEach.call(document.querySelectorAll('#skinTools [data-tbx]'),function(el){el.onclick=function(){f.tabs.splice(+el.dataset.tbx,1);drawSkin()}});
+  if($('#fr_tbadd'))$('#fr_tbadd').onclick=function(){f.tabs.push({label:'Pestaña '+(f.tabs.length+1),tag:''});drawSkin()};
   if($('#fr_lay'))$('#fr_lay').onchange=function(e){f.lay=e.target.value;skKids(f).forEach(function(k){skChildPos(k,f)});drawSkin()};
   if($('#fr_par'))$('#fr_par').onchange=function(e){var c=skFree(e.target.value);if(c){f.parent=c.id;skChildPos(f,c)}else{delete f.parent;var P=S.set.pos=S.set.pos||{};P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:20,tu:'%'};if(f.type==='imagen')P[f.id].w=160,P[f.id].wu='px'}drawSkin()};
   $('#fr_del').onclick=function(){if(!confirm('¿Eliminar “'+(f.name||'elemento')+'”?'))return;
@@ -2696,7 +2721,8 @@ function drawSkin(){
     '';
   var Gs='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
   /* 2. Elementos */
-  var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="contenedor" title="Añadir un contenedor (panel) que agrupa otros elementos">+ Contenedor</button><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
+  var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="contenedor" title="Añadir un contenedor (panel) que agrupa otros elementos">+ Contenedor</button><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button>'+
+  '<select id="skAddMas" title="Más tipos de elemento"><option value="">+ Más…</option><option value="icono">Botón de ícono</option><option value="cerrar">Botón de cerrar</option><option value="web">Visor web (mapa, video, web)</option><option value="pestanas">Pestañas</option><option value="desplegable">Menú desplegable de escenas</option><option value="miniaturas">Lista de miniaturas</option></select></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
   skGroups().forEach(function(g){if(g[0]==='libre'&&!g[2].length&&!q)return;
     var kids=g[2].filter(function(e){return !q||e[1].toLowerCase().indexOf(q)>=0}),gOn=!skHid(g[0]);if(q&&!kids.length&&g[1].toLowerCase().indexOf(q)<0)return;
     var open=q?true:skOpen[g[0]];
@@ -2754,6 +2780,7 @@ function drawSkin(){
     skSel=r.dataset.id;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();
   }});
   Array.prototype.forEach.call(b.querySelectorAll('[data-add]'),function(x){x.onclick=function(){skAddFree(x.dataset.add)}});
+  if($('#skAddMas'))$('#skAddMas').onchange=function(e){var t=e.target.value;e.target.value='';if(t)skAddFree(t)};
   if($('#skEtq'))$('#skEtq').onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();var t=e.target.value.trim().replace(/\s+/g,' ');if(!t)return;var E2=S.set.etq=S.set.etq||{},a=E2[skSel]=E2[skSel]||[];if(a.indexOf(t)<0)a.push(t);drawSkin();var n=$('#skEtq');if(n)n.focus()};
   Array.prototype.forEach.call(b.querySelectorAll('[data-etx]'),function(x){x.onclick=function(){var E2=S.set.etq||{};E2[skSel]=(E2[skSel]||[]).filter(function(t){return t!==x.dataset.etx});if(!E2[skSel].length)delete E2[skSel];drawSkin()}});
   if(se&&skFree(skSel))skFreeBind(skFree(skSel));
@@ -2858,7 +2885,7 @@ function buildData(pv,cube){
     if(sc.sun)o.flare={yaw:+sc.sun.yaw.toFixed(5),pitch:+sc.sun.pitch.toFixed(5)};
     if(sc.vid)o.video360={file:pv?sc.vid.url:'video/'+id+'_360.'+(/webm/.test(sc.vid.blob.type)?'webm':'mp4'),loop:sc.vid.loop!==false,sound:!!sc.vid.sound};
     if(sc.camH)o.camH=+sc.camH;
-    if(sc.thumb&&[S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','miniaturas','revista','empresa'].indexOf(k)>=0}))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
+    if(sc.thumb&&([S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','miniaturas','revista','empresa'].indexOf(k)>=0})||(S.set.free||[]).some(function(x){return x.type==='miniaturas'})))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
     if(sc.epochs&&sc.epochs.length){o.epochBase=sc.epochBase||'';o.epochs=sc.epochs.map(function(e,k){return {file:pv?e.url:'img/'+id+'_t'+k+'.'+ext(e.blob),width:e.width,label:e.label||''}})}
     if(sc.wps&&sc.wps.length)o.wps=sc.wps.map(function(w){return {yaw:w.yaw,pitch:w.pitch,fov:w.fov}});
     if(sc.tags&&sc.tags.length)o.tags=sc.tags.slice();if(sc.sub)o.sub=sc.sub;if(sc.nameEn)o.nameEn=sc.nameEn;

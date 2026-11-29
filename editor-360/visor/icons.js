@@ -280,6 +280,20 @@ G.mvHs=function(v,list,onClick){
     b.onclick=function(e){e.stopPropagation();if(onClick&&onClick(x,b)===false)return;if(x.text){var on=d.style.display==='none';d.style.display=on?'block':'none';t.style.display=on||x.title?'':'none';t.style.whiteSpace=on?'normal':'nowrap'}};
     v.appendChild(b)});
 };
+G.freeIcon=function(k){var P={
+  casa:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.4"/>',
+  mapa:'<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+  foto:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.6-2h4.8L16 6"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 8v8l-5-2.5z"/>',
+  plano:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h8M11 4v16M11 15h10"/>',
+  contacto:'<path d="M4 5h16v14H4z"/><circle cx="9.5" cy="11" r="2.4"/><path d="M6 17c.6-2 2-3 3.5-3S12.4 15 13 17"/><path d="M15 9h3M15 12h3"/>',
+  descarga:'<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>',
+  compartir:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.8 7.2-4.2M8.4 13.2l7.2 4.2"/>',
+  ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.3"/><path d="M12 16.6v.4"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',
+  menos:'<path d="M5 12h14"/>'};
+  return '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.info)+'</svg>'};
 G.openGallery=function(urls,title,o){
   o=o||{};var caps=o.caps||[],descs=o.descs||[],dur=Math.max(1,+o.dur||4);
   if(!urls||!urls.length)return;
