@@ -77,6 +77,37 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skdev{display:flex;gap:4px;margin:2px 0 8px;background:rgba(10,34,64,.06);border-radius:10px;padding:3px}
 .skdev button{flex:1;border:0;background:transparent;border-radius:8px;padding:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .skdev button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#tipEd{position:fixed;inset:0;z-index:300;background:rgba(5,14,28,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#tipEd .teb{background:#1f2329;color:#c9cfd8;border-radius:10px;width:min(1000px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;font-size:13px}
+#tipEd .teh{display:flex;align-items:center;padding:12px 16px;border-bottom:2px solid var(--acc)}
+#tipEd .teh b{flex:1;font-size:16px;color:#fff;font-weight:600}
+#tipEd .tex{background:transparent;border:0;color:#fff;font-size:18px}
+#tipEd .tes{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;overflow:auto;padding:8px 28px 16px}
+#tipEd .tecol+.tecol{border-left:1px solid #343a43;padding-left:32px}
+#tipEd h4{color:#fff;font-size:14px;font-weight:600;margin:18px 0 8px}
+#tipEd .tr{display:flex;align-items:center;gap:10px;margin:7px 0 7px 22px}
+#tipEd .tr>label{width:88px;color:#aab2bd;margin:0;font-size:13px}
+#tipEd .tr input[type=range]{flex:1;accent-color:var(--acc)}
+#tipEd output{min-width:42px;text-align:center;background:#2c323a;border-radius:4px;padding:4px 6px;color:#fff}
+#tipEd .tc{display:flex;align-items:center;gap:6px;margin:6px 0 6px 110px;color:#c9cfd8;font-size:13px}
+#tipEd .tef .tc{margin:0;flex:1}
+#tipEd input[type=number],#tipEd select{background:#2c323a;color:#fff;border:1px solid #3b424c;border-radius:4px;padding:4px 6px;font-size:13px}
+#tipEd input[type=number]{width:58px}
+#tipEd input[type=color]{width:34px;height:28px;padding:1px;background:#2c323a;border:1px solid #3b424c;border-radius:4px}
+#tipEd .tng{display:grid;grid-template-columns:auto auto;gap:6px}
+#tipEd .tn{display:inline-flex;align-items:center;gap:4px;color:#aab2bd}
+#tipEd .tf button{background:#2c323a;color:#d7dbe2;border:1px solid #3b424c;min-width:30px;padding:4px 6px;border-radius:4px}
+#tipEd .tf button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+#tipEd .tf{margin-left:22px}
+#tipEd .tprev{margin:8px 0 0 22px;padding:22px;background:linear-gradient(135deg,#3d5a80,#98c1d9);border-radius:8px;text-align:center}
+#tipEd .tef{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid #343a43}
+.skadv{background:transparent;border:0;color:var(--navy);font-weight:700;padding:8px 0 4px;font-size:13px}
+.skimg{display:flex;align-items:center;gap:8px;margin:4px 0 6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.skimg img{width:28px;height:28px;object-fit:contain;background:#eef1f5;border-radius:4px}
+.skimg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.skimg .mut{color:var(--mut)}
+.skimg button{padding:4px 8px}
+.skgear{border:0;background:transparent;padding:0 2px;font-size:14px;color:var(--mut)}
 #actPick{position:fixed;inset:0;z-index:300;background:rgba(5,14,28,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #actPick .apb{background:#1f2329;color:#d7dbe2;border-radius:10px;width:min(1040px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden}
 #actPick .aph{display:flex;align-items:center;padding:12px 16px;border-bottom:2px solid var(--acc)}
@@ -536,7 +567,7 @@ var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
 var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
-  albums:[],videos:[],tmenu:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
+  albums:[],videos:[],tmenu:[],skImg:{},brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
 /* ---------- utilidades ---------- */
@@ -2331,6 +2362,50 @@ function skToggle(id){
 var EYE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYEX='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
 function skAcc(id,t,body,extra){return '<details class="ska" id="'+id+'"'+(skAccOpen[id]!==false?' open':'')+'><summary>'+t+(extra||'')+'</summary><div class="skab">'+body+'</div></details>'}
+var skAdvOpen=true;
+function skAdv(id,Lb){
+  var o=S.skImg[id],sel=function(k,opts,v){return '<select id="skImg_'+k+'"'+(o?'':' disabled')+'>'+opts.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
+  var tipCus=(S.set.tipEl||{})[id]?'propio':S.set.tip?'general':'del navegador';
+  return '<button type="button" class="skadv" id="skAdvT">'+(skAdvOpen?'▾':'›')+' Opciones avanzadas</button>'+(skAdvOpen?
+    '<div class="skimg">'+(o?'<img src="'+o.url+'" alt=""><span>'+esc(o.name||'imagen')+'</span><button type="button" id="skImgD" title="Quitar imagen">✕</button>':'<span class="mut">Ícono por defecto</span>')+'<button type="button" id="skImgP" title="Usar una imagen propia (PNG, SVG, JPG)">📂</button></div>'+
+    '<div class="skf"><label for="skImg_fit">Modo de escala</label>'+sel('fit',[['contain','Ajustar dentro'],['cover','Rellenar'],['fill','Estirar'],['none','Tamaño original']],o&&o.fit||'contain')+'</div>'+
+    '<div class="skf"><label for="skImg_ah">Alin. horizontal</label>'+sel('ah',[['left','Izq.'],['center','Centro'],['right','Der.']],o&&o.ah||'center')+'</div>'+
+    '<div class="skf"><label for="skImg_av">Alin. vertical</label>'+sel('av',[['top','Arriba'],['center','Centro'],['bottom','Abajo']],o&&o.av||'center')+'</div>'+
+    '<div class="skf"><label for="skv_l"><button type="button" id="skTipSt" class="skgear" title="Estilo del Tool Tip">⚙</button> Tool Tip</label><input type="text" id="skv_l" value="'+esc(Lb[id]||'')+'" placeholder="Introduce texto" maxlength="60"></div><small>Estilo del Tool Tip: '+tipCus+'.</small>':'');
+}
+var TIP_DEF={follow:false,op:1,pl:6,pr:6,pt:4,pb:4,bg:'#ffffff',transp:false,bc:'#808080',bw:1,br:3,font:'Arial',b:false,i:false,al:'center',fc:'#222222',fs:12,adapt:false,sc:'#000000',so:1,sa:45,sd:0,sb:3,tc:'#000000',to:0,ta:0,td:0,tb:3};
+var TIP_FONTS=['Arial','Helvetica','Verdana','Tahoma','Trebuchet MS','Georgia','Times New Roman','Courier New','system-ui'];
+function openTipStyle(id){
+  var st=Object.assign({},TIP_DEF,(S.set.tipEl||{})[id]||S.set.tip||{}),all=!(S.set.tipEl||{})[id]&&!!S.set.tip;
+  var w=document.createElement('div');w.id='tipEd';
+  var sl=function(k,t,min,max,step){return '<div class="tr"><label>'+t+'</label><input type="range" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+st[k]+'"><output>'+st[k]+'</output></div>'};
+  var nm=function(k,ic){return '<span class="tn"><input type="number" data-k="'+k+'" min="0" max="60" value="'+st[k]+'">'+ic+'</span>'};
+  var co=function(k){return '<input type="color" data-k="'+k+'" value="'+st[k]+'">'};
+  var cb=function(k,t){return '<label class="tc"><input type="checkbox" data-k="'+k+'"'+(st[k]?' checked':'')+'> '+t+'</label>'};
+  w.innerHTML='<div class="teb" role="dialog" aria-label="Estilo del Tool Tip"><div class="teh"><b>Estilo del Tool Tip</b><button type="button" class="tex" aria-label="Cerrar">✕</button></div><div class="tes"><div class="tecol">'+
+    '<h4>Global</h4>'+cb('follow','Seguir ratón')+sl('op','Opacidad',0.1,1,0.05)+'<div class="tr"><label>Relleno</label><div class="tng">'+nm('pl','⇥')+nm('pr','⇤')+nm('pt','↧')+nm('pb','↥')+'</div></div>'+
+    '<h4>Fondo</h4><div class="tr"><label>Color</label>'+co('bg')+'</div>'+cb('transp','Transparente')+
+    '<h4>Borde</h4><div class="tr"><label>Borde</label>'+co('bc')+'</div><div class="tr"><label>Tamaño</label>'+nm('bw','')+'</div><div class="tr"><label>Radio</label>'+nm('br','')+'</div>'+
+    '<h4>Fuente</h4><div class="tr"><select data-k="font" style="flex:1">'+TIP_FONTS.map(function(f){return '<option'+(f===st.font?' selected':'')+'>'+f+'</option>'}).join('')+'</select></div>'+
+    '<div class="tr tf"><button type="button" data-t="b" class="'+(st.b?'on':'')+'"><b>B</b></button><button type="button" data-t="i" class="'+(st.i?'on':'')+'"><i>I</i></button>'+['left','center','right'].map(function(a){return '<button type="button" data-al="'+a+'" class="'+(st.al===a?'on':'')+'">'+(a==='left'?'⯇':a==='center'?'≡':'⯈')+'</button>'}).join('')+co('fc')+'<span class="tn"><input type="number" data-k="fs" min="8" max="40" value="'+st.fs+'">px</span></div>'+
+    '<div class="tr"><label>Adaptable</label><select data-k="adapt"><option value="">No</option><option value="1"'+(st.adapt?' selected':'')+'>Sí (se achica en pantallas chicas)</option></select></div>'+
+    '</div><div class="tecol">'+
+    '<h4>Sombra de la caja</h4><div class="tr"><label>Color</label>'+co('sc')+'</div>'+sl('so','Opacidad',0,1,0.05)+sl('sa','Ángulo',0,360,5)+sl('sd','Distancia',0,20,1)+sl('sb','Borrosidad',0,30,1)+
+    '<h4>Sombra del texto</h4><div class="tr"><label>Color</label>'+co('tc')+'</div>'+sl('to','Opacidad',0,1,0.05)+sl('ta','Ángulo',0,360,5)+sl('td','Distancia',0,20,1)+sl('tb','Borrosidad',0,30,1)+
+    '<h4>Vista previa</h4><div class="tprev"><span id="tipPv">Tool Tip de ejemplo</span></div>'+
+    '</div></div><div class="tef"><label class="tc"><input type="checkbox" id="tipAll"'+(all?' checked':'')+'> Aplicar este estilo a todos los componentes del skin</label><button type="button" id="tipRst">Restablecer</button><button type="button" class="primary" id="tipOk">Guardar</button></div></div>';
+  document.body.appendChild(w);
+  var pv=function(){var x=G.tipCss(st);$('#tipPv').style.cssText=x};
+  Array.prototype.forEach.call(w.querySelectorAll('[data-k]'),function(e){var f=function(){var k=e.dataset.k;st[k]=e.type==='checkbox'?e.checked:k==='adapt'?!!e.value:(e.type==='range'||e.type==='number')?+e.value:e.value;var o=e.parentNode.querySelector('output');if(o)o.textContent=e.value;pv()};e.oninput=f;e.onchange=f});
+  Array.prototype.forEach.call(w.querySelectorAll('[data-t]'),function(b){b.onclick=function(){st[b.dataset.t]=!st[b.dataset.t];b.classList.toggle('on',st[b.dataset.t]);pv()}});
+  Array.prototype.forEach.call(w.querySelectorAll('[data-al]'),function(b){b.onclick=function(){st.al=b.dataset.al;Array.prototype.forEach.call(w.querySelectorAll('[data-al]'),function(x){x.classList.toggle('on',x===b)});pv()}});
+  var close=function(){w.remove()};
+  w.querySelector('.tex').onclick=close;w.onclick=function(e){if(e.target===w)close()};
+  $('#tipRst').onclick=function(){if(S.set.tipEl)delete S.set.tipEl[id];if($('#tipAll').checked)delete S.set.tip;close();drawSkin()};
+  $('#tipOk').onclick=function(){var v=Object.assign({},st);S.set.tipEl=S.set.tipEl||{};
+    if($('#tipAll').checked){S.set.tip=v;S.set.tipEl={}}else S.set.tipEl[id]=v;close();drawSkin();toast('Estilo del Tool Tip guardado')};
+  pv();
+}
 var skAccOpen={skaG:false,skaP:true,skaE:true,skaL:false,skaA:false,skaEp:true,skaS:true};
 function drawSkin(){
   var b=$('#skinTools');if(!b)return;var mob=skDev==='mov',key=mob?'skinMobile':'skin',cur=S.set[key]||(mob?'igual':'clasico'),T0=S.set;
@@ -2370,7 +2445,7 @@ function drawSkin(){
       '<div class="chk"><input type="checkbox" id="skv_pc"'+(skHid(skSel,'pc')?'':' checked')+'><label for="skv_pc">Visible en escritorio</label></div>'+
       '<div class="chk"><input type="checkbox" id="skv_mov"'+(skHid(skSel,'mov')?'':' checked')+'><label for="skv_mov">Visible en celular</label></div>'+
       (se[2]?'<div class="chk"><input type="checkbox" id="skv_set"'+(T0[se[2]]===false?'':' checked')+'><label for="skv_set">Activado en el tour (Proyecto › Ajustes)</label></div>':'')+
-      (/^(b[A-Z]|vc|logo|sTog)/.test(skSel)?'<div class="skf"><label for="skv_l">Texto de ayuda</label><input type="text" id="skv_l" value="'+esc(Lb[skSel]||'')+'" maxlength="60"></div>':'');
+      (/^(b[A-Z]|vc|logo|sTog)/.test(skSel)?skAdv(skSel,Lb):'');
     var es=(T0.esc||{})[skSel]||100,op=(T0.opa||{})[skSel]||100;
     Sp='<label>Escala: <span id="skEsV">'+es+'</span>%</label><input type="range" class="sldr" id="skEs" min="50" max="200" step="5" value="'+es+'">'+
       '<label>Opacidad: <span id="skOpV">'+op+'</span>%</label><input type="range" class="sldr" id="skOp" min="20" max="100" step="5" value="'+op+'">'+
@@ -2407,6 +2482,11 @@ function drawSkin(){
     $('#skv_mov').onchange=function(e){skSetHid(skSel,'mov',!e.target.checked);drawSkin()};
     if($('#skv_set'))$('#skv_set').onchange=function(e){S.set[se[2]]=e.target.checked;var c=$('#set_'+se[2]);if(c)c.checked=e.target.checked;drawSkin()};
     if($('#skv_l'))$('#skv_l').oninput=function(e){S.set.lbl=S.set.lbl||{};if(e.target.value.trim())S.set.lbl[skSel]=e.target.value;else delete S.set.lbl[skSel];var o=$('#skl_'+skSel);if(o)o.value=e.target.value};
+    if($('#skAdvT'))$('#skAdvT').onclick=function(){skAdvOpen=!skAdvOpen;drawSkin()};
+    if($('#skImgP'))$('#skImgP').onclick=function(){var inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp,image/svg+xml';inp.onchange=function(){var f=inp.files[0];if(!f)return;if(f.size>3e6){toast('La imagen pesa más de 3 MB',true);return}var o=S.skImg[skSel];if(o)URL.revokeObjectURL(o.url);S.skImg[skSel]={blob:f,url:URL.createObjectURL(f),name:f.name,fit:o?o.fit:'contain',ah:o?o.ah:'center',av:o?o.av:'center'};drawSkin()};inp.click()};
+    if($('#skImgD'))$('#skImgD').onclick=function(){var o=S.skImg[skSel];if(o)URL.revokeObjectURL(o.url);delete S.skImg[skSel];drawSkin()};
+    ['fit','ah','av'].forEach(function(k){var e=$('#skImg_'+k);if(e)e.onchange=function(){if(S.skImg[skSel])S.skImg[skSel][k]=e.value}});
+    if($('#skTipSt'))$('#skTipSt').onclick=function(){openTipStyle(skSel)};
     var rng=function(id,k,vid){$(id).oninput=function(e){S.set[k]=S.set[k]||{};var v=+e.target.value;if(v===100)delete S.set[k][skSel];else S.set[k][skSel]=v;$(vid).textContent=v}};
     rng('#skEs','esc','#skEsV');rng('#skOp','opa','#skOpV');
     $('#skRs').onclick=function(){if(S.set.esc)delete S.set.esc[skSel];if(S.set.opa)delete S.set.opa[skSel];drawSkin()};
@@ -2528,6 +2608,8 @@ function buildData(pv,cube){
     if(/^(imagen|pdf|descarga)$/.test(A)){if(m.file){var ex=(/\.([a-z0-9]{1,5})$/i.exec(m.file.name||'')||[,'bin'])[1].toLowerCase();o.file=pv?m.file.url:'docs/menu_'+k+'.'+ex;o.name=m.file.name||'';if(!pv)TM_BLOBS.push([o.file,m.file.blob])}else if(A!=='pdf')return null}
     return o}).filter(Boolean);
   if(tm.length)out.menu=tm;
+  var SIo={};Object.keys(S.skImg||{}).forEach(function(k){var x=S.skImg[k];if(!x||!x.blob)return;var ex=(/\.([a-z0-9]{1,5})$/i.exec(x.name||'')||[,'png'])[1].toLowerCase(),f=pv?x.url:'img/skin_'+k+'.'+ex;SIo[k]={file:f,fit:x.fit||'contain',ah:x.ah||'center',av:x.av||'center'};if(!pv)TM_BLOBS.push([f,x.blob])});
+  if(Object.keys(SIo).length)out.settings.img=SIo;
   var vd=S.videos.filter(function(v){return v.url&&G.normEmbed(v.url).src}).map(function(v){return {title:v.title||'',url:v.url}});
   if(vd.length)out.videos=vd;
   if(S.pub&&S.pub.url)out.publish=pv?{url:S.pub.url}:{siteId:S.pub.siteId||null,url:S.pub.url};
@@ -2705,6 +2787,7 @@ async function importZip(file){
     S.info=Object.assign({title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''},data.info||{});
     G.applyBrand(S.brand);menuCur=undefined;passNote();
     S.set=Object.assign({skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},data.settings||{});delete S.set.pass;
+    S.skImg={};var SIm=S.set.img||{};delete S.set.img;for(var sk0 in SIm){var si=SIm[sk0],sz=si&&si.file&&zip.file(si.file);if(sz){var sb0=await sz.async('blob');sb0=new Blob([sb0],{type:/\.png$/i.test(si.file)?'image/png':/\.webp$/i.test(si.file)?'image/webp':/\.svg$/i.test(si.file)?'image/svg+xml':'image/jpeg'});S.skImg[sk0]={blob:sb0,url:URL.createObjectURL(sb0),name:si.file.split('/').pop(),fit:si.fit||'contain',ah:si.ah||'center',av:si.av||'center'}}}
     renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();toast('Tour abierto');
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }

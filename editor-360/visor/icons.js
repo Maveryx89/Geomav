@@ -138,6 +138,17 @@ G.drawPolys=function(svg,view,list,opts){
 G.polyHit=function(hit,x,y){for(var i=hit.length-1;i>=0;i--){if(G.pip(x,y,hit[i].sp))return hit[i].h}return null};
 
 /* Gamma y enfoque (filtro SVG sobre el visor). a.g: -100..100, a.sh: 0..100. Devuelve el valor para style.filter. */
+/* Estilo de Tool Tip (editor y visor) */
+G.tipCss=function(s){
+  s=s||{};var hx=function(c,d){return /^#[0-9a-f]{6}$/i.test(c||'')?c:d};
+  var rg=function(c,a){var n=parseInt(hx(c,'#000000').slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+Math.max(0,Math.min(1,+a||0))+')'};
+  var sh=function(col,op,ang,dist,blur){if(!(+op))return 'none';var r=(+ang||0)*Math.PI/180,dd=+dist||0;return (Math.cos(r)*dd).toFixed(1)+'px '+(Math.sin(r)*dd).toFixed(1)+'px '+Math.max(0,+blur||0)+'px '+rg(col,op)};
+  var n=function(v,d){v=+v;return isFinite(v)?Math.max(0,Math.min(60,v)):d},fs=Math.max(8,Math.min(40,+s.fs||12));
+  return 'display:inline-block;opacity:'+(s.op==null?1:Math.max(.1,Math.min(1,+s.op)))+';padding:'+n(s.pt,4)+'px '+n(s.pr,6)+'px '+n(s.pb,4)+'px '+n(s.pl,6)+'px;'+
+    'background:'+(s.transp?'transparent':hx(s.bg,'#ffffff'))+';border:'+n(s.bw,1)+'px solid '+hx(s.bc,'#808080')+';border-radius:'+n(s.br,3)+'px;'+
+    'font-family:"'+String(s.font||'Arial').replace(/[^\w \-]/g,'')+'",sans-serif;font-weight:'+(s.b?700:400)+';font-style:'+(s.i?'italic':'normal')+';text-align:'+(/^(left|center|right)$/.test(s.al)?s.al:'center')+';'+
+    'color:'+hx(s.fc,'#222222')+';font-size:'+(s.adapt?'clamp(9px,'+(fs/12.8).toFixed(2)+'vw,'+fs+'px)':fs+'px')+';box-shadow:'+sh(s.sc,s.so,s.sa,s.sd,s.sb)+';text-shadow:'+sh(s.tc,s.to,s.ta,s.td,s.tb)+';line-height:1.3;white-space:nowrap;max-width:320px';
+};
 G.fxFilter=function(a){
   a=a||{};var g=+a.g||0,sh=+a.sh||0;if(!g&&!sh)return '';
   var NS='http://www.w3.org/2000/svg',id='gmvFx',f=document.getElementById(id);
