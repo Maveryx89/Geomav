@@ -2505,14 +2505,24 @@ var SKEL=[
  ['pan','Paneles',[['list','Lista de escenas'],['side','Panel lateral (Menú lateral)'],['sTog','Botón abrir/cerrar panel'],['thumbs','Miniaturas (Miniaturas abajo)'],['magBar','Barra inferior (Revista)'],['tags','Filtro de etiquetas'],['tl','Versiones / fechas'],['grp','Grupos de hotspots']]],
  ['nav','Navegación',[['vc','Flechas y zoom','viewControls'],['radar','Radar del plano'],['capa','Deslizador de capa']]]
 ];
-var FREE_N={texto:'Texto',imagen:'Imagen',boton:'Botón'};
-function skGroups(){return SKEL.concat([['libre','Elementos libres',(S.set.free||[]).map(function(f){return [f.id,f.name||FREE_N[f.type]||'Elemento']})]])}
+var FREE_N={contenedor:'Contenedor',texto:'Texto',imagen:'Imagen',boton:'Botón'};
+function skKids(c){return (S.set.free||[]).filter(function(f){return f.parent===c.id})}
+function skCont(f){var p=f&&f.parent&&skFree(f.parent);return p&&p.type==='contenedor'?p:null}
+function skGroups(){var F=S.set.free||[],L=[],nm=function(f){return f.name||FREE_N[f.type]||'Elemento'};
+  F.forEach(function(f){if(skCont(f))return;L.push([f.id,(f.type==='contenedor'?'▣ ':'')+nm(f)]);if(f.type==='contenedor')skKids(f).forEach(function(k){L.push([k.id,'↳ '+nm(k)])})});
+  return SKEL.concat([['libre','Elementos libres',L]])}
+function skChildPos(f,c){var P=S.set.pos=S.set.pos||{},K=skKids(c),n=K.indexOf(f)+1||K.length+1;
+  P[f.id]=(c.lay||'columna')==='libre'?{lOn:true,l:5,lu:'%',tOn:true,t:Math.min(85,5+(n-1)*18),tu:'%'}:{};if(f.type==='imagen')P[f.id].w=100,P[f.id].wu='%'}
 function skAll(){var r=[];skGroups().forEach(function(g){g[2].forEach(function(e){r.push(e)})});return r}
 function skFind(id){var r=null;skAll().forEach(function(e){if(e[0]===id)r=e});skGroups().forEach(function(g){if(g[0]===id)r=[g[0],g[1]]});return r}
 function skFree(id){return (S.set.free||[]).filter(function(f){return f.id===id})[0]||null}
 function skAddFree(t){var F=S.set.free=S.set.free||[],n=1;F.forEach(function(f){n=Math.max(n,(+f.id.slice(1)||0)+1)});
   var k=F.filter(function(f){return f.type===t}).length+1,f={id:'u'+n,type:t,name:FREE_N[t]+' '+k,text:t==='imagen'?'':t==='boton'?'Ver más':'Texto',fs:t==='texto'?20:15,fc:'#ffffff',bg:'#0a2240',bgOn:t==='boton',br:t==='boton'?8:0,bold:t!=='imagen',al:'left',act:t==='boton'?'ventana':'',val:'',title:'',wtext:''};
-  F.push(f);var P=S.set.pos=S.set.pos||{};P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:8+F.length*10,tu:'%'};if(t==='imagen')P[f.id].w=160,P[f.id].wu='px';
+  if(t==='contenedor')Object.assign(f,{text:'',bold:false,act:'',lay:'columna',gap:8,pad:14,bg:'#0a2240',bgA:75,bc:'#ffffff',bw:0,br:12,ai:'start',blur:false});
+  var sel=skFree(skSel),host=t!=='contenedor'&&sel?(sel.type==='contenedor'?sel:skCont(sel)):null;
+  F.push(f);var P=S.set.pos=S.set.pos||{};
+  if(host){f.parent=host.id;skChildPos(f,host)}
+  else{P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:8+F.length*10,tu:'%'};if(t==='imagen')P[f.id].w=160,P[f.id].wu='px';if(t==='contenedor')P[f.id].w=28,P[f.id].wu='%'}
   skSel=f.id;skOpen.libre=true;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();if(t==='imagen')toast('Elige la imagen en Propiedades › Opciones avanzadas (📂)')}
 function skEtqAll(){var r={};Object.keys(S.set.etq||{}).forEach(function(id){(S.set.etq[id]||[]).forEach(function(t){r[t]=(r[t]||0)+1})});return r}
 function skHid(id,dev){var h=(S.set.hide||{})[dev||skDev]||[];return h.indexOf(id)>=0}
@@ -2554,25 +2564,41 @@ function skFreeUI(f){
   var val=f.act==='escena'?'<select id="fr_val">'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(f.val===sc.id?' selected':'')+'>'+esc(sc.name)+'</option>'}).join('')+'</select>':
     f.act==='album'?'<select id="fr_val">'+S.albums.map(function(a){return '<option'+(f.val===a.name?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':
     /^(url|web|pdf|whatsapp|llamar|correo|mapa|componente|idioma|lista|video360|videos)$/.test(f.act)?'<input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="'+({url:'https://…',web:'https://…',pdf:'https://…',whatsapp:'+56 9 …',llamar:'+56 9 …',correo:'correo@…',mapa:'Dirección o lugar',componente:'id del elemento o etq:Etiqueta',idioma:'es / en',lista:'sig / ant'}[f.act]||'')+'">':'';
-  return '<h5>Elemento libre</h5><div class="skf"><label for="fr_name">Nombre</label><input type="text" id="fr_name" value="'+esc(f.name||'')+'" maxlength="40"></div>'+
-    (f.type!=='imagen'?'<label for="fr_text">Texto</label><textarea id="fr_text" rows="2" maxlength="300">'+esc(f.text||'')+'</textarea>'+
+  var hx6=function(c,d){return /^#[0-9a-f]{6}$/i.test(c||'')?c:d},sel=function(id,o,v){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+((v||o[0][0])===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
+  var CS=(S.set.free||[]).filter(function(c){return c.type==='contenedor'});
+  var parentUI=f.type!=='contenedor'&&CS.length?'<label for="fr_par">Dentro de</label>'+sel('fr_par',[['','— Ninguno (suelto en la pantalla) —']].concat(CS.map(function(c){return [c.id,esc(c.name||'Contenedor')]})),f.parent||''):'';
+  var contUI='<label for="fr_lay">Distribución</label>'+sel('fr_lay',[['columna','Columna (uno bajo otro)'],['fila','Fila (uno al lado del otro)'],['libre','Libre (posición propia de cada elemento)']],f.lay)+
+    (f.lay!=='libre'?'<div class="row"><div style="flex:1"><label>Separación (px)</label><input type="number" id="fr_gap" min="0" max="60" value="'+(+f.gap||0)+'"></div><div style="flex:1"><label>Alinear</label>'+sel('fr_ai',[['start','Inicio'],['center','Centro'],['end','Final'],['stretch','Estirar']],f.ai)+'</div></div>':'')+
+    '<div class="row"><div style="flex:1"><label>Margen interior (px)</label><input type="number" id="fr_pad" min="0" max="80" value="'+(+f.pad||0)+'"></div><div style="flex:1"><label>Radio (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(+f.br||0)+'"></div></div>'+
+    '<div class="row"><div style="flex:1"><label>Fondo</label><input type="color" id="fr_bg" value="'+hx6(f.bg,'#0a2240')+'"></div><div style="flex:2"><label>Opacidad del fondo: <b id="fr_bgAv">'+(f.bgA==null?75:f.bgA)+'%</b></label><input type="range" id="fr_bgA" min="0" max="100" value="'+(f.bgA==null?75:f.bgA)+'"></div></div>'+
+    '<div class="row"><div style="flex:1"><label>Borde</label><input type="color" id="fr_bc" value="'+hx6(f.bc,'#ffffff')+'"></div><div style="flex:1"><label>Grosor (px)</label><input type="number" id="fr_bw" min="0" max="20" value="'+(+f.bw||0)+'"></div></div>'+
+    '<div class="chk"><input type="checkbox" id="fr_blur"'+(f.blur?' checked':'')+'><label for="fr_blur">Desenfocar lo que queda detrás (vidrio)</label></div>'+
+    '<small>'+skKids(f).length+' elemento(s) dentro. Con el contenedor seleccionado, +Texto/+Imagen/+Botón los agrega adentro. Imagen de fondo opcional con 📂 en Opciones avanzadas.</small>';
+  return '<h5>'+(f.type==='contenedor'?'Contenedor':'Elemento libre')+'</h5><div class="skf"><label for="fr_name">Nombre</label><input type="text" id="fr_name" value="'+esc(f.name||'')+'" maxlength="40"></div>'+parentUI+
+    (f.type==='contenedor'?contUI:f.type!=='imagen'?'<label for="fr_text">Texto</label><textarea id="fr_text" rows="2" maxlength="300">'+esc(f.text||'')+'</textarea>'+
       '<div class="row"><div style="flex:1"><label>Tamaño (px)</label><input type="number" id="fr_fs" min="8" max="80" value="'+(f.fs||16)+'"></div><div style="flex:1"><label>Color</label><input type="color" id="fr_fc" value="'+(/^#[0-9a-f]{6}$/i.test(f.fc||'')?f.fc:'#ffffff')+'"></div><div style="flex:1"><label>Alinear</label><select id="fr_al">'+[['left','Izq.'],['center','Centro'],['right','Der.']].map(function(x){return '<option value="'+x[0]+'"'+((f.al||'left')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div></div>'+
       '<div class="chk"><input type="checkbox" id="fr_bold"'+(f.bold?' checked':'')+'><label for="fr_bold">Negrita</label></div>'+
       '<div class="chk"><input type="checkbox" id="fr_bgOn"'+(f.bgOn?' checked':'')+'><label for="fr_bgOn">Fondo</label><input type="color" id="fr_bg" value="'+(/^#[0-9a-f]{6}$/i.test(f.bg||'')?f.bg:'#0a2240')+'" style="margin-left:auto;width:44px"'+(f.bgOn?'':' disabled')+'></div>'+
       '<div class="skf"><label for="fr_br">Radio de borde (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(f.br||0)+'"></div>':'<small>Imagen: elígela con 📂 en Opciones avanzadas. Ajusta el tamaño en Tamaño y Posición.</small>')+
     '<label for="fr_act">Acción al hacer clic</label><select id="fr_act">'+acts+'</select>'+val+
     (f.act==='ventana'?'<input type="text" id="fr_title" value="'+esc(f.title||'')+'" placeholder="Título de la ventana"><textarea id="fr_wtext" rows="3" placeholder="Texto de la ventana">'+esc(f.wtext||'')+'</textarea>':'')+
-    '<div class="row"><button type="button" class="danger" id="fr_del">Eliminar elemento</button></div>';
+    '<div class="row"><button type="button" class="danger" id="fr_del">Eliminar '+(f.type==='contenedor'?'contenedor (los elementos de adentro quedan sueltos)':'elemento')+'</button></div>';
 }
 function skFreeBind(f){
   var on=function(id,k,ev,fn){var e=$('#'+id);if(e)e[ev||'oninput']=function(){f[k]=fn?fn(e):e.value}};
   on('fr_name','name','onchange');on('fr_text','text');on('fr_fs','fs','onchange',function(e){return +e.value||16});on('fr_fc','fc');on('fr_al','al','onchange');
   on('fr_bold','bold','onchange',function(e){return e.checked});on('fr_bg','bg');on('fr_br','br','onchange',function(e){return +e.value||0});
   on('fr_val','val',$('#fr_val')&&$('#fr_val').tagName==='SELECT'?'onchange':'oninput');on('fr_title','title');on('fr_wtext','wtext');
-  if($('#fr_name'))$('#fr_name').onchange=function(e){f.name=e.target.value.trim()||f.name;drawSkin()};
+  if($('#fr_name'))$('#fr_name').oninput=function(e){f.name=e.target.value.trim()||f.name;var t=document.querySelector('.skt [data-id="'+f.id+'"] .n');if(t)t.textContent=(f.type==='contenedor'?'▣ ':skCont(f)?'↳ ':'')+f.name};
   if($('#fr_bgOn'))$('#fr_bgOn').onchange=function(e){f.bgOn=e.target.checked;$('#fr_bg').disabled=!f.bgOn};
   $('#fr_act').onchange=function(e){f.act=e.target.value;f.val=f.act==='escena'&&S.scenes[0]?S.scenes[0].id:f.act==='album'&&S.albums[0]?S.albums[0].name:'';drawSkin()};
-  $('#fr_del').onclick=function(){if(!confirm('¿Eliminar “'+(f.name||'elemento')+'”?'))return;S.set.free=(S.set.free||[]).filter(function(x){return x!==f});
+  on('fr_gap','gap','onchange',function(e){return +e.value||0});on('fr_pad','pad','onchange',function(e){return +e.value||0});on('fr_ai','ai','onchange');on('fr_bc','bc');on('fr_bw','bw','onchange',function(e){return +e.value||0});on('fr_blur','blur','onchange',function(e){return e.checked});
+  if($('#fr_bgA'))$('#fr_bgA').oninput=function(e){f.bgA=+e.target.value;$('#fr_bgAv').textContent=f.bgA+'%'};
+  if($('#fr_lay'))$('#fr_lay').onchange=function(e){f.lay=e.target.value;skKids(f).forEach(function(k){skChildPos(k,f)});drawSkin()};
+  if($('#fr_par'))$('#fr_par').onchange=function(e){var c=skFree(e.target.value);if(c){f.parent=c.id;skChildPos(f,c)}else{delete f.parent;var P=S.set.pos=S.set.pos||{};P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:20,tu:'%'};if(f.type==='imagen')P[f.id].w=160,P[f.id].wu='px'}drawSkin()};
+  $('#fr_del').onclick=function(){if(!confirm('¿Eliminar “'+(f.name||'elemento')+'”?'))return;
+    if(f.type==='contenedor')skKids(f).forEach(function(k,i){delete k.parent;var P=S.set.pos=S.set.pos||{};P[k.id]={lOn:true,l:3,lu:'%',tOn:true,t:15+i*10,tu:'%'}});
+    S.set.free=(S.set.free||[]).filter(function(x){return x!==f});
     ['pos','esc','opa','lbl','etq','tipEl'].forEach(function(k){if(S.set[k])delete S.set[k][f.id]});['pc','mov'].forEach(function(d){skSetHid(f.id,d,false)});
     if(S.skImg[f.id]){URL.revokeObjectURL(S.skImg[f.id].url);delete S.skImg[f.id]}skSel=null;drawSkin()};
 }
@@ -2627,7 +2653,7 @@ function drawSkin(){
     '';
   var Gs='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
   /* 2. Elementos */
-  var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
+  var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="contenedor" title="Añadir un contenedor (panel) que agrupa otros elementos">+ Contenedor</button><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
   skGroups().forEach(function(g){if(g[0]==='libre'&&!g[2].length&&!q)return;
     var kids=g[2].filter(function(e){return !q||e[1].toLowerCase().indexOf(q)>=0}),gOn=!skHid(g[0]);if(q&&!kids.length&&g[1].toLowerCase().indexOf(q)<0)return;
     var open=q?true:skOpen[g[0]];
