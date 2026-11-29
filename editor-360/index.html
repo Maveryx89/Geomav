@@ -1495,7 +1495,7 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
     u.innerHTML=V.length?'<label>Variante inicial</label><select id="m3Va"><option value="">Por defecto</option>'+V.map(function(n){return '<option'+(h.variant===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>':'<small>Este modelo no trae variantes (extensión KHR_materials_variants del GLB).</small>';
     if($('#m3Va'))$('#m3Va').onchange=function(e){h.variant=e.target.value;m3Upd()}}
 }
-function m3x(h){var o={};['animName','animOnce','animSpeed','variant','varUI'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
+function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
   var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||''}});if(L.length)o.mhs=L;
   var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||''}});
@@ -1559,7 +1559,11 @@ function drawM3dEd(){
       '<small>Útil en modelos de obra: el visitante hace clic en el sector que le interesa y llega a la foto 360 más cercana.</small>';
   }
   else if(sb==='animaciones')b='<h5>Animaciones</h5>'+chk('anim','Reproducir animación',!!h.anim)+'<div id="m3Dyn"><small>Leyendo animaciones del modelo…</small></div>'+
-    chk('animOnce','Reproducir una sola vez (sin repetir)',!!h.animOnce)+rng('animSpeed','Velocidad',0.25,3,0.25,1);
+    chk('animOnce','Reproducir una sola vez (sin repetir)',!!h.animOnce)+rng('animSpeed','Velocidad',0.25,3,0.25,1)+
+    chk('animSeq','Reproducir todas las animaciones en secuencia, una tras otra',!!h.animSeq)+
+    chk('animLast','Mantener el último cuadro al terminar',!!h.animLast)+
+    chk('animBar','Mostrar barra de control (reproducir, pausar y avance)',!!h.animBar)+
+    chk('animClick','Play / pausa al hacer clic en el modelo',!!h.animClick);
   else if(sb==='objetos')b='<h5>Objetos</h5><small>Partes del modelo según sus materiales. Desmarca para ocultarlas en el tour (ej. andamios, vegetación, un piso).</small><div id="m3Dyn"><small>Leyendo materiales del modelo…</small></div>';
   else if(sb==='variantes')b='<h5>Variantes</h5><small>Versiones de materiales que trae el GLB (ej. colores de fachada, terminaciones).</small><div id="m3Dyn"><small>Leyendo variantes del modelo…</small></div>'+
     chk('varUI','Mostrar selector de variantes al visitante',!!h.varUI);
@@ -1660,7 +1664,8 @@ var TM_ACT=[
  ['atras','Historial (volver)','hist','a'],['compartir','Compartir en redes sociales','share','a'],['multimedia','Control multimedia','play','a'],['lista','Control lista','list','a'],['idioma','Cambiar lenguaje','lang','a'],
  ['captura','Guardar captura','cam','a'],['voz','Texto a voz','tts','a'],['elearning','E-Learning','quiz','a'],
  ['contacto','Info y contacto','card','g'],['whatsapp','WhatsApp','wa','g'],['llamar','Llamar','tel','g'],['correo','Correo','mail','g'],['mapa','Cómo llegar','map','g'],['recorrido','Recorrido automático','pilot','g'],
- ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g']
+ ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g'],
+ ['obj3d','Modelo 3D: mostrar/ocultar una parte','cube','g'],['var3d','Modelo 3D: cambiar variante','cube','g']
 ];
 var TM_SVG={pano:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14c3-3 9-3 12 0"/>',album:'<rect x="6" y="4" width="15" height="12" rx="1.5"/><path d="M3 8v12h14M9 13l3-3 3 3 2-2 2 2"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',v360:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3zM3 9c6-3 12-3 18 0"/>',audio:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
  plan:'<rect x="9" y="4" width="12" height="16"/><path d="M15 4v7h6M3 12h4M5 10l2 2-2 2"/>',img:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/>',media:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 15l3-3 2 2 3-4 3 5M7 8h3"/>',info:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 10h3M8 13h8M8 16h8M16 8v.01"/>',web:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M10 10l-2 2 2 2M14 10l2 2-2 2"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>',
@@ -1703,6 +1708,8 @@ function drawTMenu(){
       return '<select class="tmV">'+(L.length?'':'<option value="">(agrega un modelo 3D en una escena)</option>')+L.map(function(x){return opt(x[0],x[1],m.val)}).join('')+'</select>'}
     if(a==='hotspot'){var H=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h,k){H.push([sc.id+'|'+k,sc.name+' · '+(HS_NOM[h.type]||h.type)+(h.title?': '+h.title:'')])})});
       return '<select class="tmV">'+(H.length?'':'<option value="">(aún no hay hotspots)</option>')+H.map(function(x){return opt(x[0],x[1],m.hsk)}).join('')+'</select><small>Lleva a la escena y gira la vista hacia ese punto.</small>'}
+    if(a==='obj3d')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="Nombre del material/objeto (ej: Andamios)"><small>Cada clic lo muestra u oculta en el modelo 3D abierto. Los nombres salen en 3D › Objetos.</small>';
+    if(a==='var3d')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="Nombre de la variante (ej: Fachada roja)"><small>Cambia la variante del modelo 3D abierto. Los nombres salen en 3D › Variantes.</small>';
     if(a==='componente')return '<select class="tmV">'+skAll().map(function(e){return opt(e[0],e[1],m.val)}).join('')+Object.keys(skEtqAll()).map(function(t){return opt('etq:'+t,'Etiqueta: '+t,m.val)}).join('')+'</select><small>Cada clic lo muestra u oculta (o todos los de la etiqueta).</small>';
     if(a==='lista')return '<select class="tmV">'+opt('sig','Escena siguiente',m.val||'sig')+opt('ant','Escena anterior',m.val)+'</select>';
     if(a==='idioma')return '<select class="tmV">'+opt('','Alternar español / inglés',m.val||'')+opt('es','Español',m.val)+opt('en','English',m.val)+'</select>';
@@ -2613,7 +2620,7 @@ function skFreeUI(f){
   var acts='<option value="">Ninguna</option>'+TM_ACT.map(function(a){return '<option value="'+a[0]+'"'+(f.act===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'}).join('');
   var val=f.act==='escena'?'<select id="fr_val">'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(f.val===sc.id?' selected':'')+'>'+esc(sc.name)+'</option>'}).join('')+'</select>':
     f.act==='album'?'<select id="fr_val">'+S.albums.map(function(a){return '<option'+(f.val===a.name?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':
-    /^(url|web|pdf|whatsapp|llamar|correo|mapa|componente|idioma|lista|video360|videos)$/.test(f.act)?'<input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="'+({url:'https://…',web:'https://…',pdf:'https://…',whatsapp:'+56 9 …',llamar:'+56 9 …',correo:'correo@…',mapa:'Dirección o lugar',componente:'id del elemento o etq:Etiqueta',idioma:'es / en',lista:'sig / ant'}[f.act]||'')+'">':'';
+    /^(url|web|pdf|whatsapp|llamar|correo|mapa|componente|idioma|lista|video360|videos|obj3d|var3d)$/.test(f.act)?'<input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="'+({url:'https://…',web:'https://…',pdf:'https://…',whatsapp:'+56 9 …',llamar:'+56 9 …',correo:'correo@…',mapa:'Dirección o lugar',componente:'id del elemento o etq:Etiqueta',idioma:'es / en',lista:'sig / ant',obj3d:'Nombre del objeto del modelo 3D',var3d:'Nombre de la variante'}[f.act]||'')+'">':'';
   var hx6=function(c,d){return /^#[0-9a-f]{6}$/i.test(c||'')?c:d},sel=function(id,o,v){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+((v||o[0][0])===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
   var CS=(S.set.free||[]).filter(function(c){return c.type==='contenedor'});
   var parentUI=f.type!=='contenedor'&&CS.length?'<label for="fr_par">Dentro de</label>'+sel('fr_par',[['','— Ninguno (suelto en la pantalla) —']].concat(CS.map(function(c){return [c.id,esc(c.name||'Contenedor')]})),f.parent||''):'';
@@ -2912,7 +2919,7 @@ function buildData(pv,cube){
   TM_BLOBS=[];
   var tm=S.tmenu.filter(function(m){return (m.label||'').trim()}).map(function(m,k){var o={label:m.label.trim(),icon:m.icon||'',act:m.act};if(m.auto)o.auto=true;
     var A=m.act,v=(m.val||'').trim();
-    if(/^(escena|album|video360|videos|modelo|componente|lista|idioma|whatsapp|llamar|correo|mapa)$/.test(A))o.val=v;
+    if(/^(escena|album|video360|videos|modelo|componente|lista|idioma|whatsapp|llamar|correo|mapa|obj3d|var3d)$/.test(A))o.val=v;
     if(A==='hotspot'){o.val=v;o.yaw=+(m.yaw||0).toFixed(5);o.pitch=+(m.pitch||0).toFixed(5)}
     if(A==='url'||A==='web'){var u=G.https(v);if(!u)return null;o.val=u}
     if(A==='pdf'&&!m.file){var u2=G.https(v);if(!u2)return null;o.val=u2}

@@ -986,6 +986,14 @@ function ACT(m){
   else if(A==='imagen'){if(m.file)popImg(m.file,m.title)}
   else if(A==='media'){if(MEDIA)MEDIA.open()}
   else if(A==='web'){openModal({url:v,title:m.label})}
+  else if(A==='obj3d'||A==='var3d'){
+    var mv=document.querySelector('#m3d model-viewer');
+    if(!mv){try{toast&&toast('Abre primero el modelo 3D')}catch(e){}return}
+    if(A==='var3d'){try{mv.variantName=v}catch(e){}return}
+    try{var H=mv.__h||{};H.hideMat=(H.hideMat||[]).slice();
+      var k=H.hideMat.indexOf(v);if(k>=0)H.hideMat.splice(k,1);else H.hideMat.push(v);
+      mv.__h=H;G.mvPost(mv)}catch(e){}
+  }
   else if(A==='pdf'){if(m.file){$('mT').textContent=m.label||'PDF';$('mOpen').href=m.file;$('mF').src=m.file;$('modal').className='open'}else openModal({url:v,title:m.label})}
   else if(A==='descarga'){if(m.file){var a=document.createElement('a');a.href=m.file;a.download=m.name||'';document.body.appendChild(a);a.click();a.remove()}}
   else if(A==='componente'){if(v.indexOf('etq:')===0){var tg=v.slice(4),EQ=T.etq||{};Object.keys(EQ).forEach(function(id){var x=/^[a-zA-Z][\w-]*$/.test(id)&&$(id);if(x&&(EQ[id]||[]).indexOf(tg)>=0)x.classList.toggle('tmhid')})}else{var e=/^[a-zA-Z][\w-]*$/.test(v)&&$(v);if(e)e.classList.toggle('tmhid')}}
@@ -1027,6 +1035,7 @@ function RUNM(m){
     else if(m.act==='url'){var u=G.https(m.val);if(u)window.open(u,'_blank','noopener')}
     else if(m.act)ACT(m);
 }
+window.__runm=RUNM;   /* permite ejecutar una acción desde fuera (pruebas automáticas) */
 var TMENU=(function(){
   var L=(d.menu||[]).filter(function(m){return m&&m.label});if(!L.length)return null;
   document.addEventListener('keydown',function(e){if(e.key==='Escape')dd.className=''});

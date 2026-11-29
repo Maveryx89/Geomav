@@ -265,6 +265,40 @@ G.mvPost=function(v){
     var off=hid.indexOf(m.name)>=0;if(!off&&m.__a===c[3]&&m.getAlphaMode()===m.__m)return;m.setAlphaMode(off?'BLEND':m.__m);pb.setBaseColorFactor([c[0],c[1],c[2],off?0:m.__a])}catch(e){}});
   if(h.anim&&h.animOnce&&!v.__played){v.__played=1;try{v.play({repetitions:1})}catch(e){}}
   if(!h.anim){try{v.pause()}catch(e){}}
+  if(h.anim&&h.animSeq&&!v.__seq)G.mvSeq(v,h);
+  if(h.anim&&h.animBar&&!v.__bar)G.mvBar(v,h);
+  if(h.animClick&&!v.__clk){v.__clk=1;v.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('.mvhs,.mvbar,.mvVar'))return;
+    try{v.paused?v.play():v.pause()}catch(x){}});}
+};
+/* Reproduce todas las animaciones del modelo una tras otra. */
+G.mvSeq=function(v,h){
+  var L=v.availableAnimations||[];if(L.length<2)return;v.__seq=1;var i=Math.max(0,L.indexOf(h.animName||L[0]));
+  var paso=function(){
+    v.animationName=L[i%L.length];
+    try{v.play({repetitions:1})}catch(e){}
+    var d=(v.duration||3)/Math.max(.1,+h.animSpeed||1);
+    v.__seqT=setTimeout(function(){i++;if(i>=L.length&&h.animOnce){if(!h.animLast)try{v.pause()}catch(e){}return}paso()},d*1000+120);
+  };
+  paso();
+};
+/* Barra de control de la animación (reproducir/pausar y avance). */
+G.mvBar=function(v,h){
+  v.__bar=1;
+  var w=v.parentElement;if(w&&getComputedStyle(w).position==='static')w.style.position='relative';
+  var b=document.createElement('div');b.className='mvbar';
+  b.style.cssText='position:absolute;left:10px;right:10px;bottom:10px;z-index:3;display:flex;gap:8px;align-items:center;background:#0a2240cc;border-radius:10px;padding:6px 10px';
+  var p=document.createElement('button');p.type='button';p.setAttribute('aria-label','Reproducir o pausar');
+  p.style.cssText='border:0;background:transparent;color:#fff;font-size:15px;cursor:pointer;min-width:22px';
+  var r=document.createElement('input');r.type='range';r.min=0;r.max=1000;r.value=0;r.setAttribute('aria-label','Avance de la animación');r.style.cssText='flex:1;accent-color:#D49A6A';
+  b.appendChild(p);b.appendChild(r);(w||v).appendChild(b);
+  var mano=false;
+  p.textContent=v.paused?'▶':'❚❚';
+  p.onclick=function(e){e.stopPropagation();try{v.paused?v.play():v.pause()}catch(x){}p.textContent=v.paused?'▶':'❚❚'};
+  r.oninput=function(){mano=true;try{v.currentTime=(+r.value/1000)*(v.duration||0);v.pause()}catch(x){}p.textContent='▶'};
+  r.onchange=function(){mano=false};
+  (function tic(){if(!b.isConnected)return;if(!mano&&v.duration)r.value=Math.round((v.currentTime/v.duration)*1000)%1001;
+    p.textContent=v.paused?'▶':'❚❚';requestAnimationFrame(tic)})();
 };
 /* hotspots sobre el modelo 3D: botones en slots de model-viewer */
 G.mvHs=function(v,list,onClick){
