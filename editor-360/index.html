@@ -585,7 +585,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
-var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
+var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,vrPanel:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
   albums:[],videos:[],tmenu:[],skImg:{},brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
@@ -2582,6 +2582,8 @@ var SETUI=[
   ['s','idleSecs','Volver al inicio si nadie lo usa',[['0','Nunca'],['60','1 minuto'],['120','2 minutos'],['300','5 minutos']],'Para pantallas en sala de ventas o ferias. Si “Iniciar solo al abrir” está activo, retoma el recorrido automático.'],
   ['h','Estadísticas'],
   ['t','gaId','ID de Google Analytics','G-XXXXXXXXXX','Mide visitas y escenas más vistas. Déjalo vacío para no medir.'],
+  ['h','Celular en soporte (giroscopio / VR)'],
+  ['c','vrPanel','Mostrar un panel de botones grandes al activar el giroscopio',true,'Al poner el celular en unas gafas o en un soporte, aparecen botones grandes abajo para cambiar de escena, abrir el plano y salir, sin tener que apuntar a la barra pequeña.'],
   ['h','Al compartir el enlace (WhatsApp, redes)'],
   ['t','siteUrl','Dirección web del tour','https://mi-tour.netlify.app','Con esta dirección, al pegar el enlace en WhatsApp o redes aparece el título, la descripción y una imagen del tour. Se llena sola al publicar en Netlify.'],
   ['t','ogDesc','Descripción al compartir','Ej: Avance de obra · noviembre 2026','Si lo dejas vacío se usa el nombre del tour.'],
@@ -2594,7 +2596,7 @@ var SETUI=[
   var h='';
   SETUI.forEach(function(r,i){
     if(r[0]==='h')h+='<h5>'+r[1]+'</h5>';
-    else if(r[0]==='c')h+='<div class="chk"><input type="checkbox" id="set_'+r[1]+'"><label for="set_'+r[1]+'" style="margin:0;color:inherit;font-size:13px">'+r[2]+'</label></div>';
+    else if(r[0]==='c')h+='<div class="chk"><input type="checkbox" id="set_'+r[1]+'"><label for="set_'+r[1]+'" style="margin:0;color:inherit;font-size:13px">'+r[2]+'</label></div>'+(r[4]?'<small>'+r[4]+'</small>':'');
     else if(r[0]==='k')h+='<label for="set_'+r[1]+'">'+r[2]+'</label><input type="color" id="set_'+r[1]+'" style="width:64px;height:32px;padding:2px">';
     else if(r[0]==='t')h+='<label for="set_'+r[1]+'">'+r[2]+'</label><input type="text" id="set_'+r[1]+'" placeholder="'+r[3]+'" autocomplete="off">'+(r[4]?'<small>'+r[4]+'</small>':'');
     else h+='<label for="set_'+r[1]+'">'+r[2]+'</label><select id="set_'+r[1]+'">'+r[3].map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select>'+(r[4]?'<small>'+r[4]+'</small>':'');
@@ -2633,8 +2635,13 @@ var FREE_N={contenedor:'Contenedor',texto:'Texto',imagen:'Imagen',boton:'Botón'
 var FREE_IC={casa:'Inicio',info:'Información',mapa:'Mapa',foto:'Fotos',video:'Video',plano:'Plano',contacto:'Contacto',descarga:'Descargar',compartir:'Compartir',ayuda:'Ayuda',mas:'Más',menos:'Menos'};
 function skKids(c){return (S.set.free||[]).filter(function(f){return f.parent===c.id})}
 function skCont(f){var p=f&&f.parent&&skFree(f.parent);return p&&p.type==='contenedor'?p:null}
+function skHondo(f,n){var p=skCont(f);return p&&(n||0)<8?skHondo(p,(n||0)+1):(n||0)}
+function skDentro(f,c){ /* ¿c está dentro de f? sirve para no meter un contenedor en sí mismo */
+  for(var p=skCont(c),i=0;p&&i<8;p=skCont(p),i++){if(p===f)return true}return false}
 function skGroups(){var F=S.set.free||[],L=[],nm=function(f){return f.name||FREE_N[f.type]||'Elemento'};
-  F.forEach(function(f){if(skCont(f))return;L.push([f.id,(f.type==='contenedor'?'▣ ':'')+nm(f)]);if(f.type==='contenedor')skKids(f).forEach(function(k){L.push([k.id,'↳ '+nm(k)])})});
+  var rama=function(f,n){L.push([f.id,(n?'　'.repeat(n)+'↳ ':'')+(f.type==='contenedor'?'▣ ':'')+nm(f)]);
+    if(f.type==='contenedor'&&n<6)skKids(f).forEach(function(k){rama(k,n+1)})};
+  F.forEach(function(f){if(!skCont(f))rama(f,0)});
   return SKEL.concat([['libre','Elementos libres',L]])}
 function skChildPos(f,c){var P=S.set.pos=S.set.pos||{},K=skKids(c),n=K.indexOf(f)+1||K.length+1;
   P[f.id]=(c.lay||'columna')==='libre'?{lOn:true,l:5,lu:'%',tOn:true,t:Math.min(85,5+(n-1)*18),tu:'%'}:{};if(f.type==='imagen')P[f.id].w=100,P[f.id].wu='%'}
@@ -2650,7 +2657,8 @@ function skAddFree(t){var F=S.set.free=S.set.free||[],n=1;F.forEach(function(f){
   if(t==='pestanas')Object.assign(f,{text:'',act:'',bgOn:true,br:8,fs:14,tabs:[{label:'Pestaña 1',tag:''},{label:'Pestaña 2',tag:''}]});
   if(t==='desplegable')Object.assign(f,{text:'Ir a…',act:'',bgOn:true,br:8,fs:14});
   if(t==='miniaturas')Object.assign(f,{text:'',act:'',fs:13,bgOn:false,thW:110});
-  var sel=skFree(skSel),host=t!=='contenedor'&&sel?(sel.type==='contenedor'?sel:skCont(sel)):null;
+  var sel=skFree(skSel),host=sel?(sel.type==='contenedor'?sel:skCont(sel)):null;
+  if(host&&t==='contenedor'&&skHondo(host)>=4)host=null;   /* tope de anidamiento */
   F.push(f);var P=S.set.pos=S.set.pos||{};
   if(host){f.parent=host.id;skChildPos(f,host)}
   else{P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:8+F.length*10,tu:'%'};if(t==='imagen')P[f.id].w=160,P[f.id].wu='px';if(t==='contenedor')P[f.id].w=28,P[f.id].wu='%'}
@@ -2745,8 +2753,8 @@ function skFreeUI(f){
     f.act==='album'?'<select id="fr_val">'+S.albums.map(function(a){return '<option'+(f.val===a.name?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':
     /^(url|web|pdf|whatsapp|llamar|correo|mapa|componente|idioma|lista|video360|videos|obj3d|var3d)$/.test(f.act)?'<input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="'+({url:'https://…',web:'https://…',pdf:'https://…',whatsapp:'+56 9 …',llamar:'+56 9 …',correo:'correo@…',mapa:'Dirección o lugar',componente:'id del elemento o etq:Etiqueta',idioma:'es / en',lista:'sig / ant',obj3d:'Nombre del objeto del modelo 3D',var3d:'Nombre de la variante'}[f.act]||'')+'">':'';
   var hx6=function(c,d){return /^#[0-9a-f]{6}$/i.test(c||'')?c:d},sel=function(id,o,v){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+((v||o[0][0])===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
-  var CS=(S.set.free||[]).filter(function(c){return c.type==='contenedor'});
-  var parentUI=f.type!=='contenedor'&&CS.length?'<label for="fr_par">Dentro de</label>'+sel('fr_par',[['','— Ninguno (suelto en la pantalla) —']].concat(CS.map(function(c){return [c.id,esc(c.name||'Contenedor')]})),f.parent||''):'';
+  var CS=(S.set.free||[]).filter(function(c){return c.type==='contenedor'&&c!==f&&!skDentro(f,c)});
+  var parentUI=CS.length?'<label for="fr_par">Dentro de</label>'+sel('fr_par',[['','— Ninguno (suelto en la pantalla) —']].concat(CS.map(function(c){return [c.id,'　'.repeat(skHondo(c))+esc(c.name||'Contenedor')]})),f.parent||''):'';
   var contUI='<label for="fr_lay">Distribución</label>'+sel('fr_lay',[['columna','Columna (uno bajo otro)'],['fila','Fila (uno al lado del otro)'],['libre','Libre (posición propia de cada elemento)']],f.lay)+
     (f.lay!=='libre'?'<div class="row"><div style="flex:1"><label>Separación (px)</label><input type="number" id="fr_gap" min="0" max="60" value="'+(+f.gap||0)+'"></div><div style="flex:1"><label>Alinear</label>'+sel('fr_ai',[['start','Inicio'],['center','Centro'],['end','Final'],['stretch','Estirar']],f.ai)+'</div></div>':'')+
     '<div class="row"><div style="flex:1"><label>Margen interior (px)</label><input type="number" id="fr_pad" min="0" max="80" value="'+(+f.pad||0)+'"></div><div style="flex:1"><label>Radio (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(+f.br||0)+'"></div></div>'+

@@ -32,7 +32,7 @@ function isMobSkin(){
   Object.keys(E).forEach(function(x){var v=+E[x];if(/^[a-zA-Z][\w-]*$/.test(x)&&v&&v!==100)css+='#'+x+'{zoom:'+Math.max(.3,Math.min(3,v/100))+'}'});
   Object.keys(O).forEach(function(x){var v=+O[x];if(/^[a-zA-Z][\w-]*$/.test(x)&&v&&v!==100)css+='#'+x+'{opacity:'+Math.max(.1,Math.min(1,v/100))+'}'});
   var PS=T.pos||{},FB={},CHL={};(T.free||[]).forEach(function(f){if(f&&f.id)FB[f.id]=f});
-  Object.keys(FB).forEach(function(x){var p=FB[FB[x].parent];if(p&&p.type==='contenedor'&&FB[x].type!=='contenedor')CHL[x]=p.lay||'columna'});
+  Object.keys(FB).forEach(function(x){var p=FB[FB[x].parent];if(p&&p.type==='contenedor')CHL[x]=p.lay||'columna'});
   Object.keys(PS).forEach(function(x){var o=PS[x];if(!/^[a-zA-Z][\w-]*$/.test(x)||!o)return;var ch=CHL[x],r=[],u=function(k){return o[k]==='px'?'px':ch?'%':(k==='hu'||k==='tu'||k==='bu'?'vh':'vw')},n=function(v){v=+v;return isFinite(v)?v:null};
     var fx=(!ch||ch==='libre')&&['l','r','t','b'].some(function(k){return o[k+'On']});
     if(fx){r.push('position:'+(ch?'absolute':'fixed'),'z-index:25','margin:0');[['l','left'],['r','right'],['t','top'],['b','bottom']].forEach(function(k){r.push(k[1]+':'+(o[k[0]+'On']&&n(o[k[0]])!==null?n(o[k[0]])+u(k[0]+'u'):'auto'))})}
@@ -142,8 +142,15 @@ function isMobSkin(){
     else e.textContent=f.text||'';
     if(f.act)e.onclick=function(ev){ev.stopPropagation();RUNM({act:f.act,val:f.val,title:f.title||f.text,text:f.wtext,label:f.text})};
     FE[f.id]={e:e,f:f}});
-  Object.keys(FE).forEach(function(id){var o=FE[id],p=FE[o.f.parent];
-    if(p&&p.f.type==='contenedor'&&o.f.type!=='contenedor'){var ly=p.f.lay||'columna';o.e.style.position=ly==='libre'?'absolute':'relative';o.e.style.left=ly==='libre'?'4%':'auto';o.e.style.top=ly==='libre'?'4%':'auto';o.e.style.zIndex='1';p.e.appendChild(o.e)}
+  /* primero los sueltos, después los hijos, para que el padre exista al colgarlos */
+  var hondo=function(f,n){var p=FB[f.parent];return p&&(n||0)<8?hondo(p,(n||0)+1):(n||0)};
+  Object.keys(FE).sort(function(a,b){return hondo(FE[a].f)-hondo(FE[b].f)}).forEach(function(id){
+    var o=FE[id],p=FE[o.f.parent];
+    if(p&&p.f.type==='contenedor'){var ly=p.f.lay||'columna';
+      o.e.style.position=ly==='libre'?'absolute':'relative';
+      o.e.style.left=ly==='libre'?'4%':'auto';o.e.style.top=ly==='libre'?'4%':'auto';o.e.style.zIndex='1';
+      if(o.f.type==='contenedor'&&ly!=='libre'){o.e.style.width=o.e.style.width||'100%'}
+      p.e.appendChild(o.e)}
     else{document.body.appendChild(o.e);stop(o.e)}});
   /* etiquetas (texto de ayuda) y orden de tabulación */
   var L=T.lbl||{};
@@ -450,14 +457,39 @@ else{
     viewer.controls().enableMethod('deviceOrientation');
     gOn=true;bG.className='on';
     if(on)setAuto(false);
+    vrPanel(true);
   };
-  var gyroOff=function(){viewer.controls().disableMethod('deviceOrientation');gOn=false;bG.className=''};
+  var gyroOff=function(){viewer.controls().disableMethod('deviceOrientation');gOn=false;bG.className='';vrPanel(false)};
   bG.onclick=function(){
     if(gOn){gyroOff();return}
     var DOE=window.DeviceOrientationEvent;
     if(typeof DOE.requestPermission==='function'){DOE.requestPermission().then(function(r){if(r==='granted')gyroOn()}).catch(function(){})}
     else gyroOn();
   };
+}
+
+/* ---------- panel grande para usar el tour con el celular en el soporte (giroscopio / VR) ----------
+   Botones gigantes para cambiar de escena y salir sin tener que apuntar a la barra pequeña. */
+function vrPanel(ver){
+  var b=$('vrbar');
+  if(!ver){if(b)b.className='';document.body.classList.remove('vrmode');return}
+  if(T.vrPanel===false)return;
+  document.body.classList.add('vrmode');
+  if(!b){
+    if(!$('vrCss')){var st=document.createElement('style');st.id='vrCss';
+      st.textContent='#vrbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;gap:10px;padding:14px;justify-content:center;background:linear-gradient(transparent,#000a 40%)}'+
+      '#vrbar.on{display:flex}#vrbar button{flex:1;max-width:160px;min-height:68px;font-size:26px;border:0;border-radius:16px;background:#0a2240cc;color:#fff;cursor:pointer;backdrop-filter:blur(4px)}'+
+      '#vrbar button:active{background:#D49A6Acc}body.vrmode #bar0{opacity:.35}body.vrmode #vc,body.vrmode #tl,body.vrmode #ssub{display:none}@media(min-width:900px){#vrbar button{min-height:56px}}';
+      document.head.appendChild(st)}
+    b=document.createElement('div');b.id='vrbar';
+    var mk=function(t,lab,fn){var x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',lab);x.onclick=fn;b.appendChild(x);return x};
+    mk('◀',tr('prev')||'Escena anterior',function(){ACT({act:'lista',val:'ant'})});
+    mk('▶',tr('next')||'Escena siguiente',function(){ACT({act:'lista',val:'sig'})});
+    if($('bPlan'))mk('▦','Plano',function(){$('bPlan').click()});
+    mk('✕','Salir del giroscopio',function(){var g=$('bGyro');if(g)g.click()});
+    document.body.appendChild(b);stop(b);
+  }
+  b.className='on';
 }
 
 /* ---------- doble toque / doble clic: acercar y alejar ---------- */
