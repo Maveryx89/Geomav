@@ -557,7 +557,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <hr>
   <h4>¿Ya lo publicaste por tu cuenta?</h4>
   <small>Descarga el ZIP, arrástralo a <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> y pega aquí la dirección final.</small>
-  <div class="row"><input type="text" id="shUrl" placeholder="https://mi-tour.netlify.app" autocomplete="off"><button id="shUse" type="button">Usar esta dirección</button><button id="shZip" type="button">Descargar ZIP</button></div>
+  <div class="row"><input type="text" id="shUrl" placeholder="https://mi-tour.netlify.app" autocomplete="off"><button id="shUse" type="button">Usar esta dirección</button><button id="shZip" type="button">Descargar ZIP</button><button id="shScorm" type="button" title="Para subir a una plataforma de capacitación (Moodle, Blackboard, SCORM Cloud)">ZIP para e-learning (SCORM)</button></div>
   <div id="shRes">
     <hr><h4>Enlace para compartir</h4>
     <div class="row"><input type="text" id="shLink" readonly><button id="shCopy" type="button">Copiar</button><button id="shOpen" type="button">Abrir</button></div>
@@ -1302,6 +1302,7 @@ $('#shUse').onclick=function(){
   if(!/^https:\/\/[^\s]+\.[^\s]+$/i.test(u)){shStat('Pega una dirección que empiece con https://',true);return}
   shStat('');showShare(u.replace(/\/+$/,''));
 };
+$('#shScorm').onclick=function(){descargarScorm()};
 $('#shZip').onclick=async function(){
   var b=$('#shZip');b.disabled=true;
   try{var z=await buildTourZip({web:true,onProgress:function(t){shStat(t)}});await saveBlob(z.blob,z.name);shStat('ZIP descargado. Arrástralo a app.netlify.com/drop y pega la dirección aquí.')}
@@ -1460,7 +1461,8 @@ function drawTours(){
     '<div class="row"><button type="button" id="trVid"'+(S.scenes.length?'':' disabled')+'>Exportar recorrido en video…</button></div>'+
     '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>'+
     '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
-    '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>';
+    '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>'+
+    '<div class="row"><button type="button" id="trPref">Preferencias del editor…</button></div>';
   $('#trOpen').onclick=function(){$('#fileZip').click()};
   $('#trNew').onclick=function(){if(!S.scenes.length||confirm('¿Empezar un tour nuevo? Se pierde lo que no hayas guardado como ZIP.')){window.onbeforeunload=null;location.reload()}};
   $('#trPrev').onclick=function(){$('#btnPrev').click()};
@@ -1475,6 +1477,7 @@ function drawTours(){
     finally{S.name=ant;bt.disabled=false;bt.textContent='Duplicar tour (descargar copia)'}
   };
   $('#trVid').onclick=openVideo;
+  $('#trPref').onclick=openPrefs;
   $('#trNotas').onclick=function(){window.open('https://github.com/Maveryx89/Geomav/releases','_blank','noopener')};
   $('#trBug').onclick=function(){
     var d=['Qué estabas haciendo:','','Qué esperabas que pasara:','','Qué pasó:','','---','Editor '+GE_VER,
@@ -3374,6 +3377,10 @@ async function openPreview(){
   closePanel();
   var data=buildData(true);
   data.start=Math.max(0,S.scenes.indexOf(S.cur));
+  if(prefs().prevTab){
+    var w=window.open('','_blank');
+    if(w){w.document.open();w.document.write(viewerHtml(data.name,JSON.stringify(data)));w.document.close();return}
+  }
   $('#pvFrame').srcdoc=viewerHtml(data.name,JSON.stringify(data));
   $('#pv').style.display='flex';
   document.addEventListener('keydown',pvKey);
@@ -3393,6 +3400,87 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(b)
     Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(x){x.classList.toggle('on',x===b)});
   };
 });
+
+/* ---------- preferencias del editor ----------
+   Lo que queda guardado en este navegador o en esta app, no dentro del tour. */
+var PREFK='ge_prefs';
+function prefs(){try{return JSON.parse(localStorage.getItem(PREFK)||'{}')}catch(e){return {}}}
+function prefSet(k,v){var p=prefs();p[k]=v;try{localStorage.setItem(PREFK,JSON.stringify(p))}catch(e){}}
+function openPrefs(){
+  var m=$('#prefMod');
+  if(!m){
+    m=document.createElement('div');m.id='prefMod';
+    m.style.cssText='position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0A1118cc;padding:12px';
+    m.innerHTML='<div role="dialog" aria-label="Preferencias del editor" style="background:#fff;color:#0a2240;border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px">'+
+      '<div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:0">Preferencias del editor</h3><button type="button" class="x" aria-label="Cerrar" style="flex:none;min-height:0;padding:4px 10px">✕</button></div><div id="prefBd"></div></div>';
+    document.body.appendChild(m);
+    m.querySelector('.x').onclick=function(){m.style.display='none'};
+    m.addEventListener('click',function(e){if(e.target===m)m.style.display='none'});
+  }
+  var P=prefs();
+  var chkP=function(k,t,d,sm){return '<div class="chk"><input type="checkbox" id="pf_'+k+'"'+((P[k]==null?d:P[k])?' checked':'')+'><label for="pf_'+k+'" style="margin:0;font-size:13px">'+t+'</label></div>'+(sm?'<small>'+sm+'</small>':'')};
+  $('#prefBd').innerHTML=
+    '<small>Estos ajustes se guardan en este navegador (o en esta app de escritorio), no dentro del tour. Cada tour conserva los suyos en Proyecto › Ajustes.</small>'+
+    '<h5>Al trabajar</h5>'+
+    chkP('prevTab','Abrir la vista previa en una pestaña nueva',false,'Útil en dos pantallas: dejas el tour en una y sigues editando en la otra.')+
+    chkP('noGuide','No mostrar las guías paso a paso',false)+
+    '<h5>Espacio y ayudas</h5>'+
+    '<div class="row"><button type="button" id="pfClr">Borrar lo guardado en este navegador</button></div>'+
+    '<small>Borra el recordatorio de las guías y el token de publicación guardado. No toca tu tour ni los archivos.</small>'+
+    '<div id="pfSt"></div>';
+  ['prevTab','noGuide'].forEach(function(k){var e=$('#pf_'+k);if(e)e.onchange=function(){prefSet(k,e.checked)}});
+  $('#pfClr').onclick=function(){
+    if(!confirm('¿Borrar los datos que el editor guarda en este navegador?'))return;
+    try{localStorage.removeItem(PREFK);localStorage.removeItem(TOKKEY);localStorage.removeItem(gKey)}catch(e){}
+    $('#pfSt').innerHTML='<small>Listo. Las guías volverán a aparecer la próxima vez.</small>';
+  };
+  m.style.display='flex';
+}
+
+/* ---------- paquete SCORM 1.2 ----------
+   Es el mismo tour, más un imsmanifest.xml que describe el contenido para
+   plataformas de capacitación (Moodle, Blackboard, SCORM Cloud). */
+function scormManifest(nombre,ident){
+  var e=function(t){return String(t).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]})};
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+
+  '<manifest identifier="'+e(ident)+'" version="1.2"\n'+
+  '  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"\n'+
+  '  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"\n'+
+  '  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n'+
+  '  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">\n'+
+  '  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>\n'+
+  '  <organizations default="ORG"><organization identifier="ORG"><title>'+e(nombre)+'</title>\n'+
+  '    <item identifier="ITEM1" identifierref="RES1" isvisible="true"><title>'+e(nombre)+'</title></item>\n'+
+  '  </organization></organizations>\n'+
+  '  <resources><resource identifier="RES1" type="webcontent" adlcp:scormtype="sco" href="index.html">\n'+
+  '    <file href="index.html"/></resource></resources>\n</manifest>\n';
+}
+async function descargarScorm(){
+  var bt=$('#shScorm'),ant=bt.textContent;bt.disabled=true;
+  var st=$('#shStat'),msg=function(t){if(st)st.innerHTML='<small>'+esc(t)+'</small>';bt.textContent=t};
+  try{
+    msg('Preparando el tour…');
+    var z=await buildTourZip({onProgress:msg});
+    msg('Armando el paquete SCORM…');
+    var zip=await JSZip.loadAsync(z.blob);
+    var nom=S.name||'Tour 360',id='GEOMAV-'+slug(nom)+'-'+Date.now();
+    zip.file('imsmanifest.xml',scormManifest(nom,id));
+    /* el visor le avisa a la plataforma que el alumno abrió y completó el recorrido */
+    var api='<scr'+'ipt>(function(){function f(w){for(var i=0;w&&i<8;i++){if(w.API)return w.API;if(w===w.parent)break;w=w.parent}return null}'+
+      'var A=f(window)||(window.opener&&f(window.opener));if(!A)return;try{A.LMSInitialize("");'+
+      'A.LMSSetValue("cmi.core.lesson_status","incomplete");A.LMSCommit("");'+
+      'var fin=function(){try{A.LMSSetValue("cmi.core.lesson_status","completed");A.LMSCommit("")}catch(e){}};'+
+      'setTimeout(fin,60000);window.addEventListener("beforeunload",function(){fin();try{A.LMSFinish("")}catch(e){}});'+
+      '}catch(e){}})()</scr'+'ipt>';
+    var html=await zip.file('index.html').async('string');
+    zip.file('index.html',html.replace('</body>',api+'</body>'));
+    var blob=await zip.generateAsync({type:'blob'});
+    await saveBlob(blob,slug(nom)+'-scorm.zip');
+    msg('Listo: '+fmtMB(blob.size));
+    toast('Paquete SCORM descargado. Súbelo como "Paquete SCORM" en Moodle o tu plataforma.');
+  }catch(e){msg('No se pudo: '+(e&&e.message||e))}
+  bt.disabled=false;bt.textContent=ant;
+}
 
 /* ---------- exportar el recorrido como video ----------
    Reproduce el recorrido automático en una ventana oculta y graba el lienzo del visor.
@@ -3564,7 +3652,7 @@ function guideStart(){
 }
 $('#btnHelp').onclick=guideStart;
 $('#gBlock').onclick=function(){};
-var seen=false;try{seen=!!localStorage.getItem(gKey)}catch(x){}
+var seen=false;try{seen=!!localStorage.getItem(gKey)||!!prefs().noGuide}catch(x){}
 if(!seen&&window.self===window.top&&window.innerHeight>=520)setTimeout(guideStart,700);
 
 setMenu(!mq.matches);
