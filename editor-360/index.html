@@ -1518,8 +1518,9 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
 function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
   var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||'',ic:x.ic||'',vis:!!x.vis}});if(L.length)o.mhs=L;
-  var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||''}});
-  if(P.length){o.panos=P;if(h.panoFly!==false)o.panoFly=true;if(h.panoSecs)o.panoSecs=h.panoSecs;if(h.panoGo)o.panoGo=true}
+  var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||'',rum:+x.rum||0}});
+  if(P.length){o.panos=P;if(h.panoFly!==false)o.panoFly=true;if(h.panoSecs)o.panoSecs=h.panoSecs;if(h.panoGo)o.panoGo=true;
+    if(h.panoTrans)o.panoTrans=true;if(h.panoTransSecs)o.panoTransSecs=h.panoTransSecs;if(h.panoAlt!=null)o.panoAlt=h.panoAlt}
   return o}
 function loadMVe(){
   if(window.customElements&&customElements.get('model-viewer'))return Promise.resolve();
@@ -1570,15 +1571,22 @@ function drawM3dEd(){
       '<small>Marca en el modelo dónde se tomó cada foto 360. En el tour aparece un punto por cada una y, al pulsarlo, la cámara vuela hasta ahí y entra a la panorámica.</small>'+
       (M3PA?'<div class="tcard" style="background:#fff4e0"><b>Haz clic sobre el modelo</b> en la vista previa para ubicar “'+esc((byId(M3PA)||{}).name||'')+'”.<div class="row"><button type="button" id="m3PaX">Cancelar</button></div></div>':'')+
       '<div class="skt" style="max-height:300px">'+(S.scenes.length?S.scenes.map(function(sc){var u=ub[sc.id];
-        return '<div class="skr" style="gap:6px"><span class="n" style="flex:1;'+(u?'':'opacity:.6')+'">'+(u?'📍 ':'○ ')+esc(sc.name)+'</span>'+
+        return '<div class="skr" style="gap:6px;flex-wrap:wrap"><span class="n" style="flex:1;min-width:100px;'+(u?'':'opacity:.6')+'">'+(u?'📍 ':'○ ')+esc(sc.name)+'</span>'+
           '<button type="button" data-pa="'+esc(sc.id)+'" style="min-height:0;padding:3px 8px;font-size:12px">'+(u?'Mover':'Ubicar')+'</button>'+
-          (u?'<button type="button" data-pax="'+esc(sc.id)+'" style="min-height:0;padding:3px 8px;font-size:12px" title="Quitar la ubicación">✕</button>':'')+'</div>'}).join('')
+          (u?'<button type="button" data-pax="'+esc(sc.id)+'" style="min-height:0;padding:3px 8px;font-size:12px" title="Quitar la ubicación">✕</button>':'')+
+          (u?'<label style="flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85">Rumbo <input type="range" data-pr="'+esc(sc.id)+'" min="0" max="355" step="5" value="'+(+u.rum||0)+'" style="flex:1"><b data-prv="'+esc(sc.id)+'" style="width:42px;text-align:right">'+(+u.rum||0)+'°</b></label>':'')+'</div>'}).join('')
         :'<small style="display:block;padding:8px">Primero sube panorámicas en Panoramas › Lista.</small>')+'</div>'+
       '<small>'+PA.length+' de '+S.scenes.length+' panorámicas ubicadas.</small>'+
       '<h5>Al pulsar un punto</h5>'+chk('panoFly','Volar por el modelo hasta el punto antes de abrir la panorámica',h.panoFly!==false)+
       rng('panoSecs','Duración del vuelo (segundos)',0.5,4,0.5,1.5)+
+      rng('panoAlt','Altura de la cámara sobre el punto marcado (m)',0,4,0.2,1.6)+
+      '<small>Si marcaste el suelo, 1,6 m deja la vista a la altura de los ojos. Sube o baja según la escala de tu modelo.</small>'+
       '<h5>Click &amp; Go</h5>'+chk('panoGo','Al hacer clic en cualquier parte del modelo, abrir la panorámica más cercana',!!h.panoGo)+
-      '<small>Útil en modelos de obra: el visitante hace clic en el sector que le interesa y llega a la foto 360 más cercana.</small>';
+      '<small>Útil en modelos de obra: el visitante hace clic en el sector que le interesa y llega a la foto 360 más cercana.</small>'+
+      '<h5>Transición entre panorámicas</h5>'+chk('panoTrans','Al cambiar de escena, viajar por el modelo de una panorámica a la otra',!!h.panoTrans)+
+      rng('panoTransSecs','Duración del viaje (segundos)',0.5,5,0.5,1.6)+
+      '<small>Reemplaza el fundido por un recorrido dentro del modelo, como en 3DVista. Solo ocurre entre escenas que estén ubicadas; el resto cambia normal. El modelo se precarga al abrir el tour.</small>'+
+      '<small><b>Rumbo:</b> gíralo hasta que la vista del modelo mire igual que la panorámica. Así el viaje termina mirando donde corresponde.</small>';
   }
   else if(sb==='animaciones')b='<h5>Animaciones</h5>'+chk('anim','Reproducir animación',!!h.anim)+'<div id="m3Dyn"><small>Leyendo animaciones del modelo…</small></div>'+
     chk('animOnce','Reproducir una sola vez (sin repetir)',!!h.animOnce)+rng('animSpeed','Velocidad',0.25,3,0.25,1)+
@@ -1614,6 +1622,12 @@ function drawM3dEd(){
   if($('#m3PaX'))$('#m3PaX').onclick=function(){M3PA=null;drawM3dEd()};
   Array.prototype.forEach.call(u.querySelectorAll('[data-pa]'),function(bt){bt.onclick=function(){M3PA=bt.dataset.pa;drawM3dEd()}});
   Array.prototype.forEach.call(u.querySelectorAll('[data-pax]'),function(bt){bt.onclick=function(){h.panos=(h.panos||[]).filter(function(x){return x.id!==bt.dataset.pax});drawM3dEd()}});
+  Array.prototype.forEach.call(u.querySelectorAll('[data-pr]'),function(sl){sl.oninput=function(){
+    var p=(h.panos||[]).filter(function(x){return x.id===sl.dataset.pr})[0];if(!p)return;
+    p.rum=+sl.value;var b=u.querySelector('[data-prv="'+sl.dataset.pr+'"]');if(b)b.textContent=p.rum+'°';
+    var v=document.querySelector('#m3Pv model-viewer');
+    if(v){try{v.setAttribute('interpolation-decay','40');v.cameraTarget=p.pos;v.cameraOrbit=p.rum+'deg 78deg 1.2m'}catch(e){}}
+  }});
   Array.prototype.forEach.call(u.querySelectorAll('.m3h'),function(c){var x=h.mhs[+c.dataset.i];
     Array.prototype.forEach.call(c.querySelectorAll('[data-hk]'),function(el){el[el.tagName==='SELECT'||el.type==='checkbox'?'onchange':'oninput']=function(){x[el.dataset.hk]=el.type==='checkbox'?el.checked:el.value;m3HsUpd()}});
     c.querySelector('.m3hx').onclick=function(){h.mhs.splice(+c.dataset.i,1);drawM3dEd()}});

@@ -309,7 +309,82 @@ var scenes=d.scenes.map(function(s){
   if(scenes.length>1)$('bList').style.display='';
 })();
 
-function go(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60);
+/* ---------- transición por el modelo 3D entre dos panorámicas ----------
+   Si las dos escenas están ubicadas dentro del mismo modelo, en vez de un fundido
+   se muestra el modelo y la cámara viaja desde el punto de una hasta el de la otra. */
+var M3T={h:null,map:{},v:null,listo:false,corriendo:false};
+(function(){
+  (d.scenes||[]).some(function(sc){
+    return (sc.modelHotspots||[]).some(function(h){
+      if(!h||!h.file||!h.panos||h.panos.length<2||!h.panoTrans)return false;
+      M3T.h=h;h.panos.forEach(function(p){if(p&&p.id&&p.pos)M3T.map[p.id]={pos:m3alto(p.pos,p.nrm,h.panoAlt),rum:+p.rum||0}});
+      return true;
+    });
+  });
+})();
+window.__m3t=M3T;   /* visible para pruebas automáticas */
+function m3xyz(p){var a=String(p||'').trim().split(/\s+/).map(function(t){return parseFloat(t)||0});return [a[0]||0,a[1]||0,a[2]||0]}
+/* Separa la cámara del punto marcado siguiendo la normal de la superficie:
+   si se marcó el suelo, la vista queda a la altura de los ojos y no dentro del piso. */
+function m3alto(pos,nrm,alt){
+  var a=m3xyz(pos),n=m3xyz(nrm||'0m 1m 0m'),k=alt==null?1.6:+alt;
+  var L=Math.hypot(n[0],n[1],n[2])||1;
+  return (a[0]+n[0]/L*k)+'m '+(a[1]+n[1]/L*k)+'m '+(a[2]+n[2]/L*k)+'m';
+}
+function m3tBox(){
+  var m=$('m3tw');
+  if(!m){m=document.createElement('div');m.id='m3tw';
+    m.style.cssText='position:fixed;inset:0;z-index:60;background:#0a2240;opacity:0;transition:opacity .25s;pointer-events:none';
+    document.body.appendChild(m)}
+  return m;
+}
+function m3tPrep(){
+  if(!M3T.h||M3T.v)return;
+  loadMV().then(function(){
+    var v=document.createElement('model-viewer');
+    /* se carga de inmediato aunque esté invisible, para que la primera transición no espere */
+    v.setAttribute('loading','eager');v.setAttribute('reveal','auto');
+    v.setAttribute('src',M3T.h.file);G.mvApply(v,Object.assign({},M3T.h,{spin:false,anim:false,animBar:false,animClick:false}));
+    v.removeAttribute('camera-controls');v.setAttribute('interaction-prompt','none');
+    v.style.cssText='width:100%;height:100%;--poster-color:transparent;background:transparent';
+    v.addEventListener('load',function(){M3T.listo=true});
+    M3T.v=v;m3tBox().appendChild(v);
+  });
+}
+function m3tGo(aid,bid,luego){
+  var A=M3T.map[aid],B=M3T.map[bid],v=M3T.v;
+  if(!A||!B||!v||!M3T.listo||M3T.corriendo){luego();return}
+  M3T.corriendo=true;
+  var secs=Math.max(.4,Math.min(5,+M3T.h.panoTransSecs||1.6));
+  var m=m3tBox();if(v.parentElement!==m)m.appendChild(v);m.style.pointerEvents='auto';
+  /* se ubica en el punto de salida sin animación y luego viaja al de llegada */
+  try{
+    v.removeAttribute('min-camera-orbit');v.removeAttribute('max-camera-orbit');
+    v.setAttribute('interpolation-decay','1');
+    v.cameraTarget=A.pos;v.cameraOrbit=(A.rum||0)+'deg 78deg 0.9m';
+  }catch(e){}
+  requestAnimationFrame(function(){
+    m.style.opacity='1';
+    setTimeout(function(){
+      try{v.setAttribute('interpolation-decay',String(Math.round(secs*130)));
+        v.cameraTarget=B.pos;v.cameraOrbit=(B.rum||0)+'deg 78deg 0.9m'}catch(e){}
+      setTimeout(function(){
+        m.style.opacity='0';m.style.pointerEvents='none';
+        M3T.corriendo=false;luego();
+      },secs*1000);
+    },60);
+  });
+}
+function go(id,instant){
+  /* vuelo por el modelo antes del cambio de escena */
+  if(!instant&&M3T.h&&cur&&cur.data.id!==id&&M3T.map[cur.data.id]&&M3T.map[id]&&!M3T.corriendo&&byId[id]){
+    var orig=cur.data.id;
+    m3tGo(orig,id,function(){go(id,true)});
+    if(M3T.corriendo)return;
+  }
+  goReal(id,instant);
+}
+function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60);
   var o=byId[id];if(!o)return;
   o.scene.view().setParameters(o.data.initialViewParameters);
   o.scene.switchTo({transitionDuration:instant?0:(T.transition==='fade'?600:900)});
@@ -752,7 +827,7 @@ function openModel(h){
     /* panorámicas ubicadas dentro del modelo: punto por cada una y vuelo hasta ella */
     var PA=(h.panos||[]).filter(function(x){return x&&x.pos&&byId[x.id]});
     var cerrar=function(){m.className='';w.innerHTML=''};
-    function xyz(p){var a=String(p).trim().split(/\s+/).map(function(t){return parseFloat(t)||0});return [a[0]||0,a[1]||0,a[2]||0]}
+    var xyz=m3xyz;
     function volar(p,luego){
       var secs=Math.max(0.3,Math.min(6,+h.panoSecs||1.5));
       if(h.panoFly===false){luego();return}
@@ -765,13 +840,13 @@ function openModel(h){
       }catch(e){}
       setTimeout(luego,secs*1000);
     }
-    function irA(id,p){
+    function irA(id,p,n){
       if(!byId[id])return;
-      volar(p,function(){if(m.className!=='open')return;cerrar();go(id)});
+      volar(m3alto(p,n,h.panoAlt),function(){if(m.className!=='open')return;cerrar();go(id)});
     }
     var lista=(h.mhs||[]).concat(PA.map(function(x){return {pos:x.pos,nrm:x.nrm,kind:'pano',title:(byId[x.id]||{}).name||'',target:x.id,__pano:1}}));
     G.mvHs(v,lista,function(x){
-      if(x.__pano){irA(x.target,x.pos);return false}
+      if(x.__pano){irA(x.target,x.pos,x.nrm);return false}
       if(x.target&&byId[x.target]){cerrar();go(x.target);return false}
     });
     /* Click & Go: clic en cualquier parte del modelo → panorámica más cercana */
@@ -785,7 +860,7 @@ function openModel(h){
         if(!hit)return;
         var q=xyz(hit.position.toString()),mejor=null,dm=Infinity;
         PA.forEach(function(x){var a=xyz(x.pos),d=(a[0]-q[0])*(a[0]-q[0])+(a[1]-q[1])*(a[1]-q[1])+(a[2]-q[2])*(a[2]-q[2]);if(d<dm){dm=d;mejor=x}});
-        if(mejor)irA(mejor.id,mejor.pos);
+        if(mejor)irA(mejor.id,mejor.pos,mejor.nrm);
       });
     }
     if(h.varUI)v.addEventListener('load',function(){var V=v.availableVariants||[];if(V.length<2)return;var sl=document.createElement('select');sl.className='mvVar';sl.setAttribute('aria-label','Variante');
@@ -1324,6 +1399,7 @@ function startTour(){
   if(scenes.length){var lp=linkParams();applyLink(lp,true);setAuto(on);if(T.intro==='planeta'&&lp.yaw==null&&cur)intro(cur)}
   if(T.pilotStart&&window.setPilot)window.setPilot(true);
   if(window.__tmAuto)setTimeout(window.__tmAuto,900);
+  if(M3T.h)setTimeout(m3tPrep,1200);   /* precarga el modelo para las transiciones */
 }
 (function(){
   var K=T.pass;
