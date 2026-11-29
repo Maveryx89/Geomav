@@ -1,0 +1,19 @@
+MODIFICACIÓN DE GEOMAV A model-viewer.min.js (Apache-2.0)
+
+Archivo: editor-360/visor/model-viewer.min.js
+Fecha: 29-11-2026
+
+Cambio: se agregaron dos variables globales de respaldo para la ruta de los
+decodificadores de modelos comprimidos, porque la vía documentada
+(self.ModelViewerElement) no funciona en esta compilación: el propio paquete
+sobrescribe ese objeto antes de leerlo.
+
+  c.dracoDecoderLocation   || "https://www.gstatic.com/draco/..."
+    ->  c.dracoDecoderLocation   || self.GEOMAV_DRACO || "https://www.gstatic.com/draco/..."
+
+  c.ktx2TranscoderLocation || "https://www.gstatic.com/basis-universal/..."
+    ->  c.ktx2TranscoderLocation || self.GEOMAV_KTX2  || "https://www.gstatic.com/basis-universal/..."
+
+Efecto: si existe window.GEOMAV_DRACO / window.GEOMAV_KTX2, los decodificadores
+se leen de las carpetas draco/ y ktx2/ que viajan dentro del tour. Si no existen,
+el comportamiento es el original (descarga desde Google). No se cambió nada más.

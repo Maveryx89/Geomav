@@ -1,0 +1,3 @@
+Decodificador Draco (Google), tomado de three.js (examples/jsm/libs/draco/gltf).
+Licencia Apache-2.0. Sirve para abrir modelos .glb comprimidos con Draco sin
+depender de internet. Los archivos no fueron modificados.

@@ -297,6 +297,38 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 .hs.info .dot{width:40px;height:40px}
 .hs .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;background:#0A2240ee;color:#fff;border:1px solid #ffffff26;padding:2px 9px;border-radius:999px;white-space:nowrap;font-size:12px;display:none}
 .hs:hover .lbl,.editing .hs .lbl,.hs.lote .lbl{display:block}
+.hs.fj-piso .lbl{display:none!important}
+.recT{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.recT span{background:#1F3A5F;color:#cfe3ff;border-radius:999px;padding:1px 7px;font-size:10px}
+.recE{position:absolute;top:-6px;right:22px;width:20px;height:20px;border-radius:50%;padding:0;line-height:1;font-size:12px}
+/* --- Formas de hotspot (equivalen a los "tipos" de acabado de 3DVista) --- */
+.hs .dot.f-cuadrado{border-radius:5px}
+.hs .dot.f-pastilla{border-radius:15px}
+.hs .dot.f-anillo{background:transparent;box-shadow:none;border-width:3px}
+.hs .dot.f-solido{background:var(--c);border-color:var(--c)}
+.hs .dot.f-solido svg{stroke:#0A1118;stroke-width:2.6}
+.hs .dot.f-neon{background:transparent;border-width:2px;box-shadow:0 0 10px var(--c),inset 0 0 10px var(--c)}
+.hs .dot.f-plano{border:0;box-shadow:none}
+.hs .dot.f-gota{border-radius:50% 50% 50% 5px}
+.hs .dot.f-hexagono{border:0;background:var(--c);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.hs .dot.f-hexagono svg{stroke:#0A1118;stroke-width:2.6}
+.hs .dot.f-marco{border-radius:0;background:transparent;box-shadow:none;border-width:3px}
+.hs .dot.f-sinfondo{border:0;background:transparent;box-shadow:none}
+.hs .dot.f-sinfondo svg{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.75))}
+.hs .dot.f-placa{border-radius:4px;border:0;border-left:4px solid var(--c);width:52px}
+/* --- Animación del hotspot: usa translate/rotate independientes para no pisar
+       el transform de posición ni el scale del hover --- */
+@keyframes ge-pulso{0%{box-shadow:0 0 0 0 var(--c)}70%{box-shadow:0 0 0 13px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes ge-salto{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes ge-giro{to{rotate:360deg}}
+@keyframes ge-brillo{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:no-preference){
+  .hs.an-pulso .dot{animation:ge-pulso 2s ease-out infinite}
+  .hs.an-salto .dot{animation:ge-salto 1.6s ease-in-out infinite}
+  .hs.an-giro .dot svg{animation:ge-giro 6s linear infinite}
+  .hs.an-brillo .dot{animation:ge-brillo 2.2s ease-in-out infinite}
+}
+
 .hs.lote .lbl{font-weight:700;border-color:var(--c)}
 .hs .bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:10px;width:230px;background:#0A2240f2;color:#fff;border:1px solid #ffffff26;border-radius:8px;padding:10px 12px;display:none;cursor:default;font-size:13px}
 .hs.open .bubble{display:block}
@@ -553,7 +585,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
     <button id="pvClose" class="primary">← Volver al editor</button></div>
   <div id="pvWrap"><iframe id="pvFrame" title="Vista previa del tour" allow="fullscreen; gyroscope; accelerometer"></iframe></div>
 </div>
-<input type="file" id="fileAlbum" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden><input type="file" id="fileHsGlb" accept=".glb,model/gltf-binary" hidden><input type="file" id="fileTpl" accept=".json,application/json" hidden>
+<input type="file" id="fileAlbum" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="file" id="fileCap" accept="image/*" hidden><input type="file" id="fileEpoch" accept="image/*" hidden><input type="file" id="fileHsVid" accept="video/mp4,video/webm,video/*" hidden><input type="file" id="fileLogo" accept="image/*" hidden><input type="file" id="fileLayer" accept="image/*" hidden><input type="file" id="filePlan" accept="image/*" hidden><input type="file" id="fileMusic" accept="audio/*" hidden><input type="file" id="fileNarr" accept="audio/*" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden><input type="file" id="fileHsImg" accept="image/*" hidden><input type="file" id="fileHsGlb" accept=".glb,model/gltf-binary" hidden><input type="file" id="fileTpl" accept=".json,application/json" hidden><input type="file" id="fileFont" accept=".woff2,.woff,font/woff2,font/woff" hidden><input type="file" id="fileHsPdf" accept=".pdf,application/pdf" hidden>
 <div id="shMod"><div id="shBox" role="dialog" aria-label="Publicar y compartir">
   <h3>Publicar y compartir</h3><small>Sube el tour a Netlify y obtén el enlace para compartir, el QR y el código para insertar en tu web.</small>
   <h4>1 · Publicar en Netlify</h4>
@@ -659,6 +691,18 @@ async function addImage(file,meta){
   var img;
   try{img=await loadImg(url)}catch(e){URL.revokeObjectURL(url);toast('"'+file.name+'" no se pudo leer'+(/\.(heic|heif)$/i.test(file.name)?' (HEIC no es compatible con este navegador: expórtala a JPG)':' como imagen'),true);return null}
   var w=img.naturalWidth,h=img.naturalHeight,blob=file;
+  var gp=await readGPano(file);
+  if(gp&&gp.full&&gp.cw&&gp.ch&&(gp.cw<gp.full*0.995||gp.ch<(gp.fullH||gp.full/2)*0.995)){
+    var FH=gp.fullH||Math.round(gp.full/2),k=Math.min(1,MAX_W/gp.full),fw=Math.round(gp.full*k),fh=Math.round(FH*k);
+    var c0=document.createElement('canvas');c0.width=fw;c0.height=fh;
+    var g0=c0.getContext('2d');g0.fillStyle='#0A1118';g0.fillRect(0,0,fw,fh);
+    g0.drawImage(img,Math.round(gp.left*k),Math.round(gp.top*k),Math.round(gp.cw*k),Math.round(gp.ch*k));
+    blob=await canvasBlob(c0,'image/jpeg',.92);
+    URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+    try{img=await loadImg(url)}catch(e){}
+    w=fw;h=fh;
+    toast('"'+file.name+'": es una panorámica parcial. Se completó a 360° con sus propios datos XMP.');
+  }
   if(/\.insp$/i.test(file.name)||isDualFisheye(img)){
     if(Math.abs(w/h-2)>0.08){URL.revokeObjectURL(url);toast('"'+file.name+'": este archivo de Insta360 no tiene el formato de 2 lentes. Expórtalo a JPG desde la app Insta360.',true);return null}
     var st=await stitchDual(img);
@@ -677,12 +721,29 @@ async function addImage(file,meta){
   var t=document.createElement('canvas');t.width=480;t.height=240;t.getContext('2d').drawImage(img,0,0,480,240);
   var base=meta&&meta.name||file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
   var sc={id:uniqueId(meta&&meta.id||slug(base)),name:base,blob:blob,url:url,width:w,height:h,thumb:t.toDataURL('image/jpeg',.7),
-    init:meta&&meta.init||{yaw:0,pitch:0,fov:Math.PI/2},hs:meta&&meta.hs||[],ms:null,
+    init:meta&&meta.init||{yaw:(gp&&gp.ivh!=null&&gp.pose!=null)?((gp.ivh-gp.pose+540)%360-180)*Math.PI/180:0,pitch:0,fov:Math.PI/2},hs:meta&&meta.hs||[],ms:null,
+    north:(meta&&meta.north!=null)?meta.north:(gp&&gp.pose!=null?gp.pose:null),
     adjust:meta&&meta.adjust||{b:0,c:0,s:0},layer:meta&&meta.layer||null,plan:meta&&meta.plan||null,audio:meta&&meta.audio||null,secs:meta&&meta.secs||0,skip:!!(meta&&meta.skip),tags:(meta&&meta.tags)||[],epochs:(meta&&meta.epochs)||[],epochBase:(meta&&meta.epochBase)||'',wps:(meta&&meta.wps)||[],sub:(meta&&meta.sub)||'',nameEn:(meta&&meta.nameEn)||'',fx:(meta&&meta.fx)||'',camH:(meta&&meta.camH)||null,zoom:(meta&&meta.zoom)||null,sun:(meta&&meta.sun)||null,vid:(meta&&meta.vid)||null,
     rot:{yaw:0,pitch:0,roll:0,tx:0,ty:0,tz:0,dist:30,h:1.6,model:'suelo'},base:{blob:blob,url:url,width:w,height:h},orig:(blob===file&&!/\.insp$/i.test(file.name))?file:blob};
   makeMScene(sc);
   S.scenes.push(sc);
   return sc;
+}
+/* Lee las etiquetas GPano del XMP de un JPG: dice si la panorámica es parcial
+   y hacia dónde apuntaba la cámara. Es lo que 3DVista resuelve con ExifTool. */
+async function readGPano(file){
+  try{
+    if(!/jpe?g$/i.test(file.type||'')&&!/\.jpe?g$/i.test(file.name||''))return null;
+    var b=new Uint8Array(await file.slice(0,262144).arrayBuffer()),t='',i;
+    for(i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);
+    if(t.indexOf('GPano:')<0)return null;
+    var num=function(k){var m=t.match(new RegExp('GPano:'+k+'\\s*=\\s*"(-?[\\d.]+)"'))||t.match(new RegExp('<GPano:'+k+'>(-?[\\d.]+)<'));return m?parseFloat(m[1]):null};
+    var g={full:num('FullPanoWidthPixels'),fullH:num('FullPanoHeightPixels'),
+      cw:num('CroppedAreaImageWidthPixels'),ch:num('CroppedAreaImageHeightPixels'),
+      left:num('CroppedAreaLeftPixels')||0,top:num('CroppedAreaTopPixels')||0,
+      pose:num('PoseHeadingDegrees'),ivh:num('InitialViewHeadingDegrees')};
+    return (g.full||g.pose!=null||g.ivh!=null)?g:null;
+  }catch(e){return null}
 }
 async function prepImg(file,maxDim){
   var url=URL.createObjectURL(file),img;
@@ -751,7 +812,7 @@ function select(sc,opts){
   sc.ms.switchTo({transitionDuration:(opts&&opts.instant)?0:500});
   renderHotspots(sc);renderList();syncUI();applyFilt();
 }
-window.__GE={get S(){return S},select:function(x){select(x)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)}};
+window.__GE={get S(){return S},select:function(x){select(x)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)},hs:function(sc){renderHotspots(sc||S.cur)}};
 function applyFilt(){$('#pano').style.filter=S.cur?G.fxFilter(S.cur.adjust):''}
 
 /* ---------- hotspots ---------- */
@@ -780,7 +841,7 @@ function renderHotspots(sc){
     var el=G.hotspot(h.type,h.imgUrl?Object.assign({},h,{imgSrc:h.imgUrl}):h,label);
     stopProp(el);
     el.addEventListener('click',function(ev){ev.stopPropagation();onHotspotClick(h,el)});
-    sc.els.push(cont.createHotspot(el,{yaw:h.yaw,pitch:h.pitch}));
+    sc.els.push(cont.createHotspot(el,{yaw:h.yaw,pitch:h.pitch},G.hsOpts(h)));
   });
   if(sc===S.cur)drawPolyEd();
 }
@@ -810,6 +871,7 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='Escape'){S.poly=null;drawPolyEd();hint()}
 });
 function openEmbed(h){
+  if(h.pdfUrl){$('#emT').textContent=h.title||(h.pdfName||'PDF');$('#emOpen').href=h.pdfUrl;$('#emF').src=h.pdfUrl;$('#emModal').className='open';return}
   var r=G.normEmbed(h.url);if(!r.src){toast('Este hotspot aún no tiene un enlace válido',true);return}
   $('#emT').textContent=h.title||'Contenido';$('#emOpen').href=r.src;$('#emF').src=r.src;$('#emModal').className='open';
 }
@@ -879,9 +941,20 @@ paneEl.addEventListener('drop',function(e){
 
 /* ---------- panel de edición ---------- */
 function closePanel(){$('#panel').style.display='none';S.pending=null;if(S.cur)renderHotspots(S.cur)}
+/* Orientación del hotspot. "Mira a la cámara" es lo de siempre; piso y pared
+   lo dejan pegado a la superficie, como los hotspots de piso de 3DVista. */
+function fijoUI(h){
+  var v=h.fijo||'';
+  var sel2=function(id,lista,act){return '<select id="'+id+'">'+lista.map(function(x){
+    return '<option value="'+x[0]+'"'+((act||'')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
+  return '<label for="pFj">Orientación</label>'+sel2('pFj',[['','Mira a la cámara'],['piso','Pegado al piso'],['pared','Pegada a la pared']],v)+
+    '<div class="row"><div style="flex:1"><label for="pFm">Forma</label>'+sel2('pFm',G.FORMAS,h.forma)+'</div>'+
+    '<div style="flex:1"><label for="pAn">Animación</label>'+sel2('pAn',G.ANIMS,h.anim)+'</div></div>';
+}
+
 function stylePicker(h){
   var cur=G.icon(h.type,h),col=G.color(h.type,h);
-  return '<label>Ícono</label><div class="pick" id="pIc">'+G.SETS[h.type].map(function(n){return '<button type="button" data-ic="'+n+'" title="'+G.ICONS[n].t+'" class="'+(n===cur?'on':'')+'">'+G.svg(n)+'</button>'}).join('')+'</div>'+
+  return fijoUI(h)+'<label>Ícono</label><div class="pick" id="pIc">'+G.SETS[h.type].map(function(n){return '<button type="button" data-ic="'+n+'" title="'+G.ICONS[n].t+'" class="'+(n===cur?'on':'')+'">'+G.svg(n)+'</button>'}).join('')+'</div>'+
     '<label>Color</label><div class="pick" id="pCo">'+G.COLORS.map(function(c){return '<button type="button" data-co="'+c.v+'" title="'+c.n+'" class="sw'+(c.v.toLowerCase()===col.toLowerCase()?' on':'')+'" style="background:'+c.v+'"></button>'}).join('')+'</div>';
 }
 function openPanel(h,isNew){
@@ -947,6 +1020,7 @@ function openPanel(h,isNew){
     html='<h4>'+(isNew?'Nuevo contenido incrustado':'Editar contenido incrustado')+'</h4><label>Enlace</label><input type="text" id="pU" value="'+esc(h.url||'')+'" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">'+
       '<small>YouTube, Vimeo, PDF de Google Drive, mapa de Google Maps (Compartir → Insertar un mapa) o cualquier web con https. Algunas webs no permiten ser incrustadas.</small>'+
       '<label>…o crea un mapa con una dirección o coordenadas</label><div class="row"><input type="text" id="pMapQ" placeholder="Talca, Chile  ·  -35.4264,-71.6554" autocomplete="off"><button id="pMapB" type="button">Crear mapa</button></div>'+
+      '<label>…o sube un PDF que viaje dentro del tour</label><div class="row"><button id="pPdfB" type="button">'+(h.pdfBlob?'Cambiar PDF…':'Elegir PDF…')+'</button><button class="danger" id="pPdfX" type="button" style="display:'+(h.pdfBlob?'':'none')+'">Quitar</button></div>'+'<small id="pPdfI">'+(h.pdfBlob?esc('PDF: '+(h.pdfName||'documento.pdf')):'El visitante lo abre dentro del recorrido, sin salir a otra pestaña.')+'</small>'+
       '<label>Título (opcional)</label><input type="text" id="pTi" value="'+esc(h.title||'')+'">'+stylePicker(h);
   }
   html+='<label>Grupo (opcional; el visitante puede mostrar u ocultar por grupo)</label><input type="text" id="pGrp" maxlength="24" value="'+esc(h.grp||'')+'" placeholder="Ej: Seguridad, Avance, Instalaciones">';
@@ -980,13 +1054,13 @@ function openPanel(h,isNew){
     $('#mPick').onclick=function(){$('#fileHsGlb').click()};
     $('#fileHsGlb').onchange=async function(e){
       var f=e.target.files[0];e.target.value='';if(!f)return;
-      if(f.size>50*1024*1024){toast('El modelo pesa más de 50 MB. Simplifícalo (menos polígonos o texturas más chicas).',true);return}
+      if(f.size>50*1024*1024){toast('El modelo pesa más de 50 MB. Compáctalo con compresión Draco al exportarlo (Blender: Compresión › Draco; o la herramienta gltf-transform), o baja polígonos y tamaño de texturas.',true);return}
       var hd=new Uint8Array(await f.slice(0,4).arrayBuffer());
       if(String.fromCharCode(hd[0],hd[1],hd[2],hd[3])!=='glTF'){toast('El archivo no es un GLB válido. Exporta en formato .glb (glTF binario).',true);return}
       if(h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
       h.blob=new Blob([f],{type:'model/gltf-binary'});h.url=URL.createObjectURL(h.blob);h.fname=f.name;
       if(!$('#pTi').value)$('#pTi').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
-      $('#mInfo').textContent='Modelo cargado: '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB). Míralo en Previsualizar.';$('#mPick').textContent='Cambiar modelo…';
+      $('#mInfo').textContent='Modelo cargado: '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB). Míralo en Previsualizar.'+(f.size>15*1024*1024?' Pesa bastante: con compresión Draco suele bajar a la cuarta parte y el tour abre mucho más rápido.':'');$('#mPick').textContent='Cambiar modelo…';
     };
   }
   if(h.type==='info'){
@@ -1012,6 +1086,9 @@ function openPanel(h,isNew){
       drawG();
     };
   }
+  if($('#pFj'))$('#pFj').onchange=function(e){h.fijo=e.target.value;renderHotspots(sc)};
+  if($('#pFm'))$('#pFm').onchange=function(e){h.forma=e.target.value;renderHotspots(sc)};
+  if($('#pAn'))$('#pAn').onchange=function(e){h.anim=e.target.value;renderHotspots(sc)};
   Array.prototype.forEach.call(p.querySelectorAll('#pIc button'),function(b){b.onclick=function(){h.icon=b.dataset.ic;Array.prototype.forEach.call(p.querySelectorAll('#pIc button'),function(x){x.classList.toggle('on',x===b)});renderHotspots(sc)}});
   Array.prototype.forEach.call(p.querySelectorAll('#pCo button'),function(b){b.onclick=function(){h.color=b.dataset.co;Array.prototype.forEach.call(p.querySelectorAll('#pCo button'),function(x){x.classList.toggle('on',x===b)});renderHotspots(sc)}});
   if(h.type==='link')$('#pR').oninput=function(e){h.rot=+e.target.value;$('#pRv').textContent=h.rot;renderHotspots(sc)};
@@ -1022,7 +1099,16 @@ function openPanel(h,isNew){
     $('#gEs').onchange=function(e){h.estado=e.target.value;drawPolyEd()};
     drawPolyEd();
   }
-  if(h.type==='embed'){$('#pMapB').onclick=function(){var q=$('#pMapQ').value.trim();if(!q){toast('Escribe una dirección o coordenadas',true);return}$('#pU').value=G.mapEmbed(q);if(!$('#pTi').value)$('#pTi').value='Ubicación'}}
+  if(h.type==='embed'){
+    $('#pPdfB').onclick=function(){$('#fileHsPdf').click()};
+    $('#fileHsPdf').onchange=function(e){var fl=e.target.files[0];e.target.value='';if(!fl)return;
+      if(fl.size>25*1024*1024){toast('El PDF pesa más de 25 MB. Comprímelo antes de subirlo.',true);return}
+      h.pdfBlob=fl;h.pdfName=fl.name;if(h.pdfUrl)URL.revokeObjectURL(h.pdfUrl);h.pdfUrl=URL.createObjectURL(fl);
+      if(!$('#pTi').value)$('#pTi').value=fl.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ');
+      $('#pPdfI').textContent='PDF: '+fl.name;$('#pPdfB').textContent='Cambiar PDF…';$('#pPdfX').style.display='';renderHotspots(sc)};
+    $('#pPdfX').onclick=function(){if(h.pdfUrl)URL.revokeObjectURL(h.pdfUrl);h.pdfBlob=null;h.pdfUrl=null;h.pdfName='';
+      $('#pPdfI').textContent='El visitante lo abre dentro del recorrido, sin salir a otra pestaña.';$('#pPdfB').textContent='Elegir PDF…';$('#pPdfX').style.display='none';renderHotspots(sc)};
+    $('#pMapB').onclick=function(){var q=$('#pMapQ').value.trim();if(!q){toast('Escribe una dirección o coordenadas',true);return}$('#pU').value=G.mapEmbed(q);if(!$('#pTi').value)$('#pTi').value='Ubicación'}}
   var cancel=function(){
     if((h.type==='imagen'||h.type==='video'||h.type==='modelo')&&h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
     if(h.type==='info'){if(h.imgUrl&&h.imgUrl!==snap.imgUrl)URL.revokeObjectURL(h.imgUrl);h.imgBlob=snap.imgBlob;h.imgUrl=snap.imgUrl}
@@ -1337,8 +1423,12 @@ function applyBrandEditor(){G.applyBrand(S.brand);if(S.cur)renderHotspots(S.cur)
     '<h5>Colores</h5><small>Presets rápidos o elige tus colores.</small><div class="presets" id="bgPre">'+PRESETS.map(function(p,i){return '<button type="button" data-i="'+i+'" title="'+p[0]+'"><i style="background:'+p[1]+'"></i><i style="background:'+p[2]+'"></i></button>'}).join('')+'</div>'+
     '<div class="crow"><input type="color" id="bgAcc" value="#D49A6A"><span>Acento (botones, enlaces)</span></div>'+
     '<div class="crow"><input type="color" id="bgBar" value="#0A2240"><span>Barras y paneles</span><button id="bgRst" type="button">Restablecer</button></div>'+
+    '<h5>Tipografía del tour</h5><small>Sube la tipografía de la marca en formato .woff2 y viaja dentro del tour. Si no subes ninguna, se usa la del sistema.</small>'+
+    '<div class="row"><button id="fntPick" type="button">Elegir tipografía…</button><button class="danger" id="fntDel" type="button">Quitar</button></div>'+
+    '<small id="fntInfo"></small>'+
     '<h5>Tapa de trípode</h5><small>Cubre el trípode o el suelo bajo la cámara con tu logo. Se aplica a todas las escenas (mira hacia abajo para verla).</small>'+
     '<div class="row"><button id="capPick" type="button">Elegir imagen…</button><button id="capLogo" type="button">Usar el logo</button><button class="danger" id="capDel" type="button">Quitar</button></div>'+
+    '<label>Color sólido</label><div class="row" id="capCo">'+['#FFFFFF','#111418','#2B2F36','#6B5B4A','#1F3A5F','#6FD0C0'].map(function(c){return '<button type="button" data-co="'+c+'" title="Tapa '+c+'" style="width:26px;height:26px;padding:0;border-radius:50%;background:'+c+'"></button>'}).join('')+'</div>'+
     '<img id="capPrev" alt="" style="display:none;max-width:80px;background:#0A1118;border-radius:6px;margin:6px 0">'+
     '<label>Tamaño: <span id="capSv">30</span>° de ancho</label><input type="range" class="sldr" id="capSz" min="10" max="90" step="1" value="30">'+
     '<small>La pantalla de carga (en Ajustes del tour) usa el logo y el nombre del tour.</small>';
@@ -1350,9 +1440,23 @@ function applyBrandEditor(){G.applyBrand(S.brand);if(S.cur)renderHotspots(S.cur)
   $('#bgRst').onclick=function(){B.accent='';B.bar='';syncBrand();applyBrandEditor()};
   $('#bgPre').onclick=function(e){var b=e.target.closest('button');if(!b)return;var p=PRESETS[+b.dataset.i];B.accent=p[1];B.bar=p[2];syncBrand();applyBrandEditor()};
   function capRedraw(){syncBrand();if(S.cur)renderHotspots(S.cur)}
+  $('#fntPick').onclick=function(){$('#fileFont').click()};
+  $('#fileFont').onchange=function(e){var fl=e.target.files[0];e.target.value='';if(!fl)return;
+    if(fl.size>1.5e6){toast('La tipografía pesa más de 1,5 MB. Usa un .woff2 con solo los caracteres que necesitas.',true);return}
+    if(!/\.woff2?$/i.test(fl.name)){toast('Usa un archivo .woff2 (o .woff). Los .ttf y .otf pesan de más en la web.',true);return}
+    if(S.font)URL.revokeObjectURL(S.font.url);
+    S.font={blob:fl,url:URL.createObjectURL(fl),name:fl.name};
+    fontApply();syncBrand();toast('Tipografía cargada: '+fl.name)};
+  $('#fntDel').onclick=function(){if(S.font)URL.revokeObjectURL(S.font.url);S.font=null;fontApply();syncBrand()};
   $('#capPick').onclick=function(){$('#fileCap').click()};
   $('#fileCap').onchange=async function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=await prepImg(f,800);if(!r)return;if(S.cap)URL.revokeObjectURL(S.cap.url);S.cap={blob:r.blob,url:r.url,size:S.cap?S.cap.size:30};capRedraw()};
   $('#capLogo').onclick=function(){if(!B.logo){toast('Primero elige un logo en esta sección',true);return}if(S.cap)URL.revokeObjectURL(S.cap.url);S.cap={blob:B.logo.blob,url:URL.createObjectURL(B.logo.blob),size:S.cap?S.cap.size:30};capRedraw()};
+  Array.prototype.forEach.call(document.querySelectorAll('#capCo button'),function(bt){bt.onclick=function(){
+    var cv=document.createElement('canvas');cv.width=cv.height=512;var g=cv.getContext('2d');
+    g.fillStyle=bt.dataset.co;g.beginPath();g.arc(256,256,256,0,Math.PI*2);g.fill();
+    cv.toBlob(function(bl){if(!bl)return;if(S.cap)URL.revokeObjectURL(S.cap.url);
+      S.cap={blob:bl,url:URL.createObjectURL(bl),size:S.cap?S.cap.size:30,co:bt.dataset.co};capRedraw()},'image/png');
+  }});
   $('#capDel').onclick=function(){if(S.cap)URL.revokeObjectURL(S.cap.url);S.cap=null;capRedraw()};
   $('#capSz').oninput=function(e){if(!S.cap)return;S.cap.size=+e.target.value;$('#capSv').textContent=S.cap.size;if(S.cur)renderHotspots(S.cur)};
   $('#fileLogo').onchange=async function(e){
@@ -1388,6 +1492,7 @@ function syncBrand(){
   $('#bgLink').value=B.logoLink||'';$('#bgAcc').value=B.accent||'#D49A6A';$('#bgBar').value=B.bar||'#0A2240';
   Object.keys(I).forEach(function(k){var e=$('#inf_'+k);if(e&&e.value!==I[k])e.value=I[k]||''});
   [0,1,2].forEach(function(i){var b=(S.buttons||[])[i]||{},k=$('#cbK'+i);if(!k)return;if(document.activeElement!==k)k.value=b.k||'url';if(document.activeElement!==$('#cbL'+i))$('#cbL'+i).value=b.label||'';if(document.activeElement!==$('#cbV'+i))$('#cbV'+i).value=b.val||''});
+  var fi=$('#fntInfo');if(fi){fi.textContent=S.font?('Tipografía: '+S.font.name):'Sin tipografía propia.';$('#fntDel').style.display=S.font?'':'none'}
   var cp=$('#capPrev');if(cp){cp.style.display=S.cap?'block':'none';if(S.cap)cp.src=S.cap.url;$('#capDel').style.display=S.cap?'':'none';$('#capSz').value=S.cap?S.cap.size:30;$('#capSv').textContent=S.cap?S.cap.size:30}
 }
 
@@ -1477,12 +1582,24 @@ function recDB(){
   });
   return RECDB;
 }
+/* Búsqueda, orden y etiquetas de los tours recientes. Las etiquetas se guardan
+   junto al tour en IndexedDB; REC_T es la copia en memoria para recPut. */
+var RECQ={q:'',ord:'fecha'},REC_T={};
+async function recTags(id){
+  var L=await recAll(),x=L.filter(function(y){return y.id===id})[0];if(!x)return;
+  var v=prompt('Etiquetas de "'+(x.name||id)+'" separadas por coma\n(ej: obra, avance, cliente)',(x.tags||[]).join(', '));
+  if(v==null)return;
+  var t=v.split(',').map(function(z){return z.trim()}).filter(Boolean).slice(0,8);
+  REC_T[id]=t;
+  try{var db=await recDB();x.tags=t;db.transaction('recent','readwrite').objectStore('recent').put(x)}catch(e){}
+  recDraw();
+}
 async function recAll(){
   if(!RECOK)return [];
   try{var db=await recDB();
     return await new Promise(function(res){
       var q=db.transaction('recent').objectStore('recent').getAll();
-      q.onsuccess=function(){res((q.result||[]).sort(function(a,b){return b.at-a.at}).slice(0,12))};
+      q.onsuccess=function(){res((q.result||[]).sort(function(a,b){return b.at-a.at}).slice(0,60))};
       q.onerror=function(){res([])};
     });
   }catch(e){return []}
@@ -1491,7 +1608,7 @@ async function recPut(h,nombre){
   if(!RECOK||!h)return;
   try{var db=await recDB();
     db.transaction('recent','readwrite').objectStore('recent').put({
-      id:h.name,h:h,name:nombre||S.name||h.name,at:Date.now(),
+      id:h.name,h:h,name:nombre||S.name||h.name,at:Date.now(),tags:(REC_T[h.name]||[]),
       n:S.scenes.length,thumb:(S.scenes[0]&&S.scenes[0].thumb)||(S.cap&&S.cap.url&&null)||null
     });
   }catch(e){}
@@ -1534,13 +1651,36 @@ async function recHtml(){
   var L=await recAll();
   if(!RECOK)return '<small>Para ver aquí tus tours recientes, usa Chrome, Edge o la app de escritorio de GEOMAV.</small>';
   if(!L.length)return '<small>Cuando abras o guardes un tour aparecerá aquí para volver a él con un clic.</small>';
+  L.forEach(function(x){if(x.tags&&x.tags.length)REC_T[x.id]=x.tags});
+  var q=RECQ.q.trim().toLowerCase();
+  if(q)L=L.filter(function(x){return ((x.name||'')+' '+x.id+' '+((x.tags||[]).join(' '))).toLowerCase().indexOf(q)>=0});
+  if(RECQ.ord==='nombre')L.sort(function(a,b){return String(a.name||a.id).localeCompare(String(b.name||b.id),'es')});
+  else if(RECQ.ord==='escenas')L.sort(function(a,b){return (b.n||0)-(a.n||0)});
+  else L.sort(function(a,b){return b.at-a.at});
+  L=L.slice(0,q?24:12);
+  if(!L.length)return '<small>Ningún tour coincide con "'+esc(RECQ.q)+'".</small>';
   return '<div class="recG">'+L.map(function(x){
     var f=new Date(x.at),fs=('0'+f.getDate()).slice(-2)+'-'+('0'+(f.getMonth()+1)).slice(-2)+'-'+f.getFullYear();
     return '<div class="recC" data-rec="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(x.id)+'">'+
       (x.thumb?'<img src="'+esc(x.thumb)+'" alt="">':'<div class="recNo">360°</div>')+
       '<b>'+esc(x.name||x.id)+'</b><em>'+fs+(x.n?' · '+x.n+' escenas':'')+'</em>'+
+      ((x.tags&&x.tags.length)?'<div class="recT">'+x.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')+
+      '<button type="button" class="recE" data-rect="'+esc(x.id)+'" aria-label="Etiquetas" title="Etiquetas">#</button>'+
       '<button type="button" class="recX" data-recx="'+esc(x.id)+'" aria-label="Quitar de la lista" title="Quitar de la lista">✕</button></div>';
   }).join('')+'</div>';
+}
+/* Redibuja solo la grilla de tours recientes (el buscador vive fuera de ella). */
+function recDraw(){
+  return recHtml().then(function(h){
+    var u2=document.getElementById('recL');if(!u2)return;u2.innerHTML=h;
+    Array.prototype.forEach.call(u2.querySelectorAll('[data-rec]'),function(c){
+      c.onclick=function(e){if(e.target.closest('[data-recx],[data-rect]'))return;recAbrir(c.dataset.rec)};
+      c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();recAbrir(c.dataset.rec)}}});
+    Array.prototype.forEach.call(u2.querySelectorAll('[data-recx]'),function(b2){
+      b2.onclick=function(e){e.stopPropagation();recDel(b2.dataset.recx).then(recDraw)}});
+    Array.prototype.forEach.call(u2.querySelectorAll('[data-rect]'),function(b3){
+      b3.onclick=function(e){e.stopPropagation();recTags(b3.dataset.rect)}});
+  });
 }
 async function recAbrir(id){
   var L=await recAll(),x=L.filter(function(y){return y.id===id})[0];
@@ -1557,7 +1697,7 @@ async function recAbrir(id){
   }
 }
 
-var GE_VER='v1.4';
+var GE_VER='v1.6';
 function drawTours(){
   var u=$('#toursTools');if(!u)return;var nh=0,pw=0;S.scenes.forEach(function(sc){nh+=(sc.hs||[]).length;pw+=sc.blob?sc.blob.size:0});
   u.innerHTML='<div class="tcard"><h4>'+esc(S.name||$('#tourName').value||'Mi tour 360°')+'</h4><small>'+S.scenes.length+' panoramas · '+nh+' hotspots · '+(pw?fmtMB(pw):'sin imágenes')+'</small><small>El tour vive en esta ventana: guárdalo como ZIP para reabrirlo después.</small></div>'+
@@ -1565,19 +1705,15 @@ function drawTours(){
     '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
     '<div class="row"><button type="button" id="trDup"'+(S.scenes.length?'':' disabled')+'>Duplicar tour (descargar copia)</button></div>'+
     '<div class="row"><button type="button" id="trVid"'+(S.scenes.length?'':' disabled')+'>Exportar recorrido en video…</button></div>'+
-    '<h5>Tours recientes</h5><div id="recL"><small>Cargando…</small></div>'+
+    '<h5>Tours recientes</h5>'+'<div class="row"><input type="search" id="recQ" placeholder="Buscar por nombre o etiqueta…" value="'+esc(RECQ.q)+'" style="flex:2">'+'<select id="recOrd" style="flex:1">'+[['fecha','Más recientes'],['nombre','Por nombre'],['escenas','Más escenas']].map(function(x){return '<option value="'+x[0]+'"'+(RECQ.ord===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+'<div id="recL"><small>Cargando…</small></div>'+
     '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>'+
     '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
     '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>'+
     '<div class="row"><button type="button" id="trPref">Preferencias del editor…</button></div>';
   $('#trOpen').onclick=abrirTour;
-  recHtml().then(function(h){var u2=$('#recL');if(!u2)return;u2.innerHTML=h;
-    Array.prototype.forEach.call(u2.querySelectorAll('[data-rec]'),function(c){
-      c.onclick=function(e){if(e.target.closest('[data-recx]'))return;recAbrir(c.dataset.rec)};
-      c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();recAbrir(c.dataset.rec)}}});
-    Array.prototype.forEach.call(u2.querySelectorAll('[data-recx]'),function(b2){
-      b2.onclick=function(e){e.stopPropagation();recDel(b2.dataset.recx).then(drawTours)}});
-  });
+  if($('#recQ')){$('#recQ').oninput=function(e){RECQ.q=e.target.value;recDraw()};
+    $('#recOrd').onchange=function(e){RECQ.ord=e.target.value;recDraw()}}
+  recDraw();
   $('#trNew').onclick=function(){if(!S.scenes.length||confirm('¿Empezar un tour nuevo? Se pierde lo que no hayas guardado como ZIP.')){window.onbeforeunload=null;location.reload()}};
   $('#trPrev').onclick=function(){$('#btnPrev').click()};
   $('#trSave').onclick=function(){openShare()};
@@ -1662,6 +1798,7 @@ function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast'
 function loadMVe(){
   if(window.customElements&&customElements.get('model-viewer'))return Promise.resolve();
   if(loadMVe.p)return loadMVe.p;
+  window.GEOMAV_DRACO='visor/draco/';window.GEOMAV_KTX2='visor/ktx2/';
   loadMVe.p=new Promise(function(ok,no){var t=document.createElement('script');t.src='visor/model-viewer.min.js';t.onload=ok;t.onerror=function(){loadMVe.p=null;no()};document.head.appendChild(t)});
   return loadMVe.p;
 }
@@ -3070,6 +3207,14 @@ function drawSkin(){
       if(!Object.keys(o).some(function(x){return o[x]!==''&&o[x]!==false&&!/u$/.test(x)}))delete P[skSel]};e.oninput=f;e.onchange=f});
   }
 }
+/* Declara la tipografía del tour en el editor para verla en el acto. */
+function fontApply(){
+  var st=document.getElementById('geFont');
+  if(!S.font){if(st)st.remove();document.body.style.removeProperty('font-family');return}
+  if(!st){st=document.createElement('style');st.id='geFont';document.head.appendChild(st)}
+  st.textContent="@font-face{font-family:'TourFont';src:url('"+S.font.url+"');font-display:swap}";
+  document.body.style.fontFamily="'TourFont',system-ui,sans-serif";
+}
 function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
 async function saveTemplate(){
@@ -3129,24 +3274,25 @@ function buildData(pv,cube){
     var id=sc.id,nz=sc.adjust&&(sc.adjust.b||sc.adjust.c||sc.adjust.s||sc.adjust.g||sc.adjust.sh);
     var o={id:id,name:sc.name,file:pv?sc.url:(cube?'originales/':'img/')+id+'.'+ext(sc.blob),width:sc.width,height:sc.height,
       initialViewParameters:{yaw:+sc.init.yaw.toFixed(5),pitch:+sc.init.pitch.toFixed(5),fov:+sc.init.fov.toFixed(5)},
-      linkHotspots:sc.hs.filter(function(h){return h.type==='link'&&h.target&&byId(h.target)}).map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),rotation:h.rot||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp||undefined}}),
-      infoHotspots:sc.hs.filter(function(h){return h.type==='info'}).map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,text:h.text,icon:h.icon,color:h.color,file:h.imgUrl?(pv?h.imgUrl:'img/'+id+'_f'+k+'.'+ext(h.imgBlob)):undefined,grp:h.grp||undefined}}),
-      embedHotspots:sc.hs.filter(function(h){return h.type==='embed'&&G.normEmbed(h.url).src}).map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,url:h.url,icon:h.icon,color:h.color,grp:h.grp||undefined}}),
-      imageHotspots:sc.hs.filter(function(h){return h.type==='imagen'&&h.url}).map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),size:h.size,title:h.title,file:pv?h.url:'img/'+id+'_i'+k+'.'+ext(h.blob),grp:h.grp||undefined}})};
+      linkHotspots:sc.hs.filter(function(h){return h.type==='link'&&h.target&&byId(h.target)}).map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),rotation:h.rot||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}}),
+      infoHotspots:sc.hs.filter(function(h){return h.type==='info'}).map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,text:h.text,icon:h.icon,color:h.color,file:h.imgUrl?(pv?h.imgUrl:'img/'+id+'_f'+k+'.'+ext(h.imgBlob)):undefined,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}}),
+      embedHotspots:sc.hs.filter(function(h){return h.type==='embed'&&(h.pdfBlob||G.normEmbed(h.url).src)}).map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,url:h.url,pdf:h.pdfBlob?(pv?h.pdfUrl:'docs/'+id+'_p'+k+'.pdf'):undefined,icon:h.icon,color:h.color,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}}),
+      imageHotspots:sc.hs.filter(function(h){return h.type==='imagen'&&h.url}).map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),size:h.size,title:h.title,file:pv?h.url:'img/'+id+'_i'+k+'.'+ext(h.blob),grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}})};
     var gl=sc.hs.filter(function(h){return h.type==='galeria'&&h.images&&h.images.length});
-    if(gl.length)o.galleryHotspots=gl.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,icon:h.icon,color:h.color,files:h.images.map(function(x,j){return pv?x.url:'img/'+id+'_g'+k+'_'+j+'.'+ext(x.blob)}),grp:h.grp||undefined}});
+    if(gl.length)o.galleryHotspots=gl.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,icon:h.icon,color:h.color,files:h.images.map(function(x,j){return pv?x.url:'img/'+id+'_g'+k+'_'+j+'.'+ext(x.blob)}),grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}});
     var qz=sc.hs.filter(function(h){return h.type==='quiz'&&h.title&&h.opts&&h.opts.length>=2});
-    if(qz.length)o.quizHotspots=qz.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,opts:h.opts.slice(),ok:h.ok||0,points:h.points||10,expl:h.expl||'',icon:h.icon,color:h.color,grp:h.grp||undefined}});
-    if(S.set.notes){var nts=sc.hs.filter(function(h){return h.type==='nota'});if(nts.length)o.notaHotspots=nts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,text:h.text,estado:h.estado,fecha:h.fecha,icon:h.icon,color:h.color,grp:h.grp||undefined}})}
+    if(qz.length)o.quizHotspots=qz.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,opts:h.opts.slice(),ok:h.ok||0,points:h.points||10,expl:h.expl||'',icon:h.icon,color:h.color,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}});
+    if(S.set.notes){var nts=sc.hs.filter(function(h){return h.type==='nota'});if(nts.length)o.notaHotspots=nts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,text:h.text,estado:h.estado,fecha:h.fecha,icon:h.icon,color:h.color,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}})}
     var vds=sc.hs.filter(function(h){return h.type==='video'&&h.url});
-    if(vds.length)o.videoHotspots=vds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),size:h.size,title:h.title,file:pv?h.url:'video/'+id+'_v'+k+'.'+(/webm/.test(h.blob.type)?'webm':'mp4'),grp:h.grp||undefined}});
+    if(vds.length)o.videoHotspots=vds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),size:h.size,title:h.title,file:pv?h.url:'video/'+id+'_v'+k+'.'+(/webm/.test(h.blob.type)?'webm':'mp4'),grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}});
     var lts=sc.hs.filter(function(h){return h.type==='lote'});
-    if(lts.length)o.loteHotspots=lts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,sup:h.sup||undefined,precio:h.precio||undefined,estado:h.estado||'disponible',text:h.text||undefined,icon:h.icon,grp:h.grp||undefined}});
+    if(lts.length)o.loteHotspots=lts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,sup:h.sup||undefined,precio:h.precio||undefined,estado:h.estado||'disponible',text:h.text||undefined,icon:h.icon,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}});
     var mds=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});
-    if(mds.length)o.modelHotspots=mds.map(function(h,k){return Object.assign({yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,anim:h.anim||undefined,exp:(h.exp&&h.exp!==1)?h.exp:undefined,shadow:h.shadow==null?undefined:h.shadow,orbH:h.orbH==null?undefined:h.orbH,orbV:h.orbV==null?undefined:h.orbV,bg:h.bg||undefined,rps:h.rps==null?undefined:h.rps,radM:h.radM==null?undefined:h.radM,fov:h.fov==null?undefined:h.fov,minV:h.minV==null?undefined:h.minV,maxV:h.maxV==null?undefined:h.maxV,minR:h.minR==null?undefined:h.minR,maxR:h.maxR==null?undefined:h.maxR,bgc:h.bg==='color'?h.bgc:undefined,ilum:h.ilum||undefined,tone:h.tone||undefined,soft:h.soft==null?undefined:h.soft,floor:h.floor===false?false:undefined,sky:(h.bg==='escena'||h.ilum==='escena')?(pv?sc.url:(cube?'originales/':'img/')+id+'.'+ext(sc.blob)):undefined,icon:h.icon,color:h.color,grp:h.grp||undefined},m3x(h))});
+    if(mds.length)o.modelHotspots=mds.map(function(h,k){return Object.assign({yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,anim:h.anim||undefined,exp:(h.exp&&h.exp!==1)?h.exp:undefined,shadow:h.shadow==null?undefined:h.shadow,orbH:h.orbH==null?undefined:h.orbH,orbV:h.orbV==null?undefined:h.orbV,bg:h.bg||undefined,rps:h.rps==null?undefined:h.rps,radM:h.radM==null?undefined:h.radM,fov:h.fov==null?undefined:h.fov,minV:h.minV==null?undefined:h.minV,maxV:h.maxV==null?undefined:h.maxV,minR:h.minR==null?undefined:h.minR,maxR:h.maxR==null?undefined:h.maxR,bgc:h.bg==='color'?h.bgc:undefined,ilum:h.ilum||undefined,tone:h.tone||undefined,soft:h.soft==null?undefined:h.soft,floor:h.floor===false?false:undefined,sky:(h.bg==='escena'||h.ilum==='escena')?(pv?sc.url:(cube?'originales/':'img/')+id+'.'+ext(sc.blob)):undefined,icon:h.icon,color:h.color,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined},m3x(h))});
+    if(sc.north!=null)o.north=+(+sc.north).toFixed(2);
     if(sc.fx)o.fx=sc.fx;
     var pgs=sc.hs.filter(function(h){return h.type==='poligono'&&h.pts&&h.pts.length>2});
-    if(pgs.length)o.polyHotspots=pgs.map(function(h){return {pts:h.pts.map(function(q){return [+q.yaw.toFixed(5),+q.pitch.toFixed(5)]}),title:h.title||undefined,text:h.text||undefined,color:h.color,op:h.op==null?35:h.op,estado:h.estado||undefined,sup:h.sup||undefined,precio:h.precio||undefined,target:(h.target&&byId(h.target))?h.target:undefined,grp:h.grp||undefined}});
+    if(pgs.length)o.polyHotspots=pgs.map(function(h){return {pts:h.pts.map(function(q){return [+q.yaw.toFixed(5),+q.pitch.toFixed(5)]}),title:h.title||undefined,text:h.text||undefined,color:h.color,op:h.op==null?35:h.op,estado:h.estado||undefined,sup:h.sup||undefined,precio:h.precio||undefined,target:(h.target&&byId(h.target))?h.target:undefined,grp:h.grp||undefined,fijo:h.fijo||undefined,forma:h.forma||undefined,anim:h.anim||undefined}});
     if(sc.zoom&&(sc.zoom.min||sc.zoom.max))o.zoom={min:sc.zoom.min||0,max:sc.zoom.max||0};
     if(sc.sun)o.flare={yaw:+sc.sun.yaw.toFixed(5),pitch:+sc.sun.pitch.toFixed(5)};
     if(sc.vid)o.video360={file:pv?sc.vid.url:'video/'+id+'_360.'+(/webm/.test(sc.vid.blob.type)?'webm':'mp4'),loop:sc.vid.loop!==false,sound:!!sc.vid.sound};
@@ -3204,6 +3350,7 @@ function buildData(pv,cube){
     return href?{k:b.k,val:b.val.trim(),label:b.label.trim(),href:href}:null}).filter(Boolean);
   if(cbs.length)out.buttons=cbs;
   if(S.cap&&S.cap.blob)out.cap={file:pv?S.cap.url:'img/tapa.'+ext(S.cap.blob),size:S.cap.size};
+  if(S.font&&S.font.blob)out.font={file:pv?S.font.url:'fuente/tour.'+(/\.woff2$/i.test(S.font.name)?'woff2':'woff'),name:S.font.name};
   var I=S.info,inf={};
   ['title','sub','desc','phone','email','pdfLabel','btnText'].forEach(function(k){if(I[k]&&I[k].trim())inf[k]=I[k].trim()});
   ['web','pdf','btnUrl'].forEach(function(k){if(G.https(I[k]))inf[k]=G.https(I[k])});
@@ -3211,7 +3358,7 @@ function buildData(pv,cube){
   if(Object.keys(inf).length)out.info=inf;
   return out;
 }
-var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  modelos/     modelos 3D (.glb) y model-viewer.min.js (visor 3D, Apache-2.0), si el tour los usa\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nEnlaces directos: agrega al final de la dirección  #escena=ID&yaw=30&pitch=0&fov=80  (grados), &ocultar=Grupo, &etiqueta=Nombre o &comparar=1.\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
+var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  modelos/     modelos 3D (.glb) y model-viewer.min.js (visor 3D, Apache-2.0), si el tour los usa\r\n  draco/, ktx2/ decodificadores de modelos comprimidos (Apache-2.0), si el tour usa modelos\r\n               (model-viewer.min.js lleva una modificación de GEOMAV: los decodificadores\r\n               se leen de las carpetas locales en vez de descargarse de Google.)\r\n  fuente/      tipografía del tour, si subiste una\r\n  docs/        PDF que se abren dentro del recorrido\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nEnlaces directos: agrega al final de la dirección  #escena=ID&yaw=30&pitch=0&fov=80  (grados), &ocultar=Grupo, &etiqueta=Nombre o &comparar=1.\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
 var LICENSE_NOTE='Marzipano\r\nCopyright 2016 Google Inc.\r\nLicensed under the Apache License, Version 2.0\r\nhttp://www.apache.org/licenses/LICENSE-2.0\r\n\r\nEl visor incluido (marzipano.js) es una compilación de https://github.com/Maveryx89/marzipano-geomav, basada en https://github.com/google/marzipano.\r\ngyro.js está adaptado del demo "device-orientation" de Marzipano (Apache-2.0, Copyright 2016 Google Inc.). cubegen/teselas: código GEOMAV.\r\n';
 
 /* Arma el ZIP del tour. o.web: sin originales (para publicar). o.onProgress(texto). */
@@ -3222,6 +3369,7 @@ async function buildTourZip(o){
     try{
     var cube=S.set.quality==='cube',data=buildData(false,cube),zip=new JSZip(),D={compression:'DEFLATE'};
     var rd=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('No se pudo leer '+u);return r.text()})};
+    var rdb=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('No se pudo leer '+u);return r.arrayBuffer()})};
     var res=await Promise.all([rd('marzipano.min.js'),rd('visor/visor.js'),rd('visor/visor.css'),rd('visor/icons.js'),rd('visor/gyro.js')]);
     var ico=await iconPng(),prev=S.scenes[0]?await previewJpg(S.scenes[0],opt.url(S.scenes[0].id)):null;
     if(ico)zip.file('icono.png',ico,{compression:'STORE'});
@@ -3230,13 +3378,19 @@ async function buildTourZip(o){
     zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);
     zip.file('LEEME.txt',LEEME,D);
     TM_BLOBS.forEach(function(x){zip.file(x[0],x[1],{compression:'STORE'})});
-    if(data.scenes.some(function(x){return x.modelHotspots}))zip.file('model-viewer.min.js',await rd('visor/model-viewer.min.js'),D);
+    if(data.scenes.some(function(x){return x.modelHotspots})){
+      zip.file('model-viewer.min.js',await rd('visor/model-viewer.min.js'),D);
+      /* Decodificadores de modelos comprimidos: así el tour abre sin internet. */
+      var decs=['draco/draco_wasm_wrapper.js','draco/draco_decoder.wasm','ktx2/basis_transcoder.js','ktx2/basis_transcoder.wasm'];
+      for(var di=0;di<decs.length;di++){try{zip.file(decs[di],await rdb('visor/'+decs[di]),{compression:'STORE'})}catch(e3){}}
+    }
     zip.file('LICENSE-marzipano.txt',LICENSE_NOTE,D);
     for(var i=0;i<S.scenes.length;i++){
       var sc=S.scenes[i],ds=data.scenes[i];
       if(!(cube&&o.web))zip.file(ds.file,sc.blob,{compression:'STORE'});
       if(sc.layer)zip.file(ds.layer.file,sc.layer.blob,{compression:'STORE'});
       sc.hs.filter(function(h){return h.type==='imagen'&&h.url}).forEach(function(h,k){zip.file(ds.imageHotspots[k].file,h.blob,{compression:'STORE'})});
+      sc.hs.filter(function(h){return h.type==='embed'&&(h.pdfBlob||G.normEmbed(h.url).src)}).forEach(function(h,k){var e2=ds.embedHotspots&&ds.embedHotspots[k];if(h.pdfBlob&&e2&&e2.pdf)zip.file(e2.pdf,h.pdfBlob,{compression:'STORE'})});
       sc.hs.filter(function(h){return h.type==='galeria'&&h.images&&h.images.length}).forEach(function(h,k){h.images.forEach(function(x,j){zip.file(ds.galleryHotspots[k].files[j],x.blob,{compression:'STORE'})})});
       sc.hs.filter(function(h){return h.type==='info'}).forEach(function(h,k){if(h.imgBlob)zip.file(ds.infoHotspots[k].file,h.imgBlob,{compression:'STORE'})});
       (sc.epochs||[]).forEach(function(e,k){zip.file(ds.epochs[k].file,e.blob,{compression:'STORE'})});
@@ -3257,6 +3411,7 @@ async function buildTourZip(o){
     S.albums.filter(function(a){return a.images.length}).forEach(function(a,k){a.images.forEach(function(x,j){zip.file(data.albums[k].files[j],x.blob,{compression:'STORE'})})});
     if(S.brand.logo)zip.file(data.brand.logo.file,S.brand.logo.blob,{compression:'STORE'});
     if(data.cap)zip.file(data.cap.file,S.cap.blob,{compression:'STORE'});
+    if(data.font)zip.file(data.font.file,S.font.blob,{compression:'STORE'});
     // data.js y tour.json se escriben al final, con las teselas ya registradas
     zip.file('data.js','var APP_DATA = '+JSON.stringify(data,null,2)+';\n',D);
     zip.file('tour.json',JSON.stringify(data,null,2),D);
@@ -3286,10 +3441,17 @@ async function importZip(file){
       var buf=await f.async('blob');
       var type=/\.png$/i.test(s.file)?'image/png':/\.webp$/i.test(s.file)?'image/webp':'image/jpeg';
       var fl=new File([buf],s.id+'.'+ext({type:type}),{type:type});
-      var hs0=(s.linkHotspots||[]).map(function(h){return {id:uid(),type:'link',yaw:h.yaw,pitch:h.pitch,rot:h.rotation||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp}})
-        .concat((s.infoHotspots||[]).map(function(h){return {id:uid(),type:'info',yaw:h.yaw,pitch:h.pitch,title:h.title||'',text:h.text||'',icon:h.icon,color:h.color,grp:h.grp}}))
-        .concat((s.embedHotspots||[]).map(function(h){return {id:uid(),type:'embed',yaw:h.yaw,pitch:h.pitch,title:h.title||'',url:h.url||'',icon:h.icon,color:h.color,grp:h.grp}}));
+      var hs0=(s.linkHotspots||[]).map(function(h){return {id:uid(),type:'link',yaw:h.yaw,pitch:h.pitch,rot:h.rotation||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim}})
+        .concat((s.infoHotspots||[]).map(function(h){return {id:uid(),type:'info',yaw:h.yaw,pitch:h.pitch,title:h.title||'',text:h.text||'',icon:h.icon,color:h.color,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim}}))
+        .concat((s.embedHotspots||[]).map(function(h){return {id:uid(),type:'embed',yaw:h.yaw,pitch:h.pitch,title:h.title||'',url:h.url||'',pdfRef:h.pdf||'',icon:h.icon,color:h.color,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim}}));
       var hs=hs0;
+      for(var pk=0;pk<hs0.length;pk++){var ph=hs0[pk];
+        if(ph.type==='embed'&&ph.pdfRef&&zip.file(ph.pdfRef)){
+          var pb=new Blob([await zip.file(ph.pdfRef).async('blob')],{type:'application/pdf'});
+          ph.pdfBlob=pb;ph.pdfUrl=URL.createObjectURL(pb);ph.pdfName=ph.pdfRef.split('/').pop();
+        }
+        delete ph.pdfRef;
+      }
       for(var ik=0;ik<(s.infoHotspots||[]).length;ik++){
         var ifh=s.infoHotspots[ik];
         if(ifh.file&&zip.file(ifh.file)){
@@ -3297,7 +3459,7 @@ async function importZip(file){
           var itg=hs0.filter(function(x){return x.type==='info'})[ik];if(itg){itg.imgBlob=ibl;itg.imgUrl=URL.createObjectURL(ibl)}
         }
       }
-      (s.quizHotspots||[]).forEach(function(q){hs.push({id:uid(),type:'quiz',yaw:q.yaw,pitch:q.pitch,title:q.title||'',opts:(q.opts||[]).slice(),ok:q.ok||0,points:q.points||10,expl:q.expl||'',icon:q.icon,color:q.color,grp:q.grp})});
+      (s.quizHotspots||[]).forEach(function(q){hs.push({id:uid(),type:'quiz',yaw:q.yaw,pitch:q.pitch,title:q.title||'',opts:(q.opts||[]).slice(),ok:q.ok||0,points:q.points||10,expl:q.expl||'',icon:q.icon,color:q.color,grp:q.grp,fijo:q.fijo,forma:q.forma,anim:q.anim})});
       for(var k=0;k<(s.imageHotspots||[]).length;k++){
         var ih=s.imageHotspots[k],zf=zip.file(ih.file);if(!zf)continue;
         var ib=await zf.async('blob'),it=/\.png$/i.test(ih.file)?'image/png':/\.webp$/i.test(ih.file)?'image/webp':'image/jpeg';ib=new Blob([ib],{type:it});
@@ -3306,10 +3468,10 @@ async function importZip(file){
       for(var gk=0;gk<(s.galleryHotspots||[]).length;gk++){
         var gh=s.galleryHotspots[gk],imgs=[];
         for(var gj=0;gj<gh.files.length;gj++){var gz=zip.file(gh.files[gj]);if(!gz)continue;var gb=await gz.async('blob'),gt=/\.png$/i.test(gh.files[gj])?'image/png':/\.webp$/i.test(gh.files[gj])?'image/webp':'image/jpeg';gb=new Blob([gb],{type:gt});imgs.push({blob:gb,url:URL.createObjectURL(gb)})}
-        hs.push({id:uid(),type:'galeria',yaw:gh.yaw,pitch:gh.pitch,title:gh.title||'',icon:gh.icon,color:gh.color,grp:gh.grp,images:imgs});
+        hs.push({id:uid(),type:'galeria',yaw:gh.yaw,pitch:gh.pitch,title:gh.title||'',icon:gh.icon,color:gh.color,grp:gh.grp,fijo:gh.fijo,forma:gh.forma,anim:gh.anim,images:imgs});
       }
-      (s.loteHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'lote',yaw:n.yaw,pitch:n.pitch,title:n.title||'',sup:n.sup||'',precio:n.precio||'',estado:n.estado||'disponible',text:n.text||'',icon:n.icon,grp:n.grp})});
-      (s.notaHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'nota',yaw:n.yaw,pitch:n.pitch,title:n.title||'',text:n.text||'',estado:n.estado||'abierta',fecha:n.fecha||'',icon:n.icon,color:n.color,grp:n.grp})});
+      (s.loteHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'lote',yaw:n.yaw,pitch:n.pitch,title:n.title||'',sup:n.sup||'',precio:n.precio||'',estado:n.estado||'disponible',text:n.text||'',icon:n.icon,grp:n.grp,fijo:n.fijo,forma:n.forma,anim:n.anim})});
+      (s.notaHotspots||[]).forEach(function(n){hs.push({id:uid(),type:'nota',yaw:n.yaw,pitch:n.pitch,title:n.title||'',text:n.text||'',estado:n.estado||'abierta',fecha:n.fecha||'',icon:n.icon,color:n.color,grp:n.grp,fijo:n.fijo,forma:n.forma,anim:n.anim})});
       for(var vk=0;vk<(s.videoHotspots||[]).length;vk++){
         var vh=s.videoHotspots[vk],vz=zip.file(vh.file);if(!vz)continue;
         var vb=await vz.async('blob');vb=new Blob([vb],{type:/\.webm$/i.test(vh.file)?'video/webm':'video/mp4'});
@@ -3320,7 +3482,7 @@ async function importZip(file){
         var mb2=await mz.async('blob');mb2=new Blob([mb2],{type:'model/gltf-binary'});
         hs.push({id:uid(),type:'modelo',yaw:mh.yaw,pitch:mh.pitch,title:mh.title||'',spin:mh.spin!==false,anim:!!mh.anim,exp:mh.exp||1,shadow:mh.shadow,orbH:mh.orbH,orbV:mh.orbV,bg:mh.bg||'',rps:mh.rps,radM:mh.radM,fov:mh.fov,minV:mh.minV,maxV:mh.maxV,minR:mh.minR,maxR:mh.maxR,bgc:mh.bgc,ilum:mh.ilum||'',tone:mh.tone||'',soft:mh.soft,floor:mh.floor===false?false:undefined,icon:mh.icon,color:mh.color,grp:mh.grp,blob:mb2,url:URL.createObjectURL(mb2),fname:mh.file.split('/').pop()});Object.assign(hs[hs.length-1],m3x(mh));
       }
-      (s.polyHotspots||[]).forEach(function(n){if(!n.pts||n.pts.length<3)return;var P=n.pts.map(function(q){return {yaw:q[0],pitch:q[1]}}),c=G.polyCenter(P);hs.push({id:uid(),type:'poligono',yaw:c.yaw,pitch:c.pitch,pts:P,title:n.title||'',text:n.text||'',color:n.color||'#6FD0C0',op:n.op==null?35:n.op,estado:n.estado||'',sup:n.sup||'',precio:n.precio||'',target:n.target||'',grp:n.grp})});
+      (s.polyHotspots||[]).forEach(function(n){if(!n.pts||n.pts.length<3)return;var P=n.pts.map(function(q){return {yaw:q[0],pitch:q[1]}}),c=G.polyCenter(P);hs.push({id:uid(),type:'poligono',yaw:c.yaw,pitch:c.pitch,pts:P,title:n.title||'',text:n.text||'',color:n.color||'#6FD0C0',op:n.op==null?35:n.op,estado:n.estado||'',sup:n.sup||'',precio:n.precio||'',target:n.target||'',grp:n.grp,fijo:n.fijo,forma:n.forma,anim:n.anim})});
       var vid=null;
       if(s.video360&&s.video360.file&&zip.file(s.video360.file)){var v3b=await zip.file(s.video360.file).async('blob');v3b=new Blob([v3b],{type:/\.webm$/i.test(s.video360.file)?'video/webm':'video/mp4'});vid={blob:v3b,url:URL.createObjectURL(v3b),loop:s.video360.loop!==false,sound:!!s.video360.sound,name:s.video360.file.split('/').pop()}}
       var epochs=[];
@@ -3336,7 +3498,7 @@ async function importZip(file){
         var lb=await zip.file(s.layer.file).async('blob'),lt=/\.png$/i.test(s.layer.file)?'image/png':/\.webp$/i.test(s.layer.file)?'image/webp':'image/jpeg';lb=new Blob([lb],{type:lt});
         layer={blob:lb,url:URL.createObjectURL(lb),width:s.layer.width||4096,name:s.layer.name||'Capa',opacity:s.layer.opacity==null?50:s.layer.opacity};
       }
-      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0,g:s.adjust.g||0,sh:s.adjust.sh||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[],fx:s.fx||'',camH:s.camH||null,zoom:s.zoom||null,sun:s.flare||null,vid:vid});
+      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0,g:s.adjust.g||0,sh:s.adjust.sh||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[],fx:s.fx||'',camH:s.camH||null,zoom:s.zoom||null,sun:s.flare||null,vid:vid,north:s.north==null?null:s.north});
     }
     S.name=data.name||S.name;$('#tourName').value=S.name;
     S.pub=data.publish||null;
@@ -3365,6 +3527,13 @@ async function importZip(file){
     }
     S.buttons=(data.buttons||[]).slice(0,3).map(function(b){return {k:b.k||'url',label:b.label||'',val:b.val||''}});
     if(S.cap)URL.revokeObjectURL(S.cap.url);S.cap=null;
+    if(S.font)URL.revokeObjectURL(S.font.url);S.font=null;
+    if(data.font&&data.font.file&&zip.file(data.font.file)){
+      var fnb=await zip.file(data.font.file).async('blob');
+      fnb=new Blob([fnb],{type:/woff2$/i.test(data.font.file)?'font/woff2':'font/woff'});
+      S.font={blob:fnb,url:URL.createObjectURL(fnb),name:data.font.name||data.font.file.split('/').pop()};
+    }
+    fontApply();
     if(data.cap&&data.cap.file&&zip.file(data.cap.file)){
       var cpb=await zip.file(data.cap.file).async('blob'),cpt=/\.png$/i.test(data.cap.file)?'image/png':/\.webp$/i.test(data.cap.file)?'image/webp':'image/jpeg';cpb=new Blob([cpb],{type:cpt});
       S.cap={blob:cpb,url:URL.createObjectURL(cpb),size:data.cap.size||30};
@@ -3457,6 +3626,13 @@ async function iconPng(){
 
 /* ---------- visor exportado (index.html del tour) ---------- */
 /* pv: null para exportar (archivos planos); con datos (JSON) para la vista previa (rutas del editor). */
+/* La tipografía del tour viaja dentro del ZIP; aquí se declara en el HTML. */
+function fontFace(pv){
+  if(!S.font||!S.font.blob)return '';
+  var src=pv?S.font.url:('fuente/tour.'+(/\.woff2$/i.test(S.font.name)?'woff2':'woff'));
+  return '<style>@font-face{font-family:"TourFont";src:url("'+src+'");font-display:swap}'+
+    'body,button,input,select,h1{font-family:"TourFont",system-ui,sans-serif}<\/style>';
+}
 function viewerHtml(title,pv,sh){
   var pre=pv?'visor/':'',lib=pv?'marzipano.min.js':'marzipano.js';
   /* Datos para la vista previa del enlace (WhatsApp, Facebook, LinkedIn). Necesitan dirección absoluta. */
@@ -3478,7 +3654,7 @@ function viewerHtml(title,pv,sh){
   var data=pv?'<script>var APP_DATA='+pv.replace(/</g,'\\u003c')+';var GEOMAV_MV="visor/model-viewer.min.js";<\/script>':'<script src="data.js"><\/script>';
   return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'+
-  '<title>'+esc(title)+'</title>\n'+meta+'<link rel="stylesheet" href="'+pre+'visor.css"></head><body>\n'+
+  '<title>'+esc(title)+'</title>\n'+meta+'<link rel="stylesheet" href="'+pre+'visor.css">'+fontFace(pv)+'</head><body>\n'+
   '<div id="pano"></div>\n'+
   '<div id="bar"><button id="bList" title="Escenas">&#9776;</button><h1 id="ttl"></h1>'+
   '<button id="bGyro" title="Giroscopio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button>'+

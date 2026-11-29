@@ -259,7 +259,7 @@ var scenes=d.scenes.map(function(s){
     o.eps=s.epochs.map(function(e){var L=sc.createLayer({source:Marzipano.ImageUrlSource.fromString(e.file),geometry:new Marzipano.EquirectGeometry([{width:e.width||4096}])});L.setEffects({opacity:0});return L});
     o.epv=o.eps.map(function(){return 0});o.epi=0;
   }
-  function put(el,h,opts){if(h.grp)el.dataset.grp=h.grp;stop(el);sc.hotspotContainer().createHotspot(el,{yaw:h.yaw,pitch:h.pitch},opts)}
+  function put(el,h,opts){if(h.grp)el.dataset.grp=h.grp;stop(el);sc.hotspotContainer().createHotspot(el,{yaw:h.yaw,pitch:h.pitch},opts||G.hsOpts(h))}
   (s.imageHotspots||[]).forEach(function(h){put(G.imageHotspot(h,h.file),h,G.imageOpts)});
   (s.linkHotspots||[]).forEach(function(h){
     var t=byId[h.target]||d.scenes.filter(function(x){return x.id===h.target})[0];
@@ -276,8 +276,10 @@ var scenes=d.scenes.map(function(s){
     el.addEventListener('click',function(){G.openGallery(h.files,h.title)});put(el,h);
   });
   (s.embedHotspots||[]).forEach(function(h){
-    var el=G.hotspot('embed',h,h.title||'Ver contenido');
-    el.addEventListener('click',function(){openModal(h)});put(el,h);
+    var el=G.hotspot('embed',h,h.title||(h.pdf?'Ver PDF':'Ver contenido'));
+    el.addEventListener('click',function(){
+      if(h.pdf){$('mT').textContent=h.title||'PDF';$('mOpen').href=h.pdf;$('mF').src=h.pdf;$('modal').className='open';return}
+      openModal(h)});put(el,h);
   });
   (s.notaHotspots||[]).forEach(function(h){
     var el=G.hotspot('nota',h);
@@ -835,8 +837,23 @@ function loadMV(){
   if(window.customElements&&customElements.get('model-viewer'))return Promise.resolve();
   if(loadMV.p)return loadMV.p;
   var src=(window.GEOMAV_MV||'model-viewer.min.js');
+  mvLocal(src);
   loadMV.p=new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){loadMV.p=null;no()};document.head.appendChild(s)});
   return loadMV.p;
+}
+/* Los modelos comprimidos (Draco, KTX2/Basis) necesitan un decodificador.
+   model-viewer lo baja de Google; aquí se apunta a la copia que viaja en el tour,
+   para que funcione sin internet (app de escritorio, obra, intranet). */
+function mvLocal(src){
+  try{
+    /* Los modelos comprimidos (Draco, KTX2/Basis) necesitan un decodificador.
+       model-viewer lo baja de Google; aquí se apunta a la copia que viaja en el
+       tour, para que funcione sin internet. La ruta se lee al cargar el script,
+       de modo que esto tiene que quedar puesto antes de insertarlo. */
+    var dir=String(src||'').replace(/[^/]*$/,'');
+    window.GEOMAV_DRACO=dir+'draco/';
+    window.GEOMAV_KTX2=dir+'ktx2/';
+  }catch(e){}
 }
 function openModel(h){
   var m=$('m3d');

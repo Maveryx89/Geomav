@@ -46,6 +46,14 @@ G.COLORS=[
 G.DEF={link:{icon:'flecha',color:'#D49A6A'},info:{icon:'info',color:'#6FD0C0'},embed:{icon:'video',color:'#FFFFFF'},galeria:{icon:'galeria',color:'#F2C94C'},quiz:{icon:'pregunta',color:'#F2C94C'},nota:{icon:'nota',color:'#E5604D'},modelo:{icon:'cubo',color:'#6FD0C0'},lote:{icon:'lote',color:'#3BB273'}};
 G.LOTE={disponible:{c:'#3BB273',es:'Disponible',en:'Available'},reservado:{c:'#F2C94C',es:'Reservado',en:'Reserved'},vendido:{c:'#E5604D',es:'Vendido',en:'Sold'}};
 
+/* Doce formas y cuatro animaciones. Con el color configurable cubren el
+   catálogo de hotspots de 3DVista sin cargar una sola imagen. */
+G.FORMAS=[['','Redondo'],['cuadrado','Cuadrado'],['pastilla','Pastilla'],['anillo','Anillo'],
+  ['solido','Sólido'],['neon','Neón'],['plano','Plano'],['gota','Gota'],['hexagono','Hexágono'],
+  ['marco','Marco'],['sinfondo','Solo ícono'],['placa','Placa']];
+G.ANIMS=[['','Sin animación'],['pulso','Pulso'],['salto','Salto'],['giro','Giro'],['brillo','Brillo']];
+G.formaOk=function(v){return G.FORMAS.some(function(x){return x[0]===v&&v})?v:''};
+G.animOk=function(v){return G.ANIMS.some(function(x){return x[0]===v&&v})?v:''};
 G.esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 G.icon=function(type,h){var n=h&&h.icon;return (n&&G.ICONS[n])?n:G.DEF[type].icon};
 G.color=function(type,h){if(type==='lote')return (G.LOTE[h&&h.estado]||G.LOTE.disponible).c;var c=h&&h.color;return (typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))?c:G.DEF[type].color};
@@ -60,6 +68,10 @@ G.hotspot=function(type,h,label){
   if(type==='info'||type==='nota')html+='<div class="bubble">'+(h.imgSrc?'<img class="fimg" alt="" src="'+G.esc(h.imgSrc)+'">':'')+'<b>'+G.esc(h.title||'Información')+'</b>'+G.esc(h.text||'')+(type==='nota'?'<div class="nmeta">'+G.esc((h.estado==='resuelta'?'Resuelta':'Abierta')+(h.fecha?' · '+h.fecha:''))+'</div>':'')+'</div>';
   else html+='<div class="lbl">'+G.esc(label||'')+'</div>';
   el.innerHTML=html;
+  if(h&&(h.fijo==='piso'||h.fijo==='pared'))el.classList.add('fj-'+h.fijo);
+  var fo=G.formaOk(h&&h.forma),an=G.animOk(h&&h.anim);
+  if(fo)el.querySelector('.dot').classList.add('f-'+fo);
+  if(an)el.classList.add('an-'+an);
   if(type==='nota'&&h.estado==='resuelta')el.classList.add('res');
   if(type==='lote')el.classList.add('e-'+(G.LOTE[h.estado]?h.estado:'disponible'));
   var rot=h.rotation!=null?h.rotation:h.rot;
@@ -190,6 +202,14 @@ G.imageHotspot=function(h,src){
   return el;
 };
 G.imageOpts={perspective:{radius:G.PERSP_R}};
+/* Orientación del hotspot: pegado al piso o a la pared en vez de mirar a la cámara.
+   Con perspective, Marzipano deja el elemento tangente a la esfera (pared);
+   para el piso se suma la rotación que falta hasta dejarlo horizontal. */
+G.hsOpts=function(h){
+  var m=h&&h.fijo;if(m!=='piso'&&m!=='pared')return undefined;
+  var ex=m==='piso'?('rotateX('+(-(Math.PI/2+(+h.pitch||0))*180/Math.PI).toFixed(2)+'deg)'):'';
+  return {perspective:{radius:G.PERSP_R,extraTransforms:ex}};
+};
 /* Video anclado al panorama: en bucle, sin sonido. h: {size,title}. */
 G.videoHotspot=function(h,src){
   var el=document.createElement('div');el.className='hs imagen';
