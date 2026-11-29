@@ -1497,7 +1497,7 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
 }
 function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
-  var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||''}});if(L.length)o.mhs=L;
+  var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||'',ic:x.ic||'',vis:!!x.vis}});if(L.length)o.mhs=L;
   var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||''}});
   if(P.length){o.panos=P;if(h.panoFly!==false)o.panoFly=true;if(h.panoSecs)o.panoSecs=h.panoSecs;if(h.panoGo)o.panoGo=true}
   return o}
@@ -1541,6 +1541,8 @@ function drawM3dEd(){
       '<button type="button" class="wide'+(M3ADD?' primary':'')+'" id="m3Add">'+(M3ADD?'Haz clic en el modelo… (clic aquí para terminar)':'+ Añadir hotspot')+'</button>'+
       (HS.length?HS.map(function(x,i){return '<div class="tcard m3h" data-i="'+i+'"><div class="row" style="align-items:center"><b style="flex:none">'+(i+1)+'</b><input type="text" data-hk="title" value="'+esc(x.title||'')+'" placeholder="Título" maxlength="60" style="flex:1"><input type="color" data-hk="color" value="'+(/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color:'#d49a6a')+'" style="flex:none;width:36px"><button type="button" class="danger m3hx" title="Quitar" style="flex:none">✕</button></div>'+
         '<textarea data-hk="text" rows="2" maxlength="400" placeholder="Texto al hacer clic">'+esc(x.text||'')+'</textarea>'+
+        '<div class="row"><select data-hk="ic" style="flex:1"><option value="">Número ('+(i+1)+')</option>'+Object.keys(FREE_IC).map(function(k){return '<option value="'+k+'"'+(x.ic===k?' selected':'')+'>'+FREE_IC[k]+'</option>'}).join('')+'</select>'+
+        '<label class="chk" style="flex:1;margin:0"><input type="checkbox" data-hk="vis"'+(x.vis?' checked':'')+'><span style="font-size:12px">Solo con línea de visión</span></label></div>'+
         '<select data-hk="target"><option value="">Al hacer clic: mostrar el texto</option>'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(x.target===sc.id?' selected':'')+'>Ir a escena: '+esc(sc.name)+'</option>'}).join('')+'</select></div>'}).join(''):'<small>Aún no hay hotspots en este modelo.</small>');
   }
   else if(sb==='panos'){var PA=h.panos=h.panos||[],ub={};PA.forEach(function(x){ub[x.id]=x});
@@ -1588,7 +1590,7 @@ function drawM3dEd(){
   Array.prototype.forEach.call(u.querySelectorAll('[data-pa]'),function(bt){bt.onclick=function(){M3PA=bt.dataset.pa;drawM3dEd()}});
   Array.prototype.forEach.call(u.querySelectorAll('[data-pax]'),function(bt){bt.onclick=function(){h.panos=(h.panos||[]).filter(function(x){return x.id!==bt.dataset.pax});drawM3dEd()}});
   Array.prototype.forEach.call(u.querySelectorAll('.m3h'),function(c){var x=h.mhs[+c.dataset.i];
-    Array.prototype.forEach.call(c.querySelectorAll('[data-hk]'),function(el){el[el.tagName==='SELECT'?'onchange':'oninput']=function(){x[el.dataset.hk]=el.value;m3HsUpd()}});
+    Array.prototype.forEach.call(c.querySelectorAll('[data-hk]'),function(el){el[el.tagName==='SELECT'||el.type==='checkbox'?'onchange':'oninput']=function(){x[el.dataset.hk]=el.type==='checkbox'?el.checked:el.value;m3HsUpd()}});
     c.querySelector('.m3hx').onclick=function(){h.mhs.splice(+c.dataset.i,1);drawM3dEd()}});
   loadMVe().then(function(){var pv=$('#m3Pv');if(!pv||M3H!==h)return;
     if(M3V&&M3V.__h0===h&&M3V.getAttribute('src')===h.url){pv.innerHTML='';pv.appendChild(M3V);m3Upd();m3HsUpd();if(M3V.loaded)m3Dyn(M3V,h);return}
@@ -2581,6 +2583,55 @@ function skAddFree(t){var F=S.set.free=S.set.free||[],n=1;F.forEach(function(f){
   if(host){f.parent=host.id;skChildPos(f,host)}
   else{P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:8+F.length*10,tu:'%'};if(t==='imagen')P[f.id].w=160,P[f.id].wu='px';if(t==='contenedor')P[f.id].w=28,P[f.id].wu='%'}
   skSel=f.id;skOpen.libre=true;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();if(t==='imagen')toast('Elige la imagen en Propiedades › Opciones avanzadas (📂)')}
+/* Biblioteca: paneles ya armados que se insertan con un clic (equivale a la Biblioteca de 3DVista). */
+var SKLIB={
+  ficha:{n:'Ficha de proyecto',c:{lay:'columna',gap:6,pad:16,bg:'#0a2240',bgA:80,br:14,w:28},
+    k:[{type:'texto',name:'Título',text:'Nombre del proyecto',fs:22,bold:true},
+       {type:'texto',name:'Subtítulo',text:'Avance de obra · mes 2026',fs:14,bold:false,fc:'#dfe6ef'},
+       {type:'texto',name:'Descripción',text:'Superficie 4.500 m²\nMandante: …',fs:13,bold:false,fc:'#dfe6ef'},
+       {type:'boton',name:'Botón ficha',text:'Más información',act:'ventana',title:'Ficha del proyecto',wtext:'Escribe aquí la ficha completa.',bgOn:true,bg:'#D49A6A',br:8,fs:14}]},
+  contacto:{n:'Tarjeta de contacto',c:{lay:'columna',gap:6,pad:14,bg:'#ffffff',bgA:92,br:14,w:24},
+    k:[{type:'texto',name:'Contacto',text:'Contacto',fs:17,bold:true,fc:'#0a2240'},
+       {type:'texto',name:'Teléfono',text:'+56 9 8486 7813',fs:14,bold:false,fc:'#0a2240'},
+       {type:'boton',name:'WhatsApp',text:'WhatsApp',act:'whatsapp',val:'+56 9 8486 7813',bgOn:true,bg:'#25D366',br:8,fs:14},
+       {type:'boton',name:'Correo',text:'Escríbenos',act:'correo',val:'contacto@geomav.me',bgOn:true,bg:'#0a2240',br:8,fs:14}]},
+  botones:{n:'Set de botones',c:{lay:'fila',gap:8,pad:10,bg:'#0a2240',bgA:70,br:28,w:22},
+    k:[{type:'icono',name:'Inicio',ic:'casa',act:'lista',val:'ant',bgOn:true,bg:'#ffffff22',br:50},
+       {type:'icono',name:'Plano',ic:'plano',act:'plano',bgOn:true,bg:'#ffffff22',br:50},
+       {type:'icono',name:'Fotos',ic:'foto',act:'album',bgOn:true,bg:'#ffffff22',br:50},
+       {type:'icono',name:'Contacto',ic:'contacto',act:'contacto',bgOn:true,bg:'#ffffff22',br:50}]},
+  barra:{n:'Barra superior con logo',c:{lay:'fila',gap:10,pad:8,bg:'#0a2240',bgA:88,br:0,ai:'center',w:96,l:2,t:1},
+    k:[{type:'imagen',name:'Logo'},
+       {type:'texto',name:'Título barra',text:'Recorrido virtual',fs:16,bold:true},
+       {type:'desplegable',name:'Ir a escena',text:'Ir a…',bgOn:true,bg:'#ffffff22',br:8,fs:14}]},
+  avance:{n:'Panel de avance con pestañas',c:{lay:'columna',gap:8,pad:14,bg:'#0a2240',bgA:80,br:14,w:30},
+    k:[{type:'pestanas',name:'Pestañas avance',bgOn:true,bg:'#ffffff1a',br:8,fs:14,tabs:[{label:'Antes',tag:'antes'},{label:'Ahora',tag:'ahora'}]},
+       {type:'texto',name:'Texto antes',text:'Así estaba el sector.',fs:14,bold:false},
+       {type:'texto',name:'Texto ahora',text:'Así está hoy.',fs:14,bold:false}]},
+  mini:{n:'Tira de miniaturas',c:{lay:'fila',gap:6,pad:8,bg:'#0a2240',bgA:70,br:12,w:60,l:20,t:82},
+    k:[{type:'miniaturas',name:'Miniaturas',thW:110}]}
+};
+function skAddLib(key){
+  var L=SKLIB[key];if(!L)return;
+  var F=S.set.free=S.set.free||[],P=S.set.pos=S.set.pos||{},n=1;
+  F.forEach(function(f){n=Math.max(n,(+f.id.slice(1)||0)+1)});
+  var cid='u'+(n++),c=Object.assign({id:cid,type:'contenedor',name:L.n,text:'',fc:'#ffffff',bold:false,act:'',val:'',title:'',wtext:'',
+    lay:'columna',gap:8,pad:14,bg:'#0a2240',bgA:75,bc:'#ffffff',bw:0,br:12,ai:'start',blur:false,al:'left',fs:15},L.c);
+  var nc=F.filter(function(x){return x.type==='contenedor'}).length;
+  P[cid]={lOn:true,l:c.l==null?3+(nc%3)*4:c.l,lu:'%',tOn:true,t:c.t==null?10+(nc%5)*13:c.t,tu:'%',w:c.w||28,wu:'%'};
+  delete c.l;delete c.t;delete c.w;
+  F.push(c);
+  L.k.forEach(function(d,i){
+    var id='u'+(n++),f=Object.assign({id:id,parent:cid,name:FREE_N[d.type]||'Elemento',text:'',fs:15,fc:'#ffffff',bg:'#0a2240',bgA:75,
+      bgOn:false,br:0,bold:false,al:'left',act:'',val:'',title:'',wtext:''},d);
+    F.push(f);skChildPos(f,c);
+    if(d.type==='pestanas'&&d.tabs)f.tabs=d.tabs.map(function(t){return {label:t.label,tag:t.tag}});
+  });
+  /* etiqueta los textos del panel de avance para que las pestañas funcionen solas */
+  if(key==='avance'){var E=S.set.etq=S.set.etq||{},kk=F.slice(-2);E[kk[0].id]=['antes'];E[kk[1].id]=['ahora']}
+  skSel=cid;skOpen.libre=true;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();
+  toast('“'+L.n+'” insertado. Muévelo y edítalo como cualquier elemento.');
+}
 function skEtqAll(){var r={};Object.keys(S.set.etq||{}).forEach(function(id){(S.set.etq[id]||[]).forEach(function(t){r[t]=(r[t]||0)+1})});return r}
 function skHid(id,dev){var h=(S.set.hide||{})[dev||skDev]||[];return h.indexOf(id)>=0}
 function skOn(e,dev){return !(e[2]&&S.set[e[2]]===false)&&!skHid(e[0],dev)}
@@ -2729,6 +2780,7 @@ function drawSkin(){
   var Gs='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
   /* 2. Elementos */
   var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="contenedor" title="Añadir un contenedor (panel) que agrupa otros elementos">+ Contenedor</button><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button>'+
+  '<select id="skAddLib" title="Paneles ya armados"><option value="">📚 Biblioteca…</option>'+Object.keys(SKLIB).map(function(k){return '<option value="'+k+'">'+esc(SKLIB[k].n)+'</option>'}).join('')+'</select>'+
   '<select id="skAddMas" title="Más tipos de elemento"><option value="">+ Más…</option><option value="icono">Botón de ícono</option><option value="cerrar">Botón de cerrar</option><option value="web">Visor web (mapa, video, web)</option><option value="pestanas">Pestañas</option><option value="desplegable">Menú desplegable de escenas</option><option value="miniaturas">Lista de miniaturas</option></select></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
   skGroups().forEach(function(g){if(g[0]==='libre'&&!g[2].length&&!q)return;
     var kids=g[2].filter(function(e){return !q||e[1].toLowerCase().indexOf(q)>=0}),gOn=!skHid(g[0]);if(q&&!kids.length&&g[1].toLowerCase().indexOf(q)<0)return;
@@ -2788,6 +2840,7 @@ function drawSkin(){
   }});
   Array.prototype.forEach.call(b.querySelectorAll('[data-add]'),function(x){x.onclick=function(){skAddFree(x.dataset.add)}});
   if($('#skAddMas'))$('#skAddMas').onchange=function(e){var t=e.target.value;e.target.value='';if(t)skAddFree(t)};
+  if($('#skAddLib'))$('#skAddLib').onchange=function(e){var t=e.target.value;e.target.value='';if(t)skAddLib(t)};
   if($('#skEtq'))$('#skEtq').onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();var t=e.target.value.trim().replace(/\s+/g,' ');if(!t)return;var E2=S.set.etq=S.set.etq||{},a=E2[skSel]=E2[skSel]||[];if(a.indexOf(t)<0)a.push(t);drawSkin();var n=$('#skEtq');if(n)n.focus()};
   Array.prototype.forEach.call(b.querySelectorAll('[data-etx]'),function(x){x.onclick=function(){var E2=S.set.etq||{};E2[skSel]=(E2[skSel]||[]).filter(function(t){return t!==x.dataset.etx});if(!E2[skSel].length)delete E2[skSel];drawSkin()}});
   if(se&&skFree(skSel))skFreeBind(skFree(skSel));
