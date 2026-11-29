@@ -125,6 +125,8 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 #actPick h4{margin:14px 4px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8d96a3}
 #actPick .apg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
 #actPick .apg button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px 12px;background:transparent;border:1px solid transparent;border-radius:8px;color:#c4cad3;font-size:13px;font-weight:500;text-align:center}
+#actPick .apg button{position:relative}
+#actPick .apg button[data-vr]::after{content:"VR";position:absolute;top:5px;right:6px;font-size:9px;font-weight:700;letter-spacing:.05em;color:#D49A6A;background:#D49A6A22;border-radius:4px;padding:1px 4px}
 #actPick .apg button:hover{background:#2c323a;color:#fff}
 #actPick .apg button.on{border-color:var(--acc);color:#fff;background:#2a2f36}
 .tmAB{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 4px;padding:6px 10px;text-align:left;font-weight:600}
@@ -1754,10 +1756,13 @@ var TM_SVG={pano:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 1
 function tmIco(k,sz){return '<svg viewBox="0 0 24 24" width="'+(sz||28)+'" height="'+(sz||28)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TM_SVG[k]||'')+'</svg>'}
 function tmA(k){for(var i=0;i<TM_ACT.length;i++)if(TM_ACT[i][0]===k)return TM_ACT[i];return TM_ACT[0]}
 /* grilla de acciones (≈ selector de acciones de 3DVista) */
+/* Acciones cómodas con el celular en soporte o en gafas: no hacen falta toques precisos
+   ni sacan al visitante del tour. El resto funciona igual, pero cuesta usarlas así. */
+var ACT_VR={escena:1,lista:1,recorrido:1,autorrot:1,full:1,componente:1,modelo:1,video360:1,videos:1,audio:1,sonido:1,plano:1,idioma:1,ventana:1,album:1,obj3d:1,var3d:1,hotspots:1};
 function pickAction(cur,cb){
   var w=document.createElement('div');w.id='actPick';
-  var sec=function(g,t){return '<h4>'+t+'</h4><div class="apg">'+TM_ACT.filter(function(a){return a[3]===g}).map(function(a){return '<button type="button" data-a="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+tmIco(a[2])+'<span>'+a[1]+'</span></button>'}).join('')+'</div>'};
-  w.innerHTML='<div class="apb" role="dialog" aria-label="Elegir acción"><div class="aph"><b>Acción del botón</b><button type="button" class="apx" aria-label="Cerrar">✕</button></div><div class="aps">'+sec('a','Acciones del tour')+sec('g','Acciones GEOMAV (contacto y herramientas)')+'</div></div>';
+  var sec=function(g,t){return '<h4>'+t+'</h4><div class="apg">'+TM_ACT.filter(function(a){return a[3]===g}).map(function(a){return '<button type="button" data-a="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'"'+(ACT_VR[a[0]]?' data-vr="1" title="Cómoda con el celular en soporte o en gafas"':'')+'>'+tmIco(a[2])+'<span>'+a[1]+'</span></button>'}).join('')+'</div>'};
+  w.innerHTML='<div class="apb" role="dialog" aria-label="Elegir acción"><div class="aph"><b>Acción del botón</b><button type="button" class="apx" aria-label="Cerrar">✕</button></div><div class="aps"><small style="display:block;padding:0 16px 6px;opacity:.75;font-size:12px">Las marcadas con <b style="color:#D49A6A">VR</b> son cómodas con el celular en un soporte o en gafas.</small>'+sec('a','Acciones del tour')+sec('g','Acciones GEOMAV (contacto y herramientas)')+'</div></div>';
   document.body.appendChild(w);
   var close=function(){w.remove();document.removeEventListener('keydown',kd)},kd=function(e){if(e.key==='Escape')close()};
   document.addEventListener('keydown',kd);
