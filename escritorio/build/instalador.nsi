@@ -47,10 +47,30 @@ VIAddVersionKey /LANG=3082 "LegalCopyright" "© 2026 ${EMPRESA}"
 !insertmacro MUI_LANGUAGE "Spanish"
 
 Function .onInit
+  ; Actualización silenciosa (/S, lanzada por la app): esperar hasta 15 s a que la app se cierre.
+  IfSilent 0 interactivo
+  StrCpy $1 0
+  espera:
+    FindWindow $0 "" "${NOMBRE}"
+    StrCmp $0 0 listo
+    IntOp $1 $1 + 1
+    IntCmp $1 30 listo
+    Sleep 500
+    Goto espera
+  listo:
+    Sleep 800
+    Return
+  interactivo:
   ; Si la app está abierta, pedir que se cierre antes de actualizar.
   FindWindow $0 "" "${NOMBRE}"
   StrCmp $0 0 +2
-  MessageBox MB_OK|MB_ICONEXCLAMATION "Cierra ${NOMBRE} antes de continuar con la instalación."
+  MessageBox MB_OK|MB_ICONEXCLAMATION "Cierra ${NOMBRE} antes de continuar con la instalación." /SD IDOK
+FunctionEnd
+
+Function .onInstSuccess
+  ; Tras una actualización silenciosa, volver a abrir la app.
+  IfSilent 0 +2
+  Exec '"$INSTDIR\${EXE}"'
 FunctionEnd
 
 Section "Programa" SecPrograma

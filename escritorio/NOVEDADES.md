@@ -1,0 +1,8 @@
+- Actualizaciones automáticas: la app avisa cuando hay una versión nueva y se instala sola (Ayuda › Buscar actualizaciones).
+- Polígonos sobre el panorama para lotes y áreas, con estado de venta, leyenda y planilla CSV.
+- Escenas de video 360 (MP4/WebM).
+- Zoom por escena, velocidad de autorrotación, pantalla de carga con barra de progreso y color.
+- Modo kiosco: entrada desde arriba y vuelta al inicio por inactividad.
+- Traducción de todo el contenido al inglés con una planilla CSV.
+- Gamma, enfoque y destello de lente por escena.
+- Modelo 3D con animación, cámara inicial, luz, sombra y panorama de fondo.

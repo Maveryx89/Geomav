@@ -1,6 +1,7 @@
 # Compila el instalador de Windows de GEOMAV Tours 360 (carpeta escritorio/).
 # - Manual: pestaña Actions > "App de escritorio (Windows)" > Run workflow  -> el .exe queda en Artifacts.
-# - Con un tag escritorio-v1.2.3 -> crea una Release con el instalador adjunto.
+# - Con un tag escritorio-v1.2.3 -> crea una Release con el instalador adjunto. Las apps instaladas la detectan y se actualizan.
+#   Antes de etiquetar, escribe las novedades en escritorio/NOVEDADES.md (se muestran en el aviso de actualización).
 name: App de escritorio (Windows)
 
 on:
@@ -41,4 +42,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/GEOMAV-Tours-360-Instalador-*.exe \
             --title "GEOMAV Tours 360 ${GITHUB_REF_NAME#escritorio-v}" \
-            --notes "Instalador de Windows del editor de tours 360° de GEOMAV. Descarga el .exe y ejecútalo."
+            --notes-file NOVEDADES.md

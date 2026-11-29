@@ -26,3 +26,17 @@ Crea un tag `escritorio-v1.0.1` y súbelo: GitHub Actions compila y crea la Rele
 ## Nota sobre Windows SmartScreen
 
 El instalador no está firmado con certificado de código, así que Windows puede mostrar "Windows protegió su PC". Pulsa **Más información → Ejecutar de todas formas**. Para quitar el aviso hay que comprar un certificado de firma de código.
+
+## Actualizaciones automáticas
+
+La app revisa las Releases públicas de GitHub (`Maveryx89/Geomav`), con tags `escritorio-vX.Y.Z`:
+
+- **Al abrirse:** a los 8 segundos busca una versión nueva, como máximo cada 6 horas. Se desactiva en *Ayuda › Buscar actualizaciones al iniciar*.
+- **A mano:** *Ayuda › Buscar actualizaciones…*.
+- **Si hay versión nueva:** la descarga, verifica su SHA-256 y ejecuta el instalador en silencio (`/S`). El instalador espera a que la app se cierre, reemplaza los archivos y vuelve a abrirla.
+
+**Para publicar una versión nueva:**
+1. Escribe las novedades en `NOVEDADES.md`.
+2. Haz commit en `escritorio-windows`.
+3. Crea el tag y súbelo: `git tag escritorio-v1.2.0 && git push origin escritorio-v1.2.0`.
+4. El workflow *App de escritorio (Windows)* compila el instalador y crea la Release. Desde ese momento, las apps instaladas la ofrecen.

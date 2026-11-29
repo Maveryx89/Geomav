@@ -3,6 +3,7 @@ const { app, BrowserWindow, Menu, protocol, net, shell, dialog } = require('elec
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const actualizar = require('./actualizar');
 
 const ESQUEMA = 'geomav';
 const ORIGEN = ESQUEMA + '://app';
@@ -94,6 +95,10 @@ function menu() {
         { label: 'Sitio GEOMAV', click: () => shell.openExternal('https://geomav.me') },
         { label: 'Cómo publicar en Netlify', click: () => shell.openExternal('https://app.netlify.com/drop') },
         { type: 'separator' },
+        { label: 'Buscar actualizaciones…', click: () => actualizar.buscar(win, true) },
+        { label: 'Buscar actualizaciones al iniciar', type: 'checkbox', checked: actualizar.automatico(), click: (it) => actualizar.setAutomatico(it.checked) },
+        { label: 'Ver todas las versiones', click: () => shell.openExternal(actualizar.pagina) },
+        { type: 'separator' },
         {
           label: 'Acerca de GEOMAV Tours 360', click: () => dialog.showMessageBox(win, {
             type: 'info', title: 'Acerca de', icon: path.join(__dirname, 'www', 'assets', 'img', 'geomav-icono.png'),
@@ -117,7 +122,7 @@ function crearVentana() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false }
   });
   if (e.max) win.maximize();
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { win.show(); setTimeout(() => actualizar.buscar(win, false), 8000); });
   ['resize', 'move', 'close'].forEach(ev => win.on(ev, guardarEstado));
 
   // Enlaces externos (YouTube, Netlify, WhatsApp, etc.) se abren en el navegador del sistema.
