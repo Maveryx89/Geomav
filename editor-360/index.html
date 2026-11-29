@@ -77,6 +77,33 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skdev{display:flex;gap:4px;margin:2px 0 8px;background:rgba(10,34,64,.06);border-radius:10px;padding:3px}
 .skdev button{flex:1;border:0;background:transparent;border-radius:8px;padding:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .skdev button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ska{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:#fff;overflow:hidden}
+.ska>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:800;font-size:14px;color:var(--navy);background:rgba(10,34,64,.045);user-select:none}
+.ska>summary::-webkit-details-marker{display:none}
+.ska>summary:before{content:'▸';font-size:11px;color:var(--mut);width:10px}
+.ska[open]>summary:before{content:'▾'}
+.skab{padding:8px 12px 12px}
+.skab .chk label{margin:0;color:inherit;font-size:13px}
+.skf{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:8px;margin:6px 0}
+.skf label{margin:0;font-size:12.5px;color:var(--mut);text-align:right}
+.skf input[type=color]{width:46px;height:30px;padding:2px}
+.skdv{margin-left:auto;display:flex;gap:2px}
+.skdv button{border:0;background:transparent;padding:2px 6px;border-radius:6px;opacity:.45;font-size:15px}
+.skdv button.on{opacity:1;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.skt{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:4px 0;max-height:420px;overflow:auto}
+.skr{display:flex;align-items:center;gap:4px;padding:3px 8px;font-size:13px;cursor:pointer}
+.skr:hover{background:rgba(10,34,64,.05)}
+.skr.sel{background:rgba(212,154,106,.18)}
+.skr.root{cursor:default;color:var(--mut);padding-left:58px}
+.skr.g .n{font-weight:700}
+.skr.c{padding-left:30px}
+.skr.dim{opacity:.5}
+.skr>span:first-child{width:22px}
+.skr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skr .n i{color:var(--mut);font-size:11.5px}
+.skr .tw{border:0;background:transparent;padding:0;width:22px;font-size:12px;color:var(--mut)}
+.skr .ey{border:0;background:transparent;padding:2px;line-height:0;color:var(--navy)}
+.skr .ey.off{color:#9aa6b5}
 .skc{display:flex;flex-direction:column;gap:5px;padding:6px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font-size:12px;font-weight:700;color:var(--navy)}
 .skc.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(212,154,106,.25)}
 .skc small{font-weight:500;color:var(--mut);font-size:11px;line-height:1.3;margin:0}
@@ -495,7 +522,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
-var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
+var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
   albums:[],videos:[],tmenu:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
@@ -1295,7 +1322,7 @@ function setMenu(v){
 /* sub: [clave, nombre, [[sección, grupos h5 (opcional; '!' al inicio = excluir)]...], alDibujar] */
 var TABS=[
  {id:'tours',n:'Mis Tours',subs:[['lista','Lista',[['secTours']],function(){drawTours()}]]},
- {id:'skin',n:'Skin',subs:[['estilo','Estilo',[['secSkin']]],['menu','Menú de botones',[['secTMenu']],function(){drawTMenu()}],['marca','Logo y colores',[['secBrand',['Logo','Colores']]]],['info','Info y contacto',[['secInfo']]]]},
+ {id:'skin',n:'Skin',subs:[['estilo','Propiedades',[['secSkin']],function(){drawTMenu();drawSkin()}],['marca','Logo y colores',[['secBrand',['Logo','Colores']]]],['info','Info y contacto',[['secInfo']]]]},
  {id:'pano',n:'Panoramas',subs:[['lista','Lista',[['secScenes']]],['ajustes','Ajustes',[['secScene']]],['hotspots','Hotspots',[['secScene']],function(){drawHsList()}],['piloto','Piloto automático',[['secScene']]],['audio','Audio',[['secAudio',['Esta escena']]]],['mejorar','Mejorar',[['secScene']]],['fx','FX',[['secScene']]],['caps','Caps',[['secBrand',['Tapa de trípode']]]],['capas','Capas y fechas',[['secScene']]]]},
  {id:'fotos',n:'Fotos',subs:[['lista','Lista',[['secMedia',['','Álbumes']]],function(){drawMedia()}]]},
  {id:'videos',n:'Videos',subs:[['lista','Lista',[['secMedia',['Videos']]],function(){drawMedia()}]]},
@@ -2215,15 +2242,107 @@ var SKINS=[
  ['miniaturas','Miniaturas abajo','Tira de miniaturas de escenas en la parte inferior (tipo Miniatura inferior).','<i style="left:0;right:0;top:0;height:11%;opacity:.6"></i><i style="left:0;right:0;bottom:0;height:22%;opacity:.8"></i><i class="a" style="left:4%;bottom:4%;width:18%;height:14%"></i><i style="left:25%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:46%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:67%;bottom:4%;width:18%;height:14%;background:#fff6"></i>'],
  ['revista','Revista','Título grande arriba y barra inferior con botones rotulados (tipo Magazine Real Estate).','<i style="left:5%;top:7%;width:56%;height:11%;background:#fff"></i><i style="left:5%;top:21%;width:34%;height:5%;background:#fffa"></i><i style="left:16%;right:16%;bottom:6%;height:15%;border-radius:4px"></i><i class="a" style="left:66%;bottom:9%;width:12%;height:9%"></i>'],
  ['empresa','Empresa','Barra superior sólida con nombre, menú de escenas y botones de contacto a la derecha (tipo Enterprise).','<i style="left:0;right:0;top:0;height:16%"></i><i class="a" style="left:0;right:0;top:16%;height:2.5%"></i><i style="left:4%;top:4%;width:24%;height:8%;background:#fff"></i><i class="a" style="right:5%;bottom:30%;width:8%;height:13%;border-radius:50%"></i><i class="a" style="right:5%;bottom:13%;width:8%;height:13%;border-radius:50%"></i>']];
-var skDev='pc';
+var skDev='pc',skSel=null,skQ='',skOpen={bar:true,pan:false,nav:false};
+/* elementos del visor: [id, nombre, ajuste que lo enciende/apaga (opcional)] */
+var SKEL=[
+ ['bar','Barra superior',[['bList','Menú de escenas','sceneList'],['logo','Logo'],['ttl','Título del tour'],['social','Botones de contacto'],['bInfo','Info del tour'],['bMedia','Fotos y videos'],['bPlan','Plano'],['bTMenu','Menú de botones'],['bPilot','Recorrido automático','pilot'],['bSnd','Sonido'],['bCmp','Comparar versiones'],['bMeasure','Medir','measure'],['bShare','Compartir','share'],['bQuiz','Preguntas'],['bGyro','Giroscopio','gyro'],['bAuto','Autorrotación'],['bFull','Pantalla completa','fullscreen']]],
+ ['pan','Paneles',[['list','Lista de escenas'],['side','Panel lateral (Menú lateral)'],['sTog','Botón abrir/cerrar panel'],['thumbs','Miniaturas (Miniaturas abajo)'],['magBar','Barra inferior (Revista)'],['tags','Filtro de etiquetas'],['tl','Versiones / fechas'],['grp','Grupos de hotspots']]],
+ ['nav','Navegación',[['vc','Flechas y zoom','viewControls'],['radar','Radar del plano'],['capa','Deslizador de capa']]]
+];
+function skAll(){var r=[];SKEL.forEach(function(g){g[2].forEach(function(e){r.push(e)})});return r}
+function skFind(id){var r=null;skAll().forEach(function(e){if(e[0]===id)r=e});SKEL.forEach(function(g){if(g[0]===id)r=[g[0],g[1]]});return r}
+function skHid(id,dev){var h=(S.set.hide||{})[dev||skDev]||[];return h.indexOf(id)>=0}
+function skOn(e,dev){return !(e[2]&&S.set[e[2]]===false)&&!skHid(e[0],dev)}
+function skSetHid(id,dev,v){var H=S.set.hide=S.set.hide||{pc:[],mov:[]},a=H[dev]=(H[dev]||[]).filter(function(x){return x!==id});if(v)a.push(id)}
+function skToggle(id){
+  var e=skFind(id),on=skOn(e);
+  if(on)skSetHid(id,skDev,true);
+  else{skSetHid(id,skDev,false);if(e[2]&&S.set[e[2]]===false){S.set[e[2]]=true;var c=$('#set_'+e[2]);if(c)c.checked=true}}
+  drawSkin();
+}
+var EYE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEX='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
+function skAcc(id,t,body,extra){return '<details class="ska" id="'+id+'"'+(skAccOpen[id]!==false?' open':'')+'><summary>'+t+(extra||'')+'</summary><div class="skab">'+body+'</div></details>'}
+var skAccOpen={skaG:false,skaP:true,skaE:true,skaL:false,skaA:false,skaEp:true,skaS:true};
 function drawSkin(){
-  var b=$('#skinTools');if(!b)return;var mob=skDev==='mov',key=mob?'skinMobile':'skin',cur=S.set[key]||(mob?'igual':'clasico');
+  var b=$('#skinTools');if(!b)return;var mob=skDev==='mov',key=mob?'skinMobile':'skin',cur=S.set[key]||(mob?'igual':'clasico'),T0=S.set;
   var list=mob?[['igual','Igual que escritorio','Usa el mismo skin en celulares y tablets chicas.','<i style="left:30%;right:30%;top:8%;bottom:8%;border-radius:6px;opacity:.85"></i><i class="a" style="left:40%;right:40%;top:14%;height:6%"></i>']].concat(SKINS):SKINS;
   var css='--skb:'+((S.brand&&S.brand.bar)||'#0A2240')+';--ska:'+((S.brand&&S.brand.accent)||'#D49A6A');
-  b.innerHTML='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><small>'+(mob?'Skin para pantallas de hasta 760 px (celulares). Prueba con Previsualizar → Celular.':'Distribución de la interfaz del tour. Los colores y el logo se toman de <b>Marca</b>. Pulsa Previsualizar para verlo con tus escenas.')+'</small><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
+  var ck=function(k,t,def,tip){var v=T0[k]==null?def:T0[k];return '<div class="chk"'+(tip?' title="'+tip+'"':'')+'><input type="checkbox" id="sk_'+k+'"'+(v?' checked':'')+'><label for="sk_'+k+'">'+t+'</label></div>'};
+  /* 1. Propiedades de Skin */
+  var P='<div class="skf"><label for="sk_name">Nombre del skin</label><input type="text" id="sk_name" value="'+esc(T0.skinName||'')+'" placeholder="Ej: Inmobiliaria oscuro" maxlength="40"></div>'+
+    '<div class="skf"><label for="sk_bg">Color de fondo</label><input type="color" id="sk_bg" value="'+((S.brand&&G.HEX.test(S.brand.bar||''))?S.brand.bar:'#0a2240')+'"></div>'+
+    ck('skinPreload','Precargar todos los elementos del skin',false,'Descarga las miniaturas al abrir, para que los menús aparezcan sin espera')+
+    ck('tabAuto','Orden Tab automático',true,'Permite recorrer botones y hotspots con la tecla Tab y abrirlos con Enter')+
+    ck('notch','Incluir área notch en móvil',false,'Aleja los botones del borde en teléfonos con muesca o isla')+
+    ck('ipadGeneral','Forzar skin general en iPad',true,'Las tablets usan el skin de escritorio; desmárcalo para que usen el de celular')+
+    '<div class="chk"><input type="checkbox" id="sk_orientOn"'+(T0.orient?' checked':'')+'><label for="sk_orientOn">Forzar orientación móvil</label><select id="sk_orient" style="margin-left:auto;width:auto"'+(T0.orient?'':' disabled')+'><option value="vertical"'+(T0.orient!=='horizontal'?' selected':'')+'>Vertical</option><option value="horizontal"'+(T0.orient==='horizontal'?' selected':'')+'>Horizontal</option></select></div>'+
+    '<div class="skf"><label for="sk_land">Modo apaisado en móvil</label><select id="sk_land"><option value="">Escritorio</option><option value="movil"'+(T0.landMode==='movil'?' selected':'')+'>Celular</option></select></div>'+
+    '';
+  var Gs='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
+  /* 2. Elementos */
+  var q=skQ.toLowerCase(),E='<input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
+  SKEL.forEach(function(g){
+    var kids=g[2].filter(function(e){return !q||e[1].toLowerCase().indexOf(q)>=0}),gOn=!skHid(g[0]);if(q&&!kids.length&&g[1].toLowerCase().indexOf(q)<0)return;
+    var open=q?true:skOpen[g[0]];
+    E+='<div class="skr g'+(skSel===g[0]?' sel':'')+'" data-id="'+g[0]+'"><button type="button" class="tw" data-g="'+g[0]+'">'+(open?'▾':'▸')+'</button><button type="button" class="ey'+(gOn?'':' off')+'" data-e="'+g[0]+'" title="Mostrar u ocultar en '+(mob?'celular':'escritorio')+'">'+(gOn?EYE:EYEX)+'</button><span class="n">'+g[1]+'</span></div>';
+    if(open)kids.forEach(function(e){var on=skOn(e),set=e[2]&&T0[e[2]]===false;
+      E+='<div class="skr c'+(skSel===e[0]?' sel':'')+(gOn?'':' dim')+'" data-id="'+e[0]+'"><span></span><button type="button" class="ey'+(on?'':' off')+'" data-e="'+e[0]+'" title="'+(set?'Apagado en Proyecto › Ajustes; clic para encender':'Mostrar u ocultar')+'">'+(on?EYE:EYEX)+'</button><span class="n">'+e[1]+(set?' <i>(apagado)</i>':'')+'</span></div>'});
+  });
+  E+='</div><small>Ocultar aquí afecta solo a '+(mob?'celulares':'escritorio')+'. Algunos elementos solo existen con cierto skin o contenido (plano, capas, versiones).</small>';
+  /* 3. Etiquetas */
+  var Lb=T0.lbl||{},Lh='<small>Texto de ayuda que aparece al pasar el mouse y que leen los lectores de pantalla. Vacío = texto por defecto.</small>';
+  skAll().filter(function(e){return /^(b[A-Z]|vc|logo|sTog)/.test(e[0])}).forEach(function(e){Lh+='<div class="skf"><label for="skl_'+e[0]+'">'+e[1]+'</label><input type="text" id="skl_'+e[0]+'" data-l="'+e[0]+'" value="'+esc(Lb[e[0]]||'')+'" maxlength="60"></div>'});
+  /* 5 y 6. Propiedades y Tamaño del elemento elegido */
+  var se=skSel&&skFind(skSel),Ep,Sp;
+  if(!se){Ep=Sp='<small>Elige un elemento en la lista para ver sus propiedades.</small>'}
+  else{
+    var isG=!se[2]&&SKEL.some(function(g){return g[0]===skSel});
+    Ep='<div class="tcard"><h4>'+esc(se[1])+'</h4><small>#'+skSel+'</small></div>'+
+      '<div class="chk"><input type="checkbox" id="skv_pc"'+(skHid(skSel,'pc')?'':' checked')+'><label for="skv_pc">Visible en escritorio</label></div>'+
+      '<div class="chk"><input type="checkbox" id="skv_mov"'+(skHid(skSel,'mov')?'':' checked')+'><label for="skv_mov">Visible en celular</label></div>'+
+      (se[2]?'<div class="chk"><input type="checkbox" id="skv_set"'+(T0[se[2]]===false?'':' checked')+'><label for="skv_set">Activado en el tour (Proyecto › Ajustes)</label></div>':'')+
+      (/^(b[A-Z]|vc|logo|sTog)/.test(skSel)?'<div class="skf"><label for="skv_l">Texto de ayuda</label><input type="text" id="skv_l" value="'+esc(Lb[skSel]||'')+'" maxlength="60"></div>':'');
+    var es=(T0.esc||{})[skSel]||100,op=(T0.opa||{})[skSel]||100;
+    Sp='<label>Escala: <span id="skEsV">'+es+'</span>%</label><input type="range" class="sldr" id="skEs" min="50" max="200" step="5" value="'+es+'">'+
+      '<label>Opacidad: <span id="skOpV">'+op+'</span>%</label><input type="range" class="sldr" id="skOp" min="20" max="100" step="5" value="'+op+'">'+
+      '<button type="button" id="skRs">Restablecer</button><small>'+(isG?'Se aplica a todo el grupo. ':'')+'La posición la define el estilo elegido.</small>';
+  }
+  var keepA=$('#tmenuTools');
+  b.innerHTML='<div id="skAccs">'+skAcc('skaP','Propiedades de Skin',P)+skAcc('skaG','Estilo',Gs,'<span class="skdv" style="font-weight:600;font-size:12px;color:var(--mut);opacity:1">'+esc((list.filter(function(k){return k[0]===cur})[0]||['',''])[1])+'</span>')+
+    skAcc('skaE','Elementos',E,'<span class="skdv"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'" title="Escritorio">🖥</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'" title="Celular">📱</button></span>')+
+    skAcc('skaL','Etiquetas',Lh)+skAcc('skaA','Acciones','<small>Botones del menú con una acción (ir a escena, abrir álbum, plano, enlace…).</small><div id="skActs"></div>')+
+    skAcc('skaEp','Propiedades',Ep)+skAcc('skaS','Tamaño y Posición',Sp)+'</div>';
+  if(keepA){keepA.classList.remove('sb');$('#skActs').appendChild(keepA)}
+  Array.prototype.forEach.call(b.querySelectorAll('details.ska'),function(d){d.ontoggle=function(){skAccOpen[d.id]=d.open}});
+  /* eventos: propiedades */
+  $('#sk_name').oninput=function(e){S.set.skinName=e.target.value};
+  $('#sk_bg').oninput=function(e){S.brand.bar=e.target.value;var x=$('#bgBar');if(x)x.value=e.target.value;try{applyBrandEditor()}catch(_){}};
+  ['skinPreload','tabAuto','notch','ipadGeneral'].forEach(function(k){$('#sk_'+k).onchange=function(e){S.set[k]=e.target.checked}});
+  $('#sk_orientOn').onchange=function(e){S.set.orient=e.target.checked?$('#sk_orient').value:'';$('#sk_orient').disabled=!e.target.checked};
+  $('#sk_orient').onchange=function(e){if($('#sk_orientOn').checked)S.set.orient=e.target.value};
+  $('#sk_land').onchange=function(e){S.set.landMode=e.target.value};
   Array.prototype.forEach.call(b.querySelectorAll('.skc'),function(c){c.onclick=function(){S.set[key]=c.dataset.sk;drawSkin()}});
-  Array.prototype.forEach.call(b.querySelectorAll('.skdev button'),function(x){x.onclick=function(){skDev=x.dataset.dev;drawSkin()}});
+  Array.prototype.forEach.call(b.querySelectorAll('.skdev button,.skdv button'),function(x){x.onclick=function(ev){ev.preventDefault();ev.stopPropagation();skDev=x.dataset.dev;drawSkin()}});
   $('#skPrev').onclick=function(){openPreview().then(function(){if(mob){var m=document.querySelector('[data-pvm=m]');if(m)m.click()}})};
+  /* eventos: elementos */
+  var qi=$('#skQ');qi.oninput=function(e){skQ=e.target.value;var p=e.target.selectionStart;drawSkin();var n=$('#skQ');n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
+  Array.prototype.forEach.call(b.querySelectorAll('.skr[data-id]'),function(r){r.onclick=function(ev){
+    var tw=ev.target.closest('.tw'),ey=ev.target.closest('.ey');
+    if(tw){skOpen[tw.dataset.g]=!skOpen[tw.dataset.g];drawSkin();return}
+    if(ey){skToggle(ey.dataset.e);return}
+    skSel=r.dataset.id;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();
+  }});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-l]'),function(i){i.oninput=function(){S.set.lbl=S.set.lbl||{};if(i.value.trim())S.set.lbl[i.dataset.l]=i.value;else delete S.set.lbl[i.dataset.l]}});
+  if(se){
+    $('#skv_pc').onchange=function(e){skSetHid(skSel,'pc',!e.target.checked);drawSkin()};
+    $('#skv_mov').onchange=function(e){skSetHid(skSel,'mov',!e.target.checked);drawSkin()};
+    if($('#skv_set'))$('#skv_set').onchange=function(e){S.set[se[2]]=e.target.checked;var c=$('#set_'+se[2]);if(c)c.checked=e.target.checked;drawSkin()};
+    if($('#skv_l'))$('#skv_l').oninput=function(e){S.set.lbl=S.set.lbl||{};if(e.target.value.trim())S.set.lbl[skSel]=e.target.value;else delete S.set.lbl[skSel];var o=$('#skl_'+skSel);if(o)o.value=e.target.value};
+    var rng=function(id,k,vid){$(id).oninput=function(e){S.set[k]=S.set[k]||{};var v=+e.target.value;if(v===100)delete S.set[k][skSel];else S.set[k][skSel]=v;$(vid).textContent=v}};
+    rng('#skEs','esc','#skEsV');rng('#skOp','opa','#skOpV');
+    $('#skRs').onclick=function(){if(S.set.esc)delete S.set.esc[skSel];if(S.set.opa)delete S.set.opa[skSel];drawSkin()};
+  }
 }
 function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
@@ -2503,7 +2622,7 @@ async function importZip(file){
     }
     S.info=Object.assign({title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''},data.info||{});
     G.applyBrand(S.brand);menuCur=undefined;passNote();
-    S.set=Object.assign({skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},data.settings||{});delete S.set.pass;
+    S.set=Object.assign({skin:'clasico',skinMobile:'igual',skinName:'',skinPreload:false,tabAuto:true,notch:false,ipadGeneral:true,orient:'',landMode:'',hide:{pc:[],mov:[]},lbl:{},esc:{},opa:{},measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},data.settings||{});delete S.set.pass;
     renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();toast('Tour abierto');
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }
@@ -2618,7 +2737,7 @@ function guideShow(){
 }
 function guidePlace(){
   if(gi<0)return;
-  var t=document.querySelector(GUIDE[gi].sel),e=gEls();if(!t)return;
+  var t=document.querySelector(GUIDE[gi].sel),e=gEls();if(!t||!e.s)return;
   var r=t.getBoundingClientRect(),pad=6;
   e.s.style.left=(r.left-pad)+'px';e.s.style.top=(r.top-pad)+'px';e.s.style.width=(r.width+pad*2)+'px';e.s.style.height=(r.height+pad*2)+'px';
   var cw=e.c.offsetWidth,ch=e.c.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,x,y;
