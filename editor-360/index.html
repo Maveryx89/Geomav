@@ -143,6 +143,8 @@ header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(
 .skdv button{border:0;background:transparent;padding:2px 6px;border-radius:6px;opacity:.45;font-size:15px}
 .skdv button.on{opacity:1;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .skt{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:4px 0;max-height:420px;overflow:auto}
+.skAdd{gap:4px;margin:4px 0}.skAdd button{flex:1;padding:6px 4px;font-size:12px}
+.etqs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.etq{display:inline-flex;align-items:center;gap:4px;background:#e8eef6;color:#0a2240;border-radius:12px;padding:3px 4px 3px 10px;font-size:12px;font-weight:600}.etq.all{background:#f3ede6;color:#6b4a2b;padding-right:10px}.etq button{border:0;background:transparent;cursor:pointer;color:inherit;padding:0 4px;min-height:0;font-size:11px}
 .skr{display:flex;align-items:center;gap:4px;padding:3px 8px;font-size:13px;cursor:pointer}
 .skr:hover{background:rgba(10,34,64,.05)}
 .skr.sel{background:rgba(212,154,106,.18)}
@@ -1663,7 +1665,7 @@ function drawTMenu(){
       return '<select class="tmV">'+(L.length?'':'<option value="">(agrega un modelo 3D en una escena)</option>')+L.map(function(x){return opt(x[0],x[1],m.val)}).join('')+'</select>'}
     if(a==='hotspot'){var H=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h,k){H.push([sc.id+'|'+k,sc.name+' · '+(HS_NOM[h.type]||h.type)+(h.title?': '+h.title:'')])})});
       return '<select class="tmV">'+(H.length?'':'<option value="">(aún no hay hotspots)</option>')+H.map(function(x){return opt(x[0],x[1],m.hsk)}).join('')+'</select><small>Lleva a la escena y gira la vista hacia ese punto.</small>'}
-    if(a==='componente')return '<select class="tmV">'+skAll().map(function(e){return opt(e[0],e[1],m.val)}).join('')+'</select><small>Cada clic lo muestra u oculta.</small>';
+    if(a==='componente')return '<select class="tmV">'+skAll().map(function(e){return opt(e[0],e[1],m.val)}).join('')+Object.keys(skEtqAll()).map(function(t){return opt('etq:'+t,'Etiqueta: '+t,m.val)}).join('')+'</select><small>Cada clic lo muestra u oculta (o todos los de la etiqueta).</small>';
     if(a==='lista')return '<select class="tmV">'+opt('sig','Escena siguiente',m.val||'sig')+opt('ant','Escena anterior',m.val)+'</select>';
     if(a==='idioma')return '<select class="tmV">'+opt('','Alternar español / inglés',m.val||'')+opt('es','Español',m.val)+opt('en','English',m.val)+'</select>';
     if(a==='url'||a==='web')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="https://…">'+(a==='web'?'<small>Se abre en una ventana dentro del tour (YouTube, Google Maps, formularios, páginas que permitan insertarse).</small>':'');
@@ -2496,15 +2498,23 @@ var SKINS=[
  ['miniaturas','Miniaturas abajo','Tira de miniaturas de escenas en la parte inferior (tipo Miniatura inferior).','<i style="left:0;right:0;top:0;height:11%;opacity:.6"></i><i style="left:0;right:0;bottom:0;height:22%;opacity:.8"></i><i class="a" style="left:4%;bottom:4%;width:18%;height:14%"></i><i style="left:25%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:46%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:67%;bottom:4%;width:18%;height:14%;background:#fff6"></i>'],
  ['revista','Revista','Título grande arriba y barra inferior con botones rotulados (tipo Magazine Real Estate).','<i style="left:5%;top:7%;width:56%;height:11%;background:#fff"></i><i style="left:5%;top:21%;width:34%;height:5%;background:#fffa"></i><i style="left:16%;right:16%;bottom:6%;height:15%;border-radius:4px"></i><i class="a" style="left:66%;bottom:9%;width:12%;height:9%"></i>'],
  ['empresa','Empresa','Barra superior sólida con nombre, menú de escenas y botones de contacto a la derecha (tipo Enterprise).','<i style="left:0;right:0;top:0;height:16%"></i><i class="a" style="left:0;right:0;top:16%;height:2.5%"></i><i style="left:4%;top:4%;width:24%;height:8%;background:#fff"></i><i class="a" style="right:5%;bottom:30%;width:8%;height:13%;border-radius:50%"></i><i class="a" style="right:5%;bottom:13%;width:8%;height:13%;border-radius:50%"></i>']];
-var skDev='pc',skSel=null,skQ='',skOpen={bar:true,pan:false,nav:false};
+var skDev='pc',skSel=null,skQ='',skOpen={bar:true,pan:false,nav:false,libre:true};
 /* elementos del visor: [id, nombre, ajuste que lo enciende/apaga (opcional)] */
 var SKEL=[
  ['bar','Barra superior',[['bList','Menú de escenas','sceneList'],['logo','Logo'],['ttl','Título del tour'],['social','Botones de contacto'],['bInfo','Info del tour'],['bMedia','Fotos y videos'],['bPlan','Plano'],['bTMenu','Menú de botones'],['bPilot','Recorrido automático','pilot'],['bSnd','Sonido'],['bCmp','Comparar versiones'],['bMeasure','Medir','measure'],['bShare','Compartir','share'],['bQuiz','Preguntas'],['bGyro','Giroscopio','gyro'],['bAuto','Autorrotación'],['bFull','Pantalla completa','fullscreen']]],
  ['pan','Paneles',[['list','Lista de escenas'],['side','Panel lateral (Menú lateral)'],['sTog','Botón abrir/cerrar panel'],['thumbs','Miniaturas (Miniaturas abajo)'],['magBar','Barra inferior (Revista)'],['tags','Filtro de etiquetas'],['tl','Versiones / fechas'],['grp','Grupos de hotspots']]],
  ['nav','Navegación',[['vc','Flechas y zoom','viewControls'],['radar','Radar del plano'],['capa','Deslizador de capa']]]
 ];
-function skAll(){var r=[];SKEL.forEach(function(g){g[2].forEach(function(e){r.push(e)})});return r}
-function skFind(id){var r=null;skAll().forEach(function(e){if(e[0]===id)r=e});SKEL.forEach(function(g){if(g[0]===id)r=[g[0],g[1]]});return r}
+var FREE_N={texto:'Texto',imagen:'Imagen',boton:'Botón'};
+function skGroups(){return SKEL.concat([['libre','Elementos libres',(S.set.free||[]).map(function(f){return [f.id,f.name||FREE_N[f.type]||'Elemento']})]])}
+function skAll(){var r=[];skGroups().forEach(function(g){g[2].forEach(function(e){r.push(e)})});return r}
+function skFind(id){var r=null;skAll().forEach(function(e){if(e[0]===id)r=e});skGroups().forEach(function(g){if(g[0]===id)r=[g[0],g[1]]});return r}
+function skFree(id){return (S.set.free||[]).filter(function(f){return f.id===id})[0]||null}
+function skAddFree(t){var F=S.set.free=S.set.free||[],n=1;F.forEach(function(f){n=Math.max(n,(+f.id.slice(1)||0)+1)});
+  var k=F.filter(function(f){return f.type===t}).length+1,f={id:'u'+n,type:t,name:FREE_N[t]+' '+k,text:t==='imagen'?'':t==='boton'?'Ver más':'Texto',fs:t==='texto'?20:15,fc:'#ffffff',bg:'#0a2240',bgOn:t==='boton',br:t==='boton'?8:0,bold:t!=='imagen',al:'left',act:t==='boton'?'ventana':'',val:'',title:'',wtext:''};
+  F.push(f);var P=S.set.pos=S.set.pos||{};P[f.id]={lOn:true,l:3,lu:'%',tOn:true,t:8+F.length*10,tu:'%'};if(t==='imagen')P[f.id].w=160,P[f.id].wu='px';
+  skSel=f.id;skOpen.libre=true;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();if(t==='imagen')toast('Elige la imagen en Propiedades › Opciones avanzadas (📂)')}
+function skEtqAll(){var r={};Object.keys(S.set.etq||{}).forEach(function(id){(S.set.etq[id]||[]).forEach(function(t){r[t]=(r[t]||0)+1})});return r}
 function skHid(id,dev){var h=(S.set.hide||{})[dev||skDev]||[];return h.indexOf(id)>=0}
 function skOn(e,dev){return !(e[2]&&S.set[e[2]]===false)&&!skHid(e[0],dev)}
 function skSetHid(id,dev,v){var H=S.set.hide=S.set.hide||{pc:[],mov:[]},a=H[dev]=(H[dev]||[]).filter(function(x){return x!==id});if(v)a.push(id)}
@@ -2538,6 +2548,33 @@ function skAdv(id,Lb){
     '<div class="skf"><label for="skImg_ah">Alin. horizontal</label>'+sel('ah',[['left','Izq.'],['center','Centro'],['right','Der.']],o&&o.ah||'center')+'</div>'+
     '<div class="skf"><label for="skImg_av">Alin. vertical</label>'+sel('av',[['top','Arriba'],['center','Centro'],['bottom','Abajo']],o&&o.av||'center')+'</div>'+
     '<div class="skf"><label for="skv_l"><button type="button" id="skTipSt" class="skgear" title="Estilo del Tool Tip">⚙</button> Tool Tip</label><input type="text" id="skv_l" value="'+esc(Lb[id]||'')+'" placeholder="Introduce texto" maxlength="60"></div><small>Estilo del Tool Tip: '+tipCus+'.</small>':'');
+}
+function skFreeUI(f){
+  var acts='<option value="">Ninguna</option>'+TM_ACT.map(function(a){return '<option value="'+a[0]+'"'+(f.act===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'}).join('');
+  var val=f.act==='escena'?'<select id="fr_val">'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(f.val===sc.id?' selected':'')+'>'+esc(sc.name)+'</option>'}).join('')+'</select>':
+    f.act==='album'?'<select id="fr_val">'+S.albums.map(function(a){return '<option'+(f.val===a.name?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':
+    /^(url|web|pdf|whatsapp|llamar|correo|mapa|componente|idioma|lista|video360|videos)$/.test(f.act)?'<input type="text" id="fr_val" value="'+esc(f.val||'')+'" placeholder="'+({url:'https://…',web:'https://…',pdf:'https://…',whatsapp:'+56 9 …',llamar:'+56 9 …',correo:'correo@…',mapa:'Dirección o lugar',componente:'id del elemento o etq:Etiqueta',idioma:'es / en',lista:'sig / ant'}[f.act]||'')+'">':'';
+  return '<h5>Elemento libre</h5><div class="skf"><label for="fr_name">Nombre</label><input type="text" id="fr_name" value="'+esc(f.name||'')+'" maxlength="40"></div>'+
+    (f.type!=='imagen'?'<label for="fr_text">Texto</label><textarea id="fr_text" rows="2" maxlength="300">'+esc(f.text||'')+'</textarea>'+
+      '<div class="row"><div style="flex:1"><label>Tamaño (px)</label><input type="number" id="fr_fs" min="8" max="80" value="'+(f.fs||16)+'"></div><div style="flex:1"><label>Color</label><input type="color" id="fr_fc" value="'+(/^#[0-9a-f]{6}$/i.test(f.fc||'')?f.fc:'#ffffff')+'"></div><div style="flex:1"><label>Alinear</label><select id="fr_al">'+[['left','Izq.'],['center','Centro'],['right','Der.']].map(function(x){return '<option value="'+x[0]+'"'+((f.al||'left')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div></div>'+
+      '<div class="chk"><input type="checkbox" id="fr_bold"'+(f.bold?' checked':'')+'><label for="fr_bold">Negrita</label></div>'+
+      '<div class="chk"><input type="checkbox" id="fr_bgOn"'+(f.bgOn?' checked':'')+'><label for="fr_bgOn">Fondo</label><input type="color" id="fr_bg" value="'+(/^#[0-9a-f]{6}$/i.test(f.bg||'')?f.bg:'#0a2240')+'" style="margin-left:auto;width:44px"'+(f.bgOn?'':' disabled')+'></div>'+
+      '<div class="skf"><label for="fr_br">Radio de borde (px)</label><input type="number" id="fr_br" min="0" max="60" value="'+(f.br||0)+'"></div>':'<small>Imagen: elígela con 📂 en Opciones avanzadas. Ajusta el tamaño en Tamaño y Posición.</small>')+
+    '<label for="fr_act">Acción al hacer clic</label><select id="fr_act">'+acts+'</select>'+val+
+    (f.act==='ventana'?'<input type="text" id="fr_title" value="'+esc(f.title||'')+'" placeholder="Título de la ventana"><textarea id="fr_wtext" rows="3" placeholder="Texto de la ventana">'+esc(f.wtext||'')+'</textarea>':'')+
+    '<div class="row"><button type="button" class="danger" id="fr_del">Eliminar elemento</button></div>';
+}
+function skFreeBind(f){
+  var on=function(id,k,ev,fn){var e=$('#'+id);if(e)e[ev||'oninput']=function(){f[k]=fn?fn(e):e.value}};
+  on('fr_name','name','onchange');on('fr_text','text');on('fr_fs','fs','onchange',function(e){return +e.value||16});on('fr_fc','fc');on('fr_al','al','onchange');
+  on('fr_bold','bold','onchange',function(e){return e.checked});on('fr_bg','bg');on('fr_br','br','onchange',function(e){return +e.value||0});
+  on('fr_val','val',$('#fr_val')&&$('#fr_val').tagName==='SELECT'?'onchange':'oninput');on('fr_title','title');on('fr_wtext','wtext');
+  if($('#fr_name'))$('#fr_name').onchange=function(e){f.name=e.target.value.trim()||f.name;drawSkin()};
+  if($('#fr_bgOn'))$('#fr_bgOn').onchange=function(e){f.bgOn=e.target.checked;$('#fr_bg').disabled=!f.bgOn};
+  $('#fr_act').onchange=function(e){f.act=e.target.value;f.val=f.act==='escena'&&S.scenes[0]?S.scenes[0].id:f.act==='album'&&S.albums[0]?S.albums[0].name:'';drawSkin()};
+  $('#fr_del').onclick=function(){if(!confirm('¿Eliminar “'+(f.name||'elemento')+'”?'))return;S.set.free=(S.set.free||[]).filter(function(x){return x!==f});
+    ['pos','esc','opa','lbl','etq','tipEl'].forEach(function(k){if(S.set[k])delete S.set[k][f.id]});['pc','mov'].forEach(function(d){skSetHid(f.id,d,false)});
+    if(S.skImg[f.id]){URL.revokeObjectURL(S.skImg[f.id].url);delete S.skImg[f.id]}skSel=null;drawSkin()};
 }
 var TIP_DEF={follow:false,op:1,pl:6,pr:6,pt:4,pb:4,bg:'#ffffff',transp:false,bc:'#808080',bw:1,br:3,font:'Arial',b:false,i:false,al:'center',fc:'#222222',fs:12,adapt:false,sc:'#000000',so:1,sa:45,sd:0,sb:3,tc:'#000000',to:0,ta:0,td:0,tb:3};
 var TIP_FONTS=['Arial','Helvetica','Verdana','Tahoma','Trebuchet MS','Georgia','Times New Roman','Courier New','system-ui'];
@@ -2590,8 +2627,8 @@ function drawSkin(){
     '';
   var Gs='<div class="skdev" role="tablist"><button type="button" data-dev="pc" class="'+(mob?'':'on')+'">🖥 Escritorio</button><button type="button" data-dev="mov" class="'+(mob?'on':'')+'">📱 Celular</button></div><div class="skg">'+list.map(function(k){return '<button type="button" class="skc'+(k[0]===cur?' on':'')+'" data-sk="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'"><div class="skm" style="'+css+'">'+k[3]+'</div>'+k[1]+'<small>'+k[2]+'</small></button>'}).join('')+'</div><button type="button" class="wide" id="skPrev">Previsualizar con este skin</button>';
   /* 2. Elementos */
-  var q=skQ.toLowerCase(),E='<input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
-  SKEL.forEach(function(g){
+  var q=skQ.toLowerCase(),E='<div class="row skAdd"><button type="button" data-add="texto" title="Añadir un texto libre">+ Texto</button><button type="button" data-add="imagen" title="Añadir una imagen (logo, sello, flecha)">+ Imagen</button><button type="button" data-add="boton" title="Añadir un botón con acción">+ Botón</button></div><input type="search" id="skQ" placeholder="Búsqueda…" value="'+esc(skQ)+'" autocomplete="off"><div class="skt"><div class="skr root"><span></span><span class="n">Visor principal</span></div>';
+  skGroups().forEach(function(g){if(g[0]==='libre'&&!g[2].length&&!q)return;
     var kids=g[2].filter(function(e){return !q||e[1].toLowerCase().indexOf(q)>=0}),gOn=!skHid(g[0]);if(q&&!kids.length&&g[1].toLowerCase().indexOf(q)<0)return;
     var open=q?true:skOpen[g[0]];
     E+='<div class="skr g'+(skSel===g[0]?' sel':'')+'" data-id="'+g[0]+'"><button type="button" class="tw" data-g="'+g[0]+'">'+(open?'▾':'▸')+'</button><button type="button" class="ey'+(gOn?'':' off')+'" data-e="'+g[0]+'" title="Mostrar u ocultar en '+(mob?'celular':'escritorio')+'">'+(gOn?EYE:EYEX)+'</button><span class="n">'+g[1]+'</span></div>';
@@ -2600,18 +2637,23 @@ function drawSkin(){
   });
   E+='</div><small>Ocultar aquí afecta solo a '+(mob?'celulares':'escritorio')+'. Algunos elementos solo existen con cierto skin o contenido (plano, capas, versiones).</small>';
   /* 3. Etiquetas */
-  var Lb=T0.lbl||{},Lh='<small>Texto de ayuda que aparece al pasar el mouse y que leen los lectores de pantalla. Vacío = texto por defecto.</small>';
+  var Lb=T0.lbl||{},EA=skEtqAll(),my=skSel?((T0.etq||{})[skSel]||[]):[];
+  var Lh=(skSel?'<div class="skf"><input type="text" id="skEtq" list="skEtqL" placeholder="Nueva etiqueta… (Enter)" maxlength="30" autocomplete="off"><datalist id="skEtqL">'+Object.keys(EA).map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></div>'+
+    '<div class="etqs">'+my.map(function(t){return '<span class="etq">'+esc(t)+'<button type="button" data-etx="'+esc(t)+'" aria-label="Quitar">✕</button></span>'}).join('')+'</div>':'<small>Elige un elemento para etiquetarlo.</small>')+
+    '<small>Las etiquetas agrupan elementos: la acción “Mostrar/esconder componentes” puede ocultar o mostrar todos los de una etiqueta a la vez.</small>'+
+    (Object.keys(EA).length?'<div class="etqs">'+Object.keys(EA).map(function(t){return '<span class="etq all">'+esc(t)+' · '+EA[t]+'</span>'}).join('')+'</div>':'')+
+    '<h5>Textos de ayuda</h5><small>Texto que aparece al pasar el mouse y que leen los lectores de pantalla. Vacío = texto por defecto.</small>';
   skAll().filter(function(e){return /^(b[A-Z]|vc|logo|sTog)/.test(e[0])}).forEach(function(e){Lh+='<div class="skf"><label for="skl_'+e[0]+'">'+e[1]+'</label><input type="text" id="skl_'+e[0]+'" data-l="'+e[0]+'" value="'+esc(Lb[e[0]]||'')+'" maxlength="60"></div>'});
   /* 5 y 6. Propiedades y Tamaño del elemento elegido */
   var se=skSel&&skFind(skSel),Ep,Sp;
   if(!se){Ep=Sp='<small>Elige un elemento en la lista para ver sus propiedades.</small>'}
   else{
-    var isG=!se[2]&&SKEL.some(function(g){return g[0]===skSel});
+    var isG=!se[2]&&skGroups().some(function(g){return g[0]===skSel}),fr=skFree(skSel);
     Ep='<div class="tcard"><h4>'+esc(se[1])+'</h4><small>#'+skSel+'</small></div>'+
       '<div class="chk"><input type="checkbox" id="skv_pc"'+(skHid(skSel,'pc')?'':' checked')+'><label for="skv_pc">Visible en escritorio</label></div>'+
       '<div class="chk"><input type="checkbox" id="skv_mov"'+(skHid(skSel,'mov')?'':' checked')+'><label for="skv_mov">Visible en celular</label></div>'+
       (se[2]?'<div class="chk"><input type="checkbox" id="skv_set"'+(T0[se[2]]===false?'':' checked')+'><label for="skv_set">Activado en el tour (Proyecto › Ajustes)</label></div>':'')+
-      (/^(b[A-Z]|vc|logo|sTog)/.test(skSel)?skAdv(skSel,Lb):'');
+      (fr?skFreeUI(fr):'')+(/^(b[A-Z]|vc|logo|sTog|u\d)/.test(skSel)?skAdv(skSel,Lb):'');
     var es=(T0.esc||{})[skSel]||100,op=(T0.opa||{})[skSel]||100;
     Sp=skPosUI(skSel)+'<h5>Escala y opacidad</h5><label>Escala: <span id="skEsV">'+es+'</span>%</label><input type="range" class="sldr" id="skEs" min="50" max="200" step="5" value="'+es+'">'+
       '<label>Opacidad: <span id="skOpV">'+op+'</span>%</label><input type="range" class="sldr" id="skOp" min="20" max="100" step="5" value="'+op+'">'+
@@ -2642,6 +2684,10 @@ function drawSkin(){
     if(ey){skToggle(ey.dataset.e);return}
     skSel=r.dataset.id;skAccOpen.skaEp=skAccOpen.skaS=true;drawSkin();
   }});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-add]'),function(x){x.onclick=function(){skAddFree(x.dataset.add)}});
+  if($('#skEtq'))$('#skEtq').onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();var t=e.target.value.trim().replace(/\s+/g,' ');if(!t)return;var E2=S.set.etq=S.set.etq||{},a=E2[skSel]=E2[skSel]||[];if(a.indexOf(t)<0)a.push(t);drawSkin();var n=$('#skEtq');if(n)n.focus()};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-etx]'),function(x){x.onclick=function(){var E2=S.set.etq||{};E2[skSel]=(E2[skSel]||[]).filter(function(t){return t!==x.dataset.etx});if(!E2[skSel].length)delete E2[skSel];drawSkin()}});
+  if(se&&skFree(skSel))skFreeBind(skFree(skSel));
   Array.prototype.forEach.call(b.querySelectorAll('[data-l]'),function(i){i.oninput=function(){S.set.lbl=S.set.lbl||{};if(i.value.trim())S.set.lbl[i.dataset.l]=i.value;else delete S.set.lbl[i.dataset.l]}});
   if(se){
     $('#skv_pc').onchange=function(e){skSetHid(skSel,'pc',!e.target.checked);drawSkin()};
