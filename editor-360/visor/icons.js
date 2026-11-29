@@ -91,6 +91,70 @@ G.normEmbed=function(raw){
   return {src:u.href};
 };
 
+/* ---------- polígonos sobre el panorama (yaw/pitch) ---------- */
+function v3(y,p){var c=Math.cos(p);return [c*Math.sin(y),Math.sin(p),c*Math.cos(y)]}
+function yp(v){var n=Math.hypot(v[0],v[1],v[2])||1;return {yaw:Math.atan2(v[0]/n,v[2]/n),pitch:Math.asin(Math.max(-1,Math.min(1,v[1]/n)))}}
+G.polyCenter=function(pts){var s=[0,0,0];pts.forEach(function(q){var v=v3(q.yaw,q.pitch);s[0]+=v[0];s[1]+=v[1];s[2]+=v[2]});return yp(s)};
+/* Puntos en pantalla del contorno (aristas densificadas). null si alguna parte queda detrás de la cámara. */
+G.polyScreen=function(view,pts,closed){
+  var out=[],n=pts.length,seg=8;
+  for(var i=0;i<n;i++){
+    var a=v3(pts[i].yaw,pts[i].pitch),last=(i===n-1&&!closed);
+    var b=last?a:v3(pts[(i+1)%n].yaw,pts[(i+1)%n].pitch);
+    for(var k=0;k<(last?1:seg);k++){
+      var t=k/seg,q=yp([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);
+      var c=view.coordinatesToScreen(q);if(!c||!isFinite(c.x))return null;out.push(c);
+    }
+  }
+  return out;
+};
+G.pip=function(x,y,P){var ins=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins}return ins};
+G.polyColor=function(h){return (h.estado&&G.LOTE[h.estado])?G.LOTE[h.estado].c:((typeof h.color==='string'&&/^#[0-9a-f]{6}$/i.test(h.color))?h.color:'#6FD0C0')};
+/* Dibuja los polígonos de una escena en un <svg> superpuesto. list: [{h,pts}] */
+G.drawPolys=function(svg,view,list,opts){
+  opts=opts||{};var NS='http://www.w3.org/2000/svg',r=svg.getBoundingClientRect();
+  svg.setAttribute('viewBox','0 0 '+Math.max(1,r.width)+' '+Math.max(1,r.height));
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var hit=[];
+  list.forEach(function(it){
+    var h=it.h,sp=G.polyScreen(view,it.pts||h.pts,true);if(!sp||sp.length<3)return;
+    var col=G.polyColor(h),op=(h.op==null?35:h.op)/100;
+    var pg=document.createElementNS(NS,'polygon');pg.setAttribute('points',sp.map(function(c){return c.x.toFixed(1)+','+c.y.toFixed(1)}).join(' '));
+    pg.setAttribute('fill',col);pg.setAttribute('fill-opacity',String(it.hover?Math.min(.85,op+.25):op));pg.setAttribute('stroke',col);pg.setAttribute('stroke-width',it.hover?'3':'2');pg.setAttribute('stroke-linejoin','round');
+    pg.setAttribute('class','pg'+(h.estado?' e-'+h.estado:'')+(h.grp?' g-'+String(h.grp).replace(/\W+/g,'_'):''));if(h.grp)pg.dataset.grp=h.grp;
+    svg.appendChild(pg);hit.push({h:h,sp:sp});
+    if(h.title&&opts.labels!==false){
+      var c=view.coordinatesToScreen(G.polyCenter(it.pts||h.pts));
+      if(c){var t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y);t.setAttribute('class','pgt'+(h.estado?' e-'+h.estado:''));if(h.grp)t.dataset.grp=h.grp;t.textContent=h.title;svg.appendChild(t)}
+    }
+  });
+  if(opts.draft&&opts.draft.length){
+    var dp=G.polyScreen(view,opts.draft,false);
+    if(dp){var pl=document.createElementNS(NS,'polyline');pl.setAttribute('points',dp.map(function(c){return c.x+','+c.y}).join(' '));pl.setAttribute('class','pgd');svg.appendChild(pl)}
+    opts.draft.forEach(function(q,i){var c=view.coordinatesToScreen(q);if(!c)return;var ci=document.createElementNS(NS,'circle');ci.setAttribute('cx',c.x);ci.setAttribute('cy',c.y);ci.setAttribute('r',i===0?7:5);ci.setAttribute('class','pgv'+(i===0?' first':''));svg.appendChild(ci)});
+  }
+  return hit;
+};
+G.polyHit=function(hit,x,y){for(var i=hit.length-1;i>=0;i--){if(G.pip(x,y,hit[i].sp))return hit[i].h}return null};
+
+/* Gamma y enfoque (filtro SVG sobre el visor). a.g: -100..100, a.sh: 0..100. Devuelve el valor para style.filter. */
+G.fxFilter=function(a){
+  a=a||{};var g=+a.g||0,sh=+a.sh||0;if(!g&&!sh)return '';
+  var NS='http://www.w3.org/2000/svg',id='gmvFx',f=document.getElementById(id);
+  if(!f){var sv=document.createElementNS(NS,'svg');sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.position='absolute';f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('color-interpolation-filters','sRGB');sv.appendChild(f);document.body.appendChild(sv)}
+  while(f.firstChild)f.removeChild(f.firstChild);
+  if(g){var ct=document.createElementNS(NS,'feComponentTransfer'),ex=Math.pow(2,-g/100);['R','G','B'].forEach(function(c){var fn=document.createElementNS(NS,'feFunc'+c);fn.setAttribute('type','gamma');fn.setAttribute('amplitude','1');fn.setAttribute('exponent',ex.toFixed(3));fn.setAttribute('offset','0');ct.appendChild(fn)});f.appendChild(ct)}
+  if(sh){var k=sh/100*.8,cm=document.createElementNS(NS,'feConvolveMatrix');cm.setAttribute('order','3');cm.setAttribute('preserveAlpha','true');cm.setAttribute('kernelMatrix',[0,-k,0,-k,1+4*k,-k,0,-k,0].map(function(x){return x.toFixed(3)}).join(' '));f.appendChild(cm)}
+  return 'url(#'+id+')';
+};
+
+/* Límites de zoom por escena: z={min,max} en grados de campo visual. */
+G.viewLimit=function(M,res,z){
+  var mx=(z&&z.max?z.max:100)*Math.PI/180,mn=(z&&z.min?z.min:1)*Math.PI/180;
+  var t=M.RectilinearView.limit.traditional(res,mx);
+  return z&&(z.min||z.max)?M.util.compose(t,M.RectilinearView.limit.vfov(mn,mx)):t;
+};
+
 /* Ajustes de imagen (brillo, contraste, saturación: -100..100) -> efectos de color de Marzipano. null si no hay cambios. */
 G.adjustEffects=function(a){
   a=a||{};var b=+a.b||0,c=+a.c||0,sa=+a.s||0;

@@ -149,6 +149,11 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 #drop.over{border-color:var(--acc);color:var(--navy);background:rgba(212,154,106,.1)}
 #stage{position:relative;min-height:0;background:#0A1118}
 #pano{position:absolute;inset:0}
+#polyEd,#polyV{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#polyEd .pg,#polyV .pg{transition:fill-opacity .15s}
+#polyEd .pgt,#polyV .pgt{fill:#fff;font:600 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}
+#polyEd .pgd{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:6 4}
+#polyEd .pgv{fill:#fff;stroke:#000;stroke-width:1.5}#polyEd .pgv.first{fill:#F2C94C}
 #tools{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5;pointer-events:none}
 #tools>*{pointer-events:auto}
 .seg{display:flex;background:#0A1118c9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff26;border-radius:8px;overflow:hidden}
@@ -312,7 +317,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <button id="btnPrev" disabled title="Ver el tour terminado, sin exportar">▶ Previsualizar</button>
   <button id="btnShare" class="primary" disabled title="Publica el tour en Netlify y obtén enlace, QR y código para insertar">☁ Publicar y compartir</button>
   </div>
-  <input id="fileImgs" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
+  <input id="fileImgs" type="file" accept="image/*,video/mp4,video/webm,.mp4,.webm,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
   <input id="fileZip" type="file" accept=".zip,application/zip" hidden>
 </header>
 <nav id="tabs" aria-label="Secciones del editor">
@@ -405,6 +410,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
         <button data-mode="video" title="Agregar video sobre el panorama (se reproduce en bucle)" aria-label="Agregar video"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
         <button data-mode="galeria" title="Agregar galería de fotos" aria-label="Agregar galería de fotos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h14v12H3zM7 7V4h14v12h-4M6 16l3-3 2 2 3-3 3 4"/></svg></button>
         <button data-mode="lote" title="Agregar lote (número, superficie, precio y estado)" aria-label="Agregar lote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></button>
+        <button data-mode="poligono" title="Dibujar polígono (lote, área, zona) sobre el panorama" aria-label="Dibujar polígono"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l7-5 9 6-3 11H7z"/><circle cx="4" cy="8" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="20" cy="9" r="1.4"/></svg></button>
         <button data-mode="modelo" title="Agregar modelo 3D (.glb) que se abre en una ventana" aria-label="Agregar modelo 3D"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
       </div>
       <div class="seg" id="tbHist">
@@ -476,7 +482,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 var $=function(s){return document.querySelector(s)};
 var MAX_W=8192;
 try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}
-var S={plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
+var S={tr:{},poly:null,plan:null,music:null,passHash:null,passTxt:'',name:'Mi tour 360°',set:{skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},scenes:[],cur:null,mode:'view',pending:null,reloc:null,nextId:1,
   albums:[],videos:[],tmenu:[],brand:{accent:'',bar:'',logo:null,logoLink:''},cap:null,info:{title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''}};
 var viewer=new Marzipano.Viewer($('#pano'),{controls:{mouseViewMode:'drag'}});
 
@@ -558,7 +564,7 @@ async function addImage(file,meta){
   var base=meta&&meta.name||file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
   var sc={id:uniqueId(meta&&meta.id||slug(base)),name:base,blob:blob,url:url,width:w,height:h,thumb:t.toDataURL('image/jpeg',.7),
     init:meta&&meta.init||{yaw:0,pitch:0,fov:Math.PI/2},hs:meta&&meta.hs||[],ms:null,
-    adjust:meta&&meta.adjust||{b:0,c:0,s:0},layer:meta&&meta.layer||null,plan:meta&&meta.plan||null,audio:meta&&meta.audio||null,secs:meta&&meta.secs||0,skip:!!(meta&&meta.skip),tags:(meta&&meta.tags)||[],epochs:(meta&&meta.epochs)||[],epochBase:(meta&&meta.epochBase)||'',wps:(meta&&meta.wps)||[],sub:(meta&&meta.sub)||'',nameEn:(meta&&meta.nameEn)||'',fx:(meta&&meta.fx)||'',camH:(meta&&meta.camH)||null,
+    adjust:meta&&meta.adjust||{b:0,c:0,s:0},layer:meta&&meta.layer||null,plan:meta&&meta.plan||null,audio:meta&&meta.audio||null,secs:meta&&meta.secs||0,skip:!!(meta&&meta.skip),tags:(meta&&meta.tags)||[],epochs:(meta&&meta.epochs)||[],epochBase:(meta&&meta.epochBase)||'',wps:(meta&&meta.wps)||[],sub:(meta&&meta.sub)||'',nameEn:(meta&&meta.nameEn)||'',fx:(meta&&meta.fx)||'',camH:(meta&&meta.camH)||null,zoom:(meta&&meta.zoom)||null,sun:(meta&&meta.sun)||null,vid:(meta&&meta.vid)||null,
     rot:{yaw:0,pitch:0,roll:0,tx:0,ty:0,tz:0,dist:30,h:1.6,model:'suelo'},base:{blob:blob,url:url,width:w,height:h},orig:(blob===file&&!/\.insp$/i.test(file.name))?file:blob};
   makeMScene(sc);
   S.scenes.push(sc);
@@ -590,15 +596,19 @@ function applyScene(sc){
   if(sc.layerObj)sc.layerObj.setEffects({opacity:(sc.layer.opacity==null?50:sc.layer.opacity)/100});
 }
 function makeMScene(sc){
-  var lim=Marzipano.RectilinearView.limit.traditional(sc.width,100*Math.PI/180);
+  var lim=window.GEOMAV.viewLimit(Marzipano,sc.width,sc.zoom);
   var view=new Marzipano.RectilinearView(sc.init,lim);
+  view.addEventListener('change',function(){if(S.cur===sc)drawPolyEd()});
   sc.ms=viewer.createScene({source:Marzipano.ImageUrlSource.fromString(sc.url),geometry:new Marzipano.EquirectGeometry([{width:sc.width}]),view:view});
   sc.els=[];sc.layerObj=null;sc.layerUrl=null;
   applyScene(sc);
 }
 async function addFiles(files){
+  var vids=Array.prototype.filter.call(files,function(f){return /^video\/(mp4|webm|quicktime)/.test(f.type)||/\.(mp4|webm|mov)$/i.test(f.name)});
   files=Array.prototype.filter.call(files,function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|avif|insp|heic|heif)$/i.test(f.name)});
-  if(!files.length){toast('Selecciona imágenes JPG, PNG, WebP o INSP (Insta360)',true);return}
+  for(var vi=0;vi<vids.length;vi++){toast('Leyendo video 360 '+(vi+1)+' de '+vids.length+'…');var vs=await addVideo360(vids[vi]);if(vs&&!S.cur)select(vs)}
+  if(vids.length){renderList();if(!files.length)return}
+  if(!files.length){toast('Selecciona imágenes JPG, PNG, WebP o INSP (Insta360), o videos 360 MP4',true);return}
   files.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});
   var first=null;
   for(var i=0;i<files.length;i++){
@@ -625,8 +635,10 @@ function select(sc,opts){
   S.cur=sc;
   sc.ms.view().setParameters(sc.init);
   sc.ms.switchTo({transitionDuration:(opts&&opts.instant)?0:500});
-  renderHotspots(sc);renderList();syncUI();
+  renderHotspots(sc);renderList();syncUI();applyFilt();
 }
+window.__GE={get S(){return S},select:function(x){select(x)}};
+function applyFilt(){$('#pano').style.filter=S.cur?G.fxFilter(S.cur.adjust):''}
 
 /* ---------- hotspots ---------- */
 var G=window.GEOMAV;
@@ -637,6 +649,7 @@ function renderHotspots(sc){
   sc.els=[];
   if(S.cap&&S.cap.url){var ci=G.imageHotspot({size:S.cap.size,title:''},S.cap.url);stopProp(ci);ci.style.pointerEvents='none';sc.els.push(cont.createHotspot(ci,{yaw:0,pitch:-Math.PI/2+0.001},G.imageOpts))}
   sc.hs.forEach(function(h){
+    if(h.type==='poligono')return;
     if(h.type==='imagen'){
       if(!h.url)return;
       var im=G.imageHotspot(h,h.url);stopProp(im);
@@ -655,7 +668,33 @@ function renderHotspots(sc){
     el.addEventListener('click',function(ev){ev.stopPropagation();onHotspotClick(h,el)});
     sc.els.push(cont.createHotspot(el,{yaw:h.yaw,pitch:h.pitch}));
   });
+  if(sc===S.cur)drawPolyEd();
 }
+/* ---------- polígonos: dibujo y edición ---------- */
+var polySvg=null,polyHits=[];
+function drawPolyEd(){
+  if(!polySvg){polySvg=document.createElementNS('http://www.w3.org/2000/svg','svg');polySvg.id='polyEd';$('#pano').appendChild(polySvg)}
+  if(!S.cur){while(polySvg.firstChild)polySvg.removeChild(polySvg.firstChild);polyHits=[];return}
+  var open=$('#panel').style.display==='block';
+  polyHits=G.drawPolys(polySvg,S.cur.ms.view(),S.cur.hs.filter(function(h){return h.type==='poligono'&&h.pts&&h.pts.length>2}).map(function(h){return {h:h,hover:open&&S.sel===h}}),{draft:S.mode==='poligono'?S.poly:null});
+}
+function polyFinish(){
+  var P=S.poly;if(!P||P.length<3){toast('Marca al menos 3 puntos',true);return}
+  S.poly=null;var c=G.polyCenter(P);
+  openPanel({id:uid(),type:'poligono',yaw:c.yaw,pitch:c.pitch,pts:P,title:'',text:'',color:'#6FD0C0',op:35,estado:'',target:'',sup:'',precio:''},true);
+}
+function polyClick(c,x,y){
+  var P=S.poly||(S.poly=[]);
+  if(P.length>=3){var f=S.cur.ms.view().coordinatesToScreen(P[0]);if(f&&Math.hypot(f.x-x,f.y-y)<14){polyFinish();return}}
+  P.push({yaw:c.yaw,pitch:c.pitch});drawPolyEd();
+  hint(P.length<3?'Punto '+P.length+'. Sigue marcando las esquinas (mínimo 3).':'Punto '+P.length+'. Clic en el primer punto o Enter para cerrar · Retroceso borra el último · Esc cancela.');
+}
+document.addEventListener('keydown',function(e){
+  if(S.mode!=='poligono'||!S.poly)return;var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  if(e.key==='Enter'){e.preventDefault();polyFinish()}
+  else if(e.key==='Backspace'){e.preventDefault();S.poly.pop();drawPolyEd()}
+  else if(e.key==='Escape'){S.poly=null;drawPolyEd();hint()}
+});
 function openEmbed(h){
   var r=G.normEmbed(h.url);if(!r.src){toast('Este hotspot aún no tiene un enlace válido',true);return}
   $('#emT').textContent=h.title||'Contenido';$('#emOpen').href=r.src;$('#emF').src=r.src;$('#emModal').className='open';
@@ -701,6 +740,10 @@ paneEl.addEventListener('pointerup',function(e){
   var c=S.cur.ms.view().screenToCoordinates({x:e.clientX-r.left,y:e.clientY-r.top});
   if(!c||c.yaw==null)return;
   if(S.reloc){S.reloc.yaw=c.yaw;S.reloc.pitch=c.pitch;S.reloc=null;paneEl.parentNode.classList.remove('moving');refreshCur();hint();toast('Hotspot reubicado');return}
+  var px=e.clientX-r.left,py=e.clientY-r.top;
+  if(S.mode==='poligono'){if(S.pending||$('#panel').style.display==='block')return;polyClick(c,px,py);return}
+  var ph=G.polyHit(polyHits,px,py);
+  if(ph&&S.mode==='view'&&!S.pending){openPanel(ph,false);return}
   if(S.mode==='view'){document.querySelectorAll('.hs.open').forEach(function(x){x.classList.remove('open')});return}
   if(S.pending||$('#panel').style.display==='block')return;
   var h={id:uid(),type:S.mode,yaw:c.yaw,pitch:c.pitch};
@@ -757,7 +800,12 @@ function openPanel(h,isNew){
   }else if(h.type==='modelo'){
     html='<h4>'+(isNew?'Nuevo modelo 3D':'Editar modelo 3D')+'</h4><label>Modelo (.glb, hasta 50 MB)</label><div class="row"><button id="mPick" type="button">'+(h.url?'Cambiar modelo…':'Elegir modelo…')+'</button></div><small id="mInfo">'+(h.url?'Modelo cargado'+(h.fname?': '+esc(h.fname):'')+'.':'Aún no elegiste un modelo.')+' Se abre en una ventana donde el visitante lo gira y acerca. Exporta GLB desde Metashape, Blender o SketchUp. Se ve en Previsualizar.</small>'+
       '<label>Título</label><input type="text" id="pTi" value="'+esc(h.title||'')+'" placeholder="Ej: Modelo de la obra">'+
-      '<div class="chk"><input type="checkbox" id="mSpin"'+(h.spin!==false?' checked':'')+'><label for="mSpin" style="margin:0;color:inherit;font-size:13px">Girar solo al abrir</label></div>'+stylePicker(h);
+      '<div class="chk"><input type="checkbox" id="mSpin"'+(h.spin!==false?' checked':'')+'><label for="mSpin" style="margin:0;color:inherit;font-size:13px">Girar solo al abrir</label></div>'+
+      '<div class="chk"><input type="checkbox" id="mAn"'+(h.anim?' checked':'')+'><label for="mAn" style="margin:0;color:inherit;font-size:13px">Reproducir la animación del modelo (si trae)</label></div>'+
+      '<h5>Cámara y luz</h5><div class="row"><div style="flex:1"><label>Ángulo horizontal (°)</label><input type="number" id="mOh" min="-180" max="360" step="5" value="'+(h.orbH==null?'':h.orbH)+'" placeholder="0"></div><div style="flex:1"><label>Inclinación (°)</label><input type="number" id="mOv" min="0" max="90" step="5" value="'+(h.orbV==null?'':h.orbV)+'" placeholder="75"></div></div>'+
+      '<label>Luz (exposición): <span id="mExv">'+(h.exp||1)+'</span></label><input type="range" class="sldr" id="mEx" min="0.3" max="2.5" step="0.1" value="'+(h.exp||1)+'">'+
+      '<label>Sombra: <span id="mShv">'+(h.shadow==null?1:h.shadow)+'</span></label><input type="range" class="sldr" id="mSh" min="0" max="2" step="0.1" value="'+(h.shadow==null?1:h.shadow)+'">'+
+      '<label>Fondo</label><select id="mBg"><option value="">Claro</option><option value="oscuro"'+(h.bg==='oscuro'?' selected':'')+'>Oscuro</option><option value="escena"'+(h.bg==='escena'?' selected':'')+'>Panorama de esta escena (también ilumina el modelo)</option></select>'+stylePicker(h);
   }else if(h.type==='lote'){
     html='<h4>'+(isNew?'Nuevo lote':'Editar lote')+'</h4><label>Nombre o número</label><input type="text" id="lTi" maxlength="40" value="'+esc(h.title||'')+'" placeholder="Ej: Lote 29">'+
       '<div class="row"><div style="flex:1"><label>Superficie (m²)</label><input type="text" id="lSu" maxlength="20" value="'+esc(h.sup||'')+'" placeholder="500"></div><div style="flex:1"><label>Precio</label><input type="text" id="lPr" maxlength="30" value="'+esc(h.precio||'')+'" placeholder="UF 1.200"></div></div>'+
@@ -765,6 +813,16 @@ function openPanel(h,isNew){
       '<label>Descripción (opcional)</label><textarea id="lTx" rows="2" placeholder="Orientación norte, a 50 m del acceso…">'+esc(h.text||'')+'</textarea>'+
       '<small>El color sale del estado. En el tour, la ventana del lote ofrece WhatsApp y correo con los datos de Info del tour y Botones (no en vendidos).</small>'+
       '<label>Ícono</label><div class="pick" id="pIc">'+G.SETS.lote.map(function(n){return '<button type="button" data-ic="'+n+'" title="'+G.ICONS[n].t+'" class="'+(n===G.icon('lote',h)?'on':'')+'">'+G.svg(n)+'</button>'}).join('')+'</div>';
+  }else if(h.type==='poligono'){
+    var PC=G.COLORS.concat([{n:'Verde',v:'#3BB273'},{n:'Azul',v:'#2F80ED'}]);
+    html='<h4>'+(isNew?'Nuevo polígono':'Editar polígono')+'</h4><label>Nombre (se ve sobre el área)</label><input type="text" id="gTi" maxlength="40" value="'+esc(h.title||'')+'" placeholder="Ej: Lote 12 · Área verde">'+
+      '<label>Texto al hacer clic (opcional)</label><textarea id="gTx" rows="2">'+esc(h.text||'')+'</textarea>'+
+      '<label>Estado de venta (opcional; si lo eliges, el color sale del estado y entra a la leyenda de lotes)</label><select id="gEs"><option value="">Sin estado</option>'+Object.keys(G.LOTE).map(function(k){return '<option value="'+k+'"'+(h.estado===k?' selected':'')+'>'+G.LOTE[k].es+'</option>'}).join('')+'</select>'+
+      '<div class="row"><div style="flex:1"><label>Superficie (m²)</label><input type="text" id="gSu" maxlength="20" value="'+esc(h.sup||'')+'"></div><div style="flex:1"><label>Precio</label><input type="text" id="gPr" maxlength="30" value="'+esc(h.precio||'')+'"></div></div>'+
+      '<label>Al hacer clic, ir a la escena (opcional)</label><select id="gTg"><option value="">— no —</option>'+S.scenes.filter(function(s){return s!==sc}).map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===h.target?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select>'+
+      '<label>Color</label><div class="pick" id="gCo">'+PC.map(function(c){return '<button type="button" data-co="'+c.v+'" title="'+c.n+'" class="sw'+(c.v.toLowerCase()===String(h.color).toLowerCase()?' on':'')+'" style="background:'+c.v+'"></button>'}).join('')+'</div>'+
+      '<label>Opacidad del relleno: <span id="gOv">'+(h.op==null?35:h.op)+'</span>%</label><input type="range" class="sldr" id="gOp" min="0" max="90" step="5" value="'+(h.op==null?35:h.op)+'">'+
+      '<small>'+h.pts.length+' puntos. Para cambiar la forma, elimínalo y dibújalo de nuevo.</small>';
   }else if(h.type==='quiz'){
     html='<h4>'+(isNew?'Nueva pregunta':'Editar pregunta')+'</h4><label>Pregunta</label><input type="text" id="qTi" maxlength="140" value="'+esc(h.title||'')+'" placeholder="¿Qué EPP es obligatorio aquí?">'+
       '<label>Respuestas (una por línea, de 2 a 4)</label><textarea id="qOp" rows="4">'+esc((h.opts||[]).join('\n'))+'</textarea>'+
@@ -779,11 +837,11 @@ function openPanel(h,isNew){
   }
   html+='<label>Grupo (opcional; el visitante puede mostrar u ocultar por grupo)</label><input type="text" id="pGrp" maxlength="24" value="'+esc(h.grp||'')+'" placeholder="Ej: Seguridad, Avance, Instalaciones">';
   html+='<div class="row"><button class="primary" id="pOk">Guardar</button><button id="pNo">Cancelar</button>'+
-    (isNew?'':'<button id="pDup">Duplicar</button><button id="pMv">Reubicar</button><button class="danger" id="pDel">Eliminar</button>')+'</div>';
+    (isNew?'':(h.type==='poligono'?'':'<button id="pDup">Duplicar</button><button id="pMv">Reubicar</button>')+'<button class="danger" id="pDel">Eliminar</button>')+'</div>';
   p.innerHTML=html;p.style.display='block';
   S.pending=isNew?h:null;S.sel=h;
   if(isNew){sc.hs.push(h);renderHotspots(sc)}
-  var snap={imgBlob:h.imgBlob,imgUrl:h.imgUrl,images:h.images?h.images.slice():null,rot:h.rot,icon:h.icon,color:h.color,size:h.size,url:h.url,blob:h.blob,aspect:h.aspect};
+  var snap={op:h.op,estado:h.estado,imgBlob:h.imgBlob,imgUrl:h.imgUrl,images:h.images?h.images.slice():null,rot:h.rot,icon:h.icon,color:h.color,size:h.size,url:h.url,blob:h.blob,aspect:h.aspect};
   if(h.type==='imagen'){
     $('#pPick').onclick=function(){$('#fileHsImg').click()};
     $('#fileHsImg').onchange=async function(e){
@@ -843,12 +901,19 @@ function openPanel(h,isNew){
   Array.prototype.forEach.call(p.querySelectorAll('#pIc button'),function(b){b.onclick=function(){h.icon=b.dataset.ic;Array.prototype.forEach.call(p.querySelectorAll('#pIc button'),function(x){x.classList.toggle('on',x===b)});renderHotspots(sc)}});
   Array.prototype.forEach.call(p.querySelectorAll('#pCo button'),function(b){b.onclick=function(){h.color=b.dataset.co;Array.prototype.forEach.call(p.querySelectorAll('#pCo button'),function(x){x.classList.toggle('on',x===b)});renderHotspots(sc)}});
   if(h.type==='link')$('#pR').oninput=function(e){h.rot=+e.target.value;$('#pRv').textContent=h.rot;renderHotspots(sc)};
+  if(h.type==='modelo'){$('#mEx').oninput=function(e){$('#mExv').textContent=e.target.value};$('#mSh').oninput=function(e){$('#mShv').textContent=e.target.value}}
+  if(h.type==='poligono'){
+    Array.prototype.forEach.call(document.querySelectorAll('#gCo button'),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#gCo button'),function(x){x.classList.remove('on')});b.classList.add('on');h.color=b.dataset.co;drawPolyEd()}});
+    $('#gOp').oninput=function(e){h.op=+e.target.value;$('#gOv').textContent=h.op;drawPolyEd()};
+    $('#gEs').onchange=function(e){h.estado=e.target.value;drawPolyEd()};
+    drawPolyEd();
+  }
   if(h.type==='embed'){$('#pMapB').onclick=function(){var q=$('#pMapQ').value.trim();if(!q){toast('Escribe una dirección o coordenadas',true);return}$('#pU').value=G.mapEmbed(q);if(!$('#pTi').value)$('#pTi').value='Ubicación'}}
   var cancel=function(){
     if((h.type==='imagen'||h.type==='video'||h.type==='modelo')&&h.url&&h.url!==snap.url)URL.revokeObjectURL(h.url);
     if(h.type==='info'){if(h.imgUrl&&h.imgUrl!==snap.imgUrl)URL.revokeObjectURL(h.imgUrl);h.imgBlob=snap.imgBlob;h.imgUrl=snap.imgUrl}
     if(h.type==='galeria'){h.images.forEach(function(x){if(!snap.images||!snap.images.some(function(y){return y.url===x.url}))URL.revokeObjectURL(x.url)});if(snap.images)h.images=snap.images}
-    if(isNew){sc.hs=sc.hs.filter(function(x){return x!==h})}else{h.rot=snap.rot;h.icon=snap.icon;h.color=snap.color;h.size=snap.size;h.url=snap.url;h.blob=snap.blob}
+    if(isNew){sc.hs=sc.hs.filter(function(x){return x!==h})}else{h.op=snap.op;h.estado=snap.estado;h.rot=snap.rot;h.icon=snap.icon;h.color=snap.color;h.size=snap.size;h.url=snap.url;h.blob=snap.blob}
     closePanel()};
   $('#pNo').onclick=cancel;
   $('#pOk').onclick=function(){
@@ -867,9 +932,14 @@ function openPanel(h,isNew){
     }else if(h.type==='lote'){
       var lt=$('#lTi').value.trim();if(!lt){toast('Escribe el nombre o número del lote',true);return}
       h.title=lt;h.sup=$('#lSu').value.trim();h.precio=$('#lPr').value.trim();h.estado=$('#lEs').value;h.text=$('#lTx').value.trim();
+    }else if(h.type==='poligono'){
+      h.title=$('#gTi').value.trim();h.text=$('#gTx').value.trim();h.estado=$('#gEs').value;h.sup=$('#gSu').value.trim();h.precio=$('#gPr').value.trim();h.target=$('#gTg').value;h.op=+$('#gOp').value;
+      var on=$('#gCo .on');if(on)h.color=on.dataset.co;
+      if(h.estado&&!h.title){toast('Ponle nombre al lote para la leyenda y la planilla',true);return}
     }else if(h.type==='modelo'){
       if(!h.url){toast('Elige un modelo .glb',true);return}
-      h.title=$('#pTi').value.trim();h.spin=$('#mSpin').checked;
+      h.title=$('#pTi').value.trim();h.spin=$('#mSpin').checked;h.anim=$('#mAn').checked;h.exp=+$('#mEx').value;h.shadow=+$('#mSh').value;h.bg=$('#mBg').value;
+      var oh=$('#mOh').value,ov=$('#mOv').value;h.orbH=oh===''?null:+oh;h.orbV=ov===''?null:+ov;
       if(snap.url&&snap.url!==h.url)URL.revokeObjectURL(snap.url);
     }else if(h.type==='video'){
       if(!h.url){toast('Elige un video',true);return}
@@ -900,15 +970,15 @@ function openPanel(h,isNew){
   };
   if(!isNew){
     $('#pDel').onclick=function(){sc.hs=sc.hs.filter(function(x){return x!==h});closePanel();refreshCur()};
-    $('#pDup').onclick=function(){pasteHs(cloneHs(h),sc,h.yaw+0.12,h.pitch);closePanel()};
-    $('#pMv').onclick=function(){p.style.display='none';S.reloc=h;$('#stage').classList.add('moving');hint('Haz clic en la nueva posición del hotspot')};
+    if($('#pDup'))$('#pDup').onclick=function(){pasteHs(cloneHs(h),sc,h.yaw+0.12,h.pitch);closePanel()};
+    if($('#pMv'))$('#pMv').onclick=function(){p.style.display='none';S.reloc=h;$('#stage').classList.add('moving');hint('Haz clic en la nueva posición del hotspot')};
   }
 }
 
 
 /* ---------- deshacer / rehacer y copiar / pegar hotspots ---------- */
 var HIST={u:[],r:[],last:null,sig:'',t:null};
-function cloneHs(h){var c=Object.assign({},h);if(h.images)c.images=h.images.slice();if(h.opts)c.opts=h.opts.slice();c.id=h.id;return c}
+function cloneHs(h){var c=Object.assign({},h);if(h.images)c.images=h.images.slice();if(h.opts)c.opts=h.opts.slice();if(h.pts)c.pts=h.pts.map(function(q){return {yaw:q.yaw,pitch:q.pitch}});c.id=h.id;return c}
 function snapState(){
   return {name:S.name,order:S.scenes.map(function(s){return s.id}),sc:S.scenes.map(function(s){return {id:s.id,name:s.name,init:Object.assign({},s.init),adjust:Object.assign({},s.adjust),secs:s.secs,skip:!!s.skip,plan:s.plan?Object.assign({},s.plan):null,hs:s.hs.map(cloneHs)}})};
 }
@@ -957,7 +1027,7 @@ histReset();
 /* ---------- UI ---------- */
 function hint(msg){
   var h=$('#hint');
-  if(msg===undefined){msg={view:'Arrastra para mirar alrededor. Usa “+ Enlace”, “+ Info”, “+ Contenido” o “+ Imagen” para editar.',link:'Haz clic en la panorama donde quieras la flecha hacia otra escena.',info:'Haz clic donde quieras un punto de información.',embed:'Haz clic donde quieras un video, mapa, plano o web incrustado.',imagen:'Haz clic donde quieras pegar una imagen (logo, señal, plano) sobre el panorama.'}[S.mode]}
+  if(msg===undefined){msg={view:'Arrastra para mirar alrededor. Usa “+ Enlace”, “+ Info”, “+ Contenido” o “+ Imagen” para editar.',link:'Haz clic en la panorama donde quieras la flecha hacia otra escena.',info:'Haz clic donde quieras un punto de información.',embed:'Haz clic donde quieras un video, mapa, plano o web incrustado.',imagen:'Haz clic donde quieras pegar una imagen (logo, señal, plano) sobre el panorama.',poligono:'Haz clic en cada esquina del lote o área. Cierra con clic en el primer punto o Enter.'}[S.mode]}
   if(!S.cur)msg='';
   h.textContent=msg;h.style.display=msg?'block':'none';
 }
@@ -1004,7 +1074,7 @@ function renderList(){
 }
 $('#scQ').oninput=renderList;
 $('#modes').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;S.mode=b.dataset.mode;S.reloc=null;$('#stage').classList.remove('moving');
+  var b=e.target.closest('button');if(!b)return;S.mode=b.dataset.mode;S.reloc=null;S.poly=null;$('#stage').classList.remove('moving');if(S.cur)drawPolyEd();
   if(S.mode==='view')closePanel();syncUI();
 });
 /* ---------- publicar en Netlify y compartir ---------- */
@@ -1707,11 +1777,16 @@ function renderMenu(){
     '<label for="scEn">Nombre en inglés (si el visor está en inglés)</label><input type="text" id="scEn" maxlength="60" value="'+esc(sc.nameEn||'')+'" autocomplete="off">'+
     '<label for="scTags">Etiquetas (separadas por coma)</label><input type="text" id="scTags" placeholder="Ej: Curicó, zona norte" value="'+esc((sc.tags||[]).join(', '))+'" autocomplete="off"><small>Sirven para filtrar escenas aquí y en el menú del visor.</small>'+
     '<label for="scH">Altura de la cámara sobre el suelo (m), para medir</label><input type="number" id="scH" min="0.3" max="500" step="0.1" placeholder="1.6" value="'+(sc.camH||'')+'"><small>Trípode ≈ 1,6 m. Dron: altura de vuelo. La medición del tour supone suelo plano.</small>'+
+    (sc.vid?'<h5>Video 360</h5><small>'+esc(sc.vid.name||'video')+' · En el editor se ve un cuadro fijo; el video corre en Previsualizar y en el tour.</small><div class="chk"><input type="checkbox" id="vdLoop"'+(sc.vid.loop!==false?' checked':'')+'><label for="vdLoop" style="margin:0;color:inherit;font-size:13px">Repetir en bucle</label></div><div class="chk"><input type="checkbox" id="vdSnd"'+(sc.vid.sound?' checked':'')+'><label for="vdSnd" style="margin:0;color:inherit;font-size:13px">Con sonido (el visitante lo activa)</label></div><button type="button" id="vdDel">Quitar video (queda la foto)</button>':'')+
+    '<h5>Zoom de esta escena</h5><div class="row"><div style="flex:1"><label for="scZn">Acercamiento máx. (° de visión)</label><input type="number" id="scZn" min="5" max="90" step="1" placeholder="auto" value="'+(sc.zoom&&sc.zoom.min||'')+'"></div><div style="flex:1"><label for="scZx">Alejamiento máx. (°)</label><input type="number" id="scZx" min="30" max="120" step="1" placeholder="100" value="'+(sc.zoom&&sc.zoom.max||'')+'"></div></div><small>Menos grados = más cerca. Vacío = automático según la resolución.</small>'+
     '</div><div id="hsBox"><h5>Hotspots de esta escena</h5><small>Para agregar, usa los botones sobre el panorama (+ Enlace, + Info, + Contenido, + Imagen, pregunta, nota, video, galería, modelo 3D). Clic en uno para editarlo.</small><div id="hsUI"></div><h5>Lotes del tour</h5><small>Descarga la planilla, cambia estado, superficie o precio y vuelve a cargarla: se actualiza por nombre de lote en todas las escenas.</small><div class="row"><button type="button" id="lotCsv">Descargar lotes (.csv)</button><button type="button" id="lotUp">Actualizar desde .csv</button></div><input type="file" id="fileLotCsv" accept=".csv,text/csv" hidden></div>'+
-    '<div id="fxBox"><h5>Efectos</h5><label for="scFx">Efecto de clima (se ve en Previsualizar)</label><select id="scFx"><option value="">Ninguno</option><option value="nieve"'+(sc.fx==='nieve'?' selected':'')+'>Nieve</option><option value="lluvia"'+(sc.fx==='lluvia'?' selected':'')+'>Lluvia</option><option value="polvo"'+(sc.fx==='polvo'?' selected':'')+'>Polvo / partículas</option></select></div>'+
+    '<div id="fxBox"><h5>Efectos</h5><label for="scFx">Efecto de clima (se ve en Previsualizar)</label><select id="scFx"><option value="">Ninguno</option><option value="nieve"'+(sc.fx==='nieve'?' selected':'')+'>Nieve</option><option value="lluvia"'+(sc.fx==='lluvia'?' selected':'')+'>Lluvia</option><option value="polvo"'+(sc.fx==='polvo'?' selected':'')+'>Polvo / partículas</option></select>'+
+      '<h5>Destello de lente</h5><small>Mira hacia el sol (o una luz fuerte) y fíjalo: el visitante verá el destello al mirar en esa dirección.</small><div class="row"><button type="button" id="sunSet">Fijar sol en el centro de la vista</button><button type="button" id="sunDel">Quitar</button></div><small id="sunInfo"></small></div>'+
     '<div id="dlBox"><h5>Enlace directo a esta escena</h5><div id="dlUI"></div></div>'+
     '<div id="orBox"><h5>Orientación de la panorama</h5></div>'+
     '<div id="adjBox"><h5>Ajustes de imagen</h5><small>No modifican tu archivo original.</small>'+sl('aB','b','Brillo')+sl('aC','c','Contraste')+sl('aS','s','Saturación')+
+    '<label>Gamma (medios tonos): <span id="aGv">'+(A.g||0)+'</span></label><input type="range" class="sldr" id="aG" min="-100" max="100" step="1" value="'+(A.g||0)+'">'+
+    '<label>Enfoque: <span id="aHv">'+(A.sh||0)+'</span></label><input type="range" class="sldr" id="aH" min="0" max="100" step="1" value="'+(A.sh||0)+'">'+
     '<div class="row"><button id="aReset" type="button">Restablecer</button><button id="aAll" type="button">Aplicar a todas</button></div></div>'+
     '<div id="layerBox"><h5>Capa de comparación</h5><small>Superpone otra panorama (plano, etapa anterior de obra); el visitante la mezcla con un deslizador. Debe ser equirectangular 2:1.</small><div id="layerUI"></div></div>'+
     '<div id="epBox"><h5>Versiones de esta toma</h5><small>Suma la misma toma en otras fechas o con otros acabados. El visitante cambia entre ellas con botones. Se ven en Previsualizar.</small><div id="epUI"></div></div>'+
@@ -1722,17 +1797,61 @@ function renderMenu(){
   $('#scTags').onchange=function(e){var seen={};sc.tags=e.target.value.split(',').map(function(t){return t.trim().slice(0,24)}).filter(function(t){if(!t||seen[t.toLowerCase()])return false;seen[t.toLowerCase()]=1;return true}).slice(0,8);renderList()};
   $('#scFx').onchange=function(e){sc.fx=e.target.value};
   $('#scH').oninput=function(e){var v=parseFloat(e.target.value);sc.camH=v>0?v:null};
+  var zset=function(){var n=parseFloat($('#scZn').value)||0,x=parseFloat($('#scZx').value)||0;if(n&&x&&n>=x)n=0;sc.zoom=(n||x)?{min:n,max:x}:null;sc.ms.view().setLimiter(G.viewLimit(Marzipano,sc.width,sc.zoom));sc.ms.view().setParameters(sc.ms.view().parameters())};
+  if(sc.vid){$('#vdLoop').onchange=function(e){sc.vid.loop=e.target.checked};$('#vdSnd').onchange=function(e){sc.vid.sound=e.target.checked};$('#vdDel').onclick=function(){URL.revokeObjectURL(sc.vid.url);sc.vid=null;menuCur=undefined;renderMenu()}}
+  $('#scZn').onchange=zset;$('#scZx').onchange=zset;
+  $('#sunSet').onclick=function(){var v=sc.ms.view();sc.sun={yaw:v.yaw(),pitch:v.pitch()};drawSun();toast('Sol fijado en el centro de la vista')};
+  $('#sunDel').onclick=function(){sc.sun=null;drawSun()};
+  var drawSun=function(){$('#sunInfo').textContent=sc.sun?'Sol fijado. Se ve en Previsualizar.':'Sin destello.';$('#sunDel').style.display=sc.sun?'':'none'};drawSun();
+  var gs=function(id,k){$('#'+id).oninput=function(e){A[k]=+e.target.value;$('#'+id+'v').textContent=A[k];applyFilt()}};gs('aG','g');gs('aH','sh');
   drawHsList();
   $('#lotCsv').onclick=lotCsvDown;$('#lotUp').onclick=function(){$('#fileLotCsv').click()};
   $('#fileLotCsv').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(lotCsvUp)};
   drawDeepLink();
   drawOrient();
   [['aB','b'],['aC','c'],['aS','s']].forEach(function(x){$('#'+x[0]).oninput=function(e){A[x[1]]=+e.target.value;$('#'+x[0]+'v').textContent=A[x[1]];applyScene(sc)}});
-  $('#aReset').onclick=function(){A.b=A.c=A.s=0;['aB','aC','aS'].forEach(function(i){$('#'+i).value=0;$('#'+i+'v').textContent=0});applyScene(sc)};
-  $('#aAll').onclick=function(){S.scenes.forEach(function(o){o.adjust={b:A.b,c:A.c,s:A.s};applyScene(o)});sc.adjust=A=Object.assign({},A);toast('Ajustes aplicados a todas las escenas')};
+  $('#aReset').onclick=function(){A.b=A.c=A.s=A.g=A.sh=0;applyFilt();['aB','aC','aS','aG','aH'].forEach(function(i){$('#'+i).value=0;$('#'+i+'v').textContent=0});applyScene(sc)};
+  $('#aAll').onclick=function(){S.scenes.forEach(function(o){o.adjust={b:A.b,c:A.c,s:A.s,g:A.g||0,sh:A.sh||0};applyScene(o)});applyFilt();sc.adjust=A=Object.assign({},A);toast('Ajustes aplicados a todas las escenas')};
   drawLayer();drawEpochs();drawWps();
 }
-function allLots(){var r=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h){if(h.type==='lote')r.push({sc:sc,h:h})})});return r}
+/* ---------- traducción del contenido (CSV es;en) ---------- */
+function trTexts(){
+  var L=[],seen={};function a(x){x=(x==null?'':String(x)).trim();if(x&&!seen[x]){seen[x]=1;L.push(x)}}
+  a(S.name);a(S.set.splashText);
+  S.scenes.forEach(function(sc){a(sc.name);a(sc.sub);(sc.tags||[]).forEach(a);if(sc.layer)a(sc.layer.name);(sc.epochs||[]).forEach(function(e){a(e.label)});a(sc.epochBase);
+    sc.hs.forEach(function(h){a(h.title);a(h.text);a(h.grp);if(h.type==='quiz'){(h.opts||[]).forEach(a);a(h.expl)}if(h.type==='poligono'||h.type==='lote')a(h.precio)})});
+  (S.tmenu||[]).forEach(function(m){a(m.label);a(m.title);a(m.text)});
+  (S.albums||[]).forEach(function(x){a(x.name)});(S.videos||[]).forEach(function(v){a(v.title)});
+  var I=S.info||{};['title','sub','desc','pdfLabel','btnText'].forEach(function(k){a(I[k])});
+  (S.buttons||[]).forEach(function(b){a(b.label)});
+  return L;
+}
+function trDown(){
+  var q=function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'},rows=['es;en'];
+  trTexts().forEach(function(t){rows.push(q(t)+';'+q((S.tr||{})[t]||''))});
+  saveBlob(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),slug(S.name)+'-textos.csv');
+}
+function trUp(text){
+  var R=parseCsv(text);if(R.length<2){toast('La planilla está vacía',true);return}
+  var ok=0;S.tr=S.tr||{};
+  R.slice(1).forEach(function(r){var es=(r[0]||'').trim(),en=(r[1]||'').trim();if(es){if(en){S.tr[es]=en;ok++}else delete S.tr[es]}});
+  var t=$('#trInfo');if(t)t.textContent=ok+' textos traducidos. Pon el visor en English o Automático para verlos.';toast(ok+' textos traducidos');
+}
+/* ---------- video 360 ---------- */
+async function addVideo360(file){
+  var url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  try{
+    await new Promise(function(ok,ko){v.onloadeddata=ok;v.onerror=ko;setTimeout(ko,30000)});
+    v.currentTime=Math.min(1,(v.duration||2)/4);await new Promise(function(ok){v.onseeked=ok;setTimeout(ok,5000)});
+  }catch(e){URL.revokeObjectURL(url);toast('No se pudo leer el video "'+file.name+'" (usa MP4 H.264 o WebM)',true);return null}
+  var w=v.videoWidth,h=v.videoHeight;if(!w||!h){URL.revokeObjectURL(url);toast('El video "'+file.name+'" no tiene imagen',true);return null}
+  if(Math.abs(w/h-2)>0.05)toast('"'+file.name+'" no es 2:1; el video 360 debe ser equirectangular.',true);
+  if(file.size>200e6)toast('El video pesa '+(file.size/1e6).toFixed(0)+' MB: considera comprimirlo para la web.',true);
+  var k=Math.min(1,4096/w),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  var b=await canvasBlob(c,'image/jpeg',.88);
+  return addImage(new File([b],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}),{vid:{blob:file,url:url,loop:true,sound:false,name:file.name}});
+}
+function allLots(){var r=[];S.scenes.forEach(function(sc){sc.hs.forEach(function(h){if(h.type==='lote'||(h.type==='poligono'&&h.estado))r.push({sc:sc,h:h})})});return r}
 function nextLot(){var mx=0;allLots().forEach(function(l){var m=/(\d+)\s*$/.exec(l.h.title||'');if(m)mx=Math.max(mx,+m[1])});return 'Lote '+(mx+1)}
 function lotCsvDown(){
   var L=allLots();if(!L.length){toast('Aún no hay lotes. Usa el botón de lote sobre el panorama.',true);return}
@@ -1761,7 +1880,7 @@ function lotCsvUp(text){
     if(cS>=0)h.sup=(r[cS]||'').trim();if(cP>=0)h.precio=(r[cP]||'').trim();if(cD>=0)h.text=(r[cD]||'').trim();if(cE>=0){var e=est(r[cE]);if(e)h.estado=e}ok++});
   refreshCur();toast(ok+' lotes actualizados'+(miss.length?'. Sin coincidencia: '+miss.slice(0,5).join(', ')+(miss.length>5?'…':''):''),!!miss.length);
 }
-var HS_NOM={link:'Enlace',info:'Info',embed:'Contenido',imagen:'Imagen',video:'Video',galeria:'Galería',quiz:'Pregunta',nota:'Nota',modelo:'Modelo 3D',lote:'Lote'};
+var HS_NOM={link:'Enlace',info:'Info',embed:'Contenido',imagen:'Imagen',video:'Video',galeria:'Galería',quiz:'Pregunta',nota:'Nota',modelo:'Modelo 3D',lote:'Lote',poligono:'Polígono'};
 function drawHsList(){
   var u=$('#hsUI'),sc=S.cur;if(!u||!sc)return;
   if(!sc.hs.length){u.innerHTML='<small>Esta escena aún no tiene hotspots.</small>';return}
@@ -1917,6 +2036,7 @@ $('#fileNarr').onchange=function(e){var f=e.target.files[0],sc=S.cur;e.target.va
 var SETUI=[
   ['h','Visor'],
   ['c','autorotate','Autorrotación cuando no hay actividad'],
+  ['s','rotSpeed','Velocidad de la autorrotación',[['normal','Normal'],['lenta','Lenta'],['rapida','Rápida']]],
   ['c','fullscreen','Botón de pantalla completa'],
   ['c','viewControls','Botones de flechas y zoom'],
   ['c','sceneList','Menú de escenas'],
@@ -1940,6 +2060,12 @@ var SETUI=[
   ['s','lang','Idioma de los botones del visor',[['es','Español'],['en','English'],['auto','Automático (según el navegador)']]],
   ['c','splash','Pantalla de carga con logo y nombre del tour'],
   ['t','splashText','Eslogan de la pantalla de carga','Ej: Recorridos 360° · GEOMAV'],
+  ['c','splashBar','Barra de progreso real de la carga'],
+  ['k','splashBg','Color de fondo de la pantalla de carga'],
+  ['s','splashMin','Tiempo mínimo de la pantalla de carga',[['0','Lo justo'],['2','2 segundos'],['4','4 segundos'],['6','6 segundos']]],
+  ['h','Modo kiosco / presentación'],
+  ['s','intro','Entrada al tour',[['','Directa a la vista inicial'],['planeta','Desde arriba (efecto planeta) bajando a la vista inicial']]],
+  ['s','idleSecs','Volver al inicio si nadie lo usa',[['0','Nunca'],['60','1 minuto'],['120','2 minutos'],['300','5 minutos']],'Para pantallas en sala de ventas o ferias. Si “Iniciar solo al abrir” está activo, retoma el recorrido automático.'],
   ['h','Estadísticas'],
   ['t','gaId','ID de Google Analytics','G-XXXXXXXXXX','Mide visitas y escenas más vistas. Déjalo vacío para no medir.'],
   ['h','Exportación'],
@@ -1950,19 +2076,23 @@ var SETUI=[
   SETUI.forEach(function(r,i){
     if(r[0]==='h')h+='<h5>'+r[1]+'</h5>';
     else if(r[0]==='c')h+='<div class="chk"><input type="checkbox" id="set_'+r[1]+'"><label for="set_'+r[1]+'" style="margin:0;color:inherit;font-size:13px">'+r[2]+'</label></div>';
+    else if(r[0]==='k')h+='<label for="set_'+r[1]+'">'+r[2]+'</label><input type="color" id="set_'+r[1]+'" style="width:64px;height:32px;padding:2px">';
     else if(r[0]==='t')h+='<label for="set_'+r[1]+'">'+r[2]+'</label><input type="text" id="set_'+r[1]+'" placeholder="'+r[3]+'" autocomplete="off">'+(r[4]?'<small>'+r[4]+'</small>':'');
     else h+='<label for="set_'+r[1]+'">'+r[2]+'</label><select id="set_'+r[1]+'">'+r[3].map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select>'+(r[4]?'<small>'+r[4]+'</small>':'');
   });
   h+='<h5>Plantilla de proyecto</h5><small>Guarda marca, logo, tapa, ficha de contacto, botones y estos ajustes en un archivo .json, y cárgalo en el siguiente tour para no configurarlo de nuevo. No incluye escenas ni la contraseña.</small><div class="row"><button id="tplSave" type="button">Guardar plantilla…</button><button id="tplLoad" type="button">Cargar plantilla…</button></div>';
+  h+='<h5>Traducción del contenido (inglés)</h5><small>Descarga todos los textos del tour (escenas, hotspots, polígonos, menú, álbumes, ficha), completa la columna "en" en Excel y vuelve a cargarla. Se usa cuando el visor está en inglés.</small><div class="row"><button id="trDown" type="button">Descargar textos (.csv)</button><button id="trUp" type="button">Cargar traducción…</button></div><input type="file" id="fileTr" accept=".csv,text/csv" hidden><small id="trInfo"></small>';
   h+='<h5>Contraseña del tour</h5><label for="passIn">Contraseña (opcional)</label><input type="text" id="passIn" autocomplete="off" placeholder="Sin contraseña"><small id="passNote"></small>';
   $('#setTools').innerHTML=h;
   $('#tplSave').onclick=saveTemplate;
+  $('#trDown').onclick=trDown;$('#trUp').onclick=function(){$('#fileTr').click()};
+  $('#fileTr').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)f.text().then(trUp)};
   $('#tplLoad').onclick=function(){$('#fileTpl').click()};
   $('#passIn').oninput=function(e){S.passTxt=e.target.value;if(!S.passTxt)S.passHash=null;passNote()};
   passNote();
   SETUI.forEach(function(r){
     if(r[0]==='h')return;var el=$('#set_'+r[1]);
-    el.onchange=function(){S.set[r[1]]=r[0]==='c'?el.checked:(r[1]==='pilotSecs'?+el.value:el.value)};
+    el.onchange=function(){S.set[r[1]]=r[0]==='c'?el.checked:(/^(pilotSecs|splashMin|idleSecs)$/.test(r[1])?+el.value:el.value)};
     if(r[0]==='t')el.oninput=el.onchange;
   });
 })();
@@ -2016,7 +2146,7 @@ $('#fileTpl').onchange=async function(e){
 function passNote(){var n=$('#passNote');if(!n)return;n.textContent=S.passTxt?'El visor pedirá esta contraseña al abrir el tour. Es una protección básica: sirve para evitar visitas casuales, pero alguien con conocimientos técnicos puede saltársela porque no hay servidor. No uses una contraseña que ya uses en otros sitios.':S.passHash?'Este tour ya tiene una contraseña definida. Escribe una nueva para cambiarla o deja el campo vacío y pulsa Quitar.':'Protección básica del lado del visitante (sin servidor).';
   if(S.passHash&&!S.passTxt&&!$('#passClr')){var b=document.createElement('button');b.id='passClr';b.type='button';b.textContent='Quitar contraseña';b.onclick=function(){S.passHash=null;b.remove();passNote()};n.parentNode.insertBefore(b,n.nextSibling)}
   if(!S.passHash&&$('#passClr'))$('#passClr').remove()}
-function syncSettings(){drawSkin();SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
+function syncSettings(){drawSkin();SETUI.forEach(function(r){if(r[0]==='h')return;var el=$('#set_'+r[1]);if(!el)return;if(r[0]==='c')el.checked=!!S.set[r[1]];else if(r[0]==='t')el.value=S.set[r[1]]||'';else if(r[0]==='k')el.value=S.set[r[1]]||'#1b1e24';else el.value=S.set[r[1]]!=null?S.set[r[1]]:r[3][0][0]})}
 $('#tourName').oninput=function(e){S.name=e.target.value};
 $('#btnAdd').onclick=$('#btnAdd2').onclick=function(){$('#fileImgs').click()};
 $('#fileImgs').onchange=function(e){addFiles(e.target.files);e.target.value=''};
@@ -2038,7 +2168,7 @@ function ext(b){return b.type==='image/png'?'png':b.type==='image/webp'?'webp':'
 /* pv: true para la vista previa (URLs del editor); si no, rutas del ZIP. cube: las escenas llevan teselas y los originales van en originales/. */
 function buildData(pv,cube){
   var scenes=S.scenes.map(function(sc){
-    var id=sc.id,nz=sc.adjust&&(sc.adjust.b||sc.adjust.c||sc.adjust.s);
+    var id=sc.id,nz=sc.adjust&&(sc.adjust.b||sc.adjust.c||sc.adjust.s||sc.adjust.g||sc.adjust.sh);
     var o={id:id,name:sc.name,file:pv?sc.url:(cube?'originales/':'img/')+id+'.'+ext(sc.blob),width:sc.width,height:sc.height,
       initialViewParameters:{yaw:+sc.init.yaw.toFixed(5),pitch:+sc.init.pitch.toFixed(5),fov:+sc.init.fov.toFixed(5)},
       linkHotspots:sc.hs.filter(function(h){return h.type==='link'&&h.target&&byId(h.target)}).map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),rotation:h.rot||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp||undefined}}),
@@ -2055,8 +2185,13 @@ function buildData(pv,cube){
     var lts=sc.hs.filter(function(h){return h.type==='lote'});
     if(lts.length)o.loteHotspots=lts.map(function(h){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,sup:h.sup||undefined,precio:h.precio||undefined,estado:h.estado||'disponible',text:h.text||undefined,icon:h.icon,grp:h.grp||undefined}});
     var mds=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});
-    if(mds.length)o.modelHotspots=mds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,icon:h.icon,color:h.color,grp:h.grp||undefined}});
+    if(mds.length)o.modelHotspots=mds.map(function(h,k){return {yaw:+h.yaw.toFixed(5),pitch:+h.pitch.toFixed(5),title:h.title,file:pv?h.url:'modelos/'+id+'_m'+k+'.glb',spin:h.spin!==false,anim:h.anim||undefined,exp:(h.exp&&h.exp!==1)?h.exp:undefined,shadow:h.shadow==null?undefined:h.shadow,orbH:h.orbH==null?undefined:h.orbH,orbV:h.orbV==null?undefined:h.orbV,bg:h.bg||undefined,sky:h.bg==='escena'?(pv?sc.url:(cube?'originales/':'img/')+id+'.'+ext(sc.blob)):undefined,icon:h.icon,color:h.color,grp:h.grp||undefined}});
     if(sc.fx)o.fx=sc.fx;
+    var pgs=sc.hs.filter(function(h){return h.type==='poligono'&&h.pts&&h.pts.length>2});
+    if(pgs.length)o.polyHotspots=pgs.map(function(h){return {pts:h.pts.map(function(q){return [+q.yaw.toFixed(5),+q.pitch.toFixed(5)]}),title:h.title||undefined,text:h.text||undefined,color:h.color,op:h.op==null?35:h.op,estado:h.estado||undefined,sup:h.sup||undefined,precio:h.precio||undefined,target:(h.target&&byId(h.target))?h.target:undefined,grp:h.grp||undefined}});
+    if(sc.zoom&&(sc.zoom.min||sc.zoom.max))o.zoom={min:sc.zoom.min||0,max:sc.zoom.max||0};
+    if(sc.sun)o.flare={yaw:+sc.sun.yaw.toFixed(5),pitch:+sc.sun.pitch.toFixed(5)};
+    if(sc.vid)o.video360={file:pv?sc.vid.url:'video/'+id+'_360.'+(/webm/.test(sc.vid.blob.type)?'webm':'mp4'),loop:sc.vid.loop!==false,sound:!!sc.vid.sound};
     if(sc.camH)o.camH=+sc.camH;
     if(sc.thumb&&[S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','miniaturas','revista','empresa'].indexOf(k)>=0}))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
     if(sc.epochs&&sc.epochs.length){o.epochBase=sc.epochBase||'';o.epochs=sc.epochs.map(function(e,k){return {file:pv?e.url:'img/'+id+'_t'+k+'.'+ext(e.blob),width:e.width,label:e.label||''}})}
@@ -2064,11 +2199,12 @@ function buildData(pv,cube){
     if(sc.tags&&sc.tags.length)o.tags=sc.tags.slice();if(sc.sub)o.sub=sc.sub;if(sc.nameEn)o.nameEn=sc.nameEn;
     if(sc.audio)o.audio={file:pv?sc.audio.url:'audio/'+id+'.'+extA(sc.audio.blob),name:sc.audio.name};
     if(sc.secs)o.secs=sc.secs;if(sc.skip)o.skip=true;
-    if(nz)o.adjust={b:sc.adjust.b,c:sc.adjust.c,s:sc.adjust.s};
+    if(nz)o.adjust={b:sc.adjust.b||0,c:sc.adjust.c||0,s:sc.adjust.s||0,g:sc.adjust.g||0,sh:sc.adjust.sh||0};
     if(sc.layer)o.layer={file:pv?sc.layer.url:'img/'+id+'_capa.'+ext(sc.layer.blob),width:sc.layer.width,name:sc.layer.name||'Capa',opacity:sc.layer.opacity};
     return o;
   });
   var out={name:S.name||'Tour 360°',format:'geomav-equirect-1',settings:Object.assign({},S.set),scenes:scenes};
+  var trk=Object.keys(S.tr||{}).filter(function(k){return S.tr[k]});if(trk.length){out.tr={};trk.forEach(function(k){out.tr[k]=S.tr[k]})}
   if(S.plan&&S.scenes.some(function(o){return o.plan})){
     out.plan={file:pv?S.plan.url:'img/plano.'+ext(S.plan.blob),radar:S.plan.radar!==false,open:!!S.plan.open,
       pins:S.scenes.filter(function(o){return o.plan}).map(function(o){return {scene:o.id,x:o.plan.x,y:o.plan.y,north:o.plan.north||0}})};
@@ -2132,6 +2268,7 @@ async function buildTourZip(o){
       sc.hs.filter(function(h){return h.type==='modelo'&&h.url}).forEach(function(h,k){zip.file(ds.modelHotspots[k].file,h.blob,{compression:'STORE'})});
       if(sc.audio)zip.file(ds.audio.file,sc.audio.blob,{compression:'STORE'});
       if(ds.thumb)zip.file(ds.thumb,dataToBlob(sc.thumb),{compression:'STORE'});
+      if(sc.vid&&ds.video360)zip.file(ds.video360.file,sc.vid.blob,{compression:'STORE'});
       if(cube){
         var im=await loadImg(sc.url);
         var r=await CubeGen.build(im,'img/'+sc.id,{onProgress:function(t){prog('Escena '+(i+1)+'/'+S.scenes.length+': '+t)}});
@@ -2204,8 +2341,11 @@ async function importZip(file){
       for(var mk=0;mk<(s.modelHotspots||[]).length;mk++){
         var mh=s.modelHotspots[mk],mz=zip.file(mh.file);if(!mz)continue;
         var mb2=await mz.async('blob');mb2=new Blob([mb2],{type:'model/gltf-binary'});
-        hs.push({id:uid(),type:'modelo',yaw:mh.yaw,pitch:mh.pitch,title:mh.title||'',spin:mh.spin!==false,icon:mh.icon,color:mh.color,grp:mh.grp,blob:mb2,url:URL.createObjectURL(mb2),fname:mh.file.split('/').pop()});
+        hs.push({id:uid(),type:'modelo',yaw:mh.yaw,pitch:mh.pitch,title:mh.title||'',spin:mh.spin!==false,anim:!!mh.anim,exp:mh.exp||1,shadow:mh.shadow,orbH:mh.orbH,orbV:mh.orbV,bg:mh.bg||'',icon:mh.icon,color:mh.color,grp:mh.grp,blob:mb2,url:URL.createObjectURL(mb2),fname:mh.file.split('/').pop()});
       }
+      (s.polyHotspots||[]).forEach(function(n){if(!n.pts||n.pts.length<3)return;var P=n.pts.map(function(q){return {yaw:q[0],pitch:q[1]}}),c=G.polyCenter(P);hs.push({id:uid(),type:'poligono',yaw:c.yaw,pitch:c.pitch,pts:P,title:n.title||'',text:n.text||'',color:n.color||'#6FD0C0',op:n.op==null?35:n.op,estado:n.estado||'',sup:n.sup||'',precio:n.precio||'',target:n.target||'',grp:n.grp})});
+      var vid=null;
+      if(s.video360&&s.video360.file&&zip.file(s.video360.file)){var v3b=await zip.file(s.video360.file).async('blob');v3b=new Blob([v3b],{type:/\.webm$/i.test(s.video360.file)?'video/webm':'video/mp4'});vid={blob:v3b,url:URL.createObjectURL(v3b),loop:s.video360.loop!==false,sound:!!s.video360.sound,name:s.video360.file.split('/').pop()}}
       var epochs=[];
       for(var ek=0;ek<(s.epochs||[]).length;ek++){
         var ep=s.epochs[ek],ez=zip.file(ep.file);if(!ez)continue;
@@ -2219,7 +2359,7 @@ async function importZip(file){
         var lb=await zip.file(s.layer.file).async('blob'),lt=/\.png$/i.test(s.layer.file)?'image/png':/\.webp$/i.test(s.layer.file)?'image/webp':'image/jpeg';lb=new Blob([lb],{type:lt});
         layer={blob:lb,url:URL.createObjectURL(lb),width:s.layer.width||4096,name:s.layer.name||'Capa',opacity:s.layer.opacity==null?50:s.layer.opacity};
       }
-      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[],fx:s.fx||'',camH:s.camH||null});
+      await addImage(fl,{id:s.id,name:s.name,init:s.initialViewParameters,hs:hs,adjust:s.adjust&&{b:s.adjust.b||0,c:s.adjust.c||0,s:s.adjust.s||0,g:s.adjust.g||0,sh:s.adjust.sh||0},layer:layer,plan:null,audio:audio,secs:s.secs||0,skip:!!s.skip,tags:s.tags||[],sub:s.sub||'',nameEn:s.nameEn||'',epochs:epochs,epochBase:s.epochBase||'',wps:s.wps||[],fx:s.fx||'',camH:s.camH||null,zoom:s.zoom||null,sun:s.flare||null,vid:vid});
     }
     S.name=data.name||S.name;$('#tourName').value=S.name;
     S.pub=data.publish||null;
@@ -2230,7 +2370,7 @@ async function importZip(file){
       S.albums.push(na)}
     S.tmenu=(data.menu||[]).map(function(m){return {label:m.label||'',icon:m.icon||'📍',act:m.act||'escena',val:m.val||'',title:m.title||'',text:m.text||''}});drawTMenu();
     S.videos=(data.videos||[]).map(function(v){return {title:v.title||'',url:v.url||''}});drawMedia();
-    S.passHash=(data.settings&&data.settings.pass)||null;
+    S.passHash=(data.settings&&data.settings.pass)||null;S.tr=data.tr||{};
     if(data.plan&&data.plan.file&&zip.file(data.plan.file)){
       var pb=await zip.file(data.plan.file).async('blob'),pt=/\.png$/i.test(data.plan.file)?'image/png':/\.webp$/i.test(data.plan.file)?'image/webp':'image/jpeg';pb=new Blob([pb],{type:pt});
       S.plan={blob:pb,url:URL.createObjectURL(pb),name:'plano',radar:data.plan.radar!==false,open:!!data.plan.open};
@@ -2251,7 +2391,7 @@ async function importZip(file){
     }
     S.info=Object.assign({title:'',sub:'',desc:'',email:'',phone:'',web:'',pdf:'',pdfLabel:'',video:'',btnText:'',btnUrl:''},data.info||{});
     G.applyBrand(S.brand);menuCur=undefined;passNote();
-    S.set=Object.assign({skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true},data.settings||{});delete S.set.pass;
+    S.set=Object.assign({skin:'clasico',skinMobile:'igual',measure:true,pilot:true,pilotSecs:8,pilotLoop:true,pilotStart:false,autorotate:true,fullscreen:true,viewControls:true,sceneList:true,gyro:true,transition:'zoom',quality:'standard',mouseMode:'drag',ctrlMobile:'show',lang:'es',splash:false,splashText:'',gaId:'',clickGo:false,tts:false,notes:false,share:true,splashBar:true,splashBg:'',splashMin:0,intro:'',idleSecs:0,rotSpeed:'normal'},data.settings||{});delete S.set.pass;
     renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();toast('Tour abierto');
   }catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
 }
@@ -2337,7 +2477,7 @@ var GUIDE=[
 var gi=-1,gKey='geomav-editor-guia';
 function gEls(){return {b:$('#gBlock'),s:$('#gSpot'),c:$('#gCard')}}
 function guideEnd(seen){
-  var e=gEls();e.b.style.display=e.s.style.display=e.c.style.display='none';gi=-1;
+  var e=gEls();[e.b,e.s,e.c].forEach(function(x){if(x)x.style.display='none'});gi=-1;
   document.removeEventListener('keydown',guideKey);window.removeEventListener('resize',guidePlace);
   if(seen)try{localStorage.setItem(gKey,'1')}catch(x){}
 }
