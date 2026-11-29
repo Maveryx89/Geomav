@@ -1457,6 +1457,7 @@ function drawTours(){
     '<div class="row"><button class="primary" type="button" id="trOpen">Abrir tour (ZIP)</button><button type="button" id="trNew">+ Nuevo tour</button></div>'+
     '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
     '<div class="row"><button type="button" id="trDup"'+(S.scenes.length?'':' disabled')+'>Duplicar tour (descargar copia)</button></div>'+
+    '<div class="row"><button type="button" id="trVid"'+(S.scenes.length?'':' disabled')+'>Exportar recorrido en video…</button></div>'+
     '<h5>Plantillas</h5><small>Para reutilizar marca, tapa, ficha y botones en otro tour, usa Proyecto › Ajustes › Plantilla de proyecto.</small>'+
     '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
     '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>';
@@ -1473,6 +1474,7 @@ function drawTours(){
     catch(e){toast('No se pudo duplicar: '+(e&&e.message||e),true)}
     finally{S.name=ant;bt.disabled=false;bt.textContent='Duplicar tour (descargar copia)'}
   };
+  $('#trVid').onclick=openVideo;
   $('#trNotas').onclick=function(){window.open('https://github.com/Maveryx89/Geomav/releases','_blank','noopener')};
   $('#trBug').onclick=function(){
     var d=['Qué estabas haciendo:','','Qué esperabas que pasara:','','Qué pasó:','','---','Editor '+GE_VER,
@@ -3383,6 +3385,96 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(b)
     Array.prototype.forEach.call(document.querySelectorAll('[data-pvm]'),function(x){x.classList.toggle('on',x===b)});
   };
 });
+
+/* ---------- exportar el recorrido como video ----------
+   Reproduce el recorrido automático en una ventana oculta y graba el lienzo del visor.
+   Chrome graba MP4; si no puede, deja un WebM (se abre igual en Windows y en WhatsApp). */
+function vidMime(){
+  var C=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];
+  for(var i=0;i<C.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(C[i]))return C[i]}catch(e){}}
+  return '';
+}
+function openVideo(){
+  if(!S.scenes.length)return;
+  var m=$('#vidMod');
+  if(!m){
+    m=document.createElement('div');m.id='vidMod';
+    m.style.cssText='position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0A1118cc;padding:12px';
+    m.innerHTML='<div role="dialog" aria-label="Exportar recorrido en video" style="background:#fff;color:#0a2240;border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px">'+
+      '<div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:0">Exportar recorrido en video</h3><button type="button" class="x" aria-label="Cerrar" style="flex:none;min-height:0;padding:4px 10px">✕</button></div><div id="vidBd"></div></div>';
+    document.body.appendChild(m);
+    m.querySelector('.x').onclick=function(){closeVideo()};
+    m.addEventListener('click',function(e){if(e.target===m)closeVideo()});
+  }
+  var mime=vidMime(),n=S.scenes.filter(function(x){return !x.skip}).length||S.scenes.length;
+  $('#vidBd').innerHTML=mime?
+    '<small>Graba el recorrido automático del tour (la panorámica girando y el cambio de escena) y te lo deja como archivo de video para enviar por WhatsApp o subir a redes.</small>'+
+    '<div class="skf"><label for="vdSec">Segundos por escena</label><input type="number" id="vdSec" min="3" max="30" value="'+Math.max(3,Math.min(30,+S.set.pilotSecs||8))+'"></div>'+
+    '<label for="vdRes">Tamaño</label><select id="vdRes"><option value="1280">1280 × 720 (recomendado)</option><option value="1920">1920 × 1080</option><option value="854">854 × 480 (liviano)</option></select>'+
+    '<small id="vdTot"></small>'+
+    '<small>El video sale sin los botones del skin: se graba la imagen 360 girando. No incluye audio ni narración.</small>'+
+    '<div class="row"><button class="primary" type="button" id="vdGo">Grabar recorrido</button></div><div id="vdSt"></div>'
+    : '<small>Este navegador no puede grabar video. Abre el editor en Chrome o Edge (o en la app de escritorio de GEOMAV) para usar esta función.</small>';
+  if(mime){
+    var upd=function(){var t=Math.round((+$('#vdSec').value||8)*n);$('#vdTot').textContent='Duración aproximada: '+Math.floor(t/60)+' min '+(t%60)+' s · '+n+' escenas.'};
+    $('#vdSec').oninput=upd;upd();
+    $('#vdGo').onclick=grabarVideo;
+  }
+  m.style.display='flex';
+}
+function closeVideo(){var m=$('#vidMod');if(!m)return;m.style.display='none';var f=$('#vdFrame');if(f)f.remove();}
+async function grabarVideo(){
+  var secs=Math.max(3,Math.min(30,+$('#vdSec').value||8)),W=+$('#vdRes').value||1280,H=Math.round(W*9/16);
+  var st=$('#vdSt'),bt=$('#vdGo');bt.disabled=true;
+  var paso=function(t){st.innerHTML='<small>'+esc(t)+'</small>'};
+  paso('Preparando el recorrido…');
+  try{
+    await flushRot();
+    var data=buildData(true);data.start=0;
+    data.settings=Object.assign({},data.settings,{pilotSecs:secs,pilotLoop:false,tip:false});
+    var f=document.createElement('iframe');f.id='vdFrame';
+    f.style.cssText='position:fixed;left:-10000px;top:0;border:0;width:'+W+'px;height:'+H+'px';
+    f.srcdoc=viewerHtml(data.name,JSON.stringify(data));
+    document.body.appendChild(f);
+    var doc=await new Promise(function(res,rej){
+      var t0=Date.now();
+      f.onload=function(){res(f.contentDocument)};
+      setTimeout(function(){rej(new Error('El visor no cargó'))},20000);
+    });
+    /* espera a que aparezca el lienzo del visor */
+    var cv=null,t0=Date.now();
+    while(!cv&&Date.now()-t0<20000){cv=doc.querySelector('#pano canvas');if(!cv)await new Promise(function(r){setTimeout(r,200)})}
+    if(!cv)throw new Error('No se encontró la imagen del tour');
+    await new Promise(function(r){setTimeout(r,1500)});
+    var stream=cv.captureStream(30),mime=vidMime();
+    var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:W>=1920?9000000:5000000});
+    var trozos=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)trozos.push(e.data)};
+    var fin=new Promise(function(r){rec.onstop=r});
+    rec.start(1000);
+    var nEsc=data.scenes.filter(function(x){return !x.skip}).length||data.scenes.length;
+    var total=secs*nEsc;
+    /* arranca el recorrido automático del visor */
+    var bp=doc.getElementById('bPilot');
+    if(bp)bp.click();
+    else{var w=f.contentWindow;if(w&&w.pilotNext)w.pilotNext()}
+    for(var q=0;q<total;q++){
+      paso('Grabando… '+Math.round(q/total*100)+'%  ('+q+' de '+total+' s)');
+      await new Promise(function(r){setTimeout(r,1000)});
+    }
+    paso('Cerrando el archivo…');
+    rec.stop();await fin;
+    var ext=mime.indexOf('mp4')>=0?'mp4':'webm';
+    var blob=new Blob(trozos,{type:mime.split(';')[0]});
+    await saveBlob(blob,slug(S.name||'recorrido')+'-recorrido.'+ext);
+    f.remove();
+    paso('Listo: '+fmtMB(blob.size)+' · archivo .'+ext);
+    toast('Video del recorrido descargado'+(ext==='webm'?' (WebM: se abre en Windows, Chrome y WhatsApp)':''));
+  }catch(e){
+    paso('No se pudo grabar: '+(e&&e.message||e));
+    var f2=$('#vdFrame');if(f2)f2.remove();
+  }
+  bt.disabled=false;
+}
 
 /* ---------- guía paso a paso ---------- */
 var GUIDE=[
