@@ -845,10 +845,32 @@ function openModel(h){
       volar(m3alto(p,n,h.panoAlt),function(){if(m.className!=='open')return;cerrar();go(id)});
     }
     var lista=(h.mhs||[]).concat(PA.map(function(x){return {pos:x.pos,nrm:x.nrm,kind:'pano',title:(byId[x.id]||{}).name||'',target:x.id,__pano:1}}));
+    /* ejecuta todas las acciones de un hotspot del modelo, en orden */
+    function correr(A){
+      (A||[]).forEach(function(a){
+        if(!a||!a.act)return;
+        if(a.act==='escena'){if(byId[a.val]){cerrar();go(a.val)}return}
+        RUNM({act:a.act,val:a.val,title:a.title,text:a.text,label:a.title||''});
+      });
+    }
     G.mvHs(v,lista,function(x){
       if(x.__pano){irA(x.target,x.pos,x.nrm);return false}
+      var A=(x.acts||[]).filter(function(a){return a&&a.act});
+      if(A.length){correr(A);if(!x.text)return false;return}
       if(x.target&&byId[x.target]){cerrar();go(x.target);return false}
     });
+    /* acción propia de cada parte del modelo */
+    if(h.actObj&&Object.keys(h.actObj).length&&v.materialFromPoint){
+      var dn2=null;
+      v.addEventListener('pointerdown',function(e){dn2=[e.clientX,e.clientY]});
+      v.addEventListener('pointerup',function(e){
+        if(!dn2||Math.hypot(e.clientX-dn2[0],e.clientY-dn2[1])>6)return;
+        if(e.target&&e.target.closest&&e.target.closest('.mvhs,.mvbar,.mvVar'))return;
+        var mt=null;try{mt=v.materialFromPoint(e.clientX,e.clientY)}catch(x){}
+        if(!mt)return;var a=h.actObj[mt.name];if(!a||!a.act)return;
+        correr([a]);
+      });
+    }
     /* Click & Go: clic en cualquier parte del modelo → panorámica más cercana */
     if(h.panoGo&&PA.length){
       var dn=null;

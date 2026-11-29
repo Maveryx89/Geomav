@@ -1510,14 +1510,32 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
     if($('#m3An'))$('#m3An').onchange=function(e){h.animName=e.target.value;m3Upd()}}
   else if(sb==='objetos'){var M=(v.model&&v.model.materials)||[],hid=h.hideMat=h.hideMat||[];
     u.innerHTML=M.length?M.map(function(m,i){var nm=m.name||('Material '+(i+1));return '<div class="chk"><input type="checkbox" id="m3o'+i+'" data-m="'+esc(m.name||'')+'"'+(hid.indexOf(m.name)>=0?'':' checked')+'><label for="m3o'+i+'" style="margin:0;color:inherit;font-size:13px">'+esc(nm)+'</label></div>'}).join(''):'<small>El modelo no trae materiales separados.</small>';
-    Array.prototype.forEach.call(u.querySelectorAll('[data-m]'),function(c){c.onchange=function(){var n=c.dataset.m;h.hideMat=(h.hideMat||[]).filter(function(x){return x!==n});if(!c.checked)h.hideMat.push(n);m3Upd()}})}
+    var AO=h.actObj=h.actObj||{};
+    u.innerHTML+=(M.length?'<h5>Acción al hacer clic sobre una parte</h5><small>Elige qué pasa cuando el visitante pulsa esa parte del modelo en el tour.</small>'+
+      M.map(function(m,i){var nm=m.name||('Material '+(i+1)),a=AO[m.name]||{};
+        return '<div class="tcard" style="padding:8px"><b style="font-size:12px">'+esc(nm)+'</b>'+
+          '<select data-ao="'+esc(m.name||'')+'"><option value="">— Sin acción —</option>'+TM_ACT.map(function(t){return '<option value="'+t[0]+'"'+(a.act===t[0]?' selected':'')+'>'+esc(t[1])+'</option>'}).join('')+'</select>'+
+          (a.act?'<input type="text" data-aov="'+esc(m.name||'')+'" value="'+esc(a.val||'')+'" placeholder="'+(a.act==='escena'?'id de la escena':a.act==='ventana'?'(usa título y texto abajo)':'valor')+'">':'')+
+          (a.act==='ventana'?'<input type="text" data-aot="'+esc(m.name||'')+'" value="'+esc(a.title||'')+'" placeholder="Título de la ventana"><textarea data-aox="'+esc(m.name||'')+'" rows="2" placeholder="Texto">'+esc(a.text||'')+'</textarea>':'')+'</div>'}).join(''):'');
+    Array.prototype.forEach.call(u.querySelectorAll('[data-m]'),function(c){c.onchange=function(){var n=c.dataset.m;h.hideMat=(h.hideMat||[]).filter(function(x){return x!==n});if(!c.checked)h.hideMat.push(n);m3Upd()}});
+    Array.prototype.forEach.call(u.querySelectorAll('[data-ao]'),function(c){c.onchange=function(){
+      var n=c.dataset.ao;if(!c.value)delete AO[n];else AO[n]=Object.assign(AO[n]||{},{act:c.value});m3Dyn(v,h)}});
+    Array.prototype.forEach.call(u.querySelectorAll('[data-aov]'),function(c){c.oninput=function(){var n=c.dataset.aov;if(AO[n])AO[n].val=c.value}});
+    Array.prototype.forEach.call(u.querySelectorAll('[data-aot]'),function(c){c.oninput=function(){var n=c.dataset.aot;if(AO[n])AO[n].title=c.value}});
+    Array.prototype.forEach.call(u.querySelectorAll('[data-aox]'),function(c){c.oninput=function(){var n=c.dataset.aox;if(AO[n])AO[n].text=c.value}});
+  }
   else if(sb==='variantes'){var V=v.availableVariants||[];
     u.innerHTML=V.length?'<label>Variante inicial</label><select id="m3Va"><option value="">Por defecto</option>'+V.map(function(n){return '<option'+(h.variant===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>':'<small>Este modelo no trae variantes (extensión KHR_materials_variants del GLB).</small>';
     if($('#m3Va'))$('#m3Va').onchange=function(e){h.variant=e.target.value;m3Upd()}}
 }
 function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
-  var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){return {pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||'',ic:x.ic||'',vis:!!x.vis}});if(L.length)o.mhs=L;
+  var AO={};Object.keys(h.actObj||{}).forEach(function(k){var a=h.actObj[k];if(a&&a.act)AO[k]=a});
+  if(Object.keys(AO).length)o.actObj=AO;
+  var L=(h.mhs||[]).filter(function(x){return x&&x.pos}).map(function(x){
+    var y={pos:x.pos,nrm:x.nrm,title:x.title||'',text:x.text||'',target:x.target||'',color:x.color||'',ic:x.ic||'',vis:!!x.vis};
+    var A=(x.acts||[]).filter(function(a){return a&&a.act});if(A.length)y.acts=A.map(function(a){return {act:a.act,val:a.val||'',title:a.title||'',text:a.text||''}});
+    return y});if(L.length)o.mhs=L;
   var P=(h.panos||[]).filter(function(x){return x&&x.pos&&x.id}).map(function(x){return {id:x.id,pos:x.pos,nrm:x.nrm||'',rum:+x.rum||0}});
   if(P.length){o.panos=P;if(h.panoFly!==false)o.panoFly=true;if(h.panoSecs)o.panoSecs=h.panoSecs;if(h.panoGo)o.panoGo=true;
     if(h.panoTrans)o.panoTrans=true;if(h.panoTransSecs)o.panoTransSecs=h.panoTransSecs;if(h.panoAlt!=null)o.panoAlt=h.panoAlt}
@@ -1564,6 +1582,11 @@ function drawM3dEd(){
         '<textarea data-hk="text" rows="2" maxlength="400" placeholder="Texto al hacer clic">'+esc(x.text||'')+'</textarea>'+
         '<div class="row"><select data-hk="ic" style="flex:1"><option value="">Número ('+(i+1)+')</option>'+Object.keys(FREE_IC).map(function(k){return '<option value="'+k+'"'+(x.ic===k?' selected':'')+'>'+FREE_IC[k]+'</option>'}).join('')+'</select>'+
         '<label class="chk" style="flex:1;margin:0"><input type="checkbox" data-hk="vis"'+(x.vis?' checked':'')+'><span style="font-size:12px">Solo con línea de visión</span></label></div>'+
+        (function(){var A=x.acts=x.acts||[];
+          return '<div class="skf" style="margin-top:4px"><b style="font-size:12px">Acciones al pulsarlo</b>'+
+            A.map(function(a,j){return '<div class="row" style="gap:4px"><select data-ha="'+i+'" data-haj="'+j+'" style="flex:2"><option value="">— Elige —</option>'+TM_ACT.map(function(t){return '<option value="'+t[0]+'"'+(a.act===t[0]?' selected':'')+'>'+esc(t[1])+'</option>'}).join('')+'</select>'+
+              '<input type="text" data-hav="'+i+'" data-haj="'+j+'" value="'+esc(a.val||'')+'" placeholder="valor" style="flex:1"><button type="button" data-hax="'+i+'" data-haj="'+j+'" style="flex:none;min-height:0;padding:4px 8px">✕</button></div>'}).join('')+
+            '<button type="button" data-haadd="'+i+'" style="min-height:0;padding:4px 10px;font-size:12px">+ Añadir acción</button></div>'})()+
         '<select data-hk="target"><option value="">Al hacer clic: mostrar el texto</option>'+S.scenes.map(function(sc){return '<option value="'+esc(sc.id)+'"'+(x.target===sc.id?' selected':'')+'>Ir a escena: '+esc(sc.name)+'</option>'}).join('')+'</select></div>'}).join(''):'<small>Aún no hay hotspots en este modelo.</small>');
   }
   else if(sb==='panos'){var PA=h.panos=h.panos||[],ub={};PA.forEach(function(x){ub[x.id]=x});
@@ -1629,6 +1652,14 @@ function drawM3dEd(){
     if(v){try{v.setAttribute('interpolation-decay','40');v.cameraTarget=p.pos;v.cameraOrbit=p.rum+'deg 78deg 1.2m'}catch(e){}}
   }});
   Array.prototype.forEach.call(u.querySelectorAll('.m3h'),function(c){var x=h.mhs[+c.dataset.i];
+    Array.prototype.forEach.call(c.querySelectorAll('[data-haadd]'),function(el){el.onclick=function(){
+      (h.mhs[+el.dataset.haadd].acts=h.mhs[+el.dataset.haadd].acts||[]).push({act:'',val:''});drawM3dEd()}});
+    Array.prototype.forEach.call(c.querySelectorAll('[data-hax]'),function(el){el.onclick=function(){
+      h.mhs[+el.dataset.hax].acts.splice(+el.dataset.haj,1);drawM3dEd()}});
+    Array.prototype.forEach.call(c.querySelectorAll('[data-ha]'),function(el){el.onchange=function(){
+      h.mhs[+el.dataset.ha].acts[+el.dataset.haj].act=el.value}});
+    Array.prototype.forEach.call(c.querySelectorAll('[data-hav]'),function(el){el.oninput=function(){
+      h.mhs[+el.dataset.hav].acts[+el.dataset.haj].val=el.value}});
     Array.prototype.forEach.call(c.querySelectorAll('[data-hk]'),function(el){el[el.tagName==='SELECT'||el.type==='checkbox'?'onchange':'oninput']=function(){x[el.dataset.hk]=el.type==='checkbox'?el.checked:el.value;m3HsUpd()}});
     c.querySelector('.m3hx').onclick=function(){h.mhs.splice(+c.dataset.i,1);drawM3dEd()}});
   loadMVe().then(function(){var pv=$('#m3Pv');if(!pv||M3H!==h)return;
