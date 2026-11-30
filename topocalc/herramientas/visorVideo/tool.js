@@ -108,8 +108,8 @@ function renderVisorVideo(){
     .vv-chips{flex-direction:column; flex-wrap:nowrap;}
     .vv-item{display:flex; align-items:stretch; border:1px solid var(--blueprint); border-radius:12px; overflow:hidden;}
     .vv-chip{flex:1 1 auto; min-width:0; border:0; background:transparent; color:inherit; padding:8px 12px; font:inherit; font-size:13.5px; text-align:left; cursor:pointer; line-height:1.3;}
-    .vv-chip b{display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    .vv-chip small{display:block; opacity:.65; font-size:11.5px; margin-top:2px;}
+    .vv-chip b{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; font-weight:600; font-size:13px; line-height:1.25; word-break:break-word;}   /* nombre en hasta 2 líneas sin agrandar la fila */
+    .vv-chip small{display:block; opacity:.65; font-size:11px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     .vv-chip{display:flex; align-items:center; gap:10px; padding:6px 10px 6px 6px;}
     .vv-chip span{min-width:0; flex:1 1 auto;}
     .vv-mini{flex:0 0 auto; width:56px; height:56px; border-radius:8px; object-fit:cover; background:#0003;}
