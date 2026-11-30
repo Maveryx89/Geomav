@@ -1238,6 +1238,13 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
 .pm-pop .pm-b{ all:unset; box-sizing:border-box; cursor:pointer; text-align:center; padding:8px 10px; min-height:20px; border-radius:8px; font-size:.8rem; font-weight:700; border:1px solid var(--line-strong); background:var(--paper); color:var(--ink) !important; text-decoration:none; }
 .pm-pop .pm-b.pm-go{ background:var(--ink); border-color:var(--ink); color:#fff !important; }
 .pm-pop .pm-b.pm-on{ background:var(--blueprint-soft); border-color:var(--blueprint); color:var(--blueprint) !important; }
+.pp-lejos .pm-pop, .pp-medio .pm-pop{ min-width:0; }
+.pp-lejos .pm-pop .wx-fr, .pp-medio .pm-pop .wx-fr{ display:none; }
+.pm-pop .pm-sep{ display:none; } .pp-lejos .pm-pop .pm-sep{ display:inline; }
+.pp-lejos .pm-pop strong{ font-size:.85rem; } .pp-lejos .pm-pop .pm-s{ font-size:.7rem; line-height:1.25; }
+.pp-lejos .pm-pop .pm-acc{ flex-wrap:nowrap; justify-content:flex-start; gap:4px; margin-top:5px; } .pp-lejos .pm-pop .pm-acc .pm-ficha, .pp-lejos .pm-pop .pm-acc .pm-b{ flex:0 0 auto; padding:3px 9px; font-size:.9rem; } .pp-lejos .pm-pop .pb-t{ display:none; }
+.pp-lejos .pm-pop .pm-s{ margin-bottom:0; } .pp-lejos .pm-pop .gps-tip{ display:none; }
+.pp-lejos .pm-pop .pm-l{ display:inline; font-size:.7rem; }
 .pm-pop .pm-l{ display:block; text-align:center; margin-top:6px; font-size:.74rem; color:var(--blueprint); }
 .ruta-n{ background:var(--blueprint); color:#fff; border:2px solid #fff; border-radius:50%; font:700 11px/18px var(--font-body); text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .ruta-panel{ border-top:1px solid var(--line); padding:10px 12px; background:var(--paper-raised); }
@@ -5241,9 +5248,9 @@ window.PORTICOS_LISTA = (function(){
     var st = ultimoData ? estadoDe(String(num), ultimoData) : null, en = rutaPts.filter(function(x){ return x.n === String(num); }).length;
     return '<div class="pm-pop"><strong>' + esc(p.nombre) + '</strong>'
       + '<div class="pm-s">' + esc(p.comuna || "") + '<br>' + (st ? esc(st.name) + ' \u00b7 ejecutado ' + fmt(st.fecha) : 'Sin iniciar') + (gpsPos ? '<br><span class="gps-tip">A ' + fmtDist(distKm(gpsPos, [p.lat, p.lng]) * 1000) + ' de ti (en l\u00ednea recta)</span>' : '') + '</div>' + (window.PORTICOS_CLIMA ? PORTICOS_CLIMA.franja(p) : '') + (window.iptEnPunto ? window.iptEnPunto(p.lat, p.lng) : '')
-      + '<div class="pm-acc"><a class="pm-b pm-go" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">\ud83e\udded Ir al lugar</a>'
-      + '<button type="button" class="pm-b pm-ficha" onclick="window.abrirFicha(\'' + num + '\')">\ud83d\udccb Ficha t\u00e9cnica</button><button type="button" class="pm-b' + (en ? ' pm-on' : '') + '" onclick="window.rutaToggle(\'' + num + '\')">' + (en ? '\u2795 A la ruta (' + en + ')' : '\u2795 A la ruta') + '</button></div>'
-      + '<a class="pm-l" href="#" onclick="window.abrirPortico(' + num + ');return false;">Registrar avance</a> \u00b7 <a class="pm-l" href="#" data-3d="' + num + '">\ud83e\uddca Ver en 3D</a></div>';
+      + '<div class="pm-acc"><a class="pm-b pm-go" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">\ud83e\udded<span class="pb-t"> Ir al lugar</span></a>'
+      + '<button type="button" class="pm-b pm-ficha" onclick="window.abrirFicha(\'' + num + '\')">\ud83d\udccb<span class="pb-t"> Ficha t\u00e9cnica</span></button><button type="button" class="pm-b' + (en ? ' pm-on' : '') + '" onclick="window.rutaToggle(\'' + num + '\')">' + (en ? '\u2795<span class="pb-t"> A la ruta</span> (' + en + ')' : '\u2795<span class="pb-t"> A la ruta</span>') + '</button></div>'
+      + '<a class="pm-l" href="#" onclick="window.abrirPortico(' + num + ');return false;">Registrar avance</a><span class="pm-sep"> \u00b7 </span><a class="pm-l" href="#" data-3d="' + num + '">\ud83e\uddca Ver en 3D</a></div>';
   }
   function distKm(a, b){ var R = 6371, t = Math.PI / 180, dLa = (b[0] - a[0]) * t, dLo = (b[1] - a[1]) * t, h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
   var BASES = { "b:faena":{ nombre:"Faena", largo:"Instalaci\u00f3n de Faena", lat:-34.583799, lng:-70.996254, ic:"F" }, "b:mop":{ nombre:"MOP S.Fdo.", largo:"Oficina MOP Vialidad San Fernando", lat:-34.584760, lng:-70.990199, ic:"M" }, "b:ofc":{ nombre:"Of. central", largo:"Oficina central", lat:-34.592808, lng:-70.993015, ic:"O" } };
@@ -5440,7 +5447,7 @@ window.PORTICOS_LISTA = (function(){
           ? { radius:12, color:"#E0245E", weight:4, fillColor: tone ? TONE_HEX[tone] : SIN_INICIAR_HEX, fillOpacity:1 }
           : { radius:8, color: tone ? "#fff" : "#0A2240", weight:2, fillColor: tone ? TONE_HEX[tone] : SIN_INICIAR_HEX, fillOpacity: tone ? .95 : 1 })
         .bindTooltip(esc(p.nombre), { direction:"top", offset:[0,-6] })
-        .bindPopup(popupHtml(num), { minWidth:200 })
+        .bindPopup(popupHtml(num), { minWidth:120 })
         .addTo(capa);
       mk.on("click", (function(n){ return function(ev){ if(medir){ var mm = marcadores[n]; if(mm) mm.closePopup(); medPts.push([ev.latlng.lat, ev.latlng.lng]); pintarMedida(); return; } reabrirPopup = true; setTimeout(function(){ reabrirPopup = false; }, 900); seleccionarPortico(n, true); }; })(num));
       marcadores[num] = mk; if(esSel) destacado = mk;
@@ -5526,6 +5533,10 @@ window.PORTICOS_LISTA = (function(){
     c.classList.toggle("vial-sin-nombres", z < 13);
     c.classList.toggle("ipt-lejos", z < 11);
     c.classList.toggle("prov-sin-nombres", z >= 10);
+    /* el recuadro del pórtico se adapta al zoom: lejos = mínimo, medio = sin pronóstico, cerca = completo */
+    c.classList.toggle("pp-lejos", z <= 12);
+    c.classList.toggle("pp-medio", z >= 13 && z <= 14);
+    try{ mapa.eachLayer(function(l){ if(l.isPopupOpen && l.isPopupOpen() && l.getPopup()) l.getPopup().update(); }); }catch(e){}
   }
   function popupComuna(f, ev){
     if(medir) return;
@@ -5656,7 +5667,7 @@ window.PORTICOS_LISTA = (function(){
         if(tactil){ var h = document.createElement("div"); h.className = "mapa-hint"; h.textContent = "Usa dos dedos para mover y acercar el mapa; con uno sigues bajando la p\u00e1gina."; document.getElementById("mapaPorticos").parentNode.insertBefore(h, document.getElementById("mapaPorticos")); }
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"&copy; OpenStreetMap" }).addTo(mapa);
         mapa.fitBounds(OHIGGINS);
-        capa = L.layerGroup().addTo(mapa); capaBases = L.layerGroup().addTo(mapa); capaRuta = L.layerGroup().addTo(mapa); capaMedir = L.layerGroup().addTo(mapa); capaGps = L.layerGroup().addTo(mapa); Object.keys(BASES).forEach(function(k){ var b = BASES[k]; L.marker([b.lat, b.lng], { icon:L.divIcon({ className:"base-pin", html:b.ic, iconSize:[20, 20] }), zIndexOffset:500, keyboard:false }).bindTooltip(esc(b.largo), { direction:"top", offset:[0,-8] }).bindPopup('<div class="pm-pop"><strong>' + esc(b.largo) + '</strong><div class="pm-s">Punto de inicio / t\u00e9rmino</div><div class="pm-acc"><button type="button" class="pm-b" onclick="window.rutaToggle(\'' + k + '\')">\u2795 A la ruta</button><a class="pm-b pm-go" href="https://www.google.com/maps/dir/?api=1&destination=' + b.lat + ',' + b.lng + '&travelmode=driving" target="_blank" rel="noopener">\ud83e\udded Ir</a></div></div>', { minWidth:200 }).addTo(capaBases); });
+        capa = L.layerGroup().addTo(mapa); capaBases = L.layerGroup().addTo(mapa); capaRuta = L.layerGroup().addTo(mapa); capaMedir = L.layerGroup().addTo(mapa); capaGps = L.layerGroup().addTo(mapa); Object.keys(BASES).forEach(function(k){ var b = BASES[k]; L.marker([b.lat, b.lng], { icon:L.divIcon({ className:"base-pin", html:b.ic, iconSize:[20, 20] }), zIndexOffset:500, keyboard:false }).bindTooltip(esc(b.largo), { direction:"top", offset:[0,-8] }).bindPopup('<div class="pm-pop"><strong>' + esc(b.largo) + '</strong><div class="pm-s">Punto de inicio / t\u00e9rmino</div><div class="pm-acc"><button type="button" class="pm-b" onclick="window.rutaToggle(\'' + k + '\')">\u2795 A la ruta</button><a class="pm-b pm-go" href="https://www.google.com/maps/dir/?api=1&destination=' + b.lat + ',' + b.lng + '&travelmode=driving" target="_blank" rel="noopener">\ud83e\udded Ir</a></div></div>', { minWidth:120 }).addTo(capaBases); });
         mapa.on("click", function(ev){ if(medir){ medPts.push([ev.latlng.lat, ev.latlng.lng]); pintarMedida(); } });
         mapa.on("zoomend", zoomCapas);
         pintarLeyenda(); pintarMapa(); cargarCapas();
