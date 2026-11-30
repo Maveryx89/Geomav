@@ -1519,6 +1519,44 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ order:3; margin-top:0; margin-bottom:12px; }
 #indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:5; margin-bottom:12px; }
 
+/* Escritorio: ventana del pórtico y barra de Semanal/Intermedio más compactas (menos alto, sin llegar al modo celular) */
+@media (min-width:861px){
+  .pm-card{ max-width:660px; }
+  .pm-head{ padding:9px 16px; }
+  .pm-body{ padding:8px 16px 14px; }
+  .pm-body .pm-l-est{ display:none; }
+  .pm-estrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-bottom:6px; } .pm-estrow #pmCond{ display:contents; } .pm-estrow #pmEstado{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .pm-pan[data-pan="clima"] .wx-box{ margin:0 0 8px; padding:8px 12px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px; align-items:center; }
+  .pm-pan[data-pan="clima"] .wx-t{ display:none; } .pm-pan[data-pan="clima"] .wx-hoy .wx-i{ width:34px; height:34px; } .pm-pan[data-pan="clima"] .wx-tp b{ font-size:1.1rem; }
+  .pm-pan[data-pan="clima"] .wx-vv{ margin-left:8px; }
+  .pm-pan[data-pan="clima"] .wx-dias{ margin-top:0; gap:4px; } .pm-pan[data-pan="clima"] .wx-d{ padding:3px 2px; }
+  .pm-pan[data-pan="clima"] .wx-f, .pm-pan[data-pan="clima"] .wx-av{ grid-column:1 / -1; margin-top:0; }
+  .pm-pan > .pm-label{ margin:6px 0 4px; }
+  .pm-pan[data-pan="reg"]{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr); gap:6px 10px; }
+  .pm-pan[data-pan="reg"] > *{ grid-column:1 / -1; min-width:0; } .pm-pan[data-pan="reg"] > .pm-grid{ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-grid > label{ grid-column:auto; margin:0; min-width:0; }
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmAvance){ grid-column:auto; margin:0; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor){ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label{ grid-column:auto; }
+  .pm-full{ margin-top:0; } .pm-body label{ gap:3px; }
+  .pm-body select, .pm-body input{ padding:6px 8px; }
+  .pm-cond{ margin:2px 0 0; padding:6px 12px 4px; display:grid; grid-template-columns:1fr 1fr; column-gap:18px; }
+  .pm-cond > *{ grid-column:1 / -1; } .pm-cond > .cd-g{ grid-column:auto; border-top:0 !important; } .pm-cond > .cd-g:nth-of-type(n+3){ border-top:1px dashed var(--line) !important; }
+  .pm-cond .cd-g{ padding:4px 0; gap:2px 12px; } .pm-cond .cd-t{ width:100%; font-size:.78rem; } .pm-body .pm-cond label.cd-o{ font-size:.8rem; }
+  .pm-cond .cd-sv{ margin:0 0 2px auto; }
+  .pm-pan[data-pan="reg"] .pm-full > .pm-label{ margin:2px 0 4px; }
+  .pm-msg{ margin:4px 0 2px; } .pm-guardar{ padding:9px; }
+  /* Semanal / Intermedio: fecha, navegación, botones y filtros en 2 filas en vez de 4 */
+  body[data-mtab="semanal"] .pizarra-block[data-board="semanal"], body[data-mtab="porticos"] .pizarra-block[data-board="semanal"], body[data-mtab="mapa"] .pizarra-block[data-board="semanal"], body[data-mtab="avance"] .pizarra-block[data-board="semanal"], body[data-mtab="intermedio"] .pizarra-block[data-board="intermedio"]{ display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; column-gap:10px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > *{ grid-column:1 / -1; min-width:0; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .section-head{ grid-column:1 / 4; grid-row:1; padding:14px 16px 2px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen{ display:contents; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen > .nav-semanas{ grid-column:4; grid-row:1; margin:12px 16px 0 0; flex-wrap:nowrap; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen > .fld{ grid-column:1; grid-row:2; flex-direction:row; align-items:center; gap:8px; padding:8px 0 0 16px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .toolbar{ grid-column:2; grid-row:2; padding:8px 0 0; flex-wrap:nowrap; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .lp-filtros{ grid-column:3 / 5; grid-row:2; padding:8px 16px 0 0; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > :not(.section-head):not(.dategen):not(.toolbar):not(.lp-filtros){ grid-row:auto; justify-self:stretch; } .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .semanal-layout{ width:100%; }
+}
 /* Escritorio: Indicadores como antes (todo a la vista, sin botones de paneles); el modo por botones queda solo en celular */
 @media (min-width:861px){
   #indRow2, .ind-chip{ display:none !important; }
