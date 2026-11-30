@@ -1541,11 +1541,22 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-full{ margin-top:0; } .pm-body label{ gap:3px; }
   .pm-body select, .pm-body input{ padding:6px 8px; }
   .pm-cond{ margin:2px 0 0; padding:6px 12px 4px; display:grid; grid-template-columns:1fr 1fr; column-gap:18px; }
-  .pm-cond > *{ grid-column:1 / -1; } .pm-cond > .cd-g{ grid-column:auto; border-top:0 !important; } .pm-cond > .cd-g:nth-of-type(n+3){ border-top:1px dashed var(--line) !important; }
+  .pm-cond > *{ grid-column:1 / -1; } .pm-cond > .cd-g{ grid-column:auto; border-top:0 !important; } .pm-cond > .cd-g:nth-of-type(n+4){ border-top:1px dashed var(--line) !important; }
   .pm-cond .cd-g{ padding:4px 0; gap:2px 12px; } .pm-cond .cd-t{ width:100%; font-size:.78rem; } .pm-body .pm-cond label.cd-o{ font-size:.8rem; }
   .pm-cond .cd-sv{ margin:0 0 2px auto; }
   .pm-pan[data-pan="reg"] .pm-full > .pm-label{ margin:2px 0 4px; }
-  .pm-msg{ margin:4px 0 2px; } .pm-guardar{ padding:9px; }
+  .pm-msg{ margin:2px 0 0; } .pm-msg:empty{ display:none; } .pm-guardar{ padding:9px; }
+  /* Observación + fotos en una fila; nombre + PIN + Guardar en una fila (sin huecos) */
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmObs){ grid-column:1 / 3; margin:0; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox){ grid-column:3; margin:0; align-self:end; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox) > .pm-label{ display:none; }
+  .pm-pan[data-pan="reg"] #pmFotosBox{ display:flex; flex-wrap:nowrap; gap:5px; } .pm-pan[data-pan="reg"] #pmFotosBox .btn-sm, .pm-pan[data-pan="reg"] #pmFotosBox button, .pm-pan[data-pan="reg"] #pmFotosBox label{ min-height:34px; padding:4px 7px; font-size:.72rem; white-space:nowrap; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pf-btns{ display:flex; flex-wrap:nowrap; gap:5px; } .pm-pan[data-pan="reg"] #pmFotosBox .pf-b{ padding:4px 8px; min-height:34px; font-size:.72rem; white-space:nowrap; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor){ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label:first-child{ grid-column:1; } .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label:last-child{ grid-column:2; }
+  .pm-pan[data-pan="reg"]:has(#pmAutor) > .pm-guardar{ grid-column:3; align-self:end; }
+  .pm-pan[data-pan="reg"]:has(#pmAutor) > .pm-msg{ grid-column:1 / -1; order:5; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor), .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label{ margin:0; }
   /* Semanal / Intermedio: fecha, navegación, botones y filtros en 2 filas en vez de 4 */
   body[data-mtab="semanal"] .pizarra-block[data-board="semanal"], body[data-mtab="porticos"] .pizarra-block[data-board="semanal"], body[data-mtab="mapa"] .pizarra-block[data-board="semanal"], body[data-mtab="avance"] .pizarra-block[data-board="semanal"], body[data-mtab="intermedio"] .pizarra-block[data-board="intermedio"]{ display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; column-gap:10px; }
   .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > *{ grid-column:1 / -1; min-width:0; }
