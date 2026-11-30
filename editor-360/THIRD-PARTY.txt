@@ -4,3 +4,4 @@ Componentes de terceros usados por el editor 360
 - JSZip (MIT / GPLv3): empaquetado ZIP.
 - qrcode-generator (MIT): códigos QR.
 - OpenCV.js (Apache-2.0, paquete @techstark/opencv-js): alineación automática de panorámicas. Se carga solo al usar esa función.
+- model-viewer (Apache-2.0, Google, paquete @google/model-viewer 4.4.0): visor de modelos 3D (.glb). Se carga solo al abrir un hotspot de modelo 3D.

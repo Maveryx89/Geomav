@@ -1,0 +1,76 @@
+{
+  "name": "geomav-tours-360",
+  "productName": "GEOMAV Tours 360",
+  "version": "1.7.0",
+  "description": "Editor de tours virtuales 360° de GEOMAV para Windows",
+  "author": "GEOMAV SpA <contacto@geomav.me>",
+  "homepage": "https://geomav.me/editor-360/",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Maveryx89/Geomav.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "me.geomav.tours360",
+    "productName": "GEOMAV Tours 360",
+    "copyright": "© GEOMAV SpA",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "actualizar.js",
+      "www/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "zip",
+        "name": "Tour GEOMAV",
+        "description": "Tour virtual 360° GEOMAV",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "GEOMAV-Tours-360-Instalador-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GEOMAV Tours 360",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "1034",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "uninstallDisplayName": "GEOMAV Tours 360 ${version}"
+    }
+  }
+}
