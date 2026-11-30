@@ -1553,6 +1553,12 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-body label{ gap:3px; }
   .pm-body select, .pm-body input{ padding:6px 8px; }
   .pm-cond .pm-cl{ margin-bottom:2px; }
+  .pm-pan[data-pan="reg"] > .pm-cond{ display:grid; grid-template-columns:1fr 1fr; column-gap:16px; align-content:start; }
+  .pm-pan[data-pan="reg"] > .pm-cond > *{ grid-column:1 / -1; } .pm-pan[data-pan="reg"] > .pm-cond > .cd-g{ grid-column:auto; border-top:0 !important; }
+  .pm-pan[data-pan="reg"] > .pm-cond > .cd-g:nth-of-type(n+4){ border-top:1px dashed var(--line) !important; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o .o-t, .pm-cond .cd-g[data-k="inst"] label.cd-o .o-t{ display:none; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o .o-i, .pm-cond .cd-g[data-k="inst"] label.cd-o .o-i{ display:inline; font-size:1.2rem; line-height:1; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o, .pm-cond .cd-g[data-k="inst"] label.cd-o{ gap:4px; margin-right:6px; }
   .pm-cond .cd-g{ padding:4px 0; gap:2px 12px; } .pm-cond .cd-t{ width:100%; font-size:.8rem; } .pm-body .pm-cond label.cd-o{ font-size:.82rem; }
   .pm-cond .cd-sv{ margin:0 0 2px auto; }
   /* Semanal / Intermedio: fecha, navegación, botones y filtros en 2 filas en vez de 4 */
