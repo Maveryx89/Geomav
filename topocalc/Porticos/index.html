@@ -1527,6 +1527,16 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
   .pm-body .pm-l-est{ display:none; }
   .pm-estrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-bottom:6px; } .pm-estrow #pmCond{ display:contents; } .pm-estrow #pmEstado{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .pm-pan > .pm-label{ margin:6px 0 4px; }
+  /* Clima (mitad izquierda, más bajo) junto al historial (derecha); registro abajo a todo el ancho */
+  .pm-body{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; align-items:start; }
+  .pm-body > *{ grid-column:1 / -1; min-width:0; }
+  .pm-body > .pm-pan[data-pan="clima"]{ grid-column:1; grid-row:2; }
+  .pm-body > .pm-pan[data-pan="hist"]{ grid-column:2; grid-row:2; align-self:stretch; display:flex; flex-direction:column; min-height:0; }
+  .pm-body > .pm-pan[data-pan="reg"]{ grid-row:3; }
+  .pm-pan[data-pan="clima"] .wx-box{ margin:6px 0 8px; padding:7px 9px; } .pm-pan[data-pan="clima"] .wx-t{ font-size:.62rem; }
+  .pm-pan[data-pan="clima"] .wx-hoy .wx-i{ width:28px; height:28px; } .pm-pan[data-pan="clima"] .wx-tp b{ font-size:1.05rem; }
+  .pm-pan[data-pan="clima"] .wx-dias{ gap:3px; margin-top:5px; } .pm-pan[data-pan="clima"] .wx-d{ padding:4px 0; font-size:.6rem; } .pm-pan[data-pan="clima"] .wx-f{ margin-top:4px; font-size:.6rem; }
+  .pm-pan[data-pan="hist"] .pm-hist{ overflow:auto; flex:1 1 0; min-height:60px; margin-top:4px; }
   /* Registrar: fila 1 = partida, fecha, avance, galería; fila 2 = observación; fila 3 = condiciones | nombre, PIN y guardar */
   .pm-pan[data-pan="reg"]{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) auto; gap:6px 10px; align-items:end; }
   .pm-pan[data-pan="reg"] > *{ grid-column:1 / -1; min-width:0; margin:0; }
