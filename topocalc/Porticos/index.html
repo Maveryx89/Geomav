@@ -1518,6 +1518,23 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 #indBlock > #indRow2{ order:2; }
 #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ order:3; margin-top:0; margin-bottom:12px; }
 #indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:5; margin-bottom:12px; }
+
+/* Escritorio: Indicadores como antes (todo a la vista, sin botones de paneles); el modo por botones queda solo en celular */
+@media (min-width:861px){
+  #indRow2, .ind-chip{ display:none !important; }
+  #restrBox.cerrado, #orgBox.cerrado{ display:block; }
+  #restrBox .rs-toggle, #orgBox .rs-toggle{ display:flex; }
+  #restrBox .rs-head, #restrBox .rs-head:not(:has(.rs-add)){ display:flex; justify-content:space-between; }
+  #orgBox .og-head{ justify-content:space-between; }
+  .ind-acc:has(.ind-chip.on) #btnInforme .ch-l, .ind-acc:has(.ind-chip.on) #btnBitacora .ch-l{ display:inline; }
+  .ind-acc:has(.ind-chip.on) #btnInforme, .ind-acc:has(.ind-chip.on) #btnBitacora{ flex:0 0 auto; padding-left:revert; padding-right:revert; }
+  #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ display:block !important; }
+  #indBlock:not([data-indp="causas"]) .ind-grid2{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  .ind-p-estado .ep-toggle{ display:flex; } .ind-p-estado .ep-cuerpo[hidden]{ display:none !important; }
+  body[data-mtab="indicadores"] .ind-block{ display:block; }
+  #indBody{ display:block; } #indBody .ind-grid2{ display:grid; }
+  #indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:0; }
+}
 @media (max-width:860px){ #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance, #indBlock .ind-p-ppc, #indBlock .ind-curva{ margin-bottom:8px; } }
 
 /* ===== Ventana del pórtico: compacta en móvil (pestañas expansibles) ===== */
