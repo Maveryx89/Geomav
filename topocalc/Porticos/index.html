@@ -1519,6 +1519,59 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 #indBlock .ind-p-causas, #indBlock .ind-p-estado, #indBlock .ind-p-avance{ order:3; margin-top:0; margin-bottom:12px; }
 #indBlock .ind-cards, #indBlock .ind-p-ppc, #indBlock .ind-curva{ order:5; margin-bottom:12px; }
 
+/* Escritorio: ventana del pórtico y barra de Semanal/Intermedio más compactas (menos alto, sin llegar al modo celular) */
+@media (min-width:861px){
+  .pm-card{ max-width:660px; }
+  .pm-head{ padding:9px 16px; }
+  .pm-body{ padding:8px 16px 14px; }
+  .pm-body .pm-l-est{ display:none; }
+  .pm-estrow{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-bottom:6px; } .pm-estrow #pmCond{ display:contents; } .pm-estrow #pmEstado{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .pm-pan > .pm-label{ margin:6px 0 4px; }
+  /* Registrar: fila 1 = partida, fecha, avance, galería; fila 2 = observación; fila 3 = condiciones | nombre, PIN y guardar */
+  .pm-pan[data-pan="reg"]{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) auto; gap:6px 10px; align-items:end; }
+  .pm-pan[data-pan="reg"] > *{ grid-column:1 / -1; min-width:0; margin:0; }
+  .pm-pan[data-pan="reg"] > .pm-label{ grid-row:1 / 1; } .pm-pan[data-pan="reg"] > .pm-label{ grid-row:auto; }
+  .pm-pan[data-pan="reg"] > .pm-grid{ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmPartida) > label:first-child{ grid-column:1; grid-row:2; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmPartida) > label:last-child{ grid-column:2; grid-row:2; }
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmAvance){ grid-column:3; grid-row:2; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox){ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-full:has(#pmFotosBox) > .pm-label{ display:none; }
+  .pm-pan[data-pan="reg"] #pmFotosBox{ display:contents; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pf-btns{ grid-column:4; grid-row:2; display:flex; gap:5px; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pf-b:first-child{ display:none; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pf-b{ padding:4px 10px; min-height:34px; font-size:.78rem; white-space:nowrap; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pf-th{ grid-column:1 / -1; grid-row:4; } .pm-pan[data-pan="reg"] #pmFotosBox .pf-th:empty{ display:none; }
+  .pm-pan[data-pan="reg"] #pmFotosBox .pm-f{ grid-column:1 / -1; grid-row:5; margin:0 !important; } .pm-pan[data-pan="reg"] #pmFotosBox .pm-f:empty{ display:none; }
+  .pm-pan[data-pan="reg"] > label.pm-full:has(#pmObs){ grid-column:1 / -1; grid-row:3; }
+  .pm-pan[data-pan="reg"] > .pm-cond{ grid-column:1 / 3; grid-row:6 / span 4; align-self:stretch; margin:0; padding:6px 12px 4px; display:block; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor){ display:contents; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label:first-child{ grid-column:3 / 5; grid-row:6; }
+  .pm-pan[data-pan="reg"] > .pm-grid:has(#pmAutor) > label:last-child{ grid-column:3 / 5; grid-row:7; }
+  .pm-pan[data-pan="reg"] > .pm-msg{ grid-column:3 / 5; grid-row:8; margin:0; } .pm-pan[data-pan="reg"] > .pm-msg:empty{ display:none; }
+  .pm-pan[data-pan="reg"] > .pm-guardar{ grid-column:3 / 5; grid-row:9; align-self:end; padding:9px; }
+  .pm-body label{ gap:3px; }
+  .pm-body select, .pm-body input{ padding:6px 8px; }
+  .pm-cond .pm-cl{ margin-bottom:2px; }
+  .pm-pan[data-pan="reg"] > .pm-cond{ display:grid; grid-template-columns:1fr 1fr; column-gap:16px; align-content:start; }
+  .pm-pan[data-pan="reg"] > .pm-cond > *{ grid-column:1 / -1; } .pm-pan[data-pan="reg"] > .pm-cond > .cd-g{ grid-column:auto; border-top:0 !important; }
+  .pm-pan[data-pan="reg"] > .pm-cond > .cd-g:nth-of-type(n+4){ border-top:1px dashed var(--line) !important; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o .o-t, .pm-cond .cd-g[data-k="inst"] label.cd-o .o-t{ display:none; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o .o-i, .pm-cond .cd-g[data-k="inst"] label.cd-o .o-i{ display:inline; font-size:1.2rem; line-height:1; }
+  .pm-cond .cd-g[data-k="exc"] label.cd-o, .pm-cond .cd-g[data-k="inst"] label.cd-o{ gap:4px; margin-right:6px; }
+  .pm-cond .cd-g{ padding:4px 0; gap:2px 12px; } .pm-cond .cd-t{ width:100%; font-size:.8rem; } .pm-body .pm-cond label.cd-o{ font-size:.82rem; }
+  .pm-cond .cd-sv{ margin:0 0 2px auto; }
+  /* Semanal / Intermedio: fecha, navegación, botones y filtros en 2 filas en vez de 4 */
+  body[data-mtab="semanal"] .pizarra-block[data-board="semanal"], body[data-mtab="porticos"] .pizarra-block[data-board="semanal"], body[data-mtab="mapa"] .pizarra-block[data-board="semanal"], body[data-mtab="avance"] .pizarra-block[data-board="semanal"], body[data-mtab="intermedio"] .pizarra-block[data-board="intermedio"]{ display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; column-gap:10px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > *{ grid-column:1 / -1; min-width:0; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .section-head{ grid-column:1 / 4; grid-row:1; padding:14px 16px 2px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen{ display:contents; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen > .nav-semanas{ grid-column:4; grid-row:1; margin:12px 16px 0 0; flex-wrap:nowrap; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .dategen > .fld{ grid-column:1; grid-row:2; flex-direction:row; align-items:center; gap:8px; padding:8px 0 0 16px; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .toolbar{ grid-column:2; grid-row:2; padding:8px 0 0; flex-wrap:nowrap; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .lp-filtros{ grid-column:3 / 5; grid-row:2; padding:8px 16px 0 0; }
+  .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > :not(.section-head):not(.dategen):not(.toolbar):not(.lp-filtros){ grid-row:auto; justify-self:stretch; } .pizarra-block:is([data-board="semanal"],[data-board="intermedio"]) > .semanal-layout{ width:100%; }
+}
 /* Escritorio: Indicadores como antes (todo a la vista, sin botones de paneles); el modo por botones queda solo en celular */
 @media (min-width:861px){
   #indRow2, .ind-chip{ display:none !important; }
