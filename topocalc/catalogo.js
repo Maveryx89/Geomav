@@ -160,9 +160,6 @@ const GRUPOS = [
   "desc": "Drones, imágenes 360° y orientación astronómica",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"20\" cy=\"20\" r=\"14\"/><ellipse cx=\"20\" cy=\"20\" rx=\"14\" ry=\"5\"/><ellipse cx=\"20\" cy=\"20\" rx=\"5.5\" ry=\"14\" stroke-width=\"1.1\"/><circle cx=\"20\" cy=\"20\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/></svg>",
   "tools": [
-   "visor360",
-   "tour360",
-   "alinearFotos",
    "gsd",
    "traslapeVuelo",
    "astronomica",
@@ -195,10 +192,12 @@ const GRUPOS = [
  {
   "id": "herramientas",
   "nombre": "Herramientas",
-  "desc": "Utilidades de apoyo: visor de videos y más",
+  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours y alineación de fotos",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"14\" width=\"30\" height=\"20\" rx=\"2\"/><path d=\"M15 14v-4h10v4M5 23h30\"/><rect x=\"17\" y=\"20\" width=\"6\" height=\"6\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".15\"/></svg>",
   "tools": [
-   "visorVideo"
+   "visorVideo",
+   "visor360",
+   "alinearFotos"
   ]
  }
 ];
@@ -847,15 +846,7 @@ const CATALOGO = {
   "name": "Visor 360°",
   "desc": "Carga y recorre imágenes 360° de dron DJI e Insta360 (panorama)",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"20\" cy=\"20\" r=\"14\"/><ellipse cx=\"20\" cy=\"20\" rx=\"14\" ry=\"5\"/><ellipse cx=\"20\" cy=\"20\" rx=\"5.5\" ry=\"14\" stroke-width=\"1.1\"/><circle cx=\"20\" cy=\"20\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/></svg>",
-  "grupo": "foto",
-  "oculta": false,
-  "migrada": true
- },
- "tour360": {
-  "name": "Tour 360° GEOMAV",
-  "desc": "Recorrido virtual 360° con menú de escenas, giroscopio y pantalla completa",
-  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><rect x=\"5\" y=\"9\" width=\"30\" height=\"22\" rx=\"3\"/><circle cx=\"20\" cy=\"20\" r=\"6\"/><path d=\"M5 20h9M26 20h9\" stroke-width=\"1.2\"/><circle cx=\"20\" cy=\"20\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/></svg>",
-  "grupo": "foto",
+  "grupo": "herramientas",
   "oculta": false,
   "migrada": true
  },
@@ -863,7 +854,7 @@ const CATALOGO = {
   "name": "Alinear fotos",
   "desc": "Alinea fotos 360° y normales tomadas en fechas distintas, por grupos, con visor de comparación",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><rect x=\"5\" y=\"8\" width=\"21\" height=\"16\" rx=\"2\"/><rect x=\"14\" y=\"16\" width=\"21\" height=\"16\" rx=\"2\" stroke-dasharray=\"3 2\"/><circle cx=\"20\" cy=\"20\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M20 14v4M20 22v4M14 20h4M22 20h4\" stroke-width=\"1.2\"/></svg>",
-  "grupo": "foto",
+  "grupo": "herramientas",
   "oculta": false,
   "migrada": true
  },
@@ -979,5 +970,12 @@ const PAGINAS = [
   "name": "Programación de Pórticos de Vigilancia",
   "desc": "Instalación de pórticos en la Región de O'Higgins: excavación, fundación, malla, relleno, pórtico y cámara",
   "grupo": "gestion"
+ },
+ {
+  "href": "../editor-360/",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><rect x=\"5\" y=\"9\" width=\"30\" height=\"22\" rx=\"3\"/><circle cx=\"17\" cy=\"20\" r=\"5.5\"/><circle cx=\"17\" cy=\"20\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M25 27l7-7 2.5 2.5-7 7H25z\" fill=\"currentColor\" fill-opacity=\".15\" stroke-width=\"1.3\"/></svg>",
+  "name": "Editor de Tours 360°",
+  "desc": "Crea recorridos virtuales 360° con hotspots, modelo 3D y exportación lista para publicar",
+  "grupo": "herramientas"
  }
 ];
