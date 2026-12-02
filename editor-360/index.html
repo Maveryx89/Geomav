@@ -435,6 +435,30 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
  #drop{display:none}
  .brand span{display:none}
 }
+/* ---------- tema oscuro "3DVista" (opcional; se activa con el botón ◐ Tema) ---------- */
+html.t3dv{--bg:#232327;--panel:#2c2c31;--panel2:#36363c;--line:rgba(255,255,255,.13);--txt:#e8e8ec;--mut:rgba(232,232,236,.62);--acc:#2ea3dc;--acc2:#1a6fb7;--navy:#1a6fb7;--warn:#2ea3dc;color-scheme:dark}
+html.t3dv .brand{color:#e8e8ec}
+html.t3dv header{background:#2a2a2e}
+html.t3dv #tabs{background:#2a2a2e}
+html.t3dv #tabRow button{color:#b9b9c1;border-bottom:0;padding:9px 16px;font-weight:500;font-size:14px}
+html.t3dv #tabRow button:hover{color:#fff;background:#ffffff10}
+html.t3dv #tabRow button.on{color:#fff;background:#2ea3dc}
+html.t3dv #subRow{background:#2c2c31;border-bottom:1px solid var(--line)}
+html.t3dv #subRow button{color:#b9b9c1}
+html.t3dv #subRow button:hover{color:#fff;background:#ffffff12}
+html.t3dv #subRow button.on{color:#fff;border-color:#2ea3dc;background:#2ea3dc33}
+html.t3dv button.primary,html.t3dv a.btn{background:#1a6fb7;border-color:#1a6fb7;box-shadow:none}
+html.t3dv button.primary:hover,html.t3dv a.btn:hover{background:#2282d4;border-color:#2282d4}
+html.t3dv #btnPrev:not(:disabled){background:#f58220;border-color:#f58220;color:#fff}
+html.t3dv #btnPrev:not(:disabled):hover{background:#ff9436;border-color:#ff9436}
+html.t3dv input[type=text],html.t3dv input[type=number],html.t3dv select,html.t3dv textarea{background:#1e1e22;color:var(--txt)}
+html.t3dv .mrow,html.t3dv .tcard,html.t3dv #hsUI .hsr,html.t3dv .skimg,html.t3dv .ska,html.t3dv .skc,html.t3dv .tmi,html.t3dv .alb,html.t3dv .vid{background:#2c2c31;color:var(--txt)}
+html.t3dv .skdev button.on,html.t3dv .skdv button.on{background:#2ea3dc;color:#fff}
+html.t3dv .skc.on{border-color:#2ea3dc}
+html.t3dv #gCard{background:#2c2c31;color:var(--txt)}
+html.t3dv ::-webkit-scrollbar{width:10px;height:10px}
+html.t3dv ::-webkit-scrollbar-thumb{background:#4a4a52;border-radius:6px}
+html.t3dv ::-webkit-scrollbar-track{background:#232327}
 </style>
 </head>
 <body>
@@ -445,6 +469,7 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
   <input id="tourName" type="text" value="Mi tour 360°" aria-label="Nombre del tour">
   <div class="sp"></div>
   <div class="acts">
+  <button id="btnTema" type="button" title="Cambiar entre el tema claro y el oscuro tipo 3DVista" aria-pressed="false">◐ Tema</button>
   <button id="btnHelp" title="Guía paso a paso">? Guía</button>
   <a id="btnFull" class="btn" href="/editor-360/" target="_blank" rel="noopener">Abrir en pantalla completa ↗</a>
   <button id="btnPrev" disabled title="Ver el tour terminado, sin exportar">▶ Previsualizar</button>
@@ -2879,6 +2904,7 @@ var SETUI=[
 var SKINS=[
  ['clasico','Clásico','Barra superior y lista desplegable. El de siempre.','<i style="left:0;right:0;top:0;height:13%;opacity:.75"></i><i class="a" style="left:5%;top:3%;width:9%;height:7%"></i>'],
  ['lateral','Menú lateral','Panel fijo con logo, descripción, escenas con miniatura y contacto (tipo Portfolio Side Menu).','<i style="left:0;top:0;bottom:0;width:30%"></i><i class="a" style="left:4%;top:6%;width:16%;height:8%"></i><i style="left:4%;top:24%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:38%;width:22%;height:10%;background:#fff6"></i><i style="left:4%;top:52%;width:22%;height:10%;background:#fff6"></i>'],
+ ['portfolio','Portfolio (panel degradado)','Panel lateral de 300 px con degradado azul, logo cuadrado, menú condensado con líneas y botón redondo para colapsar. Misma estructura del Menú lateral.','<i style="left:0;top:0;bottom:0;width:26%;background:linear-gradient(#1c2f50,#041c42);opacity:1"></i><i style="left:3%;top:5%;width:16%;height:16%;background:#fff"></i><i style="left:3%;top:32%;width:18%;height:1.5%;background:#fff8"></i><i style="left:3%;top:42%;width:18%;height:1.5%;background:#fff8"></i><i style="left:3%;top:52%;width:18%;height:1.5%;background:#fff8"></i><i style="left:3%;bottom:6%;width:7%;height:10%;border-radius:50%;background:#000"></i>'],
  ['miniaturas','Miniaturas abajo','Tira de miniaturas de escenas en la parte inferior (tipo Miniatura inferior).','<i style="left:0;right:0;top:0;height:11%;opacity:.6"></i><i style="left:0;right:0;bottom:0;height:22%;opacity:.8"></i><i class="a" style="left:4%;bottom:4%;width:18%;height:14%"></i><i style="left:25%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:46%;bottom:4%;width:18%;height:14%;background:#fff6"></i><i style="left:67%;bottom:4%;width:18%;height:14%;background:#fff6"></i>'],
  ['revista','Revista','Título grande arriba y barra inferior con botones rotulados (tipo Magazine Real Estate).','<i style="left:5%;top:7%;width:56%;height:11%;background:#fff"></i><i style="left:5%;top:21%;width:34%;height:5%;background:#fffa"></i><i style="left:16%;right:16%;bottom:6%;height:15%;border-radius:4px"></i><i class="a" style="left:66%;bottom:9%;width:12%;height:9%"></i>'],
  ['empresa','Empresa','Barra superior sólida con nombre, menú de escenas y botones de contacto a la derecha (tipo Enterprise).','<i style="left:0;right:0;top:0;height:16%"></i><i class="a" style="left:0;right:0;top:16%;height:2.5%"></i><i style="left:4%;top:4%;width:24%;height:8%;background:#fff"></i><i class="a" style="right:5%;bottom:30%;width:8%;height:13%;border-radius:50%"></i><i class="a" style="right:5%;bottom:13%;width:8%;height:13%;border-radius:50%"></i>'],
@@ -3297,7 +3323,7 @@ function buildData(pv,cube){
     if(sc.sun)o.flare={yaw:+sc.sun.yaw.toFixed(5),pitch:+sc.sun.pitch.toFixed(5)};
     if(sc.vid)o.video360={file:pv?sc.vid.url:'video/'+id+'_360.'+(/webm/.test(sc.vid.blob.type)?'webm':'mp4'),loop:sc.vid.loop!==false,sound:!!sc.vid.sound};
     if(sc.camH)o.camH=+sc.camH;
-    if(sc.thumb&&([S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','miniaturas','revista','empresa','community','mini','flyover','elearning'].indexOf(k)>=0})||(S.set.free||[]).some(function(x){return x.type==='miniaturas'})))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
+    if(sc.thumb&&([S.set.skin,S.set.skinMobile].some(function(k){return ['lateral','portfolio','miniaturas','revista','empresa','community','mini','flyover','elearning'].indexOf(k)>=0})||(S.set.free||[]).some(function(x){return x.type==='miniaturas'})))o.thumb=pv?sc.thumb:'img/'+id+'_mini.jpg';
     if(sc.epochs&&sc.epochs.length){o.epochBase=sc.epochBase||'';o.epochs=sc.epochs.map(function(e,k){return {file:pv?e.url:'img/'+id+'_t'+k+'.'+ext(e.blob),width:e.width,label:e.label||''}})}
     if(sc.wps&&sc.wps.length)o.wps=sc.wps.map(function(w){return {yaw:w.yaw,pitch:w.pitch,fov:w.fov}});
     if(sc.tags&&sc.tags.length)o.tags=sc.tags.slice();if(sc.sub)o.sub=sc.sub;if(sc.nameEn)o.nameEn=sc.nameEn;
@@ -4004,6 +4030,15 @@ syncUI();
   var mo=new MutationObserver(sched);
   ['menuScroll','shBox','panel'].forEach(function(id){var el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true})});
   run();
+})();
+</script>
+<script>
+/* tema oscuro tipo 3DVista: se recuerda en este navegador */
+(function(){var K='ge_tema_3dv',h=document.documentElement,b;
+function set(on){h.classList.toggle('t3dv',on);if(b)b.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0')}catch(e){}}
+var on=false;try{on=localStorage.getItem(K)==='1'}catch(e){}
+if(on)h.classList.add('t3dv');
+document.addEventListener('DOMContentLoaded',function(){b=document.getElementById('btnTema');if(!b)return;b.setAttribute('aria-pressed',h.classList.contains('t3dv')?'true':'false');b.onclick=function(){set(!h.classList.contains('t3dv'))}});
 })();
 </script>
 </body>

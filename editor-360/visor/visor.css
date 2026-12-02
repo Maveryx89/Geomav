@@ -506,3 +506,39 @@ body.sk-flyover #bar{padding-left:16px}
   .hs.an-giro .dot svg{animation:ge-giro 6s linear infinite}
   .hs.an-brillo .dot{animation:ge-brillo 2.2s ease-in-out infinite}
 }
+
+/* ===== skin Portfolio (referencia visual: panel lateral con degradado, menú condensado con líneas, botón redondo de colapsar) ===== */
+body.sk-portfolio{--side:300px}
+body.sk-portfolio.sclosed{--side:0px}
+body.sk-portfolio #side{width:300px;background:linear-gradient(180deg,#1c2f50 0%,#10244a 55%,#041c42 100%);border-right:0;color:#fff;padding-bottom:20px;transition:transform .2s}
+body.sk-portfolio #side .shd{padding:clamp(16px,5vh,40px) 40px 0;border-bottom:0}
+body.sk-portfolio #side .shd img{width:clamp(96px,22vh,205px);height:clamp(96px,22vh,205px);max-width:none;max-height:none;object-fit:contain;background:#fff;margin:0 0 6px;padding:0}
+body.sk-portfolio #side .shd h2{margin:14px 0 0;font:600 17px/1.25 "Oswald","Arial Narrow","Roboto Condensed",sans-serif;letter-spacing:.02em}
+body.sk-portfolio #side .shd p{margin:4px 0 0;font-size:12px;opacity:.75}
+body.sk-portfolio #side .snav{padding:clamp(14px,4.5vh,36px) 40px 0}
+body.sk-portfolio .sk-b{display:block;width:100%;padding:clamp(5px,1.2vh,12px) 0;border-radius:0;border-top:1px solid rgba(255,255,255,.24);font:italic 400 clamp(15px,2.2vh,18px)/1.2 "Oswald","Arial Narrow","Roboto Condensed",sans-serif;font-stretch:condensed;letter-spacing:.01em;transition:color .15s,padding-left .15s}
+body.sk-portfolio .sk-b:last-child{border-bottom:1px solid rgba(255,255,255,.24)}
+body.sk-portfolio .sk-b:hover{background:transparent;color:#8fc4ff;padding-left:6px}
+body.sk-portfolio .sk-b i{display:none}
+body.sk-portfolio #side h5{margin:26px 40px 8px;font-size:11px;color:#8fc4ff}
+body.sk-portfolio #side .slist{padding:0 30px 12px}
+body.sk-portfolio #side .sft{margin-top:auto;padding:clamp(14px,3.4vh,28px) 40px 4px;border-top:0;position:relative}
+body.sk-portfolio #side .sft::before{content:"";display:block;width:32px;height:2px;background:#3d9bff;margin-bottom:10px}
+body.sk-portfolio .sk-c{padding:1px 0;border-radius:0;font:italic 400 12px/1.5 "Times New Roman",Georgia,serif;color:#fff;word-break:normal}
+body.sk-portfolio .sk-c:hover{background:transparent;text-decoration:underline}
+body.sk-portfolio .sk-c i{display:none}
+body.sk-portfolio #sTog{display:none}
+.pf-c{display:none}
+body.sk-portfolio .pf-c{display:flex;align-items:center;justify-content:center;flex:none;margin:clamp(8px,2vh,18px) 0 0 0;width:42px;height:42px;padding:0 0 3px;border-radius:50%;border:2px solid #fff;background:#000;color:#fff;font:400 26px/1 Arial,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+body.sk-portfolio .pf-c:hover{background:#1a1a1a;transform:scale(1.06)}
+.pf-o{display:none}
+body.sk-portfolio .pf-o{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:absolute;top:14px;right:14px;z-index:8;width:42px;height:42px;border-radius:50%;border:2px solid #ffffffcc;background:#00000066;cursor:pointer;padding:0;opacity:0;pointer-events:none;transition:opacity .2s}
+body.sk-portfolio .pf-o span{display:block;width:18px;height:2px;border-radius:1px;background:#fff}
+body.sk-portfolio.sclosed .pf-o{opacity:1;pointer-events:auto}
+body.sk-portfolio .pf-o:hover{background:#000000aa}
+@media (max-width:760px){
+  body.sk-portfolio,body.sk-portfolio.sclosed{--side:0px}
+  body.sk-portfolio #side{width:min(300px,84vw)}
+  body.sk-portfolio .pf-o{opacity:1;pointer-events:auto}
+  body.sk-portfolio.sopen .pf-o{opacity:0;pointer-events:none}
+}
