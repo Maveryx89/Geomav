@@ -542,3 +542,28 @@ body.sk-portfolio .pf-o:hover{background:#000000aa}
   body.sk-portfolio .pf-o{opacity:1;pointer-events:auto}
   body.sk-portfolio.sopen .pf-o{opacity:0;pointer-events:none}
 }
+
+/* ===== variantes del panel Portfolio: Claro (galería/museo) e Inmobiliaria ===== */
+body.sk-v-claro #side{background:#f6f3ee;color:#1d1d1f;box-shadow:2px 0 18px #0000002e}
+body.sk-v-claro #side .shd img{background:transparent;padding:0}
+body.sk-v-claro #side .shd h2{font:600 22px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0;color:#1d1d1f}
+body.sk-v-claro #side .shd p{color:#555;opacity:1;font-style:italic}
+body.sk-v-claro .sk-b{border-top:1px solid #1d1d1f33;font:400 16px/1.2 Georgia,"Times New Roman",serif;font-style:normal;color:#1d1d1f;letter-spacing:.02em}
+body.sk-v-claro .sk-b:last-child{border-bottom:1px solid #1d1d1f33}
+body.sk-v-claro .sk-b:hover{color:#9a6a2f}
+body.sk-v-claro #side h5{color:#9a6a2f}
+body.sk-v-claro #side .sft::before{background:#9a6a2f}
+body.sk-v-claro .sk-c{color:#333;font-style:normal;font-family:Georgia,serif}
+body.sk-v-claro .pf-c{background:#1d1d1f;border-color:#f6f3ee}
+
+body.sk-v-inmobiliaria #side{background:linear-gradient(180deg,#22262d 0%,#15181d 100%);color:#fff}
+body.sk-v-inmobiliaria #side .shd img{background:transparent;border:2px solid #d4a24c;border-radius:50%;padding:6px;object-fit:contain}
+body.sk-v-inmobiliaria #side .shd h2{font:700 18px/1.2 "Montserrat","Arial",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+body.sk-v-inmobiliaria #side .shd p{color:#d4a24c;opacity:1}
+body.sk-v-inmobiliaria .sk-b{border-top:0;border-left:3px solid transparent;padding-left:12px;font:600 14px/1.2 "Montserrat","Arial",sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;background:#ffffff0d}
+body.sk-v-inmobiliaria .sk-b:last-child{border-bottom:0}
+body.sk-v-inmobiliaria .sk-b:hover{background:#d4a24c26;border-left-color:#d4a24c;color:#fff;padding-left:16px}
+body.sk-v-inmobiliaria #side h5{color:#d4a24c}
+body.sk-v-inmobiliaria #side .sft::before{background:#d4a24c}
+body.sk-v-inmobiliaria .sk-c{font:600 12px/1.6 "Montserrat","Arial",sans-serif;font-style:normal;color:#e9d2a4}
+body.sk-v-inmobiliaria .pf-c{background:#d4a24c;border-color:#fff;color:#15181d}
