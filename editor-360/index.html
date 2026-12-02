@@ -4036,7 +4036,7 @@ syncUI();
 /* tema oscuro tipo 3DVista: se recuerda en este navegador */
 (function(){var K='ge_tema_3dv',h=document.documentElement,b;
 function set(on){h.classList.toggle('t3dv',on);if(b)b.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0')}catch(e){}}
-var on=false;try{on=localStorage.getItem(K)==='1'}catch(e){}
+var on=true;try{on=localStorage.getItem(K)!=='0'}catch(e){}
 if(on)h.classList.add('t3dv');
 document.addEventListener('DOMContentLoaded',function(){b=document.getElementById('btnTema');if(!b)return;b.setAttribute('aria-pressed',h.classList.contains('t3dv')?'true':'false');b.onclick=function(){set(!h.classList.contains('t3dv'))}});
 })();
