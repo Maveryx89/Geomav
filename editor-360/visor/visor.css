@@ -585,3 +585,32 @@ body.sk-v-comazul #portada{background:linear-gradient(180deg,#0a6fa8,#0c4f7e)}
 body.sk-v-comazul #portada .pc{background:#0d5f94;border:1px solid #ffffff2e}
 body.sk-v-comazul #portada .pc:hover,body.sk-v-comazul #portada .pc.on{border-color:#7fd3ff}
 body.sk-v-comazul #portada .phd p{color:#d6efff}
+
+/* ===== Side Menu tipos 2 y 3 y panel Comunidad (referencia: familias Portfolio y Community) ===== */
+body.sk-portfolio #side{display:flex;flex-direction:column}
+/* Negro 2: íconos de contacto en fila al pie y botón de colapsar en el borde del panel */
+body.sk-v-negro2 #side .sft{display:flex;flex-wrap:wrap;gap:14px;padding-top:18px}
+body.sk-v-negro2 .sk-c{font-size:0;line-height:1;padding:0}
+body.sk-v-negro2 .sk-c i{display:inline-block;font-size:19px;opacity:.9}
+body.sk-v-negro2 .pf-c{position:absolute;right:10px;top:50%;margin:-21px 0 0;z-index:9}
+/* Negro 3: menú arriba, logo y datos abajo */
+body.sk-v-negro3 #side .snav{order:1;padding-top:clamp(30px,9vh,80px)}
+body.sk-v-negro3 #side .slist{order:2}
+body.sk-v-negro3 #side .shd{order:3;margin-top:auto;padding-top:0}
+body.sk-v-negro3 #side .sft{order:4;padding-top:6px}
+/* Comunidad: filas con flecha y botones redondos de contacto */
+body.sk-v-comunidad,body.sk-v-comunidadazul{--side:270px}
+body.sk-v-comunidad #side,body.sk-v-comunidadazul #side{width:270px}
+body.sk-v-comunidad #side .shd img,body.sk-v-comunidadazul #side .shd img{width:clamp(80px,16vh,150px);height:auto;background:#fff;padding:8px}
+body.sk-v-comunidad #side .shd h2,body.sk-v-comunidadazul #side .shd h2{display:none}
+body.sk-v-comunidad .sk-b,body.sk-v-comunidadazul .sk-b{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:9px 12px;border:0;background:#ffffff14;font:600 13px/1.2 "Montserrat","Arial",sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em}
+body.sk-v-comunidad .sk-b::after,body.sk-v-comunidadazul .sk-b::after{content:"›";font-size:18px;line-height:1;opacity:.8}
+body.sk-v-comunidad .sk-b:last-child,body.sk-v-comunidadazul .sk-b:last-child{border-bottom:0}
+body.sk-v-comunidad .sk-b:hover,body.sk-v-comunidadazul .sk-b:hover{background:#ffffff2e;padding-left:12px;color:#fff}
+body.sk-v-comunidad #side .sft,body.sk-v-comunidadazul #side .sft{display:flex;flex-wrap:wrap;gap:8px}
+body.sk-v-comunidad .sk-c,body.sk-v-comunidadazul .sk-c{font-size:0;line-height:1;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#ffffff1f;padding:0}
+body.sk-v-comunidad .sk-c i,body.sk-v-comunidadazul .sk-c i{display:inline-block;font-size:15px}
+body.sk-v-comunidad #side{background:linear-gradient(180deg,#2a3340,#171d26)}
+body.sk-v-comunidadazul #side{background:linear-gradient(180deg,#0f8fc4,#0a6a96)}
+body.sk-v-comunidadazul #side .sft::before{background:#fff}
+@media (max-width:760px){body.sk-v-comunidad,body.sk-v-comunidadazul{--side:0px}body.sk-v-comunidad #side,body.sk-v-comunidadazul #side{width:min(270px,84vw)}body.sk-v-negro2 .pf-c{position:static;margin:clamp(8px,2vh,18px) 0 0}}
