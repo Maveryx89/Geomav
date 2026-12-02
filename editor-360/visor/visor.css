@@ -625,3 +625,11 @@ body.sk-v-ola #vehT{text-align:left;left:24px;right:auto}
 body.sk-v-ola #vehT h1{font:800 clamp(22px,3.4vw,36px)/1.1 "Montserrat","Arial",sans-serif}
 body.sk-v-ola #vehT p{color:#7fe0ff;letter-spacing:.1em;text-transform:uppercase}
 body.sk-v-ola #vc{bottom:96px}
+
+/* Revista en celular: la barra ocupa todo el ancho y se desplaza sin cortar botones */
+@media (max-width:600px){
+  #magBar{left:8px;right:8px;transform:none;max-width:none;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #magBar::-webkit-scrollbar{display:none}
+  #magBar .mi{min-width:48px;flex:none}
+  body.sk-revista #magT{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+}
