@@ -1272,9 +1272,9 @@ var TMENU=(function(){
 
 /* ---------- skins: distribución de la interfaz (clásico, lateral, miniaturas, revista, empresa) ---------- */
 (function(){
-  var K=T.skin||'clasico';if(T.skinMobile&&T.skinMobile!=='igual'&&isMobSkin())K=T.skinMobile;var PV=K,PF=({portfolio:1,claro:1,inmobiliaria:1})[K]===1;if(PF)K='lateral';if(['lateral','miniaturas','revista','empresa','community','mini','vehiculo','flyover','elearning'].indexOf(K)<0)return;
+  var K=T.skin||'clasico';if(T.skinMobile&&T.skinMobile!=='igual'&&isMobSkin())K=T.skinMobile;var PV=K,PF=({portfolio:1,claro:1,inmobiliaria:1})[K]===1,VM={travel:'revista',modern:'revista',antique:'revista',comazul:'community'},VX=VM[K]||null;if(PF)K='lateral';if(VX)K=VX;if(['lateral','miniaturas','revista','empresa','community','mini','vehiculo','flyover','elearning'].indexOf(K)<0)return;
   var body=document.body,I=d.info||{},marks=[];
-  body.classList.add('sk-'+K);if(PF){body.classList.add('sk-portfolio');body.classList.add('sk-v-'+PV)}
+  body.classList.add('sk-'+K);if(PF){body.classList.add('sk-portfolio');body.classList.add('sk-v-'+PV)}if(VX)body.classList.add('sk-v-'+PV);
   function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
   function card(o,cls){
     var a=el('button',cls);a.type='button';a.title=nmD(o.data);
