@@ -95,3 +95,36 @@ test('fase 2: validación de eventos y acciones', () => {
   assert.equal(SE.safeEmail('a@b.cl'), 'a@b.cl');
   assert.equal(SE.safeEmail('a@b.cl" onclick="x'), null);
 });
+
+test('fase 4: CSV y tablas', () => {
+  const csv = 'Lote;Estado;Superficie útil (m²);Precio (UF);Observaciones\r\nLote 1;Vendido;10.000;1.500;"con, coma\nsalto"\r\n5-f;Disponible;11.592;1.925;\r\n;;;;\r\n';
+  const rows = SE.parseCSV(csv);
+  assert.equal(rows.length, 4);                       // sin la última fila vacía de saltos; la de ;;;; se cuenta y luego se descarta
+  const t = SE.construirTabla(rows, {});
+  assert.equal(t.total, 2);
+  assert.deepEqual(t.conteo, { disponible: 1, reservado: 0, vendido: 1 });
+  assert.deepEqual(t.columnas, ['lote', 'estado', 'superficie_util_m', 'precio_uf', 'observaciones']);
+  assert.equal(t.por['1'].observaciones, 'con, coma\nsalto');
+  assert.equal(t.por['5-f'].precio_uf, '1.925');
+  assert.equal(SE.parseCSV('a,b\n1,"x ""q"" y"\n')[1][1], 'x "q" y');
+  assert.equal(SE.parseCSV('﻿a\tb\n1\t2')[1][1], '2');
+  assert.equal(SE.normLote('Lote 5 - F'), '5-f'); assert.equal(SE.normLote('LOTE 6-a'), '6-a'); assert.equal(SE.normLote('Parcela 12'), '12');
+  assert.equal(SE.normEstado('Disponibles'), 'disponible'); assert.equal(SE.normEstado('VENDIDA'), 'vendido'); assert.equal(SE.normEstado('Reservado '), 'reservado'); assert.equal(SE.normEstado(''), 'sin_estado');
+  const cl = SE.construirTabla(SE.parseCSV('Parcela,Estado\n__proto__,Vendido\nconstructor,Vendido\nA,Vendido'), { clave: 'Parcela' });
+  assert.equal(Object.keys(cl.por).join(), 'a');      // claves peligrosas ignoradas
+  assert.equal(({}).vendido, undefined);
+});
+
+test('fase 4: validación de tabla y leyenda', () => {
+  const base = (vars, arbol) => SE.validate({ skin: { id: 'x' }, variables: vars, arbol: arbol || [{ id: 'a', tipo: 'texto' }] });
+  const lotes = require('./lotes.skin.json');
+  assert.deepEqual(SE.validate(lotes), []);
+  assert.ok(base({ t: { tipo: 'tabla' } }).some(e => /necesita fuente/.test(e)));
+  assert.ok(base({ t: { tipo: 'tabla', fuente: 'csv:http://x.com/a.csv' } }).some(e => /necesita fuente/.test(e)));
+  assert.ok(base({ t: { tipo: 'tabla', fuente: 'https://x.com/a.csv' } }).some(e => /necesita fuente/.test(e)));
+  assert.ok(base({ t: { tipo: 'tabla', fuente: 'csv:https://x.com/a.csv', refresco: 2 } }).some(e => /refresco/.test(e)));
+  assert.ok(base({ t: { tipo: 'tabla', fuente: 'csv:https://x.com/a.csv', aplicarA: 'todo' } }).some(e => /aplicarA/.test(e)));
+  assert.deepEqual(base({ t: { tipo: 'tabla', filas: [{ lote: '1', estado: 'Vendido' }] } }), []);
+  assert.ok(base({}, [{ id: 'l', tipo: 'leyenda', tabla: 'nada' }]).some(e => /necesita tabla/.test(e)));
+  assert.ok(base({ t: { tipo: 'tabla', filas: [] }, filtro: { valor: 1 } }).some(e => /reservado/.test(e)));
+});

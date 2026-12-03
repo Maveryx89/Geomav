@@ -26,15 +26,22 @@ skin['arbol'].append({"id": "ir-inicio", "tipo": "boton", "texto": "Inicio",
 def scene(i, name):
     return {"id": i, "name": name, "file": f"img/{'e0' if i == 'principal' else 'e1'}.jpg", "width": 2048, "height": 1024,
             "initialViewParameters": {"yaw": 0, "pitch": 0, "fov": 1.5}, "linkHotspots": [], "infoHotspots": [], "embedHotspots": [], "imageHotspots": []}
-def tour(settings):
-    return {"name": "Tour de prueba", "format": "geomav-equirect-1", "settings": settings,
-            "scenes": [scene('principal', 'Vista Principal'), scene('norte', 'Vista Norte')]}
+def poly(titulo, y0, y1, estado=None):
+    h = {"pts": [[y0, 0.05], [y1, 0.05], [y1, 0.35], [y0, 0.35]], "title": titulo, "op": 35}
+    if estado: h["estado"] = estado
+    return h
+def tour(settings, polys=False):
+    return {"name": "Tour de prueba", "format": "geomav-equirect-1", "settings": settings, "info": {"phone": "+56 9 8486 7813"},
+            "scenes": [dict(scene('principal', 'Vista Principal'), **({"polyHotspots": [poly('Lote 1', -0.65, -0.35), poly('Lote 2', -0.15, 0.15, 'vendido'), poly('Lote 5-f', 0.35, 0.65, 'disponible')]} if polys else {})), scene('norte', 'Vista Norte')]}
 HTML = open(os.path.join(HERE, 'visor_base.html'), encoding='utf8').read()
-def pagina(name, settings, con_motor=True):
-    h = HTML.replace('/*APP_DATA*/', 'var APP_DATA=' + json.dumps(tour(settings)).replace('<', '\\u003c') + ';')
+def pagina(name, settings, con_motor=True, polys=False):
+    h = HTML.replace('/*APP_DATA*/', 'var APP_DATA=' + json.dumps(tour(settings, polys)).replace('<', '\\u003c') + ';')
     h = h.replace('<!--MOTOR-->', '<script src="skin-engine.js"></script>' if con_motor else '')
     open(os.path.join(TMP, name), 'w', encoding='utf8').write(h)
 pagina('con_motor.html', {"skinEngine": skin})
+lotes_skin = json.load(open(os.path.join(HERE, 'lotes.skin.json'), encoding='utf8'))
+CSV = open(os.path.join(HERE, 'lotes.csv'), encoding='utf8').read()
+pagina('lotes.html', {"skinEngine": lotes_skin}, polys=True)
 pagina('sin_motor.html', {})
 pagina('invalido.html', {"skinEngine": {"skin": {"id": "x"}, "arbol": [{"id": "a", "tipo": "html"}]}})
 pagina('sin_archivo.html', {"skinEngine": skin}, con_motor=False)
@@ -79,6 +86,49 @@ with sync_playwright() as p:
     check(bp == [390, 320], f'panel móvil heredado y ajustado ({bp})')
     pg.screenshot(path='/tmp/visor_movil.png')
     check(not ruido(logs), f'sin errores de consola ({ruido(logs)})')
+
+    # ================= FASE 4: lotes en vivo sobre polígonos =================
+    pgl = b.new_page(viewport={'width': 1280, 'height': 720}); ll = []
+    pgl.on('pageerror', lambda e: ll.append('JS: ' + str(e))); pgl.on('console', lambda m: ll.append(m.text) if m.type == 'error' else None)
+    pgl.add_init_script("window.__csv=" + json.dumps(CSV) + ";window.fetch=function(u,o){window.__fu=u;return Promise.resolve({ok:true,text:function(){return Promise.resolve(window.__csv)}})};window.open=function(u){(window.__opened=window.__opened||[]).push(u)};")
+    pgl.goto(f'http://127.0.0.1:{port}/lotes.html'); pgl.wait_for_timeout(1200)
+    estados = lambda: pgl.evaluate("""(()=>{const o={};const k=[...document.querySelectorAll('#polyV polygon, #polyV text')];
+      for(let i=0;i<k.length;i++){if(k[i].tagName==='text'){o[k[i].textContent]=(k[i-1].getAttribute('class')||'').replace(/.*e-/,'')}}return o})()""")
+    e = estados()
+    check(e == {'Lote 1': 'vendido', 'Lote 2': 'disponible', 'Lote 5-f': 'disponible'}, f'F4 visor: la tabla manda sobre el estado guardado en cada polígono ({e})')
+    fills = pgl.evaluate("Array.from(document.querySelectorAll('#polyV polygon')).map(p=>p.getAttribute('fill').toLowerCase())")
+    check(fills == ['#ff4a3d', '#ffffff', '#ffffff'], f'F4 visor: colores de estado definidos en la leyenda del skin (blanco/amarillo/rojo) ({fills})')
+    check(pgl.evaluate("getComputedStyle(document.getElementById('lotL')).display") == 'none', 'F4 visor: la leyenda base se oculta si el skin trae su propia leyenda')
+    chips = pgl.evaluate("Array.from(document.querySelectorAll('[data-tipo=leyenda] button')).filter(b=>!b.hidden).map(b=>b.textContent)")
+    check(chips == ['2 Disponible', '1 Reservado', '2 Vendido'], f'F4 visor: leyenda del skin con conteos de la tabla ({chips})')
+    check(pgl.evaluate('__fu').startswith('https://docs.google.com/'), 'F4 visor: pidió la tabla a la URL del skin')
+    def clic(titulo):
+        pgl.evaluate("""(t)=>{const k=[...document.querySelectorAll('#polyV polygon, #polyV text')];for(let i=0;i<k.length;i++)if(k[i].tagName==='text'&&k[i].textContent===t){window.__pc=k[i-1].getAttribute('points').split(' ').map(p=>p.split(',').map(Number))}}""", titulo)
+        c = pgl.evaluate("[window.__pc.reduce((a,p)=>a+p[0],0)/window.__pc.length, window.__pc.reduce((a,p)=>a+p[1],0)/window.__pc.length]")
+        pgl.mouse.click(c[0], c[1]); pgl.wait_for_timeout(250)
+    clic('Lote 5-f')
+    ficha = pgl.evaluate("({cls:document.getElementById('lotW').className,t:document.querySelector('#lotW h3').textContent,b:document.querySelector('#lotW .lb').textContent,d:document.querySelector('#lotW .ld').textContent,p:document.querySelector('#lotW p').textContent,wa:!!document.querySelector('#lotW .cbtn')})")
+    check(ficha == {'cls': 'open', 't': 'Lote 5-f', 'b': 'Disponible', 'd': '11.592 m² · 1.925 UF', 'p': 'Superficie total: 11.786 m²', 'wa': True}, f'F4 visor: ficha con datos de la tabla ({ficha})')
+    pgl.keyboard.press('Escape'); clic('Lote 1')
+    f1 = pgl.evaluate("({b:document.querySelector('#lotW .lb').textContent,d:document.querySelector('#lotW .ld').textContent,wa:!!document.querySelector('#lotW .cbtn')})")
+    check(f1 == {'b': 'Vendido', 'd': '10.000 m²', 'wa': False}, f'F4 visor: lote vendido sin precio ni botón de contacto ({f1})')
+    pgl.keyboard.press('Escape')
+    # el Sheet cambia: Lote 1 pasa a Disponible y Lote 5-f a Reservado
+    pgl.evaluate('window.__csv=window.__csv.replace("Lote 1,Vendido","Lote 1,Disponible").replace("Lote 5-f,Disponible","Lote 5-f,Reservado");__skinEngine.recargar("lotes")'); pgl.wait_for_timeout(400)
+    e2 = estados()
+    check(e2 == {'Lote 1': 'disponible', 'Lote 2': 'disponible', 'Lote 5-f': 'reservado'}, f'F4 visor: al cambiar el Sheet los polígonos cambian de color sin recargar ({e2})')
+    chips2 = pgl.evaluate("Array.from(document.querySelectorAll('[data-tipo=leyenda] button')).filter(b=>!b.hidden).map(b=>b.textContent)")
+    check(chips2 == ['2 Disponible', '2 Reservado', '1 Vendido'], f'F4 visor: la leyenda sigue a la tabla ({chips2})')
+    clic('Lote 5-f')
+    f2 = pgl.evaluate("({b:document.querySelector('#lotW .lb').textContent,d:document.querySelector('#lotW .ld').textContent})")
+    check(f2 == {'b': 'Reservado', 'd': '11.592 m²'}, f'F4 visor: la ficha refleja el nuevo estado (reservado, sin precio) ({f2})')
+    pgl.keyboard.press('Escape')
+    pgl.click('[data-tipo=leyenda] [data-clave=reservado]')
+    check(pgl.evaluate("document.body.classList.contains('lh-reservado')"), 'F4 visor: chip de la leyenda del skin filtra por estado (clase lh-reservado)')
+    pgl.click('[data-se=btn-wsp]')
+    check(pgl.evaluate('window.__opened')[0].startswith('https://wa.me/56984867813?text=Hola%2C%20consulto%20por%20la%20Parcela%20N6'), 'F4 visor: botón WhatsApp del skin')
+    pgl.screenshot(path='/tmp/visor_lotes.png')
+    check(not ruido(ll), f'F4 visor: sin errores de consola ({ruido(ll)})')
     # 3) sin skin con motor: no cambia nada
     pg2, l2 = abrir(b, 'sin_motor.html')
     check(pg2.evaluate("!document.getElementById('seHost') && !window.__skinEngine"), 'tour sin skin con motor: no se crea nada')

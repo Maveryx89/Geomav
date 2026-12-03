@@ -1,0 +1,23 @@
+{
+  "skin": { "id": "parcela-n6", "version": 1, "name": "Parcela N6 · lotes en vivo" },
+  "tema": { "colorPrimario": "#3BB273", "fondo": "#0b0f14", "texto": "#ffffff", "fuente": "Inter", "radio": 12, "desenfoque": 10 },
+  "variables": {
+    "lotes": { "tipo": "tabla", "fuente": "csv:https://docs.google.com/spreadsheets/d/e/PUBLICADO/pub?gid=0&single=true&output=csv", "refresco": 60, "aplicarA": "lotes", "clave": "Lote" }
+  },
+  "arbol": [
+    { "id": "titulo", "tipo": "texto", "contenido": "Parcela N6 Alto Las Cruces · {{lotes.total}} lotes",
+      "layout": { "desktop": { "ancla": "centro-arriba", "y": 64 } },
+      "estilo": { "tamano": 18, "peso": 700, "fondo": "rgba(10,15,20,.65)", "radio": 999, "alineacion": "center" } },
+    { "id": "leyenda-lotes", "tipo": "leyenda", "tabla": "lotes",
+      "estados": [ { "clave": "disponible", "etiqueta": "Disponible", "color": "#ffffff" },
+                   { "clave": "reservado", "etiqueta": "Reservado", "color": "#ffd400" },
+                   { "clave": "vendido", "etiqueta": "Vendido", "color": "#ff4a3d" } ],
+      "layout": { "desktop": { "ancla": "centro-abajo", "y": 16 } } },
+    { "id": "estado-carga", "tipo": "texto", "contenido": "Tabla: {{lotes.estado}} {{lotes.actualizado}}",
+      "layout": { "desktop": { "ancla": "izq-abajo", "x": 12, "y": 60 } }, "estilo": { "tamano": 11, "color": "rgba(255,255,255,.6)" } },
+    { "id": "btn-wsp", "tipo": "boton", "texto": "WhatsApp",
+      "layout": { "desktop": { "ancla": "der-abajo", "x": 16, "y": 16, "ancho": 130, "alto": 40 } },
+      "estilo": { "fondo": "var(--primario)", "radio": 10, "alineacion": "center" },
+      "eventos": { "alClic": [ { "accion": "abrirWhatsApp", "numero": "+56 9 8486 7813", "mensaje": "Hola, consulto por la Parcela N6 Alto Las Cruces" } ] } }
+  ]
+}

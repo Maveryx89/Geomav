@@ -1,5 +1,5 @@
 """Prueba de render en navegador real. Uso: python3 dom_test.py  (levanta un servidor local solo para la prueba)"""
-import http.server, threading, functools, os, sys
+import http.server, threading, functools, os, sys, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))   # editor-360
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
@@ -132,6 +132,66 @@ with sync_playwright() as p:
       s.destroy();return new Promise(r=>setTimeout(()=>r(n),1300))}""")
     check(rd == 0, 'F2 destroy() cancela los temporizadores')
     check(not e2, f'F2 sin errores JS al final ({e2})')
+
+    # ================= FASE 4: tablas CSV y leyenda =================
+    pg4 = b.new_page(viewport={'width': 1280, 'height': 720}); e4 = []
+    pg4.on('pageerror', lambda e: e4.append(str(e)))
+    pg4.goto(URL); pg4.wait_for_selector('[data-se="panel-izq"]')
+    csv1 = open(os.path.join(os.path.dirname(__file__), 'lotes.csv'), encoding='utf8').read()
+    lotes_skin = json.load(open(os.path.join(os.path.dirname(__file__), 'lotes.skin.json'), encoding='utf8'))
+    pg4.evaluate("""([skin,csv])=>{
+      window.__csv=csv;window.__calls=0;window.__fail=false;window.__tablas=[];
+      const h=document.createElement('div');h.id='h4';h.style.cssText='position:fixed;inset:0';document.body.appendChild(h);
+      window.__s4=SkinEngine.render(skin,h,{device:'desktop',
+        fetch:(u,o)=>{window.__calls++;window.__lastOpts=o;return window.__fail?Promise.reject(new Error('sin red')):Promise.resolve({ok:true,text:()=>Promise.resolve(window.__csv)})},
+        onTabla:(n,t,d)=>window.__tablas.push([n,t.total,d.aplicarA])})}""", [lotes_skin, csv1])
+    pg4.wait_for_timeout(300)
+    chips = lambda: pg4.evaluate("Array.from(document.querySelectorAll('#h4 [data-tipo=leyenda] button')).filter(b=>!b.hidden).map(b=>b.textContent)")
+    check(chips() == ['2 Disponible', '1 Reservado', '2 Vendido'], f'F4 leyenda con conteos desde el CSV ({chips()})')
+    check(pg4.inner_text('#h4 [data-se="titulo"]') == 'Parcela N6 Alto Las Cruces · 5 lotes', 'F4 {{lotes.total}} sale de la tabla (la fila vacía se ignora)')
+    check(pg4.evaluate('__tablas')[0] == ['lotes', 5, 'lotes'], 'F4 onTabla avisa al visor con los datos y aplicarA')
+    check(pg4.evaluate('__lastOpts.credentials') == 'omit' and pg4.evaluate('__lastOpts.cache') == 'no-store', 'F4 la petición no envía cookies y no usa caché')
+    check(pg4.inner_text('#h4 [data-se="estado-carga"]').startswith('Tabla: ok'), 'F4 estado de carga visible: ok')
+    # filtro desde la leyenda
+    pg4.click('#h4 [data-clave="vendido"]')
+    check(pg4.evaluate('__s4.get("filtro.vendido")') is True and pg4.evaluate("document.querySelector('#h4 [data-clave=vendido]').hasAttribute('data-off')"), 'F4 clic en la leyenda activa el filtro (variable filtro.vendido) y marca el botón')
+    pg4.click('#h4 [data-clave="vendido"]')
+    check(not pg4.evaluate('__s4.get("filtro.vendido")'), 'F4 segundo clic lo desactiva')
+    # recarga en vivo: cambia el Sheet
+    pg4.evaluate('window.__csv=window.__csv.replace("Lote 2,Disponible","Lote 2,Vendido").replace("Lote 3,Reservado","Lote 3,Disponible")')
+    pg4.evaluate('__s4.recargar("lotes")'); pg4.wait_for_timeout(200)
+    check(chips() == ['2 Disponible', '3 Vendido'], f'F4 al cambiar el Sheet y recargar, la leyenda se actualiza; "Reservado" sin lotes se oculta ({chips()})')
+    # sin red: se conserva lo último y se avisa
+    pg4.evaluate('window.__fail=true;__s4.recargar("lotes")'); pg4.wait_for_timeout(200)
+    check(chips() == ['2 Disponible', '3 Vendido'] and pg4.inner_text('#h4 [data-se="estado-carga"]').startswith('Tabla: cache'), 'F4 sin red conserva los últimos datos (estado "cache")')
+    # copia guardada: un segundo arranque sin red muestra los datos al instante
+    r = pg4.evaluate("""()=>new Promise(res=>{
+      window.__s4.destroy();window.__fail=true;
+      const h=document.createElement('div');document.body.appendChild(h);
+      const s=SkinEngine.render(window.__s4skin||JSON.parse(localStorage.getItem('x')||'null')||arguments[0],h,{});res(0)})""") if False else None
+    r = pg4.evaluate("""(skin)=>new Promise(res=>{
+      window.__s4.destroy();window.__fail=true;
+      const h=document.createElement('div');document.body.appendChild(h);
+      const s=SkinEngine.render(skin,h,{device:'desktop',fetch:()=>Promise.reject(new Error('sin red'))});
+      res({total:s.get('lotes.total'),estado:s.get('lotes.estado')});s.destroy()})""", lotes_skin)
+    check(r['total'] == 5 and r['estado'] == 'cache', f'F4 arranque sin red: usa la copia guardada en el dispositivo ({r})')
+    # refresco automático
+    ra = pg4.evaluate("""(skin)=>new Promise(res=>{
+      localStorage.clear();window.__fail=false;let n=0;
+      const sk=JSON.parse(JSON.stringify(skin));sk.variables.lotes.refresco=15;
+      const h=document.createElement('div');document.body.appendChild(h);
+      const s=SkinEngine.render(sk,h,{device:'desktop',fetch:()=>{n++;return Promise.resolve({ok:true,text:()=>Promise.resolve('Lote,Estado\\nLote 1,Vendido')})}});
+      setTimeout(()=>{const a=n;s.destroy();res({a})},400)})""", lotes_skin)
+    check(ra['a'] == 1, f'F4 una sola descarga al abrir (el refresco de 15 s no se dispara de más) ({ra})')
+    # datos hostiles
+    rh = pg4.evaluate("""()=>new Promise(res=>{
+      const h=document.createElement('div');document.body.appendChild(h);
+      const skin={skin:{id:'h'},variables:{t:{tipo:'tabla',fuente:'csv:https://x.cl/a.csv',aplicarA:'lotes'}},arbol:[{id:'l',tipo:'leyenda',tabla:'t',estados:[{clave:'vendido',etiqueta:'<img src=x onerror=window.__pwn5=1>',color:'red;x:y'}]},{id:'x',tipo:'texto',contenido:'{{t.por.a.estado}}'}]};
+      const csv='Lote,Estado\\n<img src=x onerror=window.__pwn5=2>,Vendido\\n__proto__,Vendido\\nA,Vendido';
+      const s=SkinEngine.render(skin,h,{device:'desktop',fetch:()=>Promise.resolve({ok:true,text:()=>Promise.resolve(csv)})});
+      setTimeout(()=>res({pwn:window.__pwn5||0,imgs:h.querySelectorAll('img').length,txt:h.querySelector('[data-tipo=leyenda] button span').textContent,dot:h.querySelector('[data-tipo=leyenda] i').style.background,polluted:({}).vendido||0,x:s.find('x').textContent}),200)})""")
+    check(rh['pwn'] == 0 and rh['imgs'] == 0 and rh['polluted'] == 0 and 'img' in rh['txt'] and rh['x'] == 'Vendido', f'F4 datos hostiles en CSV o etiquetas no ejecutan nada ({rh})')
+    check(not e4, f'F4 sin errores JS ({e4})')
     b.close()
 srv.shutdown()
 print('\nRESULTADO:', 'TODO OK' if not fails else f'{len(fails)} falla(s)'); sys.exit(1 if fails else 0)

@@ -2,6 +2,10 @@
 (function(){
 'use strict';
 var G=window.GEOMAV,d=APP_DATA,T=d.settings||{};
+/* tabla de lotes en vivo: los polígonos con título entran al sistema de estados aunque no traigan estado */
+var TBL_LOTES=null;
+(function(){var v=T.skinEngine&&T.skinEngine.variables;if(!v)return;Object.keys(v).forEach(function(k){if(v[k]&&v[k].tipo==='tabla'&&v[k].aplicarA==='lotes'&&!TBL_LOTES)TBL_LOTES=k});
+  if(TBL_LOTES)d.scenes.forEach(function(sc){(sc.polyHotspots||[]).forEach(function(h){if(h.title&&!h.estado)h.estado='disponible'})})})();
 function $(id){return document.getElementById(id)}
 var viewer=new Marzipano.Viewer($('pano'),{controls:{mouseViewMode:T.mouseMode==='qtvr'?'qtvr':'drag'}});
 function stop(el){['touchstart','touchmove','touchend','touchcancel','wheel','mousewheel','pointerdown'].forEach(function(e){el.addEventListener(e,function(v){v.stopPropagation()})})}
@@ -1062,7 +1066,8 @@ addEventListener('hashchange',function(){applyLink(linkParams(),false)});
 
 /* ---------- lotes: ventana reutilizable, leyenda y filtro por estado ---------- */
 var LOT=(function(){
-  var all=[];d.scenes.forEach(function(s){(s.loteHotspots||[]).forEach(function(h){all.push(h)});(s.polyHotspots||[]).forEach(function(h){if(h.estado)all.push(h)})});
+  function collect(){var a=[];d.scenes.forEach(function(s){(s.loteHotspots||[]).forEach(function(h){a.push(h)});(s.polyHotspots||[]).forEach(function(h){if(h.estado)a.push(h)})});return a}
+  var all=collect();
   if(!all.length)return null;
   function est(h){return G.LOTE[h.estado]?h.estado:'disponible'}
   function lbl(k){return G.LOTE[k][LANG==='en'?'en':'es']}
@@ -1089,16 +1094,19 @@ var LOT=(function(){
     }
     w.className='open';
   }
-  /* leyenda con conteo y filtro */
-  var cnt={disponible:0,reservado:0,vendido:0};all.forEach(function(h){cnt[est(h)]++});
+  /* leyenda con conteo y filtro (se reconstruye cuando cambian los estados desde la tabla) */
   var lg=document.createElement('div');lg.id='lotL';var hid={};
-  Object.keys(cnt).forEach(function(k){if(!cnt[k])return;
-    var b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+G.LOTE[k].c+'"></i>';b.appendChild(document.createTextNode(cnt[k]+' '+lbl(k)));
-    b.title=LANG==='en'?'Show / hide':'Mostrar / ocultar';b.setAttribute('aria-pressed','true');
-    b.onclick=function(){hid[k]=!hid[k];b.classList.toggle('off',!!hid[k]);b.setAttribute('aria-pressed',!hid[k]);document.body.classList.toggle('lh-'+k,!!hid[k])};
-    lg.appendChild(b)});
-  document.body.appendChild(lg);stop(lg);
-  return {open:open};
+  function build(){
+    var cnt={disponible:0,reservado:0,vendido:0};collect().forEach(function(h){cnt[est(h)]++});
+    lg.innerHTML='';
+    Object.keys(cnt).forEach(function(k){if(!cnt[k])return;
+      var b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+G.LOTE[k].c+'"></i>';b.appendChild(document.createTextNode(cnt[k]+' '+lbl(k)));
+      b.title=LANG==='en'?'Show / hide':'Mostrar / ocultar';b.setAttribute('aria-pressed',!hid[k]);b.classList.toggle('off',!!hid[k]);
+      b.onclick=function(){hid[k]=!hid[k];b.classList.toggle('off',!!hid[k]);b.setAttribute('aria-pressed',!hid[k]);document.body.classList.toggle('lh-'+k,!!hid[k])};
+      lg.appendChild(b)});
+  }
+  build();document.body.appendChild(lg);stop(lg);
+  return {open:open,refresh:build};
 })();
 
 /* ---------- álbumes de fotos y videos ---------- */
@@ -1605,6 +1613,23 @@ function startTour(){
   };
   setTimeout(function(){$('gPw').focus()},50);
 })();
+/* aplica la tabla (estado, superficies, precio, observaciones) a los polígonos y lotes del tour, buscando por título */
+function aplicarLotes(t){
+  var SE=window.SkinEngine,por=t&&t.por;if(!SE||!por)return;
+  function pick(r,pre){var ks=Object.keys(r);for(var i=0;i<pre.length;i++)for(var j=0;j<ks.length;j++)if((ks[j]===pre[i]||ks[j].indexOf(pre[i])===0)&&r[ks[j]]!=='')return [ks[j],r[ks[j]]];return null}
+  d.scenes.forEach(function(sc){(sc.polyHotspots||[]).concat(sc.loteHotspots||[]).forEach(function(h){
+    var r=por[SE.normLote(h.title||'')];if(!r)return;
+    var k=SE.normEstado(r.estado);if(G.LOTE[k])h.estado=k;
+    var su=pick(r,['superficie_util','util','sup']),to=pick(r,['superficie_total','total']),pr=pick(r,['precio','valor']),ob=pick(r,['observaciones','detalle','nota','descripcion']);
+    if(su)h.sup=su[1];
+    h.precio=(h.estado==='disponible'&&pr)?pr[1]+(/uf/.test(pr[0])&&!/uf/i.test(pr[1])?' UF':''):undefined;
+    var tx=[];if(to)tx.push((LANG==='en'?'Total area: ':'Superficie total: ')+to[1]+(/m/.test(to[1])?'':' m²'));if(ob)tx.push(ob[1]);
+    if(tx.length)h.text=tx.join('\n');
+  })});
+  if(LOT&&LOT.refresh)LOT.refresh();
+  if(window.__poly)window.__poly();
+}
+
 /* ---------- motor de skins (T.skinEngine: skin en JSON, ver skin-engine.js) ---------- */
 (function(){
   var SK=T.skinEngine,SE=window.SkinEngine;
@@ -1612,7 +1637,10 @@ function startTour(){
   var inst=null,host;
   try{
     host=document.createElement('div');host.id='seHost';host.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none';document.body.appendChild(host);
-    inst=SE.render(SK,host,{device:isMobSkin()?'mobile':'desktop',onAction:function(a){
+    inst=SE.render(SK,host,{device:isMobSkin()?'mobile':'desktop',
+    onVariable:function(n,v){var m=/^filtro\.([a-z][a-z0-9_]*)$/.exec(n);if(m)document.body.classList.toggle('lh-'+m[1],!!v)},
+    onTabla:function(n,t,decl){if(decl&&decl.aplicarA==='lotes')aplicarLotes(t)},
+    onAction:function(a){
       if(a.accion==='irAEscena'){
         var id=a.escena==='inicio'&&d.scenes[0]?d.scenes[0].id:a.escena;
         if(!byId[id])return;
@@ -1623,6 +1651,11 @@ function startTour(){
       else if(a.accion==='eventoGA4'&&GA){GA('event',String(a.nombre||'skin_evento').replace(/[^\w]/g,'_').slice(0,40),{valor:a.valor==null?'':String(a.valor).slice(0,100)})}
     }});
   }catch(e){if(window.console)console.error('Skin con motor no cargado:',e&&e.message||e);if(host&&host.parentNode)host.parentNode.removeChild(host);return}
+  function hayLeyenda(L){return (L||[]).some(function(n){return n.tipo==='leyenda'||hayLeyenda(n.hijos)})}
+  /* los colores de estado de la leyenda del skin mandan sobre los de fábrica (polígonos, fichas y leyenda) */
+  (function col(L){(L||[]).forEach(function(n){if(n.tipo==='leyenda'&&Array.isArray(n.estados))n.estados.forEach(function(e){if(e&&G.LOTE[e.clave]&&/^#[0-9a-f]{6}$/i.test(e.color||''))G.LOTE[e.clave].c=e.color});col(n.hijos)})})(SK.arbol);
+  if(window.__poly)window.__poly();
+  if(hayLeyenda(SK.arbol)){var bl=document.getElementById('lotL');if(bl)bl.style.display='none';var st=document.createElement('style');st.textContent='#lotL{display:none!important}';document.head.appendChild(st)}
   function dev(){inst.setDevice(isMobSkin()?'mobile':'desktop')}
   addEventListener('resize',dev);addEventListener('orientationchange',function(){setTimeout(dev,250)});
   function hook(o){if(!o||!o.data)return;inst.escena({id:o.data.id,titulo:nmD(o.data),indice:scenes.indexOf(o)+1,etiquetas:o.data.tags||[]})}

@@ -10,7 +10,7 @@
   'use strict';
 
   var VERSION = 1;
-  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono', 'ventana'];
+  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono', 'ventana', 'leyenda'];
   var CON_HIJOS = ['contenedor', 'ventana'];
   /* acciones que el motor resuelve solo, y las que delega al visor (onAction) */
   var ACC_PROPIAS = ['alternarVariable', 'fijarVariable', 'mostrar', 'ocultar', 'alternar', 'abrirVentana', 'cerrarVentana',
@@ -18,7 +18,8 @@
   var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4'];
   var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar'];
   var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];
-  var RESERVADAS = ['escena', 'lote', 'cambio'];
+  var RESERVADAS = ['escena', 'lote', 'cambio', 'filtro'];
+  var ESTADOS_BASE = [{ clave: 'disponible', etiqueta: 'Disponible', color: '#3BB273' }, { clave: 'reservado', etiqueta: 'Reservado', color: '#F2C94C' }, { clave: 'vendido', etiqueta: 'Vendido', color: '#E5604D' }];
   var ANCLAS = ['izq-arriba', 'centro-arriba', 'der-arriba', 'izq-centro', 'centro', 'der-centro',
     'izq-abajo', 'centro-abajo', 'der-abajo', 'estirar'];
   var MODOS = ['libre', 'fila', 'columna', 'grilla'];
@@ -101,6 +102,58 @@
     return null;
   }
 
+
+  /* ---------- tablas desde CSV (Google Sheets publicado, etc.) ---------- */
+  function sinTildes(s) { s = String(s == null ? '' : s); return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s; }
+  function normKey(s) { return sinTildes(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+  /* "Lote 5-f", "lote 5 - F", "5-f" → "5-f" */
+  function normLote(s) { return sinTildes(s).toLowerCase().replace(/^\s*(lote|parcela)\s*/, '').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim(); }
+  function normEstado(s) {
+    var k = normKey(s);
+    if (k.indexOf('dispon') === 0) return 'disponible';
+    if (k.indexOf('reserv') === 0) return 'reservado';
+    if (k.indexOf('vend') === 0) return 'vendido';
+    return k || 'sin_estado';
+  }
+
+  /* CSV con comillas, saltos de línea dentro de celdas y separador , ; o tabulación */
+  function parseCSV(text) {
+    text = String(text || '').replace(/^﻿/, '');
+    var first = text.split(/\r?\n/, 1)[0] || '', sep = ',', best = -1;
+    [',', ';', '\t'].forEach(function (c) { var n = first.split(c).length; if (n > best) { best = n; sep = c; } });
+    var rows = [], row = [], cell = '', q = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function construirTabla(filasCrudas, decl) {
+    decl = decl || {};
+    var head = (filasCrudas[0] || []).map(normKey), idx = [];
+    head.forEach(function (h, i) { if (h) idx.push(i); });
+    var filas = [];
+    for (var r = 1; r < filasCrudas.length; r++) {
+      var src = filasCrudas[r], o = {}, vacia = true;
+      idx.forEach(function (i) { var v = String(src[i] == null ? '' : src[i]).trim(); o[head[i]] = v; if (v) vacia = false; });
+      if (!vacia) filas.push(o);
+    }
+    var clave = normKey(decl.clave || '') || (head.indexOf('lote') >= 0 ? 'lote' : head[0] || ''), campo = normKey(decl.campoEstado || 'estado');
+    var por = {}, conteo = { disponible: 0, reservado: 0, vendido: 0 };
+    filas.forEach(function (f) {
+      var k = normLote(f[clave]); if (k && !PELIGRO[k] && !Object.prototype.hasOwnProperty.call(por, k)) por[k] = f;
+      var e = normEstado(f[campo]); conteo[e] = (conteo[e] || 0) + 1;
+    });
+    return { filas: filas, por: por, conteo: conteo, total: filas.length, columnas: head.filter(Boolean) };
+  }
+
   function safeHttps(u) {
     return typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/i.test(u.trim()) ? u.trim() : null;
   }
@@ -178,8 +231,15 @@
       errs.push('Versión de skin ' + skin.skin.version + ' más nueva que el motor (' + VERSION + ')');
     if (!Array.isArray(skin.arbol)) { errs.push('Falta arbol (lista de componentes)'); return errs; }
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
+      var vd = skin.variables[k];
       if (!DECL_RE.test(k)) errs.push('Nombre de variable inválido: ' + k);
       else if (RESERVADAS.indexOf(k) >= 0) errs.push('Nombre de variable reservado: ' + k);
+      else if (isObj(vd) && vd.tipo === 'tabla') {
+        var fu = typeof vd.fuente === 'string' && vd.fuente.indexOf('csv:') === 0 ? safeHttps(vd.fuente.slice(4)) : null;
+        if (!fu && !Array.isArray(vd.filas)) errs.push('Variable ' + k + ': la tabla necesita fuente "csv:https://…" o filas');
+        if (vd.refresco !== undefined && !(+vd.refresco >= 15 && +vd.refresco <= 3600)) errs.push('Variable ' + k + ': refresco debe estar entre 15 y 3600 segundos');
+        if (vd.aplicarA !== undefined && vd.aplicarA !== 'lotes') errs.push('Variable ' + k + ': aplicarA desconocido "' + vd.aplicarA + '"');
+      }
     });
     function checkAcciones(list, p, depth) {
       if (!Array.isArray(list)) { errs.push(p + ': las acciones deben ser una lista'); return; }
@@ -217,6 +277,12 @@
           if (l.ancla !== undefined && ANCLAS.indexOf(l.ancla) < 0) errs.push(p + ': ancla inválida "' + l.ancla + '"');
           if (l.modo !== undefined && MODOS.indexOf(l.modo) < 0) errs.push(p + ': modo inválido "' + l.modo + '"');
         });
+        if (n.tipo === 'leyenda') {
+          var tv = isObj(skin.variables) && skin.variables[n.tabla];
+          if (!tv || tv.tipo !== 'tabla') errs.push(p + ': la leyenda necesita tabla = nombre de una variable de tipo tabla');
+          if (n.estados !== undefined && (!Array.isArray(n.estados) || n.estados.some(function (e) { return !isObj(e) || !/^[a-z][a-z0-9_]*$/.test(e.clave || ''); })))
+            errs.push(p + ': estados debe ser lista de {clave, etiqueta, color}');
+        }
         if (n.tipo === 'icono' && n.nombre_icono !== undefined && !ICONOS[n.nombre_icono])
           errs.push(p + ': ícono desconocido "' + n.nombre_icono + '"');
         checkEventos(n.eventos, EVENTOS_NODO, p);
@@ -331,6 +397,8 @@
    * opts.device: 'desktop' | 'mobile' | 'auto' (por defecto auto, mismo corte de 760 px del visor)
    * opts.onAction(accion, nodo): acciones que resuelve el visor (irAEscena, reproducirAudio, pausarAudio, controlVideo, eventoGA4)
    * opts.onVariable(nombre, valor): aviso cuando cambia una variable
+   * opts.onTabla(nombre, tabla, declaración): aviso cuando una tabla (CSV) se carga o se actualiza
+   * opts.fetch: reemplazo de fetch (pruebas)
    * Instancia: set/get, setDevice, escena(info), setActive, find, porEtiqueta, destroy */
   function render(skin, host, opts) {
     opts = opts || {};
@@ -347,8 +415,15 @@
     var uid = 'se' + Math.random().toString(36).slice(2, 7);
     rootEl.id = uid;
 
+    var tablas = {};
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
-      var d = skin.variables[k]; vars[k] = isObj(d) && 'valor' in d ? d.valor : undefined;
+      var d = skin.variables[k];
+      if (isObj(d) && d.tipo === 'tabla') {
+        tablas[k] = d;
+        vars[k] = Array.isArray(d.filas) ? construirTabla([Object.keys(d.filas[0] || {})].concat(d.filas.map(function (f) { return Object.keys(d.filas[0] || {}).map(function (c) { return f[c]; }); })), d)
+          : { filas: [], por: {}, conteo: { disponible: 0, reservado: 0, vendido: 0 }, total: 0, columnas: [] };
+        vars[k].estado = Array.isArray(d.filas) ? 'ok' : 'cargando';
+      } else vars[k] = isObj(d) && 'valor' in d ? d.valor : undefined;
     });
     var EV = isObj(skin.eventos) ? skin.eventos : {};
 
@@ -357,10 +432,12 @@
     /* ---- CSS del dispositivo activo ---- */
     function nodeCss(n, parentModo) {
       var l = resolveLayout(n, device), s = resolveStyle(n, device), out = [];
-      if (n.tipo === 'ventana' && l.ancla === undefined) l = merge(l, { ancla: 'centro' });
+      if ((n.tipo === 'ventana') && l.ancla === undefined) l = merge(l, { ancla: 'centro' });
+      if (n.tipo === 'leyenda' && l.ancla === undefined) l = merge(l, { ancla: 'centro-abajo', y: 16 });
       var defs = [];
       if (n.tipo === 'boton' || n.tipo === 'icono') defs.push('cursor:pointer', 'border:0', 'background:transparent', 'color:inherit', 'font:inherit', 'padding:0');
       if (n.tipo === 'texto' || n.tipo === 'boton') defs.push('white-space:pre-line');
+      if (n.tipo === 'leyenda') defs.push('display:flex', 'flex-wrap:wrap', 'gap:8px', 'justify-content:center', 'max-width:96%', 'z-index:20');
       if (n.tipo === 'ventana') defs.push('z-index:50', 'max-width:94%', 'max-height:90%', 'overflow:auto', 'padding:16px', 'background:var(--fondo)', 'border-radius:var(--radio)', 'color:var(--texto)', 'display:flex', 'flex-direction:column', 'gap:8px');
       if (isObj(n.eventos) && Array.isArray(n.eventos.alClic) && n.tipo !== 'boton' && n.tipo !== 'icono') defs.push('cursor:pointer');
       var base = defs.concat(layoutToCss(l, parentModo), styleToCss(s, n.tipo));
@@ -377,6 +454,10 @@
         '#' + uid + ' [data-se],#' + uid + ' [data-se-bd]{pointer-events:auto}',
         '#' + uid + ' [data-se-bd]{position:absolute;inset:0;z-index:49;background:rgba(0,0,0,.5)}',
         '#' + uid + ' [data-se][hidden],#' + uid + ' [data-se-bd][hidden]{display:none!important}',
+        '#' + uid + ' [data-tipo="leyenda"] button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:0;background:rgba(10,15,20,.65);color:#fff;font:inherit;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}',
+        '#' + uid + ' [data-tipo="leyenda"] button[hidden]{display:none}',
+        '#' + uid + ' [data-tipo="leyenda"] button[data-off]{opacity:.45;text-decoration:line-through}',
+        '#' + uid + ' [data-tipo="leyenda"] i{width:12px;height:12px;border-radius:50%;display:inline-block}',
         '#' + uid + ' [data-se] .se-tit{margin:0;font-size:1.15em;font-weight:700;padding-right:36px}',
         '#' + uid + ' [data-se] .se-x{position:absolute;top:8px;right:8px;width:28px;height:28px;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}'];
       (function walk(list, parentModo) {
@@ -482,6 +563,49 @@
     function fireNodo(n, ev) { var l = isObj(n.eventos) ? n.eventos[ev] : null; if (Array.isArray(l)) lanzar(l); }
     function fireGlobal(ev) { if (Array.isArray(EV[ev])) lanzar(EV[ev]); }
 
+    /* ---- tablas en vivo (CSV publicado): primero la copia guardada, luego la red, y se repite cada "refresco" segundos ---- */
+    function claveCache(name) { return 'geomav_se_' + String(skin.skin.id).replace(/[^\w-]/g, '') + '_' + name; }
+    function aplicarTabla(name, decl, texto, estado) {
+      var t = construirTabla(parseCSV(texto), decl);
+      t.estado = estado;
+      try { t.actualizado = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); } catch (x) { t.actualizado = ''; }
+      inst.set(name, t);
+      if (opts.onTabla) { try { opts.onTabla(name, t, decl); } catch (x) { if (typeof console !== 'undefined') console.error(x); } }
+    }
+    function cargarTabla(name, decl) {
+      var url = safeHttps(String(decl.fuente || '').slice(4));
+      var f = opts.fetch || (typeof fetch === 'function' ? fetch.bind(typeof window !== 'undefined' ? window : undefined) : null);
+      if (!url || !f) return;
+      var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+      limpiar.push(function () { clearTimeout(to); if (ctl) ctl.abort(); });
+      f(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (txt) {
+          clearTimeout(to);
+          if (!vivo) return;
+          if (txt.length > 1000000) throw new Error('tabla demasiado grande');
+          aplicarTabla(name, decl, txt, 'ok');
+          try { localStorage.setItem(claveCache(name), txt); } catch (x) { /* sin almacenamiento */ }
+        })
+        .catch(function () {
+          clearTimeout(to);
+          if (!vivo) return;
+          var t = vars[name];
+          if (t && t.estado !== 'cache') { t.estado = t.total ? 'cache' : 'error'; refrescar(); }
+        });
+    }
+    function iniciarTablas() {
+      Object.keys(tablas).forEach(function (name) {
+        var d = tablas[name];
+        if (Array.isArray(d.filas)) { if (opts.onTabla) opts.onTabla(name, vars[name], d); return; }
+        try { var c = localStorage.getItem(claveCache(name)); if (c) aplicarTabla(name, d, c, 'cache'); } catch (x) { /* nada */ }
+        cargarTabla(name, d);
+        var seg = clamp(d.refresco, 15, 3600);
+        if (seg) { var iv = setInterval(function () { cargarTabla(name, d); }, seg * 1000); limpiar.push(function () { clearInterval(iv); }); }
+      });
+    }
+
     /* ---- construcción de nodos ---- */
     function make(n, padre) {
       var tag = n.tipo === 'boton' || n.tipo === 'icono' ? 'button' : n.tipo === 'imagen' ? 'img' : 'div';
@@ -513,6 +637,25 @@
         el.draggable = false;
       } else if (n.tipo === 'icono') {
         el.appendChild(crearIcono(n.nombre_icono || n.icono));
+      } else if (n.tipo === 'leyenda') {
+        var estados = Array.isArray(n.estados) && n.estados.length ? n.estados : ESTADOS_BASE, ocultarVacios = n.ocultarVacios !== false;
+        var chips = estados.map(function (e) {
+          var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-clave', e.clave); b.setAttribute('aria-pressed', 'true');
+          var dot = document.createElement('i'); dot.style.background = safeColor(e.color, '#999'); b.appendChild(dot);
+          var tx = document.createElement('span'); b.appendChild(tx);
+          b.addEventListener('click', function () { inst.set('filtro.' + e.clave, !lookup(vars, 'filtro.' + e.clave)); });
+          el.appendChild(b);
+          return { b: b, tx: tx, e: e };
+        });
+        subs.push(function () {
+          var tb = vars[n.tabla] || {}, cn = tb.conteo || {};
+          chips.forEach(function (c) {
+            var k = +cn[c.e.clave] || 0, off = !!lookup(vars, 'filtro.' + c.e.clave);
+            c.tx.textContent = k + ' ' + String(c.e.etiqueta == null ? c.e.clave : c.e.etiqueta).slice(0, 30);
+            c.b.hidden = ocultarVacios && k === 0; c.b.setAttribute('aria-pressed', String(!off));
+            if (off) c.b.setAttribute('data-off', '1'); else c.b.removeAttribute('data-off');
+          });
+        });
       } else if (n.tipo === 'ventana') {
         el.setAttribute('role', 'dialog');
         if (n.modal !== false) el.setAttribute('aria-modal', 'true');
@@ -572,6 +715,7 @@
       setActive: function (id, on) { if (byId[id]) { if (on) byId[id].el.setAttribute('data-activo', '1'); else byId[id].el.removeAttribute('data-activo'); } },
       find: function (id) { return byId[id] ? byId[id].el : null; },
       porEtiqueta: function (t) { return Object.keys(byId).filter(function (k) { return (byId[k].nodo.etiquetas || []).indexOf(t) >= 0; }).map(function (k) { return byId[k].el; }); },
+      recargar: function (name) { if (tablas[name] && !Array.isArray(tablas[name].filas)) cargarTabla(name, tablas[name]); },
       ejecutar: function (lista) { if (Array.isArray(lista)) lanzar(lista); },
       destroy: function () {
         vivo = false;
@@ -612,6 +756,7 @@
     } else inst.setDevice(modo);
 
     refrescar();
+    iniciarTablas();
     fireGlobal('alCargarTour');
     return inst;
   }
@@ -622,6 +767,7 @@
     resolveLayout: resolveLayout, resolveStyle: resolveStyle, overrides: overrides,
     interpolate: interpolate, evalExpr: evalExpr,
     safeColor: safeColor, safeLen: safeLen, safeSrc: safeSrc, safeHttps: safeHttps, safePhone: safePhone, safeEmail: safeEmail,
+    parseCSV: parseCSV, construirTabla: construirTabla, normKey: normKey, normLote: normLote, normEstado: normEstado,
     ACCIONES: ACC_PROPIAS.concat(ACC_VISOR), EVENTOS: EVENTOS_NODO.concat(EVENTOS_GLOBALES),
     layoutToCss: layoutToCss, styleToCss: styleToCss
   };
