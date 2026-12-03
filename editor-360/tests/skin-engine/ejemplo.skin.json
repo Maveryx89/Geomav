@@ -1,0 +1,39 @@
+{
+  "skin": { "id": "demo-lateral", "version": 1, "name": "Demo lateral" },
+  "tema": { "colorPrimario": "#0a84ff", "fondo": "#0b0f14", "texto": "#ffffff", "fuente": "Inter", "radio": 12, "desenfoque": 12 },
+  "variables": {
+    "panelAbierto": { "tipo": "booleano", "valor": true },
+    "titulo": { "tipo": "texto", "valor": "Alto Las Cruces" },
+    "estadoLote": { "tipo": "texto", "valor": "Disponible" }
+  },
+  "arbol": [
+    {
+      "id": "panel-izq", "tipo": "contenedor", "nombre": "Panel izquierdo", "visible": "{{panelAbierto}}", "etiquetas": ["menu"],
+      "layout": {
+        "desktop": { "ancla": "izq-arriba", "x": 0, "y": 0, "ancho": "22%", "alto": "100%", "modo": "columna", "espacio": 8, "relleno": 16 },
+        "mobile": { "ancla": "centro-abajo", "ancho": "100%", "alto": "40%" }
+      },
+      "estilo": { "fondo": "rgba(10,15,20,.6)", "desenfoque": 12, "borde": "1px solid rgba(255,255,255,.12)", "radio": 12 },
+      "hijos": [
+        { "id": "titulo", "tipo": "texto", "contenido": "{{titulo}}", "layout": { "desktop": { "ancho": "100%" } }, "estilo": { "tamano": 22, "peso": 700, "color": "#ffffff" } },
+        { "id": "estado", "tipo": "texto", "contenido": "Estado: {{estadoLote}}", "estilo": { "tamano": 14, "color": "rgba(255,255,255,.7)" } },
+        { "id": "btn-contacto", "tipo": "boton", "texto": "Contactar", "icono": "telefono",
+          "layout": { "desktop": { "ancho": "100%", "alto": 44 } },
+          "estilo": { "fondo": "var(--primario)", "radio": 10, "peso": 600, "alineacion": "center" },
+          "estados": { "hover": { "opacidad": 0.85 }, "activo": { "fondo": "#ffd400", "color": "#000000" } },
+          "eventos": { "alClic": [ { "accion": "fijarVariable", "variable": "estadoLote", "valor": "Reservado" } ] } }
+      ]
+    },
+    {
+      "id": "btn-menu", "tipo": "icono", "nombre_icono": "menu", "nombre": "Abrir o cerrar menú",
+      "layout": { "desktop": { "ancla": "izq-arriba", "x": "23%", "y": 12, "ancho": 40, "alto": 40 }, "mobile": { "ancla": "der-arriba", "x": 12 } },
+      "estilo": { "color": "#ffffff", "fondo": "rgba(10,15,20,.6)", "radio": 20 },
+      "eventos": { "alClic": [ { "accion": "alternarVariable", "variable": "panelAbierto" } ] }
+    },
+    {
+      "id": "logo", "tipo": "imagen", "origen": "logo.png", "alt": "Logo GEOMAV",
+      "layout": { "desktop": { "ancla": "der-abajo", "x": 16, "y": 16, "ancho": 120 } },
+      "estilo": { "ajuste": "contain", "opacidad": 0.9 }
+    }
+  ]
+}

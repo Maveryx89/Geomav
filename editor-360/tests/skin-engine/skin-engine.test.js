@@ -1,0 +1,77 @@
+// Pruebas de las funciones puras. Ejecutar: node --test editor-360/tests/skin-engine/
+const test = require('node:test'), assert = require('node:assert/strict');
+const SE = require('../../visor/skin-engine.js');
+const ej = require('./ejemplo.skin.json');
+
+test('el skin de ejemplo es válido', () => assert.deepEqual(SE.validate(ej), []));
+
+test('validate detecta errores', () => {
+  const m = (arbol) => SE.validate({ skin: { id: 'x' }, arbol });
+  assert.ok(m([{ id: 'a', tipo: 'html' }]).some(e => /tipo no soportado/.test(e)));
+  assert.ok(m([{ id: 'a', tipo: 'texto' }, { id: 'a', tipo: 'texto' }]).some(e => /repetido/.test(e)));
+  assert.ok(m([{ id: '1x', tipo: 'texto' }]).some(e => /id inválido/.test(e)));
+  assert.ok(m([{ id: 'a', tipo: 'texto', layout: { desktop: { ancla: 'norte' } } }]).some(e => /ancla/.test(e)));
+  assert.ok(m([{ id: 'a', tipo: 'texto', hijos: [{ id: 'b', tipo: 'texto' }] }]).some(e => /solo contenedor/.test(e)));
+  assert.ok(m([{ id: 'a', tipo: 'icono', nombre_icono: 'bomba' }]).some(e => /ícono desconocido/.test(e)));
+  assert.ok(SE.validate({ skin: { id: 'x', version: 99 }, arbol: [] }).some(e => /más nueva/.test(e)));
+  assert.ok(SE.validate(null).length);
+});
+
+test('herencia: móvil parte de escritorio y solo sobrescribe lo que cambia', () => {
+  const n = ej.arbol[0];
+  const d = SE.resolveLayout(n, 'desktop'), m = SE.resolveLayout(n, 'mobile');
+  assert.equal(d.ancla, 'izq-arriba');
+  assert.equal(m.ancla, 'centro-abajo');           // sobrescrito
+  assert.equal(m.ancho, '100%');            // sobrescrito
+  assert.equal(m.modo, 'columna');          // heredado
+  assert.equal(m.espacio, 8);               // heredado
+  assert.equal(d.mobile, undefined);
+  assert.deepEqual(SE.overrides(n).layout.sort(), ['alto', 'ancho', 'ancla']);
+});
+
+test('herencia de estilo con estilo.mobile', () => {
+  const n = { estilo: { fondo: '#000', radio: 8, mobile: { radio: 0 } } };
+  assert.equal(SE.resolveStyle(n, 'mobile').radio, 0);
+  assert.equal(SE.resolveStyle(n, 'mobile').fondo, '#000');
+  assert.equal(SE.resolveStyle(n, 'desktop').radio, 8);
+});
+
+test('interpolate y expresiones sin eval', () => {
+  const v = { a: 'Hola', lote: { estado: 'Vendido' }, on: true, n: 3 };
+  assert.equal(SE.interpolate('{{a}}, {{ lote.estado }}!{{nada}}', v), 'Hola, Vendido!');
+  assert.equal(SE.evalExpr('{{on}}', v), true);
+  assert.equal(SE.evalExpr('{{!on}}', v), false);
+  assert.equal(SE.evalExpr("{{lote.estado == 'Vendido'}}", v), true);
+  assert.equal(SE.evalExpr("{{lote.estado != 'Vendido'}}", v), false);
+  assert.equal(SE.evalExpr('{{n == 3}}', v), true);
+  assert.equal(SE.evalExpr('{{process.exit(1)}}', v), false);
+  assert.equal(SE.evalExpr('{{constructor.constructor}}', v), false);
+  assert.equal(SE.evalExpr(undefined, v), true);
+});
+
+test('saneo: nada peligroso llega al CSS ni al DOM', () => {
+  assert.equal(SE.safeColor('red;background:url(x)', null), null);
+  assert.equal(SE.safeColor('url(javascript:alert(1))', null), null);
+  assert.equal(SE.safeColor('#0af', null), '#0af');
+  assert.equal(SE.safeColor('rgba(10,15,20,.6)', null), 'rgba(10,15,20,.6)');
+  assert.equal(SE.safeLen('12px;color:red'), null);
+  assert.equal(SE.safeLen('50%'), '50%');
+  assert.equal(SE.safeLen(99999), '5000px');
+  assert.equal(SE.safeSrc('javascript:alert(1)'), null);
+  assert.equal(SE.safeSrc('//evil.com/x.png'), null);
+  assert.equal(SE.safeSrc('http://x.com/a.png'), null);
+  assert.equal(SE.safeSrc('https://geomav.me/a.png'), 'https://geomav.me/a.png');
+  assert.equal(SE.safeSrc('logo.png'), 'logo.png');
+  const css = SE.styleToCss({ fondo: 'red;x:y', borde: '1px solid red;x', radio: 8, opacidad: 5 }, 'texto').join(';');
+  assert.ok(!/x:y|;x/.test(css));
+  assert.ok(/border-radius:8px/.test(css) && /opacity:1/.test(css));
+});
+
+test('layoutToCss: anclas y flujo', () => {
+  const abs = SE.layoutToCss({ ancla: 'der-abajo', x: 16, y: 16, ancho: 120 }, 'libre').join(';');
+  assert.ok(/position:absolute/.test(abs) && /right:16px/.test(abs) && /bottom:16px/.test(abs) && /width:120px/.test(abs));
+  const c = SE.layoutToCss({ ancla: 'centro' }, 'libre').join(';');
+  assert.ok(/translate\(-50%,-50%\)/.test(c));
+  const flujo = SE.layoutToCss({ ancla: 'der-abajo', ancho: '100%' }, 'columna').join(';');
+  assert.ok(!/position:absolute/.test(flujo) && /width:100%/.test(flujo));
+});

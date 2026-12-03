@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo motor de skins</title>
+<body style="margin:0;height:100vh;background:#223 linear-gradient(135deg,#345,#123);position:relative;font-family:system-ui">
+<script src="../../visor/skin-engine.js"></script>
+<script>
+fetch('ejemplo.skin.json').then(r=>r.json()).then(s=>{
+  window.__inst=SkinEngine.render(s,document.body,{device:new URLSearchParams(location.search).get('d')||'auto'});
+}).catch(e=>{document.body.textContent=String(e)});
+</script></body></html>
