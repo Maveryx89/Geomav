@@ -672,6 +672,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="jszip.min.js"></script>
 <script src="visor/icons.js"></script>
 <script src="visor/skin-engine.js"></script>
+<script src="visor/skin-designer.js"></script>
 <script src="cubegen.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -3181,7 +3182,7 @@ function drawSkin(){
     ck('tabAuto','Orden Tab automático',true,'Permite recorrer botones y hotspots con la tecla Tab y abrirlos con Enter')+
     ck('notch','Incluir área notch en móvil',false,'Aleja los botones del borde en teléfonos con muesca o isla')+
     ck('ipadGeneral','Forzar skin general en iPad',true,'Las tablets usan el skin de escritorio; desmárcalo para que usen el de celular')+
-    '<div class="skf"><label>Skin con motor (JSON)</label><span id="sk_seInfo" style="font-size:12px;opacity:.75"></span> <button type="button" id="sk_seLoad">Cargar .skin.json</button> <button type="button" id="sk_seClear">Quitar</button><input type="file" id="sk_seFile" accept=".json,application/json" hidden></div>'+
+    '<div class="skf"><label>Skin con motor (JSON)</label><span id="sk_seInfo" style="font-size:12px;opacity:.75"></span> <button type="button" id="sk_seLoad">Cargar .skin.json</button> <button type="button" id="sk_seDesign">Diseñar…</button> <button type="button" id="sk_seClear">Quitar</button><input type="file" id="sk_seFile" accept=".json,application/json" hidden></div>'+
     '<div class="chk"><input type="checkbox" id="sk_orientOn"'+(T0.orient?' checked':'')+'><label for="sk_orientOn">Forzar orientación móvil</label><select id="sk_orient" style="margin-left:auto;width:auto"'+(T0.orient?'':' disabled')+'><option value="vertical"'+(T0.orient!=='horizontal'?' selected':'')+'>Vertical</option><option value="horizontal"'+(T0.orient==='horizontal'?' selected':'')+'>Horizontal</option></select></div>'+
     '<div class="skf"><label for="sk_land">Modo apaisado en móvil</label><select id="sk_land"><option value="">Escritorio</option><option value="movil"'+(T0.landMode==='movil'?' selected':'')+'>Celular</option></select></div>'+
     '';
@@ -3248,6 +3249,7 @@ function drawSkin(){
         S.set.skinEngine=o;pinta();toast('Skin con motor cargado: se usa al ver el tour');
       };r.readAsText(fl);
     };
+    $('#sk_seDesign').onclick=function(){if(!window.SkinDesigner){toast('El diseñador no está cargado',true);return}SkinDesigner.open(S.set.skinEngine||null,{onSave:function(k){S.set.skinEngine=k;pinta();toast('Skin guardado en el tour')}})};
     $('#sk_seClear').onclick=function(){delete S.set.skinEngine;pinta();toast('Skin con motor quitado')};
   })();
   $('#sk_orientOn').onchange=function(e){S.set.orient=e.target.checked?$('#sk_orient').value:'';$('#sk_orient').disabled=!e.target.checked};
