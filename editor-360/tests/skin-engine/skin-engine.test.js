@@ -75,3 +75,23 @@ test('layoutToCss: anclas y flujo', () => {
   const flujo = SE.layoutToCss({ ancla: 'der-abajo', ancho: '100%' }, 'columna').join(';');
   assert.ok(!/position:absolute/.test(flujo) && /width:100%/.test(flujo));
 });
+
+test('fase 2: validación de eventos y acciones', () => {
+  const m = (extra) => SE.validate(Object.assign({ skin: { id: 'x' }, arbol: [{ id: 'a', tipo: 'texto' }] }, extra));
+  assert.deepEqual(m({ eventos: { alEntrarEscena: [{ accion: 'fijarVariable', variable: 'v', valor: 1 }] } }), []);
+  assert.ok(m({ eventos: { alExplotar: [] } }).some(e => /evento desconocido/.test(e)));
+  assert.ok(m({ eventos: { alCargarTour: [{ accion: 'evalJS', codigo: 'x' }] } }).some(e => /acción desconocida/.test(e)));
+  assert.ok(m({ eventos: { alInactividad: { acciones: [] } } }).some(e => /segundos/.test(e)));
+  assert.ok(m({ variables: { 'a.b': {} } }).some(e => /Nombre de variable inválido/.test(e)));
+  assert.ok(m({ variables: { escena: {} } }).some(e => /reservado/.test(e)));
+  const prof = { accion: 'si', condicion: '{{a}}', entonces: [] };
+  let anid = prof; for (let i = 0; i < 6; i++) anid = { accion: 'si', condicion: '{{a}}', entonces: [anid] };
+  assert.ok(m({ eventos: { alCargarTour: [anid] } }).some(e => /anidadas/.test(e)));
+  assert.ok(SE.validate({ skin: { id: 'x' }, arbol: [{ id: 'a', tipo: 'texto', eventos: { alTeclazo: [] } }] }).some(e => /evento desconocido/.test(e)));
+  assert.equal(SE.safeHttps('http://x.com'), null);
+  assert.equal(SE.safeHttps('https://wa.me/1'), 'https://wa.me/1');
+  assert.equal(SE.safePhone('+56 9 8486 7813'), '56984867813');
+  assert.equal(SE.safePhone('12'), null);
+  assert.equal(SE.safeEmail('a@b.cl'), 'a@b.cl');
+  assert.equal(SE.safeEmail('a@b.cl" onclick="x'), null);
+});

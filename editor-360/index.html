@@ -671,6 +671,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="marzipano.min.js"></script>
 <script src="jszip.min.js"></script>
 <script src="visor/icons.js"></script>
+<script src="visor/skin-engine.js"></script>
 <script src="cubegen.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -3180,6 +3181,7 @@ function drawSkin(){
     ck('tabAuto','Orden Tab automático',true,'Permite recorrer botones y hotspots con la tecla Tab y abrirlos con Enter')+
     ck('notch','Incluir área notch en móvil',false,'Aleja los botones del borde en teléfonos con muesca o isla')+
     ck('ipadGeneral','Forzar skin general en iPad',true,'Las tablets usan el skin de escritorio; desmárcalo para que usen el de celular')+
+    '<div class="skf"><label>Skin con motor (JSON)</label><span id="sk_seInfo" style="font-size:12px;opacity:.75"></span> <button type="button" id="sk_seLoad">Cargar .skin.json</button> <button type="button" id="sk_seClear">Quitar</button><input type="file" id="sk_seFile" accept=".json,application/json" hidden></div>'+
     '<div class="chk"><input type="checkbox" id="sk_orientOn"'+(T0.orient?' checked':'')+'><label for="sk_orientOn">Forzar orientación móvil</label><select id="sk_orient" style="margin-left:auto;width:auto"'+(T0.orient?'':' disabled')+'><option value="vertical"'+(T0.orient!=='horizontal'?' selected':'')+'>Vertical</option><option value="horizontal"'+(T0.orient==='horizontal'?' selected':'')+'>Horizontal</option></select></div>'+
     '<div class="skf"><label for="sk_land">Modo apaisado en móvil</label><select id="sk_land"><option value="">Escritorio</option><option value="movil"'+(T0.landMode==='movil'?' selected':'')+'>Celular</option></select></div>'+
     '';
@@ -3230,6 +3232,24 @@ function drawSkin(){
   $('#sk_name').oninput=function(e){S.set.skinName=e.target.value};
   $('#sk_bg').oninput=function(e){S.brand.bar=e.target.value;var x=$('#bgBar');if(x)x.value=e.target.value;try{applyBrandEditor()}catch(_){}};
   ['skinPreload','tabAuto','notch','ipadGeneral'].forEach(function(k){$('#sk_'+k).onchange=function(e){S.set[k]=e.target.checked}});
+  /* skin con motor: se carga un archivo .skin.json (formato del doc 38) y viaja dentro del tour */
+  (function(){
+    var info=$('#sk_seInfo'),f=$('#sk_seFile');
+    function pinta(){var k=S.set.skinEngine;info.textContent=k?'activo: '+((k.skin&&k.skin.name)||(k.skin&&k.skin.id)||'sin nombre'):'sin cargar';$('#sk_seClear').style.display=k?'':'none'}
+    pinta();
+    $('#sk_seLoad').onclick=function(){f.value='';f.click()};
+    f.onchange=function(){
+      var fl=f.files&&f.files[0];if(!fl)return;
+      if(fl.size>500000){toast('El skin pesa más de 500 KB',true);return}
+      var r=new FileReader();r.onload=function(){
+        var o;try{o=JSON.parse(r.result)}catch(e){toast('El archivo no es un JSON válido',true);return}
+        var er=window.SkinEngine?SkinEngine.validate(o):['El motor de skins no está cargado'];
+        if(er.length){toast('Skin inválido: '+er.slice(0,3).join(' · ')+(er.length>3?' …':''),true);return}
+        S.set.skinEngine=o;pinta();toast('Skin con motor cargado: se usa al ver el tour');
+      };r.readAsText(fl);
+    };
+    $('#sk_seClear').onclick=function(){delete S.set.skinEngine;pinta();toast('Skin con motor quitado')};
+  })();
   $('#sk_orientOn').onchange=function(e){S.set.orient=e.target.checked?$('#sk_orient').value:'';$('#sk_orient').disabled=!e.target.checked};
   $('#sk_orient').onchange=function(e){if($('#sk_orientOn').checked)S.set.orient=e.target.value};
   $('#sk_land').onchange=function(e){S.set.landMode=e.target.value};
@@ -3421,7 +3441,7 @@ function buildData(pv,cube){
   if(Object.keys(inf).length)out.info=inf;
   return out;
 }
-var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  modelos/     modelos 3D (.glb) y model-viewer.min.js (visor 3D, Apache-2.0), si el tour los usa\r\n  draco/, ktx2/ decodificadores de modelos comprimidos (Apache-2.0), si el tour usa modelos\r\n               (model-viewer.min.js lleva una modificación de GEOMAV: los decodificadores\r\n               se leen de las carpetas locales en vez de descargarse de Google.)\r\n  fuente/      tipografía del tour, si subiste una\r\n  docs/        PDF que se abren dentro del recorrido\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nEnlaces directos: agrega al final de la dirección  #escena=ID&yaw=30&pitch=0&fov=80  (grados), &ocultar=Grupo, &etiqueta=Nombre o &comparar=1.\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
+var LEEME='TOUR 360° - GEOMAV\r\n\r\nContenido:\r\n  index.html   página del tour\r\n  visor.js, visor.css, icons.js, gyro.js   visor del tour (código GEOMAV)\r\n  skin-engine.js   motor de skins en JSON (solo si el tour usa un skin con motor)\r\n  marzipano.js librería del visor (Apache-2.0)\r\n  data.js      escenas y hotspots\r\n  tour.json    mismo contenido, para reabrir el tour en el editor\r\n  img/         panoramas, capas e imágenes\r\n  modelos/     modelos 3D (.glb) y model-viewer.min.js (visor 3D, Apache-2.0), si el tour los usa\r\n  draco/, ktx2/ decodificadores de modelos comprimidos (Apache-2.0), si el tour usa modelos\r\n               (model-viewer.min.js lleva una modificación de GEOMAV: los decodificadores\r\n               se leen de las carpetas locales en vez de descargarse de Google.)\r\n  fuente/      tipografía del tour, si subiste una\r\n  docs/        PDF que se abren dentro del recorrido\r\n  originales/  (solo calidad alta) panoramas originales; sirven para reeditar el tour. Puedes no subirlos al hosting.\r\n\r\nPara publicarlo: sube TODA la carpeta a un hosting web (GitHub Pages, Netlify, tu servidor).\r\nNo funciona abriendo index.html con doble clic desde el disco: el navegador bloquea las imágenes WebGL.\r\nPara probarlo localmente usa un servidor, por ejemplo:  python -m http.server 8000  y abre http://localhost:8000\r\n\r\nEnlaces directos: agrega al final de la dirección  #escena=ID&yaw=30&pitch=0&fov=80  (grados), &ocultar=Grupo, &etiqueta=Nombre o &comparar=1.\r\n\r\nPara seguir editando: en el editor GEOMAV usa "Abrir tour (ZIP)" con este mismo archivo ZIP.\r\n';
 var LICENSE_NOTE='Marzipano\r\nCopyright 2016 Google Inc.\r\nLicensed under the Apache License, Version 2.0\r\nhttp://www.apache.org/licenses/LICENSE-2.0\r\n\r\nEl visor incluido (marzipano.js) es una compilación de https://github.com/Maveryx89/marzipano-geomav, basada en https://github.com/google/marzipano.\r\ngyro.js está adaptado del demo "device-orientation" de Marzipano (Apache-2.0, Copyright 2016 Google Inc.). cubegen/teselas: código GEOMAV.\r\n';
 
 /* Arma el ZIP del tour. o.web: sin originales (para publicar). o.onProgress(texto). */
@@ -3434,11 +3454,12 @@ async function buildTourZip(o){
     var rd=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('No se pudo leer '+u);return r.text()})};
     var rdb=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('No se pudo leer '+u);return r.arrayBuffer()})};
     var res=await Promise.all([rd('marzipano.min.js'),rd('visor/visor.js'),rd('visor/visor.css'),rd('visor/icons.js'),rd('visor/gyro.js')]);
+    var useSE=!!S.set.skinEngine,seJs=useSE?await rd('visor/skin-engine.js'):null;
     var ico=await iconPng(),prev=S.scenes[0]?await previewJpg(S.scenes[0],opt.url(S.scenes[0].id)):null;
     if(ico)zip.file('icono.png',ico,{compression:'STORE'});
     if(prev)zip.file('vista-previa.jpg',prev,{compression:'STORE'});
     zip.file('index.html',viewerHtml(data.name,null,{url:(S.set.siteUrl||'').trim(),desc:(S.set.ogDesc||'').trim(),icon:!!ico,prev:!!prev}),D);
-    zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);
+    zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);if(useSE)zip.file('skin-engine.js',seJs,D);
     zip.file('LEEME.txt',LEEME,D);
     TM_BLOBS.forEach(function(x){zip.file(x[0],x[1],{compression:'STORE'})});
     if(data.scenes.some(function(x){return x.modelHotspots})){
@@ -3727,7 +3748,7 @@ function viewerHtml(title,pv,sh){
   '<div id="vc"><button id="vIn" style="grid-column:1">+</button><button id="vUp">&#9650;</button><button id="vOut">&minus;</button><button id="vLeft" style="grid-column:1">&#9664;</button><button id="vDown">&#9660;</button><button id="vRight">&#9654;</button></div>\n'+
   '<div id="modal"><div class="mbox"><div class="mhd"><b id="mT"></b><a id="mOpen" target="_blank" rel="noopener">Abrir en pestaña nueva &#8599;</a><button id="mX" aria-label="Cerrar">&#10005;</button></div>'+
   '<iframe id="mF" title="Contenido" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-forms" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>\n'+
-  '<script src="'+lib+'"><\/script><script src="'+pre+'gyro.js"><\/script><script src="'+pre+'icons.js"><\/script>'+data+'<script src="'+pre+'visor.js"><\/script>\n'+
+  '<script src="'+lib+'"><\/script><script src="'+pre+'gyro.js"><\/script><script src="'+pre+'icons.js"><\/script>'+(S.set.skinEngine?'<script src="'+pre+'skin-engine.js"><\/script>':'')+data+'<script src="'+pre+'visor.js"><\/script>\n'+
   '</body></html>\n';
 }
 

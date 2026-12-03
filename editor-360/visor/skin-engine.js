@@ -10,13 +10,23 @@
   'use strict';
 
   var VERSION = 1;
-  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono'];
+  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono', 'ventana'];
+  var CON_HIJOS = ['contenedor', 'ventana'];
+  /* acciones que el motor resuelve solo, y las que delega al visor (onAction) */
+  var ACC_PROPIAS = ['alternarVariable', 'fijarVariable', 'mostrar', 'ocultar', 'alternar', 'abrirVentana', 'cerrarVentana',
+    'abrirURL', 'abrirWhatsApp', 'abrirCorreo', 'pantallaCompleta', 'esperar', 'si'];
+  var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4'];
+  var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar'];
+  var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];
+  var RESERVADAS = ['escena', 'lote', 'cambio'];
   var ANCLAS = ['izq-arriba', 'centro-arriba', 'der-arriba', 'izq-centro', 'centro', 'der-centro',
     'izq-abajo', 'centro-abajo', 'der-abajo', 'estirar'];
   var MODOS = ['libre', 'fila', 'columna', 'grilla'];
   var ALINEAR = { inicio: 'flex-start', centro: 'center', fin: 'flex-end', estirar: 'stretch' };
   var ID_RE = /^[a-zA-Z][\w-]*$/;
   var VAR_RE = /^[a-zA-Z][\w.]*$/;
+  var DECL_RE = /^[a-zA-Z]\w*$/;
+  var PELIGRO = { __proto__: 1, constructor: 1, prototype: 1 };
 
   /* ---------- íconos propios (trazos SVG, 24x24) ---------- */
   var ICONOS = {
@@ -91,6 +101,12 @@
     return null;
   }
 
+  function safeHttps(u) {
+    return typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/i.test(u.trim()) ? u.trim() : null;
+  }
+  function safeEmail(e) { return typeof e === 'string' && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e.trim()) ? e.trim() : null; }
+  function safePhone(t) { t = String(t == null ? '' : t).replace(/[^\d]/g, ''); return t.length >= 8 && t.length <= 15 ? t : null; }
+
   /* ---------- herencia escritorio → móvil ---------- */
   function merge(a, b) {
     var o = {}, k;
@@ -162,8 +178,30 @@
       errs.push('Versión de skin ' + skin.skin.version + ' más nueva que el motor (' + VERSION + ')');
     if (!Array.isArray(skin.arbol)) { errs.push('Falta arbol (lista de componentes)'); return errs; }
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
-      if (!VAR_RE.test(k)) errs.push('Nombre de variable inválido: ' + k);
+      if (!DECL_RE.test(k)) errs.push('Nombre de variable inválido: ' + k);
+      else if (RESERVADAS.indexOf(k) >= 0) errs.push('Nombre de variable reservado: ' + k);
     });
+    function checkAcciones(list, p, depth) {
+      if (!Array.isArray(list)) { errs.push(p + ': las acciones deben ser una lista'); return; }
+      if (depth > 4) { errs.push(p + ': acciones anidadas en exceso'); return; }
+      list.forEach(function (a, i) {
+        var q = p + '/acción#' + i;
+        if (!isObj(a)) { errs.push(q + ': debe ser objeto'); return; }
+        if (ACC_PROPIAS.indexOf(a.accion) < 0 && ACC_VISOR.indexOf(a.accion) < 0) { errs.push(q + ': acción desconocida "' + a.accion + '"'); return; }
+        if (a.accion === 'si') { checkAcciones(a.entonces || [], q + '/entonces', depth + 1); if (a.sino !== undefined) checkAcciones(a.sino, q + '/sino', depth + 1); }
+        if ((a.accion === 'alternarVariable' || a.accion === 'fijarVariable') && !VAR_RE.test(a.variable || '')) errs.push(q + ': variable inválida');
+      });
+    }
+    function checkEventos(ev, validos, p) {
+      if (ev === undefined) return;
+      if (!isObj(ev)) { errs.push(p + ': eventos debe ser objeto'); return; }
+      Object.keys(ev).forEach(function (k) {
+        if (validos.indexOf(k) < 0) { errs.push(p + ': evento desconocido "' + k + '"'); return; }
+        if (k === 'alInactividad') { if (!isObj(ev[k]) || !(+ev[k].segundos > 0)) errs.push(p + ': alInactividad necesita segundos'); else checkAcciones(ev[k].acciones || [], p + '/' + k, 1); }
+        else checkAcciones(ev[k], p + '/' + k, 1);
+      });
+    }
+    checkEventos(skin.eventos, EVENTOS_GLOBALES, '');
     (function walk(list, path) {
       list.forEach(function (n, i) {
         var p = path + '/' + (isObj(n) && n.id ? n.id : '#' + i);
@@ -181,9 +219,10 @@
         });
         if (n.tipo === 'icono' && n.nombre_icono !== undefined && !ICONOS[n.nombre_icono])
           errs.push(p + ': ícono desconocido "' + n.nombre_icono + '"');
+        checkEventos(n.eventos, EVENTOS_NODO, p);
         if (n.hijos !== undefined) {
           if (!Array.isArray(n.hijos)) errs.push(p + ': hijos debe ser lista');
-          else if (n.tipo !== 'contenedor' && n.hijos.length) errs.push(p + ': solo contenedor admite hijos');
+          else if (CON_HIJOS.indexOf(n.tipo) < 0 && n.hijos.length) errs.push(p + ': solo contenedor y ventana admiten hijos');
           else walk(n.hijos, p);
         }
       });
@@ -290,13 +329,16 @@
 
   /* render(skin, host, opts) → instancia
    * opts.device: 'desktop' | 'mobile' | 'auto' (por defecto auto, mismo corte de 760 px del visor)
-   * opts.onAction(accion, nodo): para acciones que el visor resuelve (irAEscena, abrirURL…; fases 2+) */
+   * opts.onAction(accion, nodo): acciones que resuelve el visor (irAEscena, reproducirAudio, pausarAudio, controlVideo, eventoGA4)
+   * opts.onVariable(nombre, valor): aviso cuando cambia una variable
+   * Instancia: set/get, setDevice, escena(info), setActive, find, porEtiqueta, destroy */
   function render(skin, host, opts) {
     opts = opts || {};
     var errs = validate(skin);
     if (errs.length) { var e = new Error('Skin inválido:\n' + errs.join('\n')); e.errores = errs; throw e; }
 
-    var vars = {}, subs = [], byId = {}, device = 'desktop';
+    var vars = {}, subs = [], byId = {}, device = 'desktop', forzado = {}, previo = {}, limpiar = [];
+    var presupuesto = 0, profEv = 0, vivo = true;
     var rootEl = document.createElement('div');
     rootEl.className = 'se-root';
     rootEl.setAttribute('data-skin', String(skin.skin.id).replace(/[^\w-]/g, ''));
@@ -308,14 +350,19 @@
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
       var d = skin.variables[k]; vars[k] = isObj(d) && 'valor' in d ? d.valor : undefined;
     });
+    var EV = isObj(skin.eventos) ? skin.eventos : {};
 
     function sel(id) { return '#' + uid + ' [data-se="' + id + '"]'; }
 
+    /* ---- CSS del dispositivo activo ---- */
     function nodeCss(n, parentModo) {
       var l = resolveLayout(n, device), s = resolveStyle(n, device), out = [];
+      if (n.tipo === 'ventana' && l.ancla === undefined) l = merge(l, { ancla: 'centro' });
       var defs = [];
       if (n.tipo === 'boton' || n.tipo === 'icono') defs.push('cursor:pointer', 'border:0', 'background:transparent', 'color:inherit', 'font:inherit', 'padding:0');
       if (n.tipo === 'texto' || n.tipo === 'boton') defs.push('white-space:pre-line');
+      if (n.tipo === 'ventana') defs.push('z-index:50', 'max-width:94%', 'max-height:90%', 'overflow:auto', 'padding:16px', 'background:var(--fondo)', 'border-radius:var(--radio)', 'color:var(--texto)', 'display:flex', 'flex-direction:column', 'gap:8px');
+      if (isObj(n.eventos) && Array.isArray(n.eventos.alClic) && n.tipo !== 'boton' && n.tipo !== 'icono') defs.push('cursor:pointer');
       var base = defs.concat(layoutToCss(l, parentModo), styleToCss(s, n.tipo));
       if (n.tipo === 'contenedor') base = base.concat(containerCss(l));
       out.push(sel(n.id) + '{' + base.join(';') + '}');
@@ -327,35 +374,126 @@
 
     function buildCss() {
       var css = ['#' + uid + '{' + themeCss(skin.tema).join(';') + ';font-family:var(--fuente,system-ui,sans-serif);color:var(--texto)}',
-        '#' + uid + ' [data-se]{pointer-events:auto}',
-        '#' + uid + ' [data-se][hidden]{display:none!important}'];
+        '#' + uid + ' [data-se],#' + uid + ' [data-se-bd]{pointer-events:auto}',
+        '#' + uid + ' [data-se-bd]{position:absolute;inset:0;z-index:49;background:rgba(0,0,0,.5)}',
+        '#' + uid + ' [data-se][hidden],#' + uid + ' [data-se-bd][hidden]{display:none!important}',
+        '#' + uid + ' [data-se] .se-tit{margin:0;font-size:1.15em;font-weight:700;padding-right:36px}',
+        '#' + uid + ' [data-se] .se-x{position:absolute;top:8px;right:8px;width:28px;height:28px;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}'];
       (function walk(list, parentModo) {
         list.forEach(function (n) {
           css.push(nodeCss(n, parentModo));
-          if (n.hijos) walk(n.hijos, n.tipo === 'contenedor' ? (MODOS.indexOf(resolveLayout(n, device).modo) >= 0 ? resolveLayout(n, device).modo : 'libre') : 'libre');
+          if (n.hijos) {
+            var l = resolveLayout(n, device);
+            walk(n.hijos, n.tipo === 'contenedor' ? (MODOS.indexOf(l.modo) >= 0 ? l.modo : 'libre') : 'libre');
+          }
         });
       })(skin.arbol, 'libre');
       styleEl.textContent = css.join('\n');
     }
 
-    function runAction(a, n) {
-      if (!isObj(a)) return;
-      if (a.accion === 'alternarVariable' && VAR_RE.test(a.variable || '')) inst.set(a.variable, !vars[a.variable]);
-      else if (a.accion === 'fijarVariable' && VAR_RE.test(a.variable || '')) inst.set(a.variable, a.valor);
-      else if (opts.onAction) opts.onAction(a, n);
+    /* ---- visibilidad: lo forzado por acciones manda; si no, la expresión "visible" ---- */
+    function estaVisible(n) { return forzado[n.id] !== undefined ? forzado[n.id] : evalExpr(n.visible, vars); }
+
+    function refrescar() {
+      subs.forEach(function (f) { f(); });
+      Object.keys(byId).forEach(function (id) {
+        var b = byId[id], v = estaVisible(b.nodo);
+        b.el.hidden = !v;
+        if (b.bd) b.bd.hidden = !v;
+        if (previo[id] !== undefined && previo[id] !== v) fireNodo(b.nodo, v ? 'alMostrar' : 'alOcultar');
+        previo[id] = v;
+      });
     }
 
-    function make(n) {
-      var tag = n.tipo === 'boton' ? 'button' : n.tipo === 'icono' ? 'button' : n.tipo === 'imagen' ? 'img' : 'div';
+    /* ---- acciones ---- */
+    function objetivos(a) {
+      if (a.componente && byId[a.componente]) return [a.componente];
+      if (a.etiqueta) return Object.keys(byId).filter(function (k) { return (byId[k].nodo.etiquetas || []).indexOf(a.etiqueta) >= 0; });
+      return [];
+    }
+    function interp(a, k) { return interpolate(a[k], vars); }
+
+    function fijar(name, val) {
+      var p = name.split('.'), o = vars, i;
+      for (i = 0; i < p.length; i++) if (PELIGRO[p[i]]) return false;
+      for (i = 0; i < p.length - 1; i++) { if (!isObj(o[p[i]])) o[p[i]] = {}; o = o[p[i]]; }
+      o[p[p.length - 1]] = val;
+      return true;
+    }
+
+    function ejecutarUna(a, prof, fin) {
+      if (!vivo) return;
+      if (++presupuesto > 500) return;
+      var ac = a.accion, t, u;
+      switch (ac) {
+        case 'alternarVariable': inst.set(a.variable, !lookup(vars, a.variable)); break;
+        case 'fijarVariable': inst.set(a.variable, typeof a.valor === 'string' ? interp(a, 'valor') : a.valor); break;
+        case 'mostrar': case 'abrirVentana': objetivos(a).forEach(function (k) { forzado[k] = true; }); refrescar(); break;
+        case 'ocultar': case 'cerrarVentana': objetivos(a).forEach(function (k) { forzado[k] = false; }); refrescar(); break;
+        case 'alternar': objetivos(a).forEach(function (k) { forzado[k] = !estaVisible(byId[k].nodo); }); refrescar(); break;
+        case 'abrirURL': u = safeHttps(interp(a, 'url')); if (u) abrir(u); break;
+        case 'abrirWhatsApp':
+          t = safePhone(interp(a, 'numero'));
+          if (t) abrir('https://wa.me/' + t + (a.mensaje ? '?text=' + encodeURIComponent(interp(a, 'mensaje')) : ''));
+          break;
+        case 'abrirCorreo':
+          t = safeEmail(interp(a, 'direccion'));
+          if (t) abrir('mailto:' + t + '?subject=' + encodeURIComponent(interp(a, 'asunto')) + '&body=' + encodeURIComponent(interp(a, 'mensaje')));
+          break;
+        case 'pantallaCompleta':
+          try {
+            if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          } catch (x) { /* el navegador puede negarlo */ }
+          break;
+        case 'si':
+          if (prof < 4) { ejecutarLista(evalExpr(a.condicion, vars) ? a.entonces || [] : a.sino || [], prof + 1, fin); return; }
+          break;
+        default:
+          if (ACC_VISOR.indexOf(ac) >= 0 && opts.onAction) {
+            var c = {}; Object.keys(a).forEach(function (k) { c[k] = typeof a[k] === 'string' ? interpolate(a[k], vars) : a[k]; });
+            try { opts.onAction(c, a); } catch (x) { if (typeof console !== 'undefined') console.error(x); }
+          }
+      }
+      if (fin) fin();
+    }
+
+    function abrir(url) {
+      if (url.indexOf('mailto:') === 0) { var l = document.createElement('a'); l.href = url; l.rel = 'noopener'; l.click(); return; }
+      try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (x) { /* bloqueado */ }
+    }
+
+    function ejecutarLista(lista, prof, fin) {
+      var i = 0;
+      (function sig() {
+        if (!vivo) return;
+        while (i < lista.length) {
+          var a = lista[i++];
+          if (!isObj(a)) continue;
+          if (a.cuando !== undefined && !evalExpr(a.cuando, vars)) continue;
+          if (a.accion === 'esperar') { var ms = clamp(a.ms, 0, 10000) || 0; var h = setTimeout(sig, ms); limpiar.push(function () { clearTimeout(h); }); return; }
+          if (a.accion === 'si') { ejecutarUna(a, prof, sig); return; }
+          ejecutarUna(a, prof);
+        }
+        if (fin) fin();
+      })();
+    }
+
+    function lanzar(lista) { presupuesto = 0; ejecutarLista(lista, 0); }
+    function fireNodo(n, ev) { var l = isObj(n.eventos) ? n.eventos[ev] : null; if (Array.isArray(l)) lanzar(l); }
+    function fireGlobal(ev) { if (Array.isArray(EV[ev])) lanzar(EV[ev]); }
+
+    /* ---- construcción de nodos ---- */
+    function make(n, padre) {
+      var tag = n.tipo === 'boton' || n.tipo === 'icono' ? 'button' : n.tipo === 'imagen' ? 'img' : 'div';
       var el = document.createElement(tag);
       el.setAttribute('data-se', n.id);
       el.setAttribute('data-tipo', n.tipo);
       if (n.nombre) el.setAttribute('aria-label', String(n.nombre).slice(0, 80));
       if (tag === 'button') el.type = 'button';
-      if (n.etiquetas && Array.isArray(n.etiquetas))
+      if (Array.isArray(n.etiquetas))
         el.setAttribute('data-etiquetas', n.etiquetas.filter(function (t) { return typeof t === 'string' && /^[\w-]+$/.test(t); }).join(' '));
 
-      var textoFn = null;
+      var textoFn = null, bd = null;
       if (n.tipo === 'texto' || n.tipo === 'boton') {
         var plantilla = String(n.contenido == null ? (n.texto == null ? '' : n.texto) : n.contenido);
         var span = n.tipo === 'boton' ? document.createElement('span') : el;
@@ -375,17 +513,32 @@
         el.draggable = false;
       } else if (n.tipo === 'icono') {
         el.appendChild(crearIcono(n.nombre_icono || n.icono));
+      } else if (n.tipo === 'ventana') {
+        el.setAttribute('role', 'dialog');
+        if (n.modal !== false) el.setAttribute('aria-modal', 'true');
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'se-x'; x.setAttribute('aria-label', 'Cerrar');
+        x.appendChild(crearIcono('cerrar'));
+        x.addEventListener('click', function () { forzado[n.id] = false; refrescar(); });
+        el.appendChild(x);
+        if (n.titulo) { var h3 = document.createElement('h3'); h3.className = 'se-tit'; el.appendChild(h3); var pt = String(n.titulo); subs.push(function () { h3.textContent = interpolate(pt, vars); }); }
+        if (n.contenido) { var pp = document.createElement('p'); pp.style.cssText = 'margin:0;white-space:pre-line'; el.appendChild(pp); var pc = String(n.contenido); subs.push(function () { pp.textContent = interpolate(pc, vars); }); }
+        if (n.modal !== false) {
+          bd = document.createElement('div'); bd.setAttribute('data-se-bd', n.id);
+          if (n.cerrarAlFondo !== false) bd.addEventListener('click', function () { forzado[n.id] = false; refrescar(); });
+        }
+        if (n.abierta !== true) forzado[n.id] = false;
       }
 
-      var vis = function () { el.hidden = !evalExpr(n.visible, vars); };
-      vis();
-      subs.push(function () { if (textoFn) textoFn(); vis(); });
+      if (textoFn) subs.push(textoFn);
 
       var ev = isObj(n.eventos) ? n.eventos : {};
-      if (Array.isArray(ev.alClic)) el.addEventListener('click', function () { ev.alClic.forEach(function (a) { runAction(a, n); }); });
+      if (Array.isArray(ev.alClic)) el.addEventListener('click', function () { lanzar(ev.alClic); });
+      if (Array.isArray(ev.alPasarMouse)) el.addEventListener('mouseenter', function () { lanzar(ev.alPasarMouse); });
+      if (Array.isArray(ev.alSalirMouse)) el.addEventListener('mouseleave', function () { lanzar(ev.alSalirMouse); });
 
-      byId[n.id] = { nodo: n, el: el };
-      if (Array.isArray(n.hijos)) n.hijos.forEach(function (h) { el.appendChild(make(h)); });
+      byId[n.id] = { nodo: n, el: el, bd: bd };
+      if (Array.isArray(n.hijos)) n.hijos.forEach(function (h) { el.appendChild(make(h, el)); });
+      if (bd) padre.appendChild(bd);
       return el;
     }
 
@@ -394,10 +547,12 @@
       vars: vars,
       get device() { return device; },
       set: function (name, val) {
-        if (!VAR_RE.test(name)) return;
-        vars[name] = val;
-        subs.forEach(function (f) { f(); });
+        if (!VAR_RE.test(name) || !fijar(name, val)) return;
+        refrescar();
         if (opts.onVariable) opts.onVariable(name, val);
+        if (profEv < 3 && Array.isArray(EV.alCambiarVariable)) {
+          profEv++; try { fijar('cambio.variable', name); fijar('cambio.valor', val); lanzar(EV.alCambiarVariable); } finally { profEv--; }
+        }
       },
       get: function (name) { return lookup(vars, name); },
       setDevice: function (d) {
@@ -405,29 +560,59 @@
         if (d === device && styleEl.textContent) return;
         device = d; rootEl.setAttribute('data-device', d); buildCss();
       },
+      /* el visor avisa del cambio de escena: actualiza {{escena.*}} y dispara alSalirEscena / alEntrarEscena */
+      escena: function (info) {
+        info = isObj(info) ? info : {};
+        if (vars.escena && vars.escena.id !== undefined) { fireGlobal('alSalirEscena'); }
+        fijar('escena', { id: String(info.id == null ? '' : info.id), titulo: String(info.titulo == null ? '' : info.titulo),
+          indice: +info.indice || 0, etiquetas: Array.isArray(info.etiquetas) ? info.etiquetas.join(' ') : String(info.etiquetas || '') });
+        refrescar();
+        fireGlobal('alEntrarEscena');
+      },
       setActive: function (id, on) { if (byId[id]) { if (on) byId[id].el.setAttribute('data-activo', '1'); else byId[id].el.removeAttribute('data-activo'); } },
       find: function (id) { return byId[id] ? byId[id].el : null; },
       porEtiqueta: function (t) { return Object.keys(byId).filter(function (k) { return (byId[k].nodo.etiquetas || []).indexOf(t) >= 0; }).map(function (k) { return byId[k].el; }); },
+      ejecutar: function (lista) { if (Array.isArray(lista)) lanzar(lista); },
       destroy: function () {
-        if (inst._off) inst._off();
+        vivo = false;
+        limpiar.forEach(function (f) { try { f(); } catch (x) { /* nada */ } });
         if (rootEl.parentNode) rootEl.parentNode.removeChild(rootEl);
         byId = {}; subs = [];
       }
     };
 
-    skin.arbol.forEach(function (n) { rootEl.appendChild(make(n)); });
+    skin.arbol.forEach(function (n) { rootEl.appendChild(make(n, rootEl)); });
     rootEl.insertBefore(styleEl, rootEl.firstChild);
     host.appendChild(rootEl);
+
+    /* Escape cierra la ventana abierta que quede más arriba */
+    var onKey = function (e) {
+      if (e.key !== 'Escape') return;
+      var abiertas = Object.keys(byId).filter(function (k) { return byId[k].nodo.tipo === 'ventana' && estaVisible(byId[k].nodo); });
+      if (abiertas.length) { forzado[abiertas[abiertas.length - 1]] = false; refrescar(); }
+    };
+    document.addEventListener('keydown', onKey); limpiar.push(function () { document.removeEventListener('keydown', onKey); });
+
+    /* inactividad: alInactividad {segundos, acciones}; se rearma con cualquier actividad */
+    if (isObj(EV.alInactividad) && +EV.alInactividad.segundos > 0) {
+      var seg = Math.max(1, Math.min(3600, +EV.alInactividad.segundos)), th = null, disp = false;
+      var rearmar = function () { disp = false; clearTimeout(th); th = setTimeout(function () { if (!disp) { disp = true; lanzar(EV.alInactividad.acciones || []); } }, seg * 1000); };
+      ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { document.addEventListener(n, rearmar, { passive: true }); });
+      limpiar.push(function () { clearTimeout(th); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { document.removeEventListener(n, rearmar); }); });
+      rearmar();
+    }
 
     var modo = opts.device || 'auto';
     if (modo === 'auto') {
       inst.setDevice(mobileDefault() ? 'mobile' : 'desktop');
       if (typeof window !== 'undefined' && window.matchMedia) {
         var mq = window.matchMedia('(max-width:760px)'), fn = function () { inst.setDevice(mq.matches ? 'mobile' : 'desktop'); };
-        if (mq.addEventListener) { mq.addEventListener('change', fn); inst._off = function () { mq.removeEventListener('change', fn); }; }
+        if (mq.addEventListener) { mq.addEventListener('change', fn); limpiar.push(function () { mq.removeEventListener('change', fn); }); }
       }
     } else inst.setDevice(modo);
 
+    refrescar();
+    fireGlobal('alCargarTour');
     return inst;
   }
 
@@ -436,7 +621,8 @@
     validate: validate, render: render,
     resolveLayout: resolveLayout, resolveStyle: resolveStyle, overrides: overrides,
     interpolate: interpolate, evalExpr: evalExpr,
-    safeColor: safeColor, safeLen: safeLen, safeSrc: safeSrc,
+    safeColor: safeColor, safeLen: safeLen, safeSrc: safeSrc, safeHttps: safeHttps, safePhone: safePhone, safeEmail: safeEmail,
+    ACCIONES: ACC_PROPIAS.concat(ACC_VISOR), EVENTOS: EVENTOS_NODO.concat(EVENTOS_GLOBALES),
     layoutToCss: layoutToCss, styleToCss: styleToCss
   };
 });

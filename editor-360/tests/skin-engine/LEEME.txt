@@ -1,0 +1,9 @@
+Motor de skins del Editor 360 - pruebas (diseño en el doc 38 del proyecto)
+
+Desde la raíz del repo:
+  node --test editor-360/tests/skin-engine/skin-engine.test.js     funciones puras (validación, herencia, variables, saneo)
+  python3 editor-360/tests/skin-engine/dom_test.py                  render, eventos y acciones en navegador real
+  python3 editor-360/tests/skin-engine/viewer_e2e.py                visor real (visor.js + Marzipano) con un skin con motor
+  python3 editor-360/tests/skin-engine/editor_smoke.py              el editor exporta el ZIP con skin-engine.js solo si hace falta
+
+Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

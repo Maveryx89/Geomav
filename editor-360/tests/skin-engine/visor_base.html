@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tour de prueba</title>
+<link rel="stylesheet" href="visor.css"></head><body>
+<div id="pano"></div>
+<div id="bar"><button id="bList" title="Escenas">&#9776;</button><h1 id="ttl"></h1><button id="bGyro" title="Giroscopio"></button><button id="bAuto" title="Autorrotación">&#10227;</button><button id="bFull" title="Pantalla completa">&#9974;</button></div>
+<div id="list"></div>
+<div id="capa"><b id="capaT"></b><span>Base</span><input type="range" id="capaR" min="0" max="100" aria-label="Mezcla de capa"><span>Capa</span></div>
+<div id="vc"><button id="vIn" style="grid-column:1">+</button><button id="vUp">&#9650;</button><button id="vOut">&minus;</button><button id="vLeft" style="grid-column:1">&#9664;</button><button id="vDown">&#9660;</button><button id="vRight">&#9654;</button></div>
+<div id="modal"><div class="mbox"><div class="mhd"><b id="mT"></b><a id="mOpen" target="_blank" rel="noopener">Abrir</a><button id="mX" aria-label="Cerrar">&#10005;</button></div><iframe id="mF" title="Contenido"></iframe></div></div>
+<script src="marzipano.js"></script><script src="gyro.js"></script><script src="icons.js"></script><!--MOTOR--><script>/*APP_DATA*/</script><script src="visor.js"></script>
+</body></html>
