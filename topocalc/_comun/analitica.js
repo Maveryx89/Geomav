@@ -6,7 +6,7 @@
    - Otros scripts pueden enviar eventos propios con: tdbEvento('nombre', { ... }) */
 (function () {
   'use strict';
-  var GA_ID = '';   // ← ID de medición de GA4 (formato G-XXXXXXXXXX). Vacío = no se mide nada.
+  var GA_ID = 'G-WRLQ3MLLSD';   // ← ID de medición de GA4 (formato G-XXXXXXXXXX). Vacío = no se mide nada.
 
   window.tdbEvento = function () {};
   if (!/^G-[A-Z0-9]{4,14}$/.test(GA_ID)) return;
