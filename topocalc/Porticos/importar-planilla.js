@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 var PM = { "trazado excavacion":"Trazado", "trazado":"Trazado", "excavacion":"Excavación", "emplantillado":"Emplantillado", "instalacion fundacion":"Inst. de Fundación",
-  "instalacion barra tierra":"Inst. Malla", "instalacion malla":"Inst. Malla", "relleno lateral":"Relleno", "instalacion portico":"Inst. Pórtico", "instalacion portico (poste)":"Inst. Poste V", "instalacion portico (brazo)":"Inst. Brazo H", "instalacion poste":"Inst. Poste V", "instalacion poste v":"Inst. Poste V", "instalacion brazo":"Inst. Brazo H", "instalacion brazo h":"Inst. Brazo H", "instalacion camaras":"Inst. Cámara", "plomo":"Plomo", "nivelacion":"Nivelación", "grouting":"Grouting", "grouting y pernos":"Grouting" };
+  "instalacion barra tierra":"Inst. Malla", "instalacion malla":"Inst. Malla", "relleno lateral":"Relleno", "instalacion portico":"Inst. Pórtico", "instalacion portico (poste)":"Inst. Poste V", "instalacion portico (brazo)":"Inst. Brazo H", "instalacion poste":"Inst. Poste V", "instalacion poste v":"Inst. Poste V", "instalacion brazo":"Inst. Brazo H", "instalacion brazo h":"Inst. Brazo H", "instalacion camaras":"Inst. Cámara", "instalacion camara":"Inst. Cámara", "instalacion camara lpr":"Inst. Cámara", "instalacion camara contexto":"Inst. Cámara", "plomo":"Plomo", "nivelacion":"Nivelación", "grouting":"Grouting", "grouting y pernos":"Grouting" };
 var NOTAS = ["Comentarios", "Prevención"];
 function sinTilde(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]; }); }
@@ -75,9 +75,11 @@ function leerPlanilla(buf, anio, lista){
       var cel = function(r, c){ return rows[r] ? valor(rows[r].getCell(c)) : null; };
       var nR = ws.rowCount, nC = Math.max(ws.columnCount, 16), hdr = null;
       for(var r = 1; r <= nR; r++){
-        if(sinTilde(cel(r + 2, 1)) === "quien autoriza"){ hdr = r; continue; }
+        var lab = cel(r, 1);
+        /* bloque nuevo: la fila «Quien autoriza» viene 2 filas bajo los nombres (Nombre · Comuna) o 3 si la planilla trae la fila «Zona» (Nombre · Zona · Comuna) */
+        if(sinTilde(lab) === "quien autoriza"){ hdr = null; [2, 3, 1].forEach(function(k){ if(hdr || r - k < 1) return; for(var c0 = 2; c0 <= nC; c0++){ var v0 = cel(r - k, c0); if(v0 != null && v0 !== "" && buscar(v0)){ hdr = r - k; return; } } }); }
         if(!hdr) continue;
-        var lab = cel(r, 1); if(lab == null || typeof lab !== "string") continue;
+        if(lab == null || typeof lab !== "string") continue;
         var kl = sinTilde(lab), esAuth = kl === "estado autorizacion", esOrg = kl === "quien autoriza", part = PM[kl];
         if(!esAuth && !esOrg && !part) continue;
         for(var c = 2; c <= nC; c++){
