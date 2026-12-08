@@ -74,3 +74,6 @@ try{ document.querySelectorAll('.app-foot .foot-copy').forEach(c => c.childNodes
 
 /* Botón «Acerca de» (módulo compartido GEOMAV: logo, versión, creador y contacto) */
 (function(){try{var s=document.createElement('script');s.src=(document.body.getAttribute('data-raiz')||'./')+'_comun/acerca-de.js';s.setAttribute('data-app','Topo de Bolsillo');s.setAttribute('data-version',window.TOPO_VERSION||'1.0.0');s.setAttribute('data-desc','Calculadoras de topografía para el terreno o el gabinete, agrupadas por función. Sin conexión, sin instalación. El botón SEX / CEN de la barra superior cambia todos los ángulos entre sexagesimal (° \' ") y centesimal (gon).');s.setAttribute('data-host','.topbar');s.setAttribute('data-clase','theme-toggle');document.head.appendChild(s);}catch(e){}})();
+
+/* Registro de errores (botón ⚠ si algo falla en este equipo) */
+(function(){try{var s=document.createElement('script');s.src=(document.body.getAttribute('data-raiz')||'./')+'_comun/errores.js';document.head.appendChild(s);}catch(e){}})();
