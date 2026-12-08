@@ -39,6 +39,8 @@ async function dzIniciar(){
   dzMsg('Abriendo la cámara…');
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('este navegador no permite usar la cámara (se necesita HTTPS)');
+    const CP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera;
+    if(CP && CP.requestPermissions){ try{ await CP.requestPermissions({permissions:['camera']}); }catch(e){} }
     DZ.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
     DZ.track = DZ.stream.getVideoTracks()[0];
     DZ.cap = (DZ.track.getCapabilities && DZ.track.getCapabilities()) || {};
@@ -51,7 +53,13 @@ async function dzIniciar(){
     dzEl('dzModo').textContent = DZ.hw ? 'Zoom óptico de la cámara' : 'Zoom digital (recorte)';
     cv.style.display = DZ.hw ? 'none' : ''; v.style.display = DZ.hw ? '' : 'none';
     dzMsg(''); dzResumen(); dzVistaPrevia();
-  }catch(e){ dzMsg('No se pudo abrir la cámara: ' + (e && e.message ? e.message : e), true); }
+  }catch(e){
+    const n = e && e.name, base = {NotAllowedError:'Permiso de cámara denegado. En Chrome: toca el candado junto a la dirección → Permisos → Cámara → Permitir. En la app: Ajustes de Android → Apps → Topo de Bolsillo → Permisos → Cámara → Permitir; luego vuelve y pulsa «Activar cámara».',
+      PermissionDeniedError:'Permiso de cámara denegado. Actívalo en los ajustes de Android (Apps → Topo de Bolsillo → Permisos → Cámara).',
+      NotFoundError:'No se encontró ninguna cámara en este equipo.', NotReadableError:'La cámara está en uso por otra app. Ciérrala y vuelve a intentar.',
+      OverconstrainedError:'La cámara no admite la resolución pedida.', SecurityError:'El navegador bloqueó la cámara (se necesita una página segura, HTTPS).'}[n];
+    dzMsg('No se pudo abrir la cámara' + (n ? ' (' + n + ')' : '') + ': ' + (base || (e && e.message ? e.message : e)), true);
+  }
 }
 function dzDibujaFrame(z){
   const cv = DZ.cv, c = cv.getContext('2d'), W = cv.width, H = cv.height, w = W/z, h = H/z;
