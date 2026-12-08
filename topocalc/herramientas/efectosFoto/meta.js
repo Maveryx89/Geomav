@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Efectos de foto» (grupo: Herramientas). */
+const TOOLS = { "efectosFoto": {"name": "Efectos de foto", "desc": "Vértigo (Dolly Zoom), avance de cámara y parallax 3D a partir de una foto, con video para guardar", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"11\" width=\"32\" height=\"22\" rx=\"3\"/><circle cx=\"20\" cy=\"22\" r=\"6\"/><circle cx=\"20\" cy=\"22\" r=\"2.2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13 11l2-4h10l2 4\" /><path d=\"M8 5l-3 3M32 5l3 3\" stroke-width=\"1.2\"/></svg>"} };
