@@ -247,12 +247,14 @@ function efPincel(e){
 
 /* ---------- IA (opcional) ---------- */
 async function efIA(){
-  if(!EF.src || EF.busy) return; EF.busy = true;
+  if(!EF.src){ efMsg('Primero carga una foto y luego elige «IA».', true); efEl('efDS').value = 'manual'; return; }
+  if(EF.busy){ efMsg('Ya se está descargando el modelo, espera un momento…'); return; }
+  EF.busy = true;
   try{
-    efMsg('Cargando el modelo de profundidad (~25 MB la primera vez)…');
+    efMsg('Conectando para descargar la librería de IA…');
     if(!EF.iaPipe){
       const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
-      EF.iaPipe = await mod.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small');
+      EF.iaPipe = await mod.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { progress_callback: p=>{ if(p && p.status === 'progress' && isFinite(p.progress)) efMsg('Descargando modelo de IA… ' + Math.round(p.progress) + '% (' + (p.file ? String(p.file).split('/').pop() : '') + ')'); else if(p && p.status === 'initiate') efMsg('Conectando para descargar el modelo…'); } });
     }
     efMsg('Calculando profundidad…');
     const url = EF.src.toDataURL('image/jpeg', .9), out = await EF.iaPipe(url), dep = out.depth;
