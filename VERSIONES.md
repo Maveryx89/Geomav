@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo (incluye Pórticos y Last Planner) | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.1.1 · v50 | `topocalc/service-worker.js` → `topocalc-v50` |
+| Topo de Bolsillo (incluye Pórticos y Last Planner) | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.2.0 · v51 | `topocalc/service-worker.js` → `topocalc-v51` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |
@@ -17,7 +17,19 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.2.0 · v51** — Registro de errores en el equipo (botón ⚠ si algo falla) y generador de herramientas nuevas (`scripts/nueva-herramienta.js`).
 - **1.1.1 · v50** — Se agrega el `meta.js` que faltaba en Replanteo de un Punto; validación automática (`scripts/validar.js` + GitHub Actions).
 - **1.1.0 · v49** — La versión aparece en ⓘ en todas las apps.
 - **1.1.0 · v46–v48** — Efectos de foto (rack focus, bokeh, niebla, wiggle, zoom 3D, cielo; botón de IA de profundidad); Dolly Zoom (metrónomo, nivel, encuadre fantasma); nuevas herramientas Efectos de video y Fotos a video.
 - **1.0.0 · v45** — Efectos de foto y Dolly Zoom en cámara registrados en el menú.
+
+## Cómo crear una herramienta nueva (sin olvidar nada)
+```
+node scripts/nueva-herramienta.js miHerramienta "Mi herramienta" "Qué hace en una línea" herramientas
+```
+Crea la carpeta (`index.html`, `meta.js`, `tool.js`) y la registra sola en `MIGRADAS`, `catalogo.js` (grupo y ficha) y `precache.js`; sube la versión de la app y la caché y anota el historial.
+Después: editar `topocalc/herramientas/miHerramienta/tool.js` y correr `node scripts/validar.js`.
+Grupos disponibles: proyecto, conversiones, geodesia, correcciones, levantamiento, superficies, altimetria, vias, obras, foto, chequeos, gestion, herramientas.
+
+## Registro de errores
+`topocalc/_comun/errores.js` guarda en el teléfono (no envía nada a internet) los últimos 30 errores de JavaScript. Si hay alguno, aparece un botón rojo **⚠ N errores** abajo a la izquierda: al tocarlo se ven y se pueden **copiar** (para pegarlos en el chat) o borrar.
