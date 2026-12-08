@@ -5,9 +5,11 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo (incluye Pórticos y Last Planner) | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.2.0 · v51 | `topocalc/service-worker.js` → `topocalc-v51` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.2.0 · v51 | `topocalc/service-worker.js` → `topocalc-v51` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
+| Pórticos de Vigilancia | `data-version` en `topocalc/Porticos/index.html` | 1.0.0 · v37 | `topocalc/Porticos/sw.js` → `porticos-v37` |
+| Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` | 1.0.0 | — |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |
 | Visor 360° | `data-version` en `360/index.html` | 1.0.0 | — |
 | Generador de Firma de Correo | `data-version` en `firma/index.html` | 1.0.0 | — |
