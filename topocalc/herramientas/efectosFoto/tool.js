@@ -246,18 +246,22 @@ function efPincel(e){
 }
 
 /* ---------- IA (opcional) ---------- */
+function efBtnIA(txt){ const b = efEl('efIAbtn'); if(b){ b.textContent = txt; b.disabled = /⏳/.test(txt); } }
 async function efIA(){
   if(!EF.src){ efMsg('Primero carga una foto y luego elige «IA».', true); efEl('efDS').value = 'manual'; return; }
   if(EF.busy){ efMsg('Ya se está descargando el modelo, espera un momento…'); return; }
   EF.busy = true;
   try{
-    efMsg('Conectando para descargar la librería de IA…');
+    efMsg('Conectando para descargar la librería de IA…'); efBtnIA('⏳ Conectando…');
     if(!EF.iaPipe){
       const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
-      EF.iaPipe = await mod.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { progress_callback: p=>{ if(p && p.status === 'progress' && isFinite(p.progress)) efMsg('Descargando modelo de IA… ' + Math.round(p.progress) + '% (' + (p.file ? String(p.file).split('/').pop() : '') + ')'); else if(p && p.status === 'initiate') efMsg('Conectando para descargar el modelo…'); } });
+      try{ mod.env.backends.onnx.wasm.proxy = true; mod.env.backends.onnx.wasm.numThreads = 1; }catch(e){}   // el cálculo corre en un hilo aparte: la pantalla no se congela
+      EF.iaPipe = await mod.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { progress_callback: p=>{ if(p && p.status === 'progress' && isFinite(p.progress)) { efMsg('Descargando modelo de IA… ' + Math.round(p.progress) + '%'); efBtnIA('⏳ Descargando… ' + Math.round(p.progress) + '%'); } else if(p && p.status === 'initiate') efMsg('Conectando para descargar el modelo…'); } });
     }
-    efMsg('Calculando profundidad…');
-    const url = EF.src.toDataURL('image/jpeg', .9), out = await EF.iaPipe(url), dep = out.depth;
+    efMsg('Calculando profundidad… (puede tardar unos segundos)'); efBtnIA('⏳ Calculando…');
+    await new Promise(r=>setTimeout(r,80));
+    const kk = Math.min(1, 392/Math.max(EF.src.width, EF.src.height)), sc = document.createElement('canvas'); sc.width = Math.round(EF.src.width*kk); sc.height = Math.round(EF.src.height*kk); sc.getContext('2d').drawImage(EF.src,0,0,sc.width,sc.height);
+    const url = sc.toDataURL('image/jpeg', .9), out = await EF.iaPipe(url), dep = out.depth;
     const c = document.createElement('canvas'); c.width = dep.width; c.height = dep.height;
     const cx = c.getContext('2d'), id = cx.createImageData(dep.width, dep.height), ch = dep.channels || 1;
     for(let i=0;i<dep.width*dep.height;i++){ const v = dep.data[i*ch]; id.data[i*4]=v; id.data[i*4+1]=v; id.data[i*4+2]=v; id.data[i*4+3]=255; }
@@ -267,10 +271,10 @@ async function efIA(){
     const d2 = c2x.getImageData(0,0,EF.W,EF.H).data, near = new Float32Array(EF.W*EF.H);
     for(let i=0;i<near.length;i++) near[i] = d2[i*4]/255;
     EF.iaNear = efBoxBlur(near, EF.W, EF.H, 1); EF.depthSrc = 'ia';
-    efEl('efDS').value = 'ia'; efConstruir(); efDibujar(); efMsg('Profundidad por IA lista. Si quieres, marca el sujeto para fijar el foco del efecto.');
+    efEl('efDS').value = 'ia'; efConstruir(); efDibujar(); efMsg('Profundidad por IA lista. Si quieres, marca el sujeto para fijar el foco del efecto.'); efBtnIA('✔ IA lista (recalcular)');
   }catch(err){
     EF.depthSrc = 'manual'; efEl('efDS').value = 'manual';
-    efMsg('No se pudo usar la IA (' + (err && err.message ? err.message : err) + '). Revisa tu conexión o marca el sujeto a mano.', true);
+    efBtnIA('⬇ Reintentar descarga de IA'); efMsg('No se pudo usar la IA (' + (err && err.message ? err.message : err) + '). Revisa tu conexión o marca el sujeto a mano.', true);
   }
   EF.busy = false;
 }
@@ -351,6 +355,7 @@ function efInit(){
   efEl('efBrush').addEventListener('input', e=>{ EF.brush = +e.target.value; });
   efEl('efErase').addEventListener('click', e=>{ EF.erase = !EF.erase; e.target.classList.toggle('on', EF.erase); e.target.textContent = EF.erase ? '🧽 Borrando' : '🧽 Borrar'; });
   efEl('efClear').addEventListener('click', ()=>{ if(EF.mask){ efMk().fill(0); if(EF.efecto === 'cielo') EF.hasSky = false; else EF.hasMask = false; EF.skyCv = null; efDibujar(); } });
+  efEl('efIAbtn').addEventListener('click', ()=>{ if(EF.iaNear && EF.depthSrc === 'ia') EF.iaNear = null; efIA(); });
   efEl('efDS').addEventListener('change', e=>{ if(e.target.value==='ia'){ if(EF.iaNear){ EF.depthSrc='ia'; efConstruir(); efDibujar(); } else efIA(); } else { EF.depthSrc='manual'; efConstruir(); efDibujar(); } });
   efEl('efFoto').addEventListener('click', ()=>{ if(EF.src) efFoto(); });
   efEl('efVid').addEventListener('click', efVideo);
@@ -386,7 +391,8 @@ function renderEfectosFoto(){
       <div class="ef-row" style="margin-top:8px">
         <label id="efDirBox">Sentido<select id="efDir"><option value="1">Alejar cámara + zoom</option><option value="-1">Acercar cámara + zoom atrás</option></select></label>
         <label id="efSkyBox" style="display:none">Cielo nuevo<select id="efSky"><option value="atardecer">Atardecer</option><option value="noche">Noche estrellada</option><option value="nublado">Nublado dramático</option><option value="azul">Azul intenso</option></select></label>
-        <label>Profundidad<select id="efDS"><option value="manual">Sujeto marcado a mano</option><option value="ia">IA (descarga ~25 MB)</option></select></label></div>
+        <label>Profundidad<select id="efDS"><option value="manual">Sujeto marcado a mano</option><option value="ia">IA (descarga ~25 MB)</option></select></label>
+        <button type="button" class="btn-sm" id="efIAbtn" style="align-self:flex-end">⬇ Descargar IA (~25 MB)</button></div>
       <div class="ef-row" style="margin-top:8px"><button type="button" class="btn-sm" id="efEdit">✏️ Marcar sujeto</button>
         <span id="efBrushBox" class="ef-row" style="display:none; flex:1 1 220px"><label>Pincel<input type="range" id="efBrush" min="10" max="90" value="36"></label>
           <button type="button" class="btn-sm" id="efErase">🧽 Borrar</button><button type="button" class="btn-sm" id="efClear">Limpiar</button></span></div>
