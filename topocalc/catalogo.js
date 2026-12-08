@@ -192,14 +192,16 @@ const GRUPOS = [
  {
   "id": "herramientas",
   "nombre": "Herramientas",
-  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours, alineación de fotos, efectos de foto y Dolly Zoom en cámara",
+  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours, alineación de fotos, efectos de foto, Dolly Zoom en cámara, efectos de video y fotos a video",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"14\" width=\"30\" height=\"20\" rx=\"2\"/><path d=\"M15 14v-4h10v4M5 23h30\"/><rect x=\"17\" y=\"20\" width=\"6\" height=\"6\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".15\"/></svg>",
   "tools": [
    "visorVideo",
    "visor360",
    "alinearFotos",
    "efectosFoto",
-   "dollyZoomVivo"
+   "dollyZoomVivo",
+   "efectosVideo",
+   "fotosSecuencia"
   ]
  }
 ];
@@ -872,6 +874,22 @@ const CATALOGO = {
   "name": "Dolly Zoom en cámara",
   "desc": "Graba un efecto Vértigo real con la cámara: caminas a paso constante y la app mueve el zoom",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"12\" width=\"22\" height=\"16\" rx=\"2.5\"/><path d=\"M25 17l8-4v14l-8-4z\"/><path d=\"M8 34h24M29 31l3 3-3 3\" stroke-width=\"1.4\"/></svg>",
+  "grupo": "herramientas",
+  "oculta": false,
+  "migrada": true
+ },
+ "efectosVideo": {
+  "name": "Efectos de video",
+  "desc": "Estelas de luz, cinemagraph, congelar sujeto e hiperlapse estabilizado desde un video",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"9\" width=\"24\" height=\"18\" rx=\"2.5\"/><path d=\"M28 15l8-4v14l-8-4z\"/><path d=\"M9 33c4-5 8 3 12-2s6-1 9-3\" stroke-width=\"1.4\"/></svg>",
+  "grupo": "herramientas",
+  "oculta": false,
+  "migrada": true
+ },
+ "fotosSecuencia": {
+  "name": "Fotos a video",
+  "desc": "Antes/Después con cortina y secuencia de fotos a video (avance de obra, time-lapse)",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"8\" width=\"32\" height=\"24\" rx=\"2.5\"/><path d=\"M20 8v24\"/><path d=\"M4 26l7-7 6 6M23 28l5-6 8 7\" stroke-width=\"1.4\"/></svg>",
   "grupo": "herramientas",
   "oculta": false,
   "migrada": true

@@ -4,7 +4,7 @@
    geometría de cámara. Todo se procesa en el equipo; la IA (opcional) descarga un modelo la primera vez. */
 const EF = { img:null, W:0, H:0, src:null, near:null, mask:null, hasMask:false, bin:null, layers:[], base:null, ns:0.9, r:null,
   cx:0, cy:0, K:14, efecto:'vertigo', dir:1, inten:0.8, dur:3, p:0, play:false, edit:false, brush:36, erase:false, t0:0, rec:false,
-  depthSrc:'manual', iaNear:null, iaPipe:null, busy:false };
+  depthSrc:'manual', iaNear:null, iaPipe:null, busy:false, maskC:null, hasSky:false, skyStyle:'atardecer', fogCv:null, skyCv:null, skyTex:{} };
 const EF_MAXLADO = 1024;
 function efEl(id){ return document.getElementById(id); }
 function efMsg(t, err){ const e = efEl('efMsg'); if(e){ e.textContent = t||''; e.className = 'ef-msg' + (err?' err':''); } }
@@ -22,7 +22,7 @@ function efCargar(file){
     EF.W -= EF.W%2; EF.H -= EF.H%2;
     const c = document.createElement('canvas'); c.width = EF.W; c.height = EF.H;
     c.getContext('2d').drawImage(img,0,0,EF.W,EF.H);
-    EF.src = c; EF.img = img; EF.mask = new Uint8Array(EF.W*EF.H); EF.hasMask = false; EF.iaNear = null; EF.p = 0; EF.play = false;
+    EF.src = c; EF.img = img; EF.mask = new Uint8Array(EF.W*EF.H); EF.maskC = new Uint8Array(EF.W*EF.H); EF.hasMask = false; EF.hasSky = false; EF.skyTex = {}; EF.iaNear = null; EF.p = 0; EF.play = false;
     const cv = efEl('efCv'); cv.width = EF.W; cv.height = EF.H;
     efEl('efVacio').style.display = 'none'; efEl('efCtl').style.display = '';
     efMsg('Foto cargada. Marca el sujeto con «✏️ Marcar sujeto» para un mejor resultado (o usa la IA).');
@@ -97,7 +97,49 @@ function efConstruir(){
     EF.layers.push({k, cv:c, r:EF.rBin[k], n:EF.nBin[k]});
   }
   EF.base = efFondoRelleno(sd, N);
+  const fc = document.createElement('canvas'); fc.width = W; fc.height = H;
+  const fx = fc.getContext('2d'), fi = fx.createImageData(W,H);
+  for(let i=0;i<W*H;i++){ const j=i*4; fi.data[j]=205; fi.data[j+1]=216; fi.data[j+2]=228; fi.data[j+3]=Math.round(255*Math.pow(1-N[i],1.4)); }
+  fx.putImageData(fi,0,0); EF.fogCv = fc; EF.skyCv = null;
 }
+/* ---------- cielo ---------- */
+function efSkyMask(){
+  const W = EF.W, H = EF.H, sd = EF.src.getContext('2d').getImageData(0,0,W,H).data, m = new Float32Array(W*H);
+  if(EF.hasSky){ for(let i=0;i<m.length;i++) m[i] = EF.maskC[i] ? 1 : 0; }
+  else {
+    const cand = new Uint8Array(W*H), seen = new Uint8Array(W*H), st = new Int32Array(W*H); let sp = 0;
+    for(let i=0;i<W*H;i++){ const r=sd[i*4], g=sd[i*4+1], b=sd[i*4+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), lum=.299*r+.587*g+.114*b;
+      if((b>=r+8 && b>=g-6 && lum>70) || (mn>170 && mx-mn<30)) cand[i] = 1; }
+    for(let x=0;x<W;x++) if(cand[x]){ st[sp++] = x; seen[x] = 1; }
+    while(sp){ const i = st[--sp]; m[i] = 1; const x = i%W, y = (i/W)|0;
+      if(x>0 && cand[i-1] && !seen[i-1]){ seen[i-1]=1; st[sp++]=i-1; } if(x<W-1 && cand[i+1] && !seen[i+1]){ seen[i+1]=1; st[sp++]=i+1; }
+      if(y>0 && cand[i-W] && !seen[i-W]){ seen[i-W]=1; st[sp++]=i-W; } if(y<H-1 && cand[i+W] && !seen[i+W]){ seen[i+W]=1; st[sp++]=i+W; } }
+  }
+  return efBoxBlur(m, W, H, 2);
+}
+function efSkyTex(est, W, H){
+  const c = document.createElement('canvas'); c.width = Math.round(W*1.4); c.height = H; const x = c.getContext('2d');
+  const G = {atardecer:['#1c2a6b','#7a3f8f','#ff7e5f','#ffc27a'], noche:['#02030d','#0a1030','#16224f'], nublado:['#6b7480','#9aa3ad','#c4c9cf'], azul:['#1c6fd1','#4f9be8','#bfe0ff']}[est] || ['#1c6fd1','#bfe0ff'];
+  const g = x.createLinearGradient(0,0,0,H); G.forEach((col,i)=>g.addColorStop(i/(G.length-1), col)); x.fillStyle = g; x.fillRect(0,0,c.width,H);
+  const n = document.createElement('canvas'); n.width = 96; n.height = 32; const nx = n.getContext('2d'), id = nx.createImageData(96,32), A = est==='noche' ? .12 : est==='nublado' ? .8 : .55;
+  for(let i=0;i<96*32;i++){ const v = Math.random(); id.data[i*4]=255; id.data[i*4+1]=255; id.data[i*4+2]=255; id.data[i*4+3]=Math.round(v*v*255*A); }
+  nx.putImageData(id,0,0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if('filter' in x) x.filter = 'blur(' + Math.round(H/40) + 'px)'; x.drawImage(n, 0, 0, c.width, H*0.75); x.filter = 'none';
+  if(est === 'noche'){ for(let i=0;i<300;i++){ x.fillStyle = 'rgba(255,255,255,' + (0.3+Math.random()*0.7) + ')'; const s = Math.random()<.1 ? 2 : 1; x.fillRect(Math.random()*c.width, Math.random()*H*0.8, s, s); } }
+  return c;
+}
+function efDibujaCielo(ctx, p){
+  const W = EF.W, H = EF.H, st = EF.skyStyle;
+  if(!EF.skyCv){ const m = efSkyMask(), c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'), id = cx.createImageData(W,H);
+    for(let i=0;i<W*H;i++){ id.data[i*4]=255; id.data[i*4+1]=255; id.data[i*4+2]=255; id.data[i*4+3]=Math.round(255*m[i]); } cx.putImageData(id,0,0); EF.skyCv = c; }
+  if(!EF.skyTex[st]) EF.skyTex[st] = efSkyTex(st, W, H);
+  ctx.drawImage(EF.src,0,0);
+  const tint = {atardecer:['#ffb27a',.28], noche:['#3b4f86',.45], nublado:['#9aa6b5',.2]}[st];
+  if(tint){ ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = Math.min(.8, tint[1]*EF.inten/0.8); ctx.fillStyle = tint[0]; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  const t = EF._tmp || (EF._tmp = document.createElement('canvas')); t.width = W; t.height = H; const tx = t.getContext('2d');
+  tx.drawImage(EF.skyTex[st], -p*0.3*W, 0); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(EF.skyCv, 0, 0); tx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(t,0,0);
+}
+function efMk(){ return EF.efecto === 'cielo' ? EF.maskC : EF.mask; }
 /* Fondo sin el sujeto: se rellena lo cercano con el color del entorno (pirámide push-pull a baja resolución) */
 function efFondoRelleno(sd, N){
   const W = EF.W, H = EF.H, thr = EF.ns*0.72;
@@ -145,14 +187,24 @@ function efDibujar(){
   const ctx = cv.getContext('2d'), W = EF.W, H = EF.H;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if(EF.edit){ ctx.drawImage(EF.src,0,0);
-    if(EF.hasMask){ const o = ctx.getImageData(0,0,W,H), d = o.data, m = EF.mask;
+    if(EF.efecto === 'cielo' ? EF.hasSky : EF.hasMask){ const o = ctx.getImageData(0,0,W,H), d = o.data, m = efMk();
       for(let i=0;i<m.length;i++) if(m[i]){ const j=i*4; d[j]=d[j]*0.45+212*0.55; d[j+1]=d[j+1]*0.45+154*0.55; d[j+2]=d[j+2]*0.45+106*0.55; }
       ctx.putImageData(o,0,0); }
     return; }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const p = EF.p, cx = EF.cx, cy = EF.cy;
-  if(EF.efecto === 'parallax'){
-    const A = EF.inten*0.035*W, ang = p*Math.PI*2, dx = Math.cos(ang)*A, dy = Math.sin(ang)*A*0.55, z0 = 1.07;
+  if(EF.efecto === 'cielo'){ efDibujaCielo(ctx, p); return; }
+  if(EF.efecto === 'niebla'){ ctx.drawImage(EF.src,0,0); if(EF.fogCv){ ctx.globalAlpha = efClamp(EF.inten*p*0.85, 0, 1); ctx.drawImage(EF.fogCv,0,0); ctx.globalAlpha = 1; } return; }
+  if(EF.efecto === 'rack' || EF.efecto === 'bokeh'){
+    const nf = EF.efecto === 'rack' ? 0.92 - p*0.8 : EF.ns, amp = (EF.efecto === 'rack' ? 26 : 30*(0.3+0.7*p))*EF.inten, hay = ('filter' in ctx);
+    const put = (cvs, n, g)=>{ const b = hay ? Math.min(40, Math.round(Math.abs(n-nf)*amp)) : 0; ctx.filter = b>0 ? 'blur(' + b + 'px)' : 'none';
+      if(g){ ctx.setTransform(g,0,0,g, W/2*(1-g), H/2*(1-g)); } ctx.drawImage(cvs,0,0); ctx.setTransform(1,0,0,1,0,0); };
+    put(EF.base, 0.05, 1.08); for(const L of EF.layers) put(L.cv, L.n); ctx.filter = 'none'; return; }
+  if(EF.efecto === 'zoom3d'){
+    const put = (cvs, n)=>{ const s = 1 + 0.35*EF.inten*p*(0.45+n); ctx.setTransform(s,0,0,s, cx-s*cx, cy-s*cy); ctx.drawImage(cvs,0,0); };
+    put(EF.base, 0.05); for(const L of EF.layers) put(L.cv, L.n); ctx.setTransform(1,0,0,1,0,0); return; }
+  if(EF.efecto === 'parallax' || EF.efecto === 'wiggle'){
+    const A = EF.inten*0.035*W, ang = p*Math.PI*2, wg = EF.efecto === 'wiggle', dx = wg ? Math.sin(ang)*A*1.5 : Math.cos(ang)*A, dy = wg ? 0 : Math.sin(ang)*A*0.55, z0 = 1.07;
     const draw = (cvs, n)=>{ const off = (n-0.25)*2; const ox = -dx*off, oy = -dy*off;
       ctx.setTransform(z0,0,0,z0, W/2*(1-z0)+ox, H/2*(1-z0)+oy); ctx.drawImage(cvs,0,0); };
     draw(EF.base, 0.05); for(const L of EF.layers) draw(L.cv, L.n);
@@ -178,7 +230,7 @@ function efPlay(on){
 }
 function efEditUI(){
   const b = efEl('efEdit'), br = efEl('efBrushBox');
-  if(b) b.textContent = EF.edit ? '✔ Listo' : '✏️ Marcar sujeto';
+  if(b) b.textContent = EF.edit ? '✔ Listo' : (EF.efecto === 'cielo' ? '✏️ Marcar cielo' : '✏️ Marcar sujeto');
   if(br) br.style.display = EF.edit ? '' : 'none';
   const cv = efEl('efCv'); if(cv) cv.style.touchAction = EF.edit ? 'none' : 'auto';
 }
@@ -188,8 +240,8 @@ function efPincel(e){
   const cv = efEl('efCv'), rc = cv.getBoundingClientRect(), W = EF.W, H = EF.H;
   const x = (e.clientX-rc.left)*W/rc.width, y = (e.clientY-rc.top)*H/rc.height, r = EF.brush*W/rc.width*1.0, r2 = r*r;
   const x0 = Math.max(0,Math.floor(x-r)), x1 = Math.min(W-1,Math.ceil(x+r)), y0 = Math.max(0,Math.floor(y-r)), y1 = Math.min(H-1,Math.ceil(y+r));
-  for(let yy=y0;yy<=y1;yy++) for(let xx=x0;xx<=x1;xx++){ const dx=xx-x, dy=yy-y; if(dx*dx+dy*dy<=r2) EF.mask[yy*W+xx] = EF.erase?0:1; }
-  EF.hasMask = EF.mask.some(v=>v);
+  for(let yy=y0;yy<=y1;yy++) for(let xx=x0;xx<=x1;xx++){ const dx=xx-x, dy=yy-y; if(dx*dx+dy*dy<=r2) efMk()[yy*W+xx] = EF.erase?0:1; }
+  if(EF.efecto === 'cielo') EF.hasSky = EF.maskC.some(v=>v); else EF.hasMask = EF.mask.some(v=>v);
   efDibujar();
 }
 
@@ -255,7 +307,13 @@ async function efVideo(){
 const EF_INFO = {
   vertigo:'<strong>Vértigo (Dolly Zoom):</strong> la cámara se aleja mientras el zoom se acerca. El sujeto mantiene su tamaño y el fondo se estira hacia él.',
   avance:'<strong>Avance de cámara:</strong> la cámara se acerca al sujeto con perspectiva real; lo cercano crece más rápido que el fondo.',
-  parallax:'<strong>Parallax 3D:</strong> la cámara gira suavemente alrededor del sujeto y las capas cercanas se mueven más que las lejanas.'
+  parallax:'<strong>Parallax 3D:</strong> la cámara gira suavemente alrededor del sujeto y las capas cercanas se mueven más que las lejanas.',
+  wiggle:'<strong>Wiggle 3D:</strong> balanceo lateral rápido que da sensación de relieve, como las fotos 3D de las redes.',
+  zoom3d:'<strong>Zoom 3D (Ken Burns):</strong> acercamiento lento en el que lo cercano crece más que el fondo.',
+  rack:'<strong>Enfoque animado:</strong> el foco pasa del primer plano al fondo, con desenfoque tipo cine.',
+  niebla:'<strong>Niebla:</strong> el fondo se va cubriendo de bruma según su distancia.',
+  bokeh:'<strong>Bokeh:</strong> sujeto nítido y fondo desenfocado; el avance abre el diafragma.',
+  cielo:'<strong>Cambio de cielo:</strong> detecta el cielo por color y lo reemplaza. Si no lo detecta bien, pulsa «Marcar cielo» y píntalo con el dedo.'
 };
 const EF_CSS = `
 .ef-wrap{display:flex; flex-direction:column; gap:12px; max-width:720px;}
@@ -274,7 +332,7 @@ const EF_CSS = `
 .ef-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}
 `;
 function efSel(id){ EF.efecto = id; document.querySelectorAll('#efTabs .btn-sm').forEach(b=>b.classList.toggle('on', b.dataset.e===id));
-  efEl('efInfo').innerHTML = EF_INFO[id]; efEl('efDirBox').style.display = id==='parallax' ? 'none' : ''; efDibujar(); }
+  efEl('efInfo').innerHTML = EF_INFO[id]; efEl('efDirBox').style.display = (id==='vertigo' || id==='avance') ? '' : 'none'; efEl('efSkyBox').style.display = id==='cielo' ? '' : 'none'; efEditUI(); if(EF.src && !EF.edit) efDibujar(); }
 function efInit(){
   const f = efEl('efFile'), cv = efEl('efCv');
   efEl('efPick').addEventListener('click', ()=>f.click());
@@ -285,11 +343,12 @@ function efInit(){
   efEl('efInt').addEventListener('input', e=>{ EF.inten = e.target.value/100; efDibujar(); });
   efEl('efDur').addEventListener('input', e=>{ EF.dur = +e.target.value; });
   efEl('efDir').addEventListener('change', e=>{ EF.dir = +e.target.value; efDibujar(); });
+  efEl('efSky').addEventListener('change', e=>{ EF.skyStyle = e.target.value; efDibujar(); });
   efEl('efPlay').addEventListener('click', ()=>{ if(EF.src) efPlay(!EF.play); });
   efEl('efEdit').addEventListener('click', ()=>{ if(!EF.src) return; if(EF.edit){ EF.edit = false; efEditUI(); efConstruir(); EF.p = 0; efEl('efP').value = 0; efDibujar(); efMsg('Sujeto actualizado.'); } else { efPlay(false); EF.edit = true; efEditUI(); efDibujar(); efMsg('Pinta con el dedo sobre el sujeto. Luego pulsa «Listo».'); } });
   efEl('efBrush').addEventListener('input', e=>{ EF.brush = +e.target.value; });
   efEl('efErase').addEventListener('click', e=>{ EF.erase = !EF.erase; e.target.classList.toggle('on', EF.erase); e.target.textContent = EF.erase ? '🧽 Borrando' : '🧽 Borrar'; });
-  efEl('efClear').addEventListener('click', ()=>{ if(EF.mask){ EF.mask.fill(0); EF.hasMask = false; efDibujar(); } });
+  efEl('efClear').addEventListener('click', ()=>{ if(EF.mask){ efMk().fill(0); if(EF.efecto === 'cielo') EF.hasSky = false; else EF.hasMask = false; EF.skyCv = null; efDibujar(); } });
   efEl('efDS').addEventListener('change', e=>{ if(e.target.value==='ia'){ if(EF.iaNear){ EF.depthSrc='ia'; efConstruir(); efDibujar(); } else efIA(); } else { EF.depthSrc='manual'; efConstruir(); efDibujar(); } });
   efEl('efFoto').addEventListener('click', ()=>{ if(EF.src) efFoto(); });
   efEl('efVid').addEventListener('click', efVideo);
@@ -305,7 +364,13 @@ function renderEfectosFoto(){
     <div class="ef-tabs" id="efTabs">
       <button type="button" class="btn-sm on" data-e="vertigo">🌀 Vértigo (Dolly Zoom)</button>
       <button type="button" class="btn-sm" data-e="avance">🎥 Avance</button>
-      <button type="button" class="btn-sm" data-e="parallax">🧊 Parallax 3D</button>
+      <button type="button" class="btn-sm" data-e="parallax">🧊 Parallax</button>
+      <button type="button" class="btn-sm" data-e="wiggle">↔ Wiggle</button>
+      <button type="button" class="btn-sm" data-e="zoom3d">🔍 Zoom 3D</button>
+      <button type="button" class="btn-sm" data-e="rack">🎯 Enfoque</button>
+      <button type="button" class="btn-sm" data-e="bokeh">📸 Bokeh</button>
+      <button type="button" class="btn-sm" data-e="niebla">🌫 Niebla</button>
+      <button type="button" class="btn-sm" data-e="cielo">🌅 Cielo</button>
     </div>
     <div class="ef-info" id="efInfo"></div>
     <div class="ef-vis"><canvas id="efCv" width="640" height="480" aria-label="Vista previa del efecto"></canvas>
@@ -318,6 +383,7 @@ function renderEfectosFoto(){
         <label>Duración (s)<input type="range" id="efDur" min="1" max="8" step="0.5" value="3"></label></div>
       <div class="ef-row" style="margin-top:8px">
         <label id="efDirBox">Sentido<select id="efDir"><option value="1">Alejar cámara + zoom</option><option value="-1">Acercar cámara + zoom atrás</option></select></label>
+        <label id="efSkyBox" style="display:none">Cielo nuevo<select id="efSky"><option value="atardecer">Atardecer</option><option value="noche">Noche estrellada</option><option value="nublado">Nublado dramático</option><option value="azul">Azul intenso</option></select></label>
         <label>Profundidad<select id="efDS"><option value="manual">Sujeto marcado a mano</option><option value="ia">IA (descarga ~25 MB)</option></select></label></div>
       <div class="ef-row" style="margin-top:8px"><button type="button" class="btn-sm" id="efEdit">✏️ Marcar sujeto</button>
         <span id="efBrushBox" class="ef-row" style="display:none; flex:1 1 220px"><label>Pincel<input type="range" id="efBrush" min="10" max="90" value="36"></label>
@@ -327,7 +393,7 @@ function renderEfectosFoto(){
         <button type="button" class="btn-sm" id="efPick2">↺ Otra foto</button></div>
     </div>
   </div>`;
-  toolShell('efectosFoto', 'Convierte <strong>una foto</strong> en un video con <strong>Vértigo (Dolly Zoom)</strong>, avance de cámara o parallax 3D. Marca el sujeto con el dedo (o usa la IA para estimar la profundidad), ajusta la intensidad y guarda el video. Todo se procesa en tu equipo. Para un Dolly Zoom real con cámara en movimiento, graba un video acercando el zoom mientras caminas hacia atrás.', body);
+  toolShell('efectosFoto', 'Convierte <strong>una foto</strong> en un video con <strong>Vértigo (Dolly Zoom)</strong>, avance, parallax y wiggle 3D, zoom 3D, enfoque animado, bokeh, niebla o cambio de cielo. Marca el sujeto con el dedo (o usa la IA para estimar la profundidad), ajusta la intensidad y guarda el video. Todo se procesa en tu equipo. Para un Dolly Zoom real con cámara en movimiento, graba un video acercando el zoom mientras caminas hacia atrás.', body);
   const ab = document.querySelector('.tool-view .action-bar'); if(ab) ab.style.display = 'none';
   efInit();
 }

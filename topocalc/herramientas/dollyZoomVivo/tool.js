@@ -4,7 +4,7 @@
    del efecto: zoom(t) = (d0 + v·t) / d0, de modo que el sujeto conserva su tamaño y el fondo se deforma.
    Usa zoom óptico de la cámara si el navegador lo permite; si no, zoom digital (recorte). Todo se procesa en el equipo. */
 const DZ = { stream:null, track:null, cap:null, hw:false, vid:null, cv:null, run:false, rec:null, blob:null, url:null, raf:0, zNow:1,
-  d0:3, v:0.7, T:5, dir:1, cuenta:3, aviso:'', grabando:false };
+  d0:3, v:0.7, T:5, dir:1, cuenta:3, aviso:'', grabando:false, ac:null, tilt:0, _seg:-1 };
 function dzEl(id){ return document.getElementById(id); }
 function dzMsg(t, err){ const e = dzEl('dzMsg'); if(e){ e.textContent = t||''; e.className = 'dz-msg' + (err?' err':''); } }
 function dzClamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -52,7 +52,7 @@ async function dzIniciar(){
     dzEl('dzIni').style.display = 'none';
     dzEl('dzModo').textContent = DZ.hw ? 'Zoom óptico de la cámara' : 'Zoom digital (recorte)';
     cv.style.display = DZ.hw ? 'none' : ''; v.style.display = DZ.hw ? '' : 'none';
-    dzMsg(''); dzResumen(); dzVistaPrevia();
+    dzMsg(''); dzResumen(); dzVistaPrevia(); dzNivelIniciar();
   }catch(e){
     const n = e && e.name, base = {NotAllowedError:'Permiso de cámara denegado. En Chrome: toca el candado junto a la dirección → Permisos → Cámara → Permitir. En la app: Ajustes de Android → Apps → Topo de Bolsillo → Permisos → Cámara → Permitir; luego vuelve y pulsa «Activar cámara».',
       PermissionDeniedError:'Permiso de cámara denegado. Actívalo en los ajustes de Android (Apps → Topo de Bolsillo → Permisos → Cámara).',
@@ -80,24 +80,38 @@ function dzParar(){
   if(DZ.stream) DZ.stream.getTracks().forEach(t=>t.stop()); DZ.stream = null; DZ.track = null;
 }
 
+/* ---- metrónomo y nivel ---- */
+function dzAudio(){ try{ if(!DZ.ac) DZ.ac = new (window.AudioContext || window.webkitAudioContext)(); if(DZ.ac.state === 'suspended') DZ.ac.resume(); }catch(e){} }
+function dzBip(f, d){ const m = dzEl('dzMet'); if(!m || !m.checked || !DZ.ac) return;
+  try{ const o = DZ.ac.createOscillator(), g = DZ.ac.createGain(); o.frequency.value = f; g.gain.value = .15; o.connect(g); g.connect(DZ.ac.destination); o.start(); o.stop(DZ.ac.currentTime + (d||.07)); }catch(e){} }
+function dzNivelIniciar(){
+  const el = dzEl('dzNivel'); if(!el || DZ._nv) return; DZ._nv = true;
+  const h = e=>{ const a = e.accelerationIncludingGravity; if(!a || a.x == null || a.y == null) return;
+    const ang = (screen.orientation && screen.orientation.angle) || 0; let th;
+    if(ang === 90) th = Math.atan2(a.y, a.x); else if(ang === 270) th = Math.atan2(-a.y, -a.x); else if(ang === 180) th = Math.atan2(a.x, -a.y); else th = Math.atan2(-a.x, a.y);
+    const d = th*180/Math.PI; DZ.tilt = d; el.textContent = (d>=0?'+':'') + d.toFixed(1) + '°'; el.className = 'dz-nivel' + (Math.abs(d) < 1.5 ? ' ok' : ''); };
+  const go = ()=>window.addEventListener('devicemotion', h);
+  if(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission){ DeviceMotionEvent.requestPermission().then(r=>{ if(r === 'granted') go(); }).catch(()=>{}); } else go();
+}
+
 /* ---- grabación ---- */
 function dzTipo(){ const c = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']; return c.find(t=>window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || ''; }
 async function dzGrabar(){
   if(DZ.grabando || !DZ.stream) { if(!DZ.stream) dzMsg('Primero activa la cámara.', true); return; }
   const pl = dzPlan(); if(!pl.ok){ dzMsg('El zoom necesario supera el disponible. Ajusta velocidad, duración o distancia.', true); return; }
   const tipo = dzTipo(); if(!tipo){ dzMsg('Este navegador no puede grabar video.', true); return; }
-  DZ.grabando = true; cancelAnimationFrame(DZ.raf); dzEl('dzGrab').disabled = true;
+  DZ.grabando = true; cancelAnimationFrame(DZ.raf); dzEl('dzGrab').disabled = true; dzAudio();
   const z0 = pl.z0; dzAplicaZoom(z0);
   const cnt = dzEl('dzCuenta');
-  for(let i=DZ.cuenta;i>0;i--){ cnt.style.display = 'flex'; cnt.textContent = i; dzMsg('Prepárate: encuadra el sujeto y empieza a ' + (DZ.dir>0?'alejarte':'acercarte') + ' al terminar la cuenta.'); if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  for(let i=DZ.cuenta;i>0;i--){ cnt.style.display = 'flex'; cnt.textContent = i; dzBip(660); dzMsg('Prepárate: encuadra el sujeto y empieza a ' + (DZ.dir>0?'alejarte':'acercarte') + ' al terminar la cuenta.'); if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
     const t0 = performance.now(); await new Promise(r=>{ const f = ts=>{ if(!DZ.hw) dzDibujaFrame(z0); if(ts-t0<1000) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); }
-  cnt.textContent = '¡YA!'; setTimeout(()=>{ cnt.style.display = 'none'; }, 500);
+  cnt.textContent = '¡YA!'; dzBip(1200, .25); setTimeout(()=>{ cnt.style.display = 'none'; }, 500);
   const fuente = DZ.hw ? DZ.stream : DZ.cv.captureStream(30), chunks = [];
   const mr = new MediaRecorder(fuente, {mimeType:tipo, videoBitsPerSecond:8000000});
   mr.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
   const fin = new Promise(r=>{ mr.onstop = r; });
-  mr.start(250); const t0 = performance.now();
-  await new Promise(res=>{ const paso = ts=>{ const t = (ts-t0)/1000; dzAplicaZoom(dzZoomEn(Math.min(t, DZ.T), pl));
+  mr.start(250); const t0 = performance.now(); DZ._seg = -1;
+  await new Promise(res=>{ const paso = ts=>{ const t = (ts-t0)/1000; dzAplicaZoom(dzZoomEn(Math.min(t, DZ.T), pl)); const sg = Math.floor(t); if(sg !== DZ._seg){ DZ._seg = sg; dzBip(880); }
       dzEl('dzBar').style.width = Math.min(100, t/DZ.T*100) + '%'; dzMsg('Grabando… ' + t.toFixed(1) + ' / ' + DZ.T + ' s · mantén el ritmo y el sujeto en el centro');
       if(t < DZ.T) requestAnimationFrame(paso); else res(); }; requestAnimationFrame(paso); });
   mr.stop(); await fin; DZ.grabando = false; dzEl('dzGrab').disabled = false; dzEl('dzBar').style.width = '0%';
@@ -131,6 +145,8 @@ const DZ_CSS = `
 .dz-msg{font-size:12.5px; color:var(--ink-soft); min-height:1.2em;} .dz-msg.err{color:var(--danger);}
 .dz-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}
 .dz-warn{color:var(--danger); font-weight:600;}
+.dz-ghost{position:absolute; inset:0; width:100%; height:100%; opacity:.35; pointer-events:none; object-fit:cover;}
+.dz-nivel{position:absolute; right:8px; top:8px; background:rgba(0,0,0,.55); color:#fff; padding:3px 8px; border-radius:12px; font-size:12px; font-family:var(--font-mono);} .dz-nivel.ok{background:rgba(38,105,75,.85);}
 .dz-res video{width:100%; border-radius:var(--radius-md); background:#000; max-height:60vh;}
 `;
 function dzLee(){ DZ.d0 = +dzEl('dzD').value/10; DZ.v = +dzEl('dzV').value/100; DZ.T = +dzEl('dzT').value; DZ.dir = +dzEl('dzDir').value;
@@ -140,6 +156,10 @@ function dzInit(){
   dzEl('dzIni').addEventListener('click', dzIniciar);
   ['dzD','dzV','dzT','dzDir'].forEach(id=>dzEl(id).addEventListener('input', dzLee));
   dzEl('dzGrab').addEventListener('click', dzGrabar);
+  dzEl('dzFijar').addEventListener('click', ()=>{ const g = dzEl('dzGhost'), b = dzEl('dzFijar');
+    if(g.style.display !== 'none'){ g.style.display = 'none'; b.textContent = '📌 Fijar encuadre'; return; }
+    if(!DZ.vid){ dzMsg('Primero activa la cámara.', true); return; }
+    g.width = DZ.vid.videoWidth || 1280; g.height = DZ.vid.videoHeight || 720; g.getContext('2d').drawImage(DZ.hw ? DZ.vid : DZ.cv, 0, 0, g.width, g.height); g.style.display = ''; b.textContent = '✖ Quitar encuadre'; });
   dzEl('dzGuardar').addEventListener('click', dzGuardar);
   dzEl('dzOtra').addEventListener('click', ()=>{ dzEl('dzResBox').style.display = 'none'; });
   window.addEventListener('pagehide', dzParar);
@@ -151,7 +171,7 @@ function renderDollyZoomVivo(){
     <div class="dz-info"><b>Cómo se hace:</b> pon el teléfono en un trípode o sostenlo firme, encuadra al sujeto y pulsa «Grabar». Tras la cuenta regresiva, camina <b>a paso constante</b> alejándote (o acercándote) del sujeto mientras la app mueve el zoom. Cuanto más pareja sea tu velocidad, mejor el efecto. Ideal: sujeto con fondo lejano y con detalle (pasillo, calle, edificio).</div>
     <div class="dz-visor" id="dzVisor" style="aspect-ratio:16/9"><video id="dzVid" playsinline muted></video><canvas id="dzCv" width="1280" height="720" style="display:none"></canvas>
       <svg class="dz-guia" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="rgba(255,255,255,.55)" stroke-width=".3" fill="none"><path d="M33.3 0V100M66.6 0V100M0 33.3H100M0 66.6H100"/><circle cx="50" cy="50" r="6"/><path d="M50 40V60M40 50H60"/></g></svg>
-      <div class="dz-zoom" id="dzZ">×1.00</div><div class="dz-cuenta" id="dzCuenta"></div></div>
+      <canvas class="dz-ghost" id="dzGhost" style="display:none"></canvas><div class="dz-nivel" id="dzNivel" title="Inclinación del teléfono (verde = nivelado)">0.0°</div><div class="dz-zoom" id="dzZ">×1.00</div><div class="dz-cuenta" id="dzCuenta"></div></div>
     <div class="dz-barra"><div id="dzBar"></div></div>
     <button type="button" class="btn-sm dz-pri" id="dzIni">📷 Activar cámara</button>
     <small id="dzMsg" class="dz-msg" aria-live="polite"></small>
@@ -162,6 +182,7 @@ function renderDollyZoomVivo(){
       <div class="dz-row" style="margin-top:8px"><label>Sentido<select id="dzDir"><option value="1">Alejarme del sujeto (zoom +)</option><option value="-1">Acercarme al sujeto (zoom −)</option></select></label>
         <label>Modo detectado<span id="dzModo" style="font-size:13px;color:var(--ink)">—</span></label></div>
       <p class="dz-info" id="dzPlan" style="margin-top:8px"></p>
+      <div class="dz-row" style="margin-top:8px"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="dzMet" checked style="width:auto"> Metrónomo (1 pitido por segundo)</label><button type="button" class="btn-sm" id="dzFijar">📌 Fijar encuadre</button></div>
       <button type="button" class="btn-sm dz-pri" id="dzGrab" style="margin-top:8px">⏺ Grabar Dolly Zoom</button>
     </div>
     <div class="dz-res" id="dzResBox" style="display:none"><video id="dzRes" controls playsinline loop></video>
