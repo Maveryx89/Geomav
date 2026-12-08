@@ -50,6 +50,13 @@ for(const [h, s, re] of apps){ if(!ex(h)) continue; const m = rd(h).match(/acerc
   if(!m){ err(`${h}: el ⓘ no declara data-version`); continue; }
   if(s && ex(s)){ const c = rd(s).match(re), n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(c && n !== c[1]) err(`${h}: versión "${m[1]}" no coincide con la caché ${s} (v${c[1]})`); } }
 
+// Registro de errores: debe existir, estar en precache y cargarse desde tema.js
+if(!ex('topocalc/_comun/errores.js')) err('falta topocalc/_comun/errores.js');
+else{
+  if(!precache.includes('_comun/errores.js')) err('_comun/errores.js falta en precache.js');
+  if(ex('topocalc/_comun/tema.js') && !rd('topocalc/_comun/tema.js').includes('errores.js')) err('tema.js no carga _comun/errores.js');
+}
+
 avisos.forEach(a=>console.log('⚠ ' + a));
 if(errores.length){ errores.forEach(e=>console.log('✖ ' + e)); console.log(`\n${errores.length} problema(s).`); process.exit(1); }
 console.log(`✔ Validación correcta (${jsTopo.length + jsOtras.length} archivos JS, ${Object.keys(CATALOGO).length} herramientas en catálogo, versión ${mV ? mV[1] : '?'}).`);
