@@ -192,13 +192,14 @@ const GRUPOS = [
  {
   "id": "herramientas",
   "nombre": "Herramientas",
-  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours, alineación de fotos y efectos de foto",
+  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours, alineación de fotos, efectos de foto y Dolly Zoom en cámara",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"14\" width=\"30\" height=\"20\" rx=\"2\"/><path d=\"M15 14v-4h10v4M5 23h30\"/><rect x=\"17\" y=\"20\" width=\"6\" height=\"6\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".15\"/></svg>",
   "tools": [
    "visorVideo",
    "visor360",
    "alinearFotos",
-   "efectosFoto"
+   "efectosFoto",
+   "dollyZoomVivo"
   ]
  }
 ];
@@ -863,6 +864,14 @@ const CATALOGO = {
   "name": "Efectos de foto",
   "desc": "Vértigo (Dolly Zoom), avance de cámara y parallax 3D a partir de una foto, con video para guardar",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"11\" width=\"32\" height=\"22\" rx=\"3\"/><circle cx=\"20\" cy=\"22\" r=\"6\"/><circle cx=\"20\" cy=\"22\" r=\"2.2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13 11l2-4h10l2 4\" /><path d=\"M8 5l-3 3M32 5l3 3\" stroke-width=\"1.2\"/></svg>",
+  "grupo": "herramientas",
+  "oculta": false,
+  "migrada": true
+ },
+ "dollyZoomVivo": {
+  "name": "Dolly Zoom en cámara",
+  "desc": "Graba un efecto Vértigo real con la cámara: caminas a paso constante y la app mueve el zoom",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"12\" width=\"22\" height=\"16\" rx=\"2.5\"/><path d=\"M25 17l8-4v14l-8-4z\"/><path d=\"M8 34h24M29 31l3 3-3 3\" stroke-width=\"1.4\"/></svg>",
   "grupo": "herramientas",
   "oculta": false,
   "migrada": true
