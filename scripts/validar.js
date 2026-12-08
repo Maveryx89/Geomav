@@ -45,6 +45,8 @@ if(mSw && mV){ const n = (mV[1].match(/v(\d+)\s*$/)||[])[1]; if(n !== mSw[1]) er
 
 /* 4) versión declarada en cada app y coherente con su caché */
 const apps = [['comida/index.html','comida/sw.js',/const V='comida-v(\d+)'/],['comida/dueno.html','comida/sw.js',/const V='comida-v(\d+)'/],['familia/index.html','familia/sw.js',/const V = 'familia-v(\d+)'/],
+  ['topocalc/Porticos/index.html','topocalc/Porticos/sw.js',/const VERSION = 'porticos-v(\d+)'/],
+  ['topocalc/lastplanner/index.html',null],['topocalc/lastplanner-obra2/index.html',null],
   ['compras/index.html',null],['360/index.html',null],['firma/index.html',null]];
 for(const [h, s, re] of apps){ if(!ex(h)) continue; const m = rd(h).match(/acerca-de\.js"[^>]*data-version="([^"]+)"/);
   if(!m){ err(`${h}: el ⓘ no declara data-version`); continue; }
