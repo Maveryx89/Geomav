@@ -73,14 +73,22 @@ create table if not exists public.sitios (
   borrado boolean not null default false
 );
 
-create or replace function public.es_editor() returns boolean
+create schema if not exists privado;
+revoke all on schema privado from public;
+grant usage on schema privado to authenticated;
+-- Funciones fuera del esquema expuesto por la API (evita avisos del Security Advisor)
+create or replace function privado.es_editor() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.editores e where lower(e.email) = lower(auth.jwt() ->> 'email'))
 $$;
-create or replace function public.es_admin() returns boolean
+create or replace function privado.es_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.editores e where lower(e.email) = lower(auth.jwt() ->> 'email') and e.rol = 'admin')
 $$;
+revoke all on function privado.es_editor() from public, anon;
+revoke all on function privado.es_admin() from public, anon;
+grant execute on function privado.es_editor() to authenticated;
+grant execute on function privado.es_admin() to authenticated;
 
 do $$
 declare t text;
@@ -90,15 +98,15 @@ begin
     execute format('drop policy if exists lee on public.%I', t);
     execute format('create policy lee on public.%I for select using (true)', t);
     execute format('drop policy if exists escribe on public.%I', t);
-    execute format('create policy escribe on public.%I for all to authenticated using (public.es_editor()) with check (public.es_editor())', t);
+    execute format('create policy escribe on public.%I for all to authenticated using (privado.es_editor()) with check (privado.es_editor())', t);
   end loop;
 end $$;
 
 alter table public.editores enable row level security;
 drop policy if exists yo on public.editores;
-create policy yo on public.editores for select to authenticated using (public.es_editor());
+create policy yo on public.editores for select to authenticated using (privado.es_editor());
 drop policy if exists admin on public.editores;
-create policy admin on public.editores for all to authenticated using (public.es_admin()) with check (public.es_admin());
+create policy admin on public.editores for all to authenticated using (privado.es_admin()) with check (privado.es_admin());
 
 -- Fotos: bucket público de lectura, escritura solo editores
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -106,12 +114,12 @@ values ('fotos','fotos', true, 3145728, array['image/jpeg','image/webp','image/p
 on conflict (id) do nothing;
 drop policy if exists "viaje fotos escribe" on storage.objects;
 create policy "viaje fotos escribe" on storage.objects for insert to authenticated
-  with check (bucket_id = 'fotos' and public.es_editor());
+  with check (bucket_id = 'fotos' and privado.es_editor());
 drop policy if exists "viaje fotos cambia" on storage.objects;
 create policy "viaje fotos cambia" on storage.objects for update to authenticated
-  using (bucket_id = 'fotos' and public.es_editor());
+  using (bucket_id = 'fotos' and privado.es_editor());
 drop policy if exists "viaje fotos borra" on storage.objects;
 create policy "viaje fotos borra" on storage.objects for delete to authenticated
-  using (bucket_id = 'fotos' and public.es_editor());
+  using (bucket_id = 'fotos' and privado.es_editor());
 
 insert into public.expedicion (id) values (1) on conflict do nothing;
