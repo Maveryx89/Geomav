@@ -1,0 +1,16 @@
+{
+  "name": "Bitácora · América de punta a punta",
+  "short_name": "Bitácora",
+  "description": "Bitácora de viaje en Escarabajo 1982: jornadas, km, fotos, sitios y mapa de ruta",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F0",
+  "theme_color": "#1D4B38",
+  "lang": "es-CL",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

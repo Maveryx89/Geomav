@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora · América de punta a punta</title>
+<meta name="description" content="Bitácora de viaje en Escarabajo 1982 por América: jornadas, kilómetros, fotos, sitios y mapa de la ruta.">
+<meta name="theme-color" content="#1D4B38">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="América de punta a punta · Bitácora en Escarabajo 1982">
+<meta property="og:description" content="Jornadas, kilómetros, fotos y mapa de la ruta, día a día.">
+<meta property="og:image" content="https://geomav.me/viaje/portada.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f0,#0f1915);--card:light-dark(#fff,#16241e);--ink:light-dark(#18231e,#e9efe9);
+--mute:light-dark(#5b6a62,#9fb1a7);--line:light-dark(#dfe3dc,#26372f);--g:light-dark(#1d4b38,#7cc49a);
+--g2:light-dark(#3e8a5c,#5fae7e);--or:#e0772b;--sea:light-dark(#dce9ee,#12262e);--land:light-dark(#fbfaf6,#1b2c25);--hi:light-dark(#fff3d6,#3a3216);--bd:light-dark(#b9c4bb,#3b5046)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;margin:0;line-height:1.05;text-wrap:balance;color:var(--g)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.net{background:var(--or);color:#fff;font-size:14px;padding:7px max(4vw,16px);text-align:center;display:none}
+.net.on{display:block}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--g)}.brand span{color:var(--mute);font-weight:400}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.btn{font:600 15px/1 "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--g);background:var(--g);color:light-dark(#fff,#0f1915);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--g)}button.danger{background:transparent;color:#c0392b;border-color:#c0392b}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--hi);color:var(--ink);white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);padding:8px 0 28px}
+.hero img{width:100%;height:100%;max-height:460px;min-height:260px;object-fit:cover;border-radius:14px;display:block;background:var(--line)}
+.kick{color:var(--mute);font-size:14px;margin-bottom:10px}
+h1{font-size:clamp(34px,5.4vw,52px)}
+.sub{font-size:18px;color:var(--mute);margin:12px 0 22px}.sub a{color:inherit}
+.tramos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tramos button{min-height:38px;font-size:14px;padding:0 12px}.tramos button[aria-pressed=false]{background:transparent;color:var(--g)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:2px solid var(--g);padding-top:18px}
+.big{font:700 clamp(30px,4.6vw,48px)/1 "Zilla Slab",serif;color:var(--g);white-space:nowrap}
+.lbl{font-size:14px;color:var(--mute);margin-top:6px}
+.odo{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);padding:26px 0;border-top:2px solid var(--g)}
+h2{font-size:26px;margin-bottom:12px}
+.map{background:var(--sea);border-radius:14px;overflow:hidden;position:sticky;top:12px}
+.map svg{display:block;width:100%;height:auto;max-height:82vh;touch-action:manipulation}
+.map svg.pick{cursor:crosshair}
+.cty{fill:var(--land);stroke:var(--bd);stroke-width:.6;vector-effect:non-scaling-stroke}
+.seg{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.seg.ida{stroke:var(--g2)}.seg.ret{stroke:var(--or)}.seg.on{stroke-width:7}
+.hit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;cursor:pointer}
+.pt{fill:var(--card);stroke:var(--g);stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}.pt.on{fill:var(--or);stroke:var(--or)}
+.site{fill:var(--or);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);padding:10px 14px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;text-align:start;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.f{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover,tbody tr.on{background:var(--hi)}
+.flag{font-size:12px;color:var(--mute);display:block}.cam{color:var(--or);font-weight:700}.q{color:var(--or);font-weight:700}
+.det td{background:var(--hi);cursor:default}.det p{margin:0 0 8px;white-space:pre-wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:104px;height:78px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--line)}
+.thumbs .x{position:relative}.thumbs .x button{position:absolute;top:2px;right:2px;min-height:28px;padding:0 8px;font-size:12px}
+.sec{padding:26px 0;border-top:2px solid var(--g)}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:6px 0 10px;background:var(--line)}
+.bar div{height:100%}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip figure{flex:none;width:min(280px,78vw);margin:0;scroll-snap-align:start}
+.strip img{width:100%;height:200px;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in;background:var(--line)}
+.strip figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.navs{display:flex;gap:8px;margin-top:8px}
+.empty{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.sitec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sitec b{display:block}.sitec span{font-size:13px;color:var(--mute)}
+/* paneles */
+.panel{position:fixed;inset:0 0 0 auto;width:min(460px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px #0003;transform:translateX(105%);transition:transform .25s;z-index:5;display:flex;flex-direction:column}
+.panel.open{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.pb{padding:18px;overflow-y:auto;flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.tabs button{min-height:38px;font-size:14px;padding:0 12px}.tabs button[aria-pressed=false]{background:transparent;color:var(--g)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px "Source Sans 3",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.box{background:var(--hi);border-radius:12px;padding:12px 14px;font-size:14px}
+.sync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:14px;flex-wrap:wrap}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hitos{display:flex;flex-direction:column;gap:6px}.hitos .h{display:flex;gap:6px}.hitos .h button{min-height:44px;padding:0 12px}
+.pickbar{position:fixed;left:0;right:0;top:0;z-index:7;background:var(--or);color:#fff;padding:10px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.pbb{display:flex;gap:6px;flex-wrap:wrap}.pickbar button{background:#fff;min-height:40px;padding:0 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:light-dark(#fff,#0f1915);padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw}
+.toast.show{opacity:1}
+.lb{position:fixed;inset:0;background:#000d;z-index:8;display:none;align-items:center;justify-content:center;padding:16px}
+.lb.open{display:flex}.lb img{max-width:100%;max-height:88vh;border-radius:8px}
+.lb button{position:absolute;top:12px;right:12px}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:inherit}
+.hide{display:none!important}
+@media(max-width:860px){.main{grid-template-columns:1fr}.map{position:static}.map svg{max-height:70vh}}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}.big{font-size:30px}.hero{grid-template-columns:1fr}.hero img{max-height:300px}table{font-size:14px}td,th{padding:8px}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="net" id="net" role="status"></div>
+<div class="wrap">
+<header class="top">
+  <div class="brand" id="brand">Enladrillado <span>· Bitácora de expedición</span></div>
+  <div class="hr"><span class="pill hide" id="qPill"></span><button id="btnEdit" class="hide">Nueva jornada</button><button id="btnLogin" class="ghost">Modo viajero</button></div>
+</header>
+
+<section class="hero">
+  <img id="heroImg" alt="Escarabajo verde en la ruta al atardecer" src="portada.jpg">
+  <div>
+    <div class="kick" id="kick">Bitácora de expedición</div>
+    <h1 id="titulo">América de punta a punta</h1>
+    <div class="sub" id="sub"></div>
+    <div class="tramos" id="tramos" aria-label="Tramos del viaje"></div>
+    <div class="stats">
+      <div><div class="big" id="sKm">–</div><div class="lbl" id="sKmL">Odómetro real</div></div>
+      <div><div class="big" id="sD">–</div><div class="lbl">Días</div></div>
+      <div><div class="big" id="sP">–</div><div class="lbl">Países</div></div>
+      <div class="odo" id="sOdo"></div>
+    </div>
+  </div>
+</section>
+
+<section class="main">
+  <div>
+    <h2>Geografía de la expedición</h2>
+    <div class="map" id="map">
+      <svg id="svg" role="img" aria-label="Mapa de la ruta"><g id="gGeo"></g><g id="gSeg"></g><g id="gHit"></g><g id="gPt"></g><g id="gSite"></g><circle id="pending" r="6" fill="none" stroke="#e0772b" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
+      <div class="legend"><span><i style="background:var(--g2)"></i>Ida</span><span><i style="background:var(--or)"></i>Retorno</span><span><i style="background:var(--or);width:9px;height:9px;border-radius:50%"></i>Sitios</span></div>
+    </div>
+    <div class="note">Trazado orientativo por hitos, sin GPS ni geometría vial. Toca una jornada en la tabla o en el mapa.</div>
+  </div>
+  <div>
+    <h2 id="tTit">Bitácora</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Desde / hasta (vía)</th><th class="n">Parcial</th><th class="n">Acum.</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="4" class="note">Cargando bitácora…</td></tr></tbody>
+    </table></div>
+    <div class="note">Km diarios según odómetro; incluyen vueltas urbanas y búsqueda de alojamiento.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Distancia por país</h2>
+  <div class="bar" id="bar"></div>
+  <div id="barTxt" class="lbl"></div>
+</section>
+
+<section class="sec">
+  <h2>Fotos</h2>
+  <div class="strip" id="strip"></div>
+  <div class="navs"><button class="ghost" id="prev" aria-label="Fotos anteriores">‹</button><button class="ghost" id="next" aria-label="Fotos siguientes">›</button></div>
+</section>
+
+<section class="sec">
+  <h2>Sitios</h2>
+  <div class="sites" id="sites"></div>
+</section>
+
+<footer><span>Bitácora hecha con GEOMAV · <a href="https://geomav.me">geomav.me</a></span><span><a href="#" id="kmlLink">Descargar ruta para Google Maps (KML)</a></span></footer>
+</div>
+
+<!-- Panel del viajero -->
+<aside class="panel" id="panel" aria-label="Modo viajero">
+  <div class="ph"><h3 style="font-size:22px" id="pTit">Modo viajero</h3><button class="ghost" id="pClose">Cerrar</button></div>
+  <div class="pb">
+    <!-- login -->
+    <div id="vLogin">
+      <div class="box">Entras una vez con tu correo y la app queda conectada en este teléfono, también sin señal.</div>
+      <form id="fLogin">
+        <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="email" required>
+        <div class="acts"><button type="submit">Enviarme el enlace</button></div>
+      </form>
+      <form id="fCode" class="hide">
+        <div class="box" style="margin-top:14px">Revisa tu correo y toca el enlace (ábrelo en este mismo teléfono). Si el correo trae un código, escríbelo aquí.</div>
+        <label for="lCode">Código (opcional)</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code">
+        <div class="acts"><button type="submit">Entrar con código</button><button type="button" class="ghost" id="lBack">Cambiar correo</button></div>
+      </form>
+    </div>
+    <!-- no editor -->
+    <div id="vNo" class="hide"><div class="box">Esta cuenta (<b id="noMail"></b>) no tiene permiso para editar la bitácora. Pide al administrador que la agregue.</div><div class="acts"><button class="ghost" id="logout2">Salir</button></div></div>
+    <!-- editor -->
+    <div id="vEdit" class="hide">
+      <div class="sync"><span id="syncTxt"></span><button type="button" class="ghost" id="syncBtn">Sincronizar</button></div>
+      <div class="tabs" role="tablist"><button data-tab="jor" aria-pressed="true">Jornada</button><button data-tab="sit" aria-pressed="false">Sitio</button><button data-tab="via" aria-pressed="false">Viaje</button><button data-tab="ayu" aria-pressed="false">Ayuda</button></div>
+
+      <form id="fJor" data-pane="jor">
+        <div class="hint" id="jMode"></div>
+        <label for="jFecha">Fecha</label><input id="jFecha" type="date" required>
+        <label>Recorrido</label>
+        <div class="hitos" id="jHitos"></div>
+        <datalist id="lugares"></datalist>
+        <div class="acts" style="margin-top:8px"><button type="button" class="ghost" id="jAddH">+ Agregar parada intermedia</button></div>
+        <div class="hint" id="jHint">Escribe "Desde" y "Hasta". Un lugar nuevo se ubica en el mapa.</div><button type="button" class="ghost hide" id="jPick" style="margin-top:8px">Ubicar en el mapa</button>
+        <label for="jVia">Vía (opcional)</label><input id="jVia" placeholder="Ej: Ruta 3, ferry, paso fronterizo">
+        <div class="row2">
+          <div><label for="jOdo">Odómetro al llegar</label><input id="jOdo" type="number" inputmode="numeric" min="0"></div>
+          <div><label for="jKm">Km del día</label><input id="jKm" type="number" inputmode="numeric" required min="0"></div>
+        </div>
+        <div class="hint" id="jOdoH"></div>
+        <label for="jPais">País</label><input id="jPais" list="paises" required>
+        <datalist id="paises"><option>Chile</option><option>Argentina</option><option>Uruguay</option><option>Brasil</option><option>Paraguay</option><option>Bolivia</option><option>Perú</option><option>Ecuador</option><option>Colombia</option><option>Venezuela</option><option>Panamá</option><option>Costa Rica</option><option>Nicaragua</option><option>Honduras</option><option>El Salvador</option><option>Guatemala</option><option>Belice</option><option>México</option><option>Estados Unidos</option><option>Canadá</option></datalist>
+        <label for="jNota">Nota del día</label><textarea id="jNota" rows="4" placeholder="Cómo estuvo el camino, el auto, la gente"></textarea>
+        <label for="jFotos">Fotos</label><input id="jFotos" type="file" accept="image/*" multiple>
+        <div class="hint" id="jFotosH">Se achican en el teléfono antes de subir (lado mayor 1600 px).</div>
+        <div class="thumbs" id="jThumbs" style="margin-top:8px"></div>
+        <div class="acts"><button type="submit" id="jSave">Guardar jornada</button><button type="button" class="ghost" id="jNew">Nueva</button><button type="button" class="danger hide" id="jDel">Borrar</button></div>
+      </form>
+
+      <form id="fSit" data-pane="sit" class="hide">
+        <label for="sNom">Nombre del sitio</label><input id="sNom" required placeholder="Ej: Capillas de Mármol">
+        <label for="sTipo">Tipo</label><input id="sTipo" list="tipos" placeholder="Camping, paso fronterizo, taller…"><datalist id="tipos"><option>Camping</option><option>Alojamiento</option><option>Paso fronterizo</option><option>Taller mecánico</option><option>Mirador</option><option>Parque nacional</option><option>Comida</option><option>Sitio</option></datalist>
+        <label for="sNota">Nota</label><textarea id="sNota" rows="3"></textarea>
+        <label for="sFotos">Fotos</label><input id="sFotos" type="file" accept="image/*" multiple>
+        <div class="thumbs" id="sThumbs" style="margin-top:8px"></div>
+        <div class="hint" id="sHint">Falta ubicar el sitio en el mapa.</div><button type="button" class="ghost" id="sPick" style="margin-top:8px">Ubicar en el mapa</button>
+        <div class="acts"><button type="submit">Guardar sitio</button></div>
+      </form>
+
+      <div data-pane="via" class="hide">
+        <form id="fTramo">
+          <h3 style="font-size:19px;margin-top:6px">Tramo actual</h3>
+          <label for="tNom">Nombre</label><input id="tNom" required>
+          <div class="row2">
+            <div><label for="tOdo">Odómetro al partir</label><input id="tOdo" type="number" inputmode="numeric" min="0" required></div>
+            <div><label for="tRet">Retorno desde (opcional)</label><input id="tRet" type="date"></div>
+          </div>
+          <label for="tPaises">Km por país (opcional)</label><input id="tPaises" placeholder="Chile 3400, Argentina 4351">
+          <div class="hint">Si lo dejas vacío, se calcula sumando los km de cada jornada según su país.</div>
+          <div class="acts"><button type="submit">Guardar tramo</button><button type="button" class="ghost" id="tNew">Empezar tramo nuevo</button></div>
+        </form>
+        <form id="fExp" style="margin-top:22px">
+          <h3 style="font-size:19px">Portada</h3>
+          <label for="eTit">Título</label><input id="eTit" required>
+          <label for="eVeh">Vehículo</label><input id="eVeh">
+          <label for="ePort">Foto de portada</label><input id="ePort" type="file" accept="image/*">
+          <div class="acts"><button type="submit">Guardar portada</button></div>
+        </form>
+        <form id="fEd" style="margin-top:22px" class="hide">
+          <h3 style="font-size:19px">Quién puede editar</h3>
+          <div id="edList" class="hint"></div>
+          <label for="edMail">Agregar correo</label><input id="edMail" type="email">
+          <div class="acts"><button type="submit">Dar permiso</button></div>
+        </form>
+        <div class="acts"><button class="ghost" id="logout">Salir de esta cuenta</button></div>
+      </div>
+
+      <div data-pane="ayu" class="hide">
+        <div class="box"><b>Sin señal también funciona.</b> Todo lo que guardes queda en el teléfono y se sube solo cuando vuelve internet. Arriba ves cuántas cosas faltan por subir.</div>
+        <ol style="padding-left:20px">
+          <li><b>Jornada:</b> fecha, desde y hasta. Si anotas el odómetro, los km del día se calculan solos.</li>
+          <li><b>Lugar nuevo:</b> si el destino no aparece en la lista, tócalo en el mapa para ubicarlo.</li>
+          <li><b>Fotos:</b> elige varias de la galería; se achican antes de subir para no gastar datos.</li>
+          <li><b>Corregir:</b> toca una jornada en la tabla y luego "Editar".</li>
+          <li><b>Tramo nuevo:</b> en "Viaje", cuando empiece otra etapa (por ejemplo, hacia el norte).</li>
+          <li><b>Instalar:</b> en el navegador, "Agregar a pantalla de inicio".</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="lb" id="lb" role="dialog" aria-label="Foto"><img id="lbImg" alt=""><button class="ghost" id="lbClose" style="background:#fff">Cerrar</button></div>
+<div class="pickbar hide" id="pickBar" role="status"><span id="pickTxt"></span><span class="pbb"><button class="ghost" id="pickGps">Usar mi GPS</button><button class="ghost" id="pickOut" aria-label="Alejar mapa">−</button><button class="ghost" id="pickIn" aria-label="Acercar mapa">+</button><button class="ghost" id="pickCancel">Cancelar</button></span></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+<script src="/assets/js/acerca-de.js" data-app="Bitácora de viaje" data-desc="Bitácora de viaje en Escarabajo: jornadas, km, fotos, sitios y mapa. Funciona sin señal." data-host="header.top .hr, header.top" data-version="1.0.0 · v1" defer></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ function listar(dir, filtro){ const o = []; if(!ex(dir)) return o; for(const f o
 const jsTopo = [...listar('topocalc/_comun', p=>p.endsWith('.js') && !p.endsWith('.min.js')),
   ...listar('topocalc/herramientas', p=>/\/(meta|tool)\.js$/.test(p)),
   'topocalc/catalogo.js','topocalc/precache.js','topocalc/inicio.js','topocalc/service-worker.js'].filter(ex);
-const jsOtras = ['comida/sw.js','familia/sw.js','compras/sw.js','comida/shared.js','comida/cliente.js','comida/dueno.js','familia/modulos.js','assets/js/acerca-de.js'].filter(ex);
+const jsOtras = ['comida/sw.js','familia/sw.js','compras/sw.js','comida/shared.js','comida/cliente.js','comida/dueno.js','familia/modulos.js','assets/js/acerca-de.js','viaje/sw.js','viaje/app.js'].filter(ex);
 [...jsTopo, ...jsOtras].forEach(sintaxis);
 
 /* 2) herramientas registradas */
@@ -44,7 +44,7 @@ if(!mSw) err('service-worker.js: no se encontró CACHE_VERSION'); if(!mV) err('r
 if(mSw && mV){ const n = (mV[1].match(/v(\d+)\s*$/)||[])[1]; if(n !== mSw[1]) err(`Versión desfasada: TOPO_VERSION="${mV[1]}" pero el service worker es v${mSw[1]} (deben terminar en el mismo vNN)`); }
 
 /* 4) versión declarada en cada app y coherente con su caché */
-const apps = [['comida/index.html','comida/sw.js',/const V='comida-v(\d+)'/],['comida/dueno.html','comida/sw.js',/const V='comida-v(\d+)'/],['familia/index.html','familia/sw.js',/const V = 'familia-v(\d+)'/],
+const apps = [['comida/index.html','comida/sw.js',/const V='comida-v(\d+)'/],['comida/dueno.html','comida/sw.js',/const V='comida-v(\d+)'/],['familia/index.html','familia/sw.js',/const V = 'familia-v(\d+)'/],['viaje/index.html','viaje/sw.js',/const V = 'viaje-v(\d+)'/],
   ['topocalc/Porticos/index.html','topocalc/Porticos/sw.js',/const VERSION = 'porticos-v(\d+)'/],
   ['topocalc/lastplanner/index.html',null],['topocalc/lastplanner-obra2/index.html',null],
   ['compras/index.html',null],['360/index.html',null],['firma/index.html',null]];
