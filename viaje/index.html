@@ -104,6 +104,12 @@ input,select,textarea{width:100%;font:16px "Source Sans 3",sans-serif;padding:10
 .lb button{position:absolute;top:12px;right:12px}
 footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:inherit}
+.tour{position:fixed;inset:0;z-index:20}.tbd{position:absolute;inset:0}
+.thole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,25,21,.6);pointer-events:none;transition:all .2s}
+.tcard{position:absolute;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 12px 40px #0005}
+.tt{font:700 20px/1.15 "Zilla Slab",serif;color:var(--g);margin-bottom:6px}.td{font-size:15px}.te{font-size:12px;font-weight:700;color:var(--or);margin-bottom:4px}
+.tf{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}.tm{font-size:13px;color:var(--mute)}.tf button{min-height:40px;padding:0 12px}
+@media(prefers-reduced-motion:reduce){.thole{transition:none}}
 .hide{display:none!important}
 @media(max-width:860px){.main{grid-template-columns:1fr}.map{position:static}.map svg{max-height:70vh}}
 @media(max-width:600px){.stats{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}.big{font-size:30px}.hero{grid-template-columns:1fr}.hero img{max-height:300px}table{font-size:14px}td,th{padding:8px}}
@@ -170,7 +176,7 @@ footer a{color:inherit}
   <div class="sites" id="sites"></div>
 </section>
 
-<footer><span>Bitácora hecha con GEOMAV · <a href="https://geomav.me">geomav.me</a></span><span><a href="#" id="kmlLink">Descargar ruta para Google Maps (KML)</a></span></footer>
+<footer><span>Bitácora hecha con GEOMAV · <a href="https://geomav.me">geomav.me</a></span><span><a href="manual.html">Manual</a> · <a href="#" id="tourLink">Ver recorrido guiado</a> · <a href="#" id="kmlLink">Descargar ruta para Google Maps (KML)</a></span></footer>
 </div>
 
 <!-- Panel del viajero -->
@@ -268,6 +274,7 @@ footer a{color:inherit}
           <li><b>Tramo nuevo:</b> en "Viaje", cuando empiece otra etapa (por ejemplo, hacia el norte).</li>
           <li><b>Instalar:</b> en el navegador, "Agregar a pantalla de inicio".</li>
         </ol>
+        <div class="acts"><button type="button" class="ghost" id="tourViaj">▶ Repetir el recorrido guiado</button><a class="btn ghost" href="manual.html">📖 Manual de uso</a></div>
       </div>
     </div>
   </div>
@@ -279,7 +286,8 @@ footer a{color:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="geo.js"></script>
+<script src="tour.js"></script>
 <script src="app.js"></script>
-<script src="/assets/js/acerca-de.js" data-app="Bitácora de viaje" data-desc="Bitácora de viaje en Escarabajo: jornadas, km, fotos, sitios y mapa. Funciona sin señal." data-host="header.top .hr, header.top" data-version="1.0.0 · v1" defer></script>
+<script src="/assets/js/acerca-de.js" data-app="Bitácora de viaje" data-desc="Bitácora de viaje en Escarabajo: jornadas, km, fotos, sitios y mapa. Funciona sin señal." data-host="header.top .hr, header.top" data-version="1.1.0 · v2" defer></script>
 </body>
 </html>

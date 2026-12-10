@@ -2,8 +2,8 @@
 // - Cascarón (HTML, JS, mapa, librería): cache-first, se renueva en segundo plano.
 // - Fotos públicas de Supabase Storage: cache-first (se ven offline una vez vistas).
 // - Datos (REST/Auth de Supabase): nunca pasan por aquí; la app los guarda en IndexedDB.
-const V = 'viaje-v1';
-const SHELL = ['./', 'index.html', 'app.js', 'geo.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'portada.jpg',
+const V = 'viaje-v2';
+const SHELL = ['./', 'index.html', 'app.js', 'tour.js', 'manual.html', 'geo.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'portada.jpg',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 const FOTOS = 'viaje-fotos-v1';
 

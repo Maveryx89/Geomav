@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual · Bitácora de viaje</title>
+<meta name="theme-color" content="#1D4B38">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f0,#0f1915);--card:light-dark(#fff,#16241e);--ink:light-dark(#18231e,#e9efe9);--mute:light-dark(#5b6a62,#9fb1a7);--line:light-dark(#dfe3dc,#26372f);--g:light-dark(#1d4b38,#7cc49a);--or:#e0772b;--hi:light-dark(#fff3d6,#3a3216)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;color:var(--g);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,44px);margin:12px 0 8px}h2{font-size:26px;margin:40px 0 10px;padding-top:16px;border-top:2px solid var(--g)}h3{font-size:19px;margin:22px 0 6px}
+a{color:var(--g)}.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.lead{color:var(--mute);font-size:18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.toc a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;font-size:15px}
+.box{background:var(--hi);border-radius:12px;padding:12px 16px;margin:14px 0}
+ol,ul{padding-left:22px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+td,th{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:13px}
+b{color:var(--ink)}kbd{font:600 14px "Source Sans 3",sans-serif;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">← Volver a la bitácora</a>
+<h1>Manual de la bitácora</h1>
+<p class="lead">Cómo ver el viaje, cómo anotarlo desde el celular (también sin señal) y qué hacer si algo no funciona.</p>
+<nav class="toc"><a href="#ver">Ver el viaje</a><a href="#instalar">Instalar</a><a href="#entrar">Entrar</a><a href="#jornada">Anotar una jornada</a><a href="#lugares">Lugares nuevos</a><a href="#fotos">Fotos</a><a href="#corregir">Corregir</a><a href="#sitios">Sitios</a><a href="#tramos">Tramos y portada</a><a href="#senal">Sin señal</a><a href="#permisos">Permisos</a><a href="#maps">Google Maps</a><a href="#problemas">Problemas</a></nav>
+
+<h2 id="ver">Ver el viaje</h2>
+<p>Cualquiera puede abrir <b>geomav.me/viaje</b> sin cuenta.</p>
+<ul>
+<li><b>Portada:</b> kilómetros según el odómetro, km promedio por día, días de viaje y países.</li>
+<li><b>Tramos:</b> si el viaje tiene varias etapas, se elige cuál ver bajo el título.</li>
+<li><b>Mapa:</b> la ida en verde y el retorno en naranja. Los puntos naranjos son sitios destacados. Tocar un trazo abre esa jornada en la tabla.</li>
+<li><b>Bitácora:</b> una fila por día con el recorrido, los km del día y el acumulado. Al tocarla se ven la nota y las fotos.</li>
+<li><b>Distancia por país</b>, <b>Fotos</b> (toca una para verla en grande) y <b>Sitios</b>.</li>
+</ul>
+<p>El enlace <b>"Ver recorrido guiado"</b>, al final de la página, repite la presentación.</p>
+
+<h2 id="instalar">Instalarla en el teléfono</h2>
+<ul>
+<li><b>Android (Chrome):</b> menú <kbd>⋮</kbd> y luego <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.</li>
+<li><b>iPhone (Safari):</b> botón <b>Compartir</b> y luego <b>Agregar a inicio</b>.</li>
+</ul>
+<div class="box">Ábrela una vez con señal después de instalarla, para que el teléfono guarde la app y la bitácora. Desde ahí abre también sin internet.</div>
+
+<h2 id="entrar">Entrar como viajero</h2>
+<ol>
+<li>Toca <b>Modo viajero</b> (arriba a la derecha).</li>
+<li>Escribe tu correo y toca <b>Enviarme el enlace</b>.</li>
+<li>Abre el correo <b>en el mismo teléfono</b> y toca el enlace. Vuelves a la bitácora ya conectado.</li>
+</ol>
+<p>Se entra una sola vez: la sesión queda guardada en ese teléfono, también sin señal. Si tu correo no tiene permiso para editar, la app lo avisa (ver <a href="#permisos">Permisos</a>).</p>
+<p>Una vez dentro aparecen el botón <b>Nueva jornada</b> y el panel con cuatro pestañas: <b>Jornada</b>, <b>Sitio</b>, <b>Viaje</b> y <b>Ayuda</b>. La primera vez se muestra un recorrido guiado del modo viajero.</p>
+
+<h2 id="jornada">Anotar una jornada</h2>
+<ol>
+<li>Toca <b>Nueva jornada</b>. La fecha es la de hoy y <b>Desde</b> se llena con el último destino.</li>
+<li>Escribe <b>Hasta</b>. Si pasaste por otros lugares, toca <b>+ Agregar parada intermedia</b>. Con <b>×</b> quitas una parada.</li>
+<li>Si te quedaste en el mismo lugar, deja <b>Hasta</b> vacío: cuenta como <b>estadía</b>.</li>
+<li>Anota el <b>odómetro al llegar</b> y los <b>km del día</b> se calculan solos. También puedes escribir los km directamente.</li>
+<li>Revisa el <b>país</b>, escribe la <b>nota del día</b> y agrega <b>fotos</b> si quieres.</li>
+<li>Toca <b>Guardar jornada</b>.</li>
+</ol>
+<div class="box">El país de cada jornada alimenta la barra de <b>distancia por país</b> cuando el tramo no tiene una estimación propia.</div>
+
+<h2 id="lugares">Lugares nuevos</h2>
+<p>Si escribes un lugar que la app no conoce, aparece el botón <b>Ubicar … en el mapa</b>. Al tocarlo se cierra el panel y arriba aparece una barra naranja con tres opciones:</p>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td><b>Usar mi GPS</b></td><td>Toma tu ubicación actual. Funciona sin internet y es lo más preciso si estás en el lugar.</td></tr>
+<tr><td><b>− / +</b></td><td>Aleja o acerca el mapa, para ubicar un punto fuera de la ruta actual.</td></tr>
+<tr><td><b>Toca el mapa</b></td><td>Marca el lugar donde toques. Sirve para anotar un lugar después de haber pasado.</td></tr>
+</table>
+<p>Cada lugar se ubica una sola vez. Después aparece en la lista para las siguientes jornadas.</p>
+
+<h2 id="fotos">Fotos</h2>
+<ul>
+<li>Elige varias fotos a la vez desde la galería.</li>
+<li>Se achican en el teléfono antes de subir (lado mayor de 1600 px más una miniatura), así que una foto de 4 MB queda en unos 300 KB.</li>
+<li>Con <b>Quitar</b>, sobre la miniatura, la sacas antes de guardar o de una jornada ya guardada.</li>
+</ul>
+
+<h2 id="corregir">Corregir o borrar</h2>
+<p>Toca la jornada en la tabla y luego <b>Editar</b>. Cambia lo que necesites y toca <b>Guardar cambios</b>, o <b>Borrar</b> para eliminarla. <b>Nueva</b> deja el formulario en blanco para otra jornada.</p>
+
+<h2 id="sitios">Sitios</h2>
+<p>En la pestaña <b>Sitio</b> marcas lugares que vale la pena recordar: camping, paso fronterizo, taller o mirador. Pon nombre, tipo y nota, agrega fotos y toca <b>Ubicar en el mapa</b> (GPS o toque). Aparecen como puntos naranjos en el mapa y en la sección <b>Sitios</b>.</p>
+
+<h2 id="tramos">Tramos y portada</h2>
+<ul>
+<li><b>Tramo actual:</b> nombre, odómetro al partir, fecha desde la que se considera retorno (pinta la ruta en naranja) y km por país opcionales (por ejemplo <i>Chile 3400, Argentina 4351</i>).</li>
+<li><b>Empezar tramo nuevo:</b> cuando arranque otra etapa. Toma como odómetro inicial el final del tramo anterior. Ponle nombre y guarda.</li>
+<li><b>Portada:</b> título, vehículo y foto principal.</li>
+</ul>
+
+<h2 id="senal">Sin señal</h2>
+<p>Todo lo que guardes sin señal queda en el teléfono y se sube solo cuando vuelve internet, en el mismo orden en que lo anotaste.</p>
+<ul>
+<li>Arriba aparece <b>"N por subir"</b> mientras haya cambios pendientes.</li>
+<li>En el panel, la línea de estado dice <i>Todo sincronizado</i>, <i>Sin señal · N cambios en cola</i> o el error si algo falló. <b>Sincronizar</b> fuerza la subida.</li>
+<li>Si una subida falla, se reintenta sola cada minuto mientras haya señal.</li>
+</ul>
+<div class="box"><b>No salgas de la cuenta</b> si tienes cambios sin subir: se perderían. La app lo advierte antes.</div>
+
+<h2 id="permisos">Permisos</h2>
+<p>Ver la bitácora es público. Para editar, el correo debe estar autorizado. El administrador lo agrega en <b>Viaje → Quién puede editar</b> (requiere señal). Después de eso, el viajero entra con ese correo como se explica en <a href="#entrar">Entrar</a>.</p>
+
+<h2 id="maps">Llevar la ruta a Google Maps</h2>
+<ol>
+<li>Al final de la bitácora toca <b>Descargar ruta para Google Maps (KML)</b>.</li>
+<li>Entra a <a href="https://www.google.com/maps/d/">Google My Maps</a>, crea un mapa y usa <b>Importar</b> con ese archivo.</li>
+<li>Con <b>Compartir</b> obtienes un enlace que se abre en la app de Maps.</li>
+</ol>
+<p>El archivo trae los hitos numerados con fecha y km, la ida y el retorno como líneas, y los sitios.</p>
+
+<h2 id="problemas">Problemas frecuentes</h2>
+<table>
+<tr><th>Pasa esto</th><th>Haz esto</th></tr>
+<tr><td>No llega el correo para entrar</td><td>Revisa spam. El servicio gratis permite pocos correos por hora: espera unos minutos antes de pedir otro.</td></tr>
+<tr><td>El enlace del correo abre otra app o pide entrar de nuevo</td><td>Ábrelo en el mismo navegador del teléfono donde usas la bitácora (o cópialo y pégalo ahí).</td></tr>
+<tr><td>Dice "no tiene permiso para editar"</td><td>Pide al administrador que agregue tu correo. Luego vuelve a abrir el modo viajero.</td></tr>
+<tr><td>"N por subir" no baja</td><td>Verifica la señal y toca <b>Sincronizar</b>. Si aparece un error, envía una captura al administrador.</td></tr>
+<tr><td>No veo los últimos cambios</td><td>Recarga la página con señal. La app guarda una copia y la renueva al conectarse.</td></tr>
+<tr><td>El GPS no responde</td><td>Activa la ubicación del teléfono y da permiso al navegador. Sal al aire libre o ubica el lugar tocando el mapa.</td></tr>
+<tr><td>La bitácora no carga y dice "No se pudo cargar"</td><td>Puede que el servidor esté en pausa por inactividad. Avisa al administrador; se reactiva desde Supabase.</td></tr>
+</table>
+<p style="margin-top:30px"><a class="back" href="./">← Volver a la bitácora</a></p>
+</div>
+</body>
+</html>

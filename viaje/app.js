@@ -38,7 +38,7 @@ const idb = (() => {
 // ---------- Estado ----------
 let D = { exp: { titulo: 'América de punta a punta', vehiculo: 'Escarabajo 1982', autor: 'Enladrillado', instagram: 'pablocastilloarce', portada: null }, tramos: [], lugares: {}, jornadas: [], fotos: [], sitios: [] };
 let tramoId = null, sel = -1, email = null, editor = false, admin = false, edList = [];
-let nPend = 0, syncErr = '', syncing = false;
+let booted = false, nPend = 0, syncErr = '', syncing = false;
 const LOCAL = {};            // ruta de foto -> objectURL de la copia local (aún sin subir)
 let newPlaces = {};          // lugares nuevos del formulario en curso
 let pickFor = null;          // input de hito al que se le asigna el toque en el mapa
@@ -356,7 +356,7 @@ async function setUser(ses) {
       try { localStorage.setItem('viaje-rol', JSON.stringify({ email, editor, admin })); } catch (_) {}
     }
   }
-  render(); if (editor) { newJor(); sync(); }
+  render(); if (editor) { newJor(); sync(); if (window.tourAuto && booted) window.tourAuto('viajero'); }
 }
 
 // ----- Jornada -----
@@ -496,6 +496,11 @@ $('fEd').addEventListener('submit', async e => {
   edList.push({ email: m, rol: 'editor' }); $('edMail').value = ''; ui(); toast('Listo: ' + m + ' ya puede editar');
 });
 
+// ---------- Recorrido guiado ----------
+window.VIAJE = { openPanel, closePanel, setPane };
+$('tourLink').addEventListener('click', e => { e.preventDefault(); window.tourShow && window.tourShow('visita'); });
+$('tourViaj').onclick = () => window.tourShow && window.tourShow('viajero');
+
 // ---------- Arranque ----------
 window.addEventListener('online', () => { ui(); sync().then(() => fetchAll().then(render).catch(() => {})); });
 window.addEventListener('offline', ui);
@@ -512,6 +517,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     SB.auth.onAuthStateChange((ev, ses) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => setUser(ses), 0); });
     const { data } = await SB.auth.getSession(); await setUser(data.session);
   }
+  booted = true;
   if (location.hash === '#viajero') openPanel(editor ? 'jor' : null);
+  if (window.tourAuto) window.tourAuto(editor ? 'viajero' : 'visita');
 })();
 }

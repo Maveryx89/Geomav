@@ -8,7 +8,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 | Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.2.0 · v51 | `topocalc/service-worker.js` → `topocalc-v51` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
-| Bitácora de viaje | `data-version` en `viaje/index.html` | 1.0.0 · v1 | `viaje/sw.js` → `viaje-v1` |
+| Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.0 · v2 | `viaje/sw.js` → `viaje-v2` |
 | Pórticos de Vigilancia | `data-version` en `topocalc/Porticos/index.html` | 1.0.0 · v37 | `topocalc/Porticos/sw.js` → `porticos-v37` |
 | Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` | 1.0.0 | — |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |

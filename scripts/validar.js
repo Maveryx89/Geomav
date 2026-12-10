@@ -15,7 +15,7 @@ function listar(dir, filtro){ const o = []; if(!ex(dir)) return o; for(const f o
 const jsTopo = [...listar('topocalc/_comun', p=>p.endsWith('.js') && !p.endsWith('.min.js')),
   ...listar('topocalc/herramientas', p=>/\/(meta|tool)\.js$/.test(p)),
   'topocalc/catalogo.js','topocalc/precache.js','topocalc/inicio.js','topocalc/service-worker.js'].filter(ex);
-const jsOtras = ['comida/sw.js','familia/sw.js','compras/sw.js','comida/shared.js','comida/cliente.js','comida/dueno.js','familia/modulos.js','assets/js/acerca-de.js','viaje/sw.js','viaje/app.js'].filter(ex);
+const jsOtras = ['comida/sw.js','familia/sw.js','compras/sw.js','comida/shared.js','comida/cliente.js','comida/dueno.js','familia/modulos.js','assets/js/acerca-de.js','viaje/sw.js','viaje/app.js','viaje/tour.js'].filter(ex);
 [...jsTopo, ...jsOtras].forEach(sintaxis);
 
 /* 2) herramientas registradas */
