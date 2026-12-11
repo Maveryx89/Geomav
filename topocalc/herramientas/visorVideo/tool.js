@@ -194,21 +194,32 @@ function renderVisorVideo(){
     .vv-titulo{margin:12px 0 0; font-weight:600; font-size:15px; line-height:1.35;}
     .vv-titulo:empty{display:none;}
     .vv-wrap{container-type:size;}
-    .vv-cc{position:absolute; left:4%; right:4%; bottom:var(--cc-pos,8%); z-index:2; text-align:center; pointer-events:none; line-height:1.35; font-size:18px; font-size:calc(var(--cc-tam,1) * 4.6cqmin);}
-    .vv-cc:empty{display:none;}
+    .vv-cc{position:absolute; left:4%; right:4%; bottom:var(--cc-pos,12%); z-index:2; text-align:center; pointer-events:none; line-height:1.35; font-size:18px; font-size:calc(var(--cc-tam,1.3) * 4.6cqmin);}
+    .vv-cc:empty,.vv-cc.off{display:none;}
     .vv-cc span{padding:.08em .4em; border-radius:4px; background:var(--cc-bg,rgba(0,0,0,.65)); color:var(--cc-color,#fff); font-family:var(--cc-font,inherit); font-weight:var(--cc-peso,500); text-shadow:var(--cc-sombra,none); white-space:pre-line; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
     .vv-wrap:fullscreen{aspect-ratio:auto; max-width:none; width:100vw; height:100vh;}
     .vv-wrap:-webkit-full-screen{aspect-ratio:auto; max-width:none; width:100vw; height:100vh;}
-    .vv-subs summary{cursor:pointer; font-weight:600; font-size:14px;}
-    .vv-subs h4{font-size:12px; margin:16px 0 6px; opacity:.75; text-transform:uppercase; letter-spacing:.04em;}
-    .vv-subs .nota{font-size:12px; opacity:.75; margin:6px 0 0; line-height:1.4;}
-    .vv-subs .nota.err{opacity:1; color:var(--danger, #c0392b);}
-    .vv-chk{display:flex; align-items:center; gap:8px; font-size:13.5px; margin:8px 0; cursor:pointer;}
-    .vv-rango{display:flex; align-items:center; gap:10px;} .vv-rango input{flex:1 1 auto;} .vv-rango output{min-width:48px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px;}
-    .vv-sync{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:13px;}
-    .vv-subs [hidden],#vv_fs[hidden]{display:none !important;}
-    .vv-sync b{min-width:56px; text-align:center; font-variant-numeric:tabular-nums;}
-    .vv-prev{position:relative; aspect-ratio:16/9; max-width:420px; margin:12px auto 8px; border-radius:8px; overflow:hidden; container-type:size; background:linear-gradient(160deg,#6b8f7a 0%,#3c5566 55%,#1f2a33 100%);}
+    /* Botones y menú de subtítulos sobre el video, al estilo de los reproductores */
+    .vv-ctl{position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px;}
+    .vv-ib{width:36px; height:36px; border:0; border-radius:50%; background:rgba(20,20,20,.62); color:#fff; font:700 12px/1 Inter, system-ui, sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; opacity:.8; transition:opacity .15s, background .15s;}
+    .vv-ib:hover,.vv-ib:focus-visible,.vv-ib.on{opacity:1;} .vv-ib svg{width:20px; height:20px;}
+    .vv-ib.cc{font-size:11.5px; letter-spacing:.02em;} .vv-ib.cc.on{box-shadow:inset 0 -3px 0 #e53935;}
+    .vv-ib[hidden],.vv-menu[hidden]{display:none !important;}
+    .vv-menu{position:absolute; top:50px; right:8px; z-index:5; width:min(290px, calc(100% - 16px)); max-height:calc(100% - 58px); overflow:auto; overscroll-behavior:contain;
+      background:rgba(28,28,28,.94); color:#eee; border-radius:12px; padding:6px 0; font:13.5px/1.3 Inter, system-ui, sans-serif; box-shadow:0 6px 24px rgba(0,0,0,.45);}
+    .vv-mr{display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; padding:9px 14px; cursor:pointer; min-height:40px;}
+    .vv-mr:hover,.vv-mr:focus-visible{background:rgba(255,255,255,.1); outline:none;}
+    .vv-mr .l{flex:1 1 auto; min-width:0;} .vv-mr .v{opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%;} .vv-mr .v::after{content:' ›';}
+    .vv-mr .ck{width:16px; flex:0 0 16px; text-align:center;}
+    .vv-mr .v.nx::after{content:'';}
+    .vv-mr[data-h]{border-bottom:1px solid rgba(255,255,255,.15); margin-bottom:4px; font-weight:600;}
+    .vv-sw{flex:0 0 34px; height:18px; border-radius:9px; background:#666; position:relative; transition:background .15s;} .vv-sw::after{content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:left .15s;}
+    .vv-sw.on{background:#e53935;} .vv-sw.on::after{left:18px;}
+    .vv-mn{font-size:11.5px; opacity:.65; padding:6px 14px 8px; line-height:1.4; margin:0;} .vv-mn.warn{opacity:1; color:#ffcc80;}
+    .vv-msep{height:1px; background:rgba(255,255,255,.12); margin:4px 0;}
+    .vv-msync{display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 14px;}
+    .vv-msync button{border:0; border-radius:8px; background:rgba(255,255,255,.14); color:#fff; font:inherit; padding:8px 12px; cursor:pointer;}
+    .vv-msync b{min-width:58px; text-align:center; font-variant-numeric:tabular-nums;}
   </style>
   <div class="field-card">
     <div class="field-row"><label for="vv_url">Enlace del video</label>
@@ -222,41 +233,8 @@ function renderVisorVideo(){
     <div class="field-row"><label for="vv_fmt">Formato en pantalla</label>
       <select id="vv_fmt"><option value="v" selected>Vertical 9:16</option><option value="h">Horizontal 16:9</option></select></div>
     <div id="vv_msg"></div>
+    <input type="file" id="vs_file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
   </div>
-  <details class="field-card vv-subs" id="vv_subs">
-    <summary>💬 Subtítulos: tamaño, estilo y posición</summary>
-    <h4>Subtítulos de la plataforma (YouTube y Vimeo)</h4>
-    <label class="vv-chk"><input type="checkbox" id="vs_auto"> Activarlos automáticamente al abrir un video</label>
-    <div class="field-row"><label for="vs_lang">Idioma preferido</label>
-      <select id="vs_lang"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option><option value="">El del video</option></select></div>
-    <div class="field-row"><label for="vs_yt">Tamaño en YouTube</label>
-      <select id="vs_yt"><option value="-1">Pequeño</option><option value="0">Normal</option><option value="1">Grande</option><option value="2">Muy grande</option><option value="3">Enorme</option></select></div>
-    <p class="nota">YouTube dibuja sus subtítulos dentro de su propio reproductor: la app puede activarlos, elegir el idioma y agrandarlos, pero no moverlos ni cambiar su color. En PC puedes arrastrarlos con el mouse, y el color y el fondo se cambian en ⚙ › Subtítulos › Opciones del reproductor. Para control total usa un archivo de subtítulos propio.</p>
-    <h4>Subtítulos propios (.srt / .vtt)</h4>
-    <div class="vv-btns">
-      <label class="btn-sm" for="vs_file">📄 Cargar archivo de subtítulos</label>
-      <input type="file" id="vs_file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
-      <button class="btn-sm" id="vs_quitar" type="button" hidden>✕ Quitar subtítulos</button>
-    </div>
-    <p class="nota" id="vs_estado"></p>
-    <div class="vv-sync" id="vs_sync" hidden>Sincronía:
-      <button class="btn-sm" type="button" data-d="-0.5">◀ Antes</button><b id="vs_off">0,0 s</b><button class="btn-sm" type="button" data-d="0.5">Después ▶</button>
-      <button class="btn-sm" type="button" data-d="0">Reiniciar</button></div>
-    <h4>Estilo de los subtítulos propios</h4>
-    <div class="field-row"><label for="vs_tam">Tamaño del texto</label><div class="vv-rango"><input type="range" id="vs_tam" min="50" max="250" step="10"><output id="vs_tam_o"></output></div></div>
-    <div class="field-row"><label for="vs_pos">Altura desde abajo</label><div class="vv-rango"><input type="range" id="vs_pos" min="0" max="80" step="2"><output id="vs_pos_o"></output></div></div>
-    <div class="field-row"><label for="vs_color">Color del texto</label>
-      <select id="vs_color"><option value="#ffffff">Blanco</option><option value="#ffe14d">Amarillo</option><option value="#7fe9ff">Celeste</option><option value="#9dff8a">Verde</option><option value="#ffb3d9">Rosado</option></select></div>
-    <div class="field-row"><label for="vs_fondo">Fondo</label>
-      <select id="vs_fondo"><option value="no">Sin fondo</option><option value="claro">Sombra suave</option><option value="semi">Semitransparente</option><option value="solido">Negro sólido</option></select></div>
-    <div class="field-row"><label for="vs_fuente">Letra</label>
-      <select id="vs_fuente"><option value="sans">Moderna (Inter)</option><option value="legible">Muy legible</option><option value="angosta">Angosta</option><option value="serif">Clásica (serif)</option><option value="mono">Máquina de escribir</option></select></div>
-    <label class="vv-chk"><input type="checkbox" id="vs_borde"> Contorno oscuro (se lee mejor sobre fondos claros)</label>
-    <label class="vv-chk"><input type="checkbox" id="vs_negrita"> Negrita</label>
-    <div class="vv-prev" id="vs_prev"><div class="vv-cc"><span>Así se verán tus subtítulos
-en dos líneas</span></div></div>
-    <button class="btn-sm" id="vs_reset" type="button">↺ Restablecer estilo</button>
-  </details>
   <div id="vv_player"></div>
   <div class="vv-hist" id="vv_hist"></div>`;
   toolShell('visorVideo', 'Mira videos dentro de la app pegando su enlace: Dailymotion, YouTube, Vimeo, Google Drive o un archivo .mp4/.webm. También reproduce videos guardados en tu equipo. Se usan los reproductores oficiales de cada plataforma.', body);
@@ -334,7 +312,7 @@ en dos líneas</span></div></div>
   }
   function mostrar(v){
     actual = v;
-    subAct = subsDe(v); cues = subAct ? vvParseSubs(subAct.c) : null;
+    subAct = subsDe(v); cues = subAct ? vvParseSubs(subAct.c) : null; ccOn = true;
     const g = v.local ? null : vvHistLeer().find(x => x.u === v.orig);
     const fGuard = g ? (g.f !== undefined ? g.f : (g.vert !== undefined ? (g.vert ? 'v' : 'h') : null)) : (v.vert ? 'v' : null);
     if(fGuard) $('vv_fmt').value = fGuard;
@@ -344,12 +322,13 @@ en dos líneas</span></div></div>
       : `<iframe src="${vrEsc(vvSrcReproductor(v, cfg, !!cues))}" title="Reproductor de video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     const nombre = VV_PLAT[v.plat];
     const tit0 = v.local ? v.id : ((vvHistLeer().find(x => x.u === v.orig) || {}).t || '');
-    $('vv_player').innerHTML = `<p class="vv-titulo" id="vv_titulo">${vrEsc(tit0)}</p><div class="vv-wrap ${vertical ? 'vv-v' : 'vv-h'}">${media}<div class="vv-cc" id="vv_cc"></div></div>
+    $('vv_player').innerHTML = `<p class="vv-titulo" id="vv_titulo">${vrEsc(tit0)}</p><div class="vv-wrap ${vertical ? 'vv-v' : 'vv-h'}">${media}<div class="vv-cc" id="vv_cc"></div>
+      <div class="vv-ctl"><button type="button" class="vv-ib cc" id="vv_ccbtn" aria-label="Subtítulos" title="Subtítulos (activar / desactivar)">CC</button><button type="button" class="vv-ib" id="vv_fs" aria-label="Pantalla completa con subtítulos" title="Pantalla completa con subtítulos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" class="vv-ib" id="vv_gear" aria-label="Configurar subtítulos" aria-haspopup="true" aria-expanded="false" title="Configurar subtítulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      <div class="vv-menu" id="vv_menu" role="menu" hidden></div></div>
       <div class="vv-acc">
         ${v.orig && !v.local ? `<a class="btn-sm" href="${vrEsc(v.orig)}" target="_blank" rel="noopener">↗ ${v.video ? 'Abrir archivo' : 'Abrir en ' + nombre}</a>` : ''}
         ${v.descarga ? `<a class="btn-sm" href="${vrEsc(v.descarga)}" target="_blank" rel="noopener" download>⬇ Descargar archivo</a>` : ''}
         ${v.embed ? `<button class="btn-sm" id="vv_copy" type="button">&lt;/&gt; Copiar código para incrustar</button>` : ''}
-        <button class="btn-sm" id="vv_fs" type="button" hidden>⛶ Pantalla completa con subtítulos</button>
       </div>
       <p class="proj-msg">${v.local ? 'El video se reproduce solo en este equipo; no se sube a ningún servidor.'
         : v.video ? 'Si el video no se reproduce, revisa que el enlace apunte directo al archivo y que el servidor permita su reproducción.'
@@ -363,6 +342,9 @@ en dos líneas</span></div></div>
       copiar(`<iframe src="${v.embed}" style="width:100%;aspect-ratio:${ratio};border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`);
     });
     $('vv_fs').addEventListener('click', pantallaCompleta);
+    $('vv_ccbtn').addEventListener('click', alternarCC);
+    $('vv_gear').addEventListener('click', e => { e.stopPropagation(); if($('vv_menu').hidden) menuAbrir('main'); else menuCerrar(); });
+    $('vv_menu').addEventListener('click', menuClick);
     conectarReproductor(v);
   }
   function ver(){
@@ -398,23 +380,117 @@ en dos líneas</span></div></div>
     }
   });
 
-  /* ── Subtítulos ── */
-  let cfg = vvCfgLeer(), cues = null, subAct = null, reloj = null, tAhora = null, ytP = null, vimP = null;
+  /* ── Subtítulos: botón CC (encender/apagar), ⚙ menú desplegable sobre el video y capa de subtítulos propios ── */
+  let cfg = vvCfgLeer(), cues = null, subAct = null, reloj = null, tAhora = null, ytP = null, vimP = null, ccOn = true;
   const memSubs = {};   // subtítulos de esta sesión que no cupieron en el almacenamiento
   const claveSubs = v => v ? (v.local ? 'local:' + v.id : v.orig) : null;
   const subsDe = v => { const k = claveSubs(v); return k ? (memSubs[k] || vvArchLeer().find(x => x.u === k) || null) : null; };
   const sinSync = () => actual && (actual.plat === 'dailymotion' || actual.plat === 'drive');
-  function estado(t, err){ const e = $('vs_estado'); e.textContent = t; e.classList.toggle('err', !!err); }
-  function actualizarSubsUI(){
-    const hay = !!(cues && cues.length);
-    $('vs_quitar').hidden = !hay; $('vs_sync').hidden = !hay;
-    const fs = $('vv_fs'); if(fs) fs.hidden = !hay;
-    $('vs_off').textContent = ((subAct && subAct.off) || 0).toFixed(1).replace('.', ',') + ' s';
-    if(!actual) estado('Abre un video y luego carga aquí su archivo de subtítulos. Queda guardado para ese video.');
-    else if(hay) estado('✓ «' + subAct.n + '» · ' + cues.length + ' líneas' + (memSubs[subAct.u] ? ' (solo en esta sesión: no hubo espacio para guardarlo).' : '. Queda guardado para este video.')
-      + (sinSync() ? ' ⚠ Con ' + VV_PLAT[actual.plat] + ' la app no puede leer el tiempo del video, así que no se pueden sincronizar: funcionan con YouTube, Vimeo y archivos de video.' : ''), sinSync());
-    else estado(sinSync() ? 'Con ' + VV_PLAT[actual.plat] + ' los subtítulos propios no se pueden sincronizar: funcionan con YouTube, Vimeo y archivos de video.'
-      : 'Carga un archivo .srt o .vtt para este video: se dibuja encima del reproductor con el estilo de abajo.');
+  const plataformaCC = () => actual && (actual.plat === 'youtube' || actual.plat === 'vimeo');
+  const OPC = {
+    lang:   ['Idioma', [['es','Español'],['en','Inglés'],['pt','Portugués'],['fr','Francés'],['de','Alemán'],['it','Italiano'],['','El del video']]],
+    yt:     ['Tamaño', [[-1,'Pequeño'],[0,'Normal'],[1,'Grande'],[2,'Muy grande'],[3,'Enorme']]],
+    tam:    ['Tamaño', [70,85,100,130,160,200,250].map(x => [x, x + ' %'])],
+    pos:    ['Altura', [[0,'Abajo del todo'],[6,'Baja'],[12,'Normal'],[20,'Un poco más arriba'],[30,'Media'],[45,'Centro'],[70,'Arriba']]],
+    color:  ['Color', [['#ffffff','Blanco'],['#ffe14d','Amarillo'],['#7fe9ff','Celeste'],['#9dff8a','Verde'],['#ffb3d9','Rosado']]],
+    fondo:  ['Fondo', [['no','Sin fondo'],['claro','Sombra suave'],['semi','Semitransparente'],['solido','Negro sólido']]],
+    fuente: ['Letra', [['sans','Moderna'],['legible','Muy legible'],['angosta','Angosta'],['serif','Clásica'],['mono','Máquina de escribir']]]
+  };
+  const valor = k => { const o = OPC[k][1].find(x => String(x[0]) === String(cfg[k])); return o ? o[1] : String(cfg[k]); };
+  const fila = (attrs, l, extra) => `<button type="button" class="vv-mr" role="menuitem" ${attrs}><span class="l">${l}</span>${extra || ''}</button>`;
+  const sub = (k, l) => fila(`data-ir="${k}"`, l || OPC[k][0], `<span class="v">${vrEsc(valor(k))}</span>`);
+  const sw = (k, l) => fila(`data-tg="${k}" role="menuitemcheckbox" aria-checked="${cfg[k] ? 'true' : 'false'}"`, l, `<span class="vv-sw${cfg[k] ? ' on' : ''}"></span>`);
+  function htmlMenu(pag){
+    if(OPC[pag]){
+      const [tit, ops] = OPC[pag];
+      const t = pag === 'yt' ? 'Tamaño en YouTube' : pag === 'lang' ? 'Idioma preferido' : tit + ' del subtítulo';
+      return fila('data-ir="main" data-h="1"', '‹ ' + t)
+        + ops.map(([v, l]) => fila(`data-set="${pag}" data-v="${vrEsc(String(v))}" role="menuitemradio" aria-checked="${String(v) === String(cfg[pag])}"`,
+            l, '').replace('<span class="l">', `<span class="ck">${String(v) === String(cfg[pag]) ? '✓' : ''}</span><span class="l">`)).join('');
+    }
+    if(pag === 'sync'){
+      const off = ((subAct && subAct.off) || 0).toFixed(1).replace('.', ',');
+      return fila('data-ir="main" data-h="1"', '‹ Sincronía')
+        + `<div class="vv-msync"><button type="button" data-sync="-0.5">◀ −0,5 s</button><b>${off} s</b><button type="button" data-sync="0.5">+0,5 s ▶</button></div>`
+        + `<p class="vv-mn">Si el texto aparece antes que la voz, toca +0,5 s; si llega tarde, −0,5 s.</p>`
+        + fila('data-sync="0"', '↺ Volver a 0');
+    }
+    let h = '';
+    if(cues){
+      h += fila('data-acc="quitar"', '📄 ' + vrEsc(subAct.n), '<span class="v nx" style="opacity:.85">Quitar ✕</span>');
+      h += sub('tam') + sub('pos') + sub('color') + sub('fondo') + sub('fuente') + sw('borde', 'Contorno oscuro') + sw('negrita', 'Negrita');
+      h += fila('data-ir="sync"', 'Sincronía', `<span class="v">${((subAct.off || 0)).toFixed(1).replace('.', ',')} s</span>`);
+      h += fila('data-acc="reset"', '↺ Restablecer estilo');
+      if(sinSync()) h += `<p class="vv-mn warn">⚠ Con ${VV_PLAT[actual.plat]} la app no puede leer el tiempo del video: estos subtítulos no se sincronizan.</p>`;
+      else if(memSubs[subAct.u]) h += `<p class="vv-mn">No hubo espacio para guardarlos: valen solo en esta sesión.</p>`;
+    } else {
+      if(plataformaCC()){
+        h += sw('auto', 'Activar al abrir videos') + sub('lang');
+        if(actual.plat === 'youtube') h += sub('yt');
+        h += `<p class="vv-mn">La posición y el color de los subtítulos de ${VV_PLAT[actual.plat]} los fija la plataforma. Para elegirlos tú, carga un archivo propio.</p><div class="vv-msep"></div>`;
+      }
+      h += fila('data-acc="cargar"', '📄 Cargar subtítulos (.srt / .vtt)');
+      h += `<p class="vv-mn${sinSync() ? ' warn' : ''}">${sinSync() ? '⚠ Con ' + VV_PLAT[actual.plat] + ' los subtítulos propios no se pueden sincronizar: funcionan con YouTube, Vimeo y archivos de video.' : 'Se dibujan encima del video con el tamaño, color y altura que elijas, y quedan guardados para este video.'}</p>`;
+    }
+    return h;
+  }
+  let pagina = 'main';
+  function menuAbrir(pag){
+    const m = $('vv_menu'); if(!m) return;
+    pagina = pag; m.innerHTML = htmlMenu(pag); m.hidden = false; m.scrollTop = 0;
+    $('vv_gear').classList.add('on'); $('vv_gear').setAttribute('aria-expanded', 'true');
+  }
+  function menuCerrar(){
+    const m = $('vv_menu'); if(!m || m.hidden) return;
+    m.hidden = true; $('vv_gear').classList.remove('on'); $('vv_gear').setAttribute('aria-expanded', 'false');
+  }
+  function refrescarMenu(){ const m = $('vv_menu'); if(m && !m.hidden) menuAbrir(pagina); }
+  function guardarCfg(k){
+    vvCfgGuardar(cfg); vvEstiloCC($('vv_player'), cfg);
+    if(ytP && !cues){
+      try{
+        if(k === 'yt') ytP.setOption('captions', 'fontSize', +cfg.yt);
+        if(k === 'lang' && ccOn && cfg.lang) ytP.setOption('captions', 'track', { languageCode: cfg.lang });
+      }catch(e){}
+    }
+    if(vimP && !cues && k === 'lang' && ccOn && cfg.lang) vimP.enableTextTrack(cfg.lang).catch(() => {});
+  }
+  function menuClick(e){
+    e.stopPropagation();
+    const b = e.target.closest('button'); if(!b) return;
+    const d = b.dataset;
+    if(d.ir){ menuAbrir(d.ir); return; }
+    if(d.set){ const k = d.set; cfg[k] = typeof VV_SUBS_DEF[k] === 'number' ? +d.v : d.v; guardarCfg(k); menuAbrir('main'); return; }
+    if(d.tg){ cfg[d.tg] = !cfg[d.tg]; guardarCfg(d.tg); refrescarMenu(); return; }
+    if(d.sync !== undefined && subAct){
+      const n = +d.sync; subAct.off = n ? Math.round(((subAct.off || 0) + n) * 10) / 10 : 0;
+      if(!memSubs[subAct.u]){ const a = vvArchLeer(), x = a.find(y => y.u === subAct.u); if(x){ x.off = subAct.off; vvArchGuardar(a); } }
+      refrescarMenu(); tick(); return;
+    }
+    if(d.acc === 'cargar'){ menuCerrar(); $('vs_file').click(); return; }
+    if(d.acc === 'quitar'){ quitarSubs(); refrescarMenu(); return; }
+    if(d.acc === 'reset'){ ['tam','pos','color','fondo','fuente','borde','negrita'].forEach(k => { cfg[k] = VV_SUBS_DEF[k]; }); guardarCfg('reset'); refrescarMenu(); }
+  }
+  document.addEventListener('click', e => { if(!e.target.closest('#vv_menu, #vv_gear')) menuCerrar(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') menuCerrar(); });
+
+  function actualizarBotones(){
+    const hay = !!(cues && cues.length), cc = $('vv_ccbtn'), fs = $('vv_fs');
+    if(fs) fs.hidden = !hay;
+    if(cc){ cc.hidden = !(hay || plataformaCC()); cc.classList.toggle('on', ccOn); cc.setAttribute('aria-pressed', ccOn ? 'true' : 'false'); }
+    const capa = $('vv_cc'); if(capa) capa.classList.toggle('off', !ccOn);
+  }
+  /* CC: enciende o apaga los subtítulos que haya (propios o de la plataforma) sin recargar el video. */
+  function alternarCC(e){
+    e.stopPropagation();
+    ccOn = !ccOn;
+    if(!cues){
+      try{
+        if(ytP){ if(ccOn){ ytP.loadModule('captions'); ytP.setOption('captions', 'fontSize', +cfg.yt); if(cfg.lang) ytP.setOption('captions', 'track', { languageCode: cfg.lang }); } else ytP.unloadModule('captions'); }
+        if(vimP){ if(ccOn) vimP.enableTextTrack(cfg.lang || 'es').catch(() => vimP.getTextTracks().then(t => t[0] && vimP.enableTextTrack(t[0].language, t[0].kind)).catch(() => {})); else vimP.disableTextTrack().catch(() => {}); }
+      }catch(er){}
+    }
+    actualizarBotones();
   }
   function pintar(txt){
     const cc = $('vv_cc'); if(!cc || cc.dataset.t === txt) return;
@@ -422,7 +498,7 @@ en dos líneas</span></div></div>
   }
   function detener(){ if(reloj) clearInterval(reloj); reloj = null; }
   function tick(){
-    if(!$('vv_cc')){ detener(); return; }
+    if(!$('vv_cc') || !cues){ detener(); return; }
     const t0 = tAhora ? tAhora() : null;
     if(typeof t0 !== 'number' || isNaN(t0)){ pintar(''); return; }
     const t = t0 - ((subAct && subAct.off) || 0), c = cues.find(x => t >= x.a && t <= x.b);
@@ -433,14 +509,14 @@ en dos líneas</span></div></div>
   function aplicarYT(inicio){
     if(!ytP || typeof ytP.setOption !== 'function') return;
     try{
-      if(cues){ if(inicio) ytP.unloadModule('captions'); return; }
+      if(cues || !ccOn){ if(inicio) ytP.unloadModule('captions'); return; }
       if(inicio && cfg.auto) ytP.loadModule('captions');
       ytP.setOption('captions', 'fontSize', +cfg.yt);
       if(inicio && cfg.auto && cfg.lang) ytP.setOption('captions', 'track', { languageCode: cfg.lang });
     }catch(e){}
   }
   function conectarReproductor(v){
-    detener(); ytP = null; vimP = null; tAhora = null;
+    detener(); ytP = null; vimP = null; tAhora = null; ccOn = !!(cues || cfg.auto);
     vvEstiloCC($('vv_player'), cfg);
     const w = $('vv_player').querySelector('.vv-wrap'), vid = w && w.querySelector('video'), ifr = w && w.querySelector('iframe');
     if(vid) tAhora = () => vid.currentTime;
@@ -457,75 +533,41 @@ en dos líneas</span></div></div>
         const p = new Vimeo.Player(ifr); let s = 0;
         p.on('timeupdate', d => { s = d.seconds; }); p.on('seeked', d => { s = d.seconds; });
         vimP = p; tAhora = () => s;
-        if(cues) p.disableTextTrack().catch(() => {});
+        if(cues || !ccOn) p.disableTextTrack().catch(() => {});
       }).catch(() => {});
-    actualizarSubsUI(); arrancar();
+    actualizarBotones(); arrancar();
   }
-  function pantallaCompleta(){
+  function pantallaCompleta(e){
+    if(e) e.stopPropagation();
     if(document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     const w = $('vv_player').querySelector('.vv-wrap'); if(!w) return;
     const rq = w.requestFullscreen || w.webkitRequestFullscreen;
-    if(!rq){ msg('Este navegador no permite pantalla completa con subtítulos propios (pasa en iPhone). Gira el teléfono o usa el reproductor normal.', true); return; }
+    if(!rq){ msg('Este navegador no permite pantalla completa con subtítulos propios (pasa en iPhone).', true); return; }
     const r = rq.call(w);
     const girar = () => { if(!w.classList.contains('vv-v') && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); };
     if(r && r.then) r.then(girar).catch(() => msg('No se pudo pasar a pantalla completa.', true)); else girar();
   }
+  function quitarSubs(){
+    if(!subAct) return;
+    const k = subAct.u; delete memSubs[k]; vvArchGuardar(vvArchLeer().filter(x => x.u !== k));
+    subAct = null; cues = null; detener(); pintar(''); ccOn = !!cfg.auto;
+    try{ if(ytP && ccOn){ ytP.loadModule('captions'); ytP.setOption('captions', 'fontSize', +cfg.yt); } if(vimP && ccOn && cfg.lang) vimP.enableTextTrack(cfg.lang).catch(() => {}); }catch(er){}
+    actualizarBotones();
+  }
   $('vs_file').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f) return;
-    if(!actual){ estado('Primero abre el video y después carga su archivo de subtítulos.', true); return; }
-    if(f.size > 2e6){ estado('Ese archivo es demasiado grande para ser de subtítulos.', true); return; }
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f || !actual) return;
+    if(f.size > 2e6){ msg('Ese archivo es demasiado grande para ser de subtítulos.', true); return; }
     f.text().then(txt => {
       const c = vvParseSubs(txt);
-      if(!c.length){ estado('No encontré subtítulos en ese archivo. Usa uno con formato .srt o .vtt.', true); return; }
+      if(!c.length){ msg('No encontré subtítulos en ese archivo. Usa uno con formato .srt o .vtt.', true); return; }
       const k = claveSubs(actual), ent = { u:k, n:f.name, c:txt, off:0 };
       delete memSubs[k];
       if(!vvArchGuardar([ent].concat(vvArchLeer().filter(x => x.u !== k)))) memSubs[k] = ent;
-      subAct = ent; cues = c;
+      subAct = ent; cues = c; ccOn = true; msg('');
       try{ if(ytP) ytP.unloadModule('captions'); if(vimP) vimP.disableTextTrack().catch(() => {}); }catch(er){}   // sin subtítulos dobles
-      actualizarSubsUI(); arrancar();
-    }).catch(() => estado('No se pudo leer el archivo.', true));
+      actualizarBotones(); arrancar(); menuAbrir('main');
+    }).catch(() => msg('No se pudo leer el archivo.', true));
   });
-  $('vs_quitar').addEventListener('click', () => {
-    if(!subAct) return;
-    const k = subAct.u; delete memSubs[k]; vvArchGuardar(vvArchLeer().filter(x => x.u !== k));
-    subAct = null; cues = null; detener(); pintar('');
-    try{ if(ytP && cfg.auto){ ytP.loadModule('captions'); ytP.setOption('captions', 'fontSize', +cfg.yt); } }catch(er){}
-    actualizarSubsUI();
-  });
-  $('vs_sync').addEventListener('click', e => {
-    const b = e.target.closest('button[data-d]'); if(!b || !subAct) return;
-    const d = +b.dataset.d; subAct.off = d ? Math.round((((subAct.off || 0) + d)) * 10) / 10 : 0;
-    if(!memSubs[subAct.u]){ const a = vvArchLeer(), x = a.find(y => y.u === subAct.u); if(x){ x.off = subAct.off; vvArchGuardar(a); } }
-    actualizarSubsUI(); tick();
-  });
-  /* Panel: valores guardados y cambios en vivo. */
-  function panel(){
-    $('vs_auto').checked = !!cfg.auto; $('vs_lang').value = cfg.lang; $('vs_yt').value = String(cfg.yt);
-    $('vs_tam').value = cfg.tam; $('vs_pos').value = cfg.pos; $('vs_color').value = cfg.color; $('vs_fondo').value = cfg.fondo;
-    $('vs_fuente').value = cfg.fuente; $('vs_borde').checked = !!cfg.borde; $('vs_negrita').checked = !!cfg.negrita;
-    $('vs_tam_o').textContent = cfg.tam + ' %'; $('vs_pos_o').textContent = cfg.pos + ' %';
-    vvEstiloCC($('vs_prev'), cfg); vvEstiloCC($('vv_player'), cfg);
-  }
-  const campos = { vs_auto:['auto', x => x.checked], vs_lang:['lang', x => x.value], vs_yt:['yt', x => +x.value], vs_tam:['tam', x => +x.value],
-    vs_pos:['pos', x => +x.value], vs_color:['color', x => x.value], vs_fondo:['fondo', x => x.value], vs_fuente:['fuente', x => x.value],
-    vs_borde:['borde', x => x.checked], vs_negrita:['negrita', x => x.checked] };
-  Object.keys(campos).forEach(id => $(id).addEventListener($(id).type === 'range' ? 'input' : 'change', () => {
-    const [k, f] = campos[id]; cfg[k] = f($(id)); vvCfgGuardar(cfg); panel();
-    if(ytP && !cues){
-      try{
-        if(id === 'vs_yt') ytP.setOption('captions', 'fontSize', +cfg.yt);
-        if(id === 'vs_auto'){ if(cfg.auto) aplicarYT(true); else ytP.unloadModule('captions'); }
-        if(id === 'vs_lang' && cfg.auto && cfg.lang) ytP.setOption('captions', 'track', { languageCode: cfg.lang });
-      }catch(e){}
-    }
-  }));
-  $('vs_reset').addEventListener('click', () => {
-    ['tam','pos','color','fondo','fuente','borde','negrita'].forEach(k => { cfg[k] = VV_SUBS_DEF[k]; });
-    vvCfgGuardar(cfg); panel();
-  });
-  if(cfg.abierto) $('vv_subs').open = true;
-  $('vv_subs').addEventListener('toggle', () => { cfg.abierto = $('vv_subs').open; vvCfgGuardar(cfg); });
-  panel(); actualizarSubsUI();
   dibujarHist();
 }
 
