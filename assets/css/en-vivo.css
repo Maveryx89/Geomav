@@ -1,0 +1,56 @@
+/* ─────────────────────────────────────────────
+   PROYECTOS EN VIVO (sección destacada bajo el hero)
+───────────────────────────────────────────── */
+.en-vivo{background:var(--color-primario);color:#fff;padding:110px 0 120px;position:relative;overflow:hidden}
+.en-vivo::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 85% 0%,rgba(44,107,126,.45),transparent 70%);pointer-events:none}
+.en-vivo .contenedor{position:relative}
+.en-vivo .etiqueta-seccion{color:var(--color-acento)}
+.en-vivo .titulo-seccion{color:#fff}
+.vivo-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.vivo-cab p{color:rgba(255,255,255,.72);max-width:520px;margin-top:12px;font-size:1.02rem}
+.vivo-pulso{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.8)}
+.vivo-pulso i{width:9px;height:9px;border-radius:50%;background:#2ecc8a;box-shadow:0 0 0 0 rgba(46,204,138,.6);animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 10px rgba(46,204,138,0)}100%{box-shadow:0 0 0 0 rgba(46,204,138,0)}}
+.vivo-cuerpo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px}
+@media(max-width:960px){.vivo-cuerpo{grid-template-columns:minmax(0,1fr)}}
+.vivo-visor{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#06121f;box-shadow:0 40px 100px rgba(0,0,0,.4)}
+.vivo-portada{position:absolute;inset:0;background-size:cover;background-position:center}
+.vivo-portada svg{width:100%;height:100%;display:block}
+.vivo-capa{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:22px;background:linear-gradient(180deg,rgba(6,18,31,.25) 0%,rgba(6,18,31,0) 35%,rgba(6,18,31,.85) 100%)}
+.vivo-chips{display:flex;gap:8px;flex-wrap:wrap}
+.vivo-chip{font-size:.75rem;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(10,34,64,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.15)}
+.vivo-chip.publicado{background:#1f9d6b;border-color:#1f9d6b}
+.vivo-chip.obra{background:var(--color-acento);border-color:var(--color-acento);color:#2a1a0c}
+.vivo-chip.pronto{background:rgba(255,255,255,.16)}
+.vivo-titulo{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.vivo-sub{color:rgba(255,255,255,.82);margin:6px 0 14px;font-size:.98rem;max-width:60ch}
+.vivo-avance{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:.85rem;color:rgba(255,255,255,.8)}
+.vivo-avance b{display:block;width:min(240px,50vw);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.vivo-avance b i{display:block;height:100%;background:var(--color-acento)}
+.vivo-acciones{display:flex;gap:10px;flex-wrap:wrap}
+.vivo-acciones .boton{padding:13px 22px;font-size:.88rem}
+.boton-blanco-contorno{border:1px solid rgba(255,255,255,.45);color:#fff;background:transparent}
+.boton-blanco-contorno:hover{background:rgba(255,255,255,.1)}
+.vivo-3d{position:absolute;inset:0;display:none;cursor:grab;touch-action:none}
+.vivo-3d canvas{width:100%!important;height:100%!important;display:block}
+.vivo-visor.activo .vivo-3d{display:block}
+.vivo-visor.activo .vivo-capa,.vivo-visor.activo .vivo-portada{display:none}
+.vivo-barra{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:8px;pointer-events:none;white-space:nowrap}
+.vivo-visor.activo .vivo-barra{display:flex}
+.vivo-barra span{pointer-events:auto;font-size:.78rem;font-weight:600;background:rgba(6,18,31,.7);padding:7px 12px;border-radius:999px}
+.vivo-barra button{pointer-events:auto;font:inherit;font-size:.78rem;font-weight:700;background:var(--color-acento);color:#2a1a0c;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.vivo-lista{display:flex;flex-direction:column;gap:10px}
+.vivo-item{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:10px;cursor:pointer;transition:background .2s,border-color .2s}
+.vivo-item:hover{background:rgba(255,255,255,.1)}
+.vivo-item[aria-pressed="true"]{border-color:var(--color-acento);background:rgba(212,154,106,.12)}
+.vivo-mini{width:86px;height:58px;border-radius:4px;overflow:hidden;background-size:cover;background-position:center}
+.vivo-mini svg{width:100%;height:100%;display:block}
+.vivo-item strong{display:block;font-size:.98rem}
+.vivo-item small{display:block;font-size:.8rem;color:rgba(255,255,255,.65)}
+.vivo-punto{display:inline-block;width:10px;height:10px;border-radius:50%}
+.vivo-punto.publicado{background:#2ecc8a}.vivo-punto.obra{background:var(--color-acento)}.vivo-punto.pronto{background:rgba(255,255,255,.3)}
+.vivo-leyenda{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:rgba(255,255,255,.65)}
+.vivo-leyenda span{display:inline-flex;align-items:center;gap:7px}
+.menu-enlace .vivo-badge{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ecc8a;margin-left:6px;vertical-align:middle}
+@media(max-width:600px){.en-vivo{padding:80px 0}.vivo-visor{aspect-ratio:4/5}.vivo-item{grid-template-columns:70px minmax(0,1fr) auto}.vivo-mini{width:70px;height:50px}}
+@media(prefers-reduced-motion:reduce){.vivo-pulso i{animation:none}}

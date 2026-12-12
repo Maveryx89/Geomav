@@ -25,6 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="assets/css/estilo.css">
+  <link rel="stylesheet" href="assets/css/en-vivo.css">
   <!-- Datos estructurados (Google Business Profile) -->
   <script type="application/ld+json">
   {
@@ -77,6 +78,7 @@
         </a>
 
         <ul class="menu-lista">
+          <li><a href="#en-vivo" class="menu-enlace">En vivo<span class="vivo-badge"></span></a></li>
           <li><a href="#servicios" class="menu-enlace">Servicios</a></li>
           <li><a href="#beneficios" class="menu-enlace">Beneficios</a></li>
           <li><a href="aprende/" class="menu-enlace">Aprende</a></li>
@@ -124,6 +126,7 @@
       <img src="assets/img/geomav-logo.png" alt="GEOMAV — Topografía & Fotogrametría" class="logotipo-imagen">
     </a>
     <button id="cerrarMenuMovil" class="boton-cerrar-menu" aria-label="Cerrar menú">✕</button>
+    <a href="#en-vivo" class="overlay-enlace">Proyectos en vivo</a>
     <a href="#servicios" class="overlay-enlace">Servicios</a>
     <a href="#beneficios" class="overlay-enlace">Beneficios</a>
     <a href="aprende/" class="overlay-enlace">Aprende</a>
@@ -170,7 +173,7 @@
           </p>
           <div class="hero-botones">
             <a href="#contacto" class="boton boton-primario">Cotizar Proyecto</a>
-            <a href="#portafolio" class="boton boton-contorno">Ver Portafolio</a>
+            <a href="#en-vivo" class="boton boton-contorno">Ver proyectos en vivo</a>
           </div>
         </div>
         <div class="hero-visual">
@@ -183,6 +186,27 @@
             <div class="orbita-icono orbita-3">🌐</div>
             <div class="orbita-icono orbita-4">🏗️</div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN PROYECTOS EN VIVO -->
+  <section class="en-vivo" id="en-vivo">
+    <div class="contenedor">
+      <div class="vivo-cab revelar">
+        <div>
+          <span class="etiqueta-seccion">Proyectos en vivo</span>
+          <h2 class="titulo-seccion">Recorre nuestras obras <span class="texto-acento">en curso</span>.</h2>
+          <p>Recorridos virtuales 360° que actualizamos con cada vuelo. Elige un proyecto y explóralo desde cualquier dispositivo.</p>
+        </div>
+        <span class="vivo-pulso"><i></i>6 proyectos activos · diciembre 2026</span>
+      </div>
+      <div class="vivo-cuerpo revelar">
+        <div class="vivo-visor" id="vivoVisor"></div>
+        <div>
+          <div class="vivo-lista" id="vivoLista"></div>
+          <div class="vivo-leyenda"><span><i class="vivo-punto publicado"></i>Publicado</span><span><i class="vivo-punto obra"></i>En preparación</span><span><i class="vivo-punto pronto"></i>Próximamente</span></div>
         </div>
       </div>
     </div>
@@ -501,6 +525,7 @@
   <script src="assets/js/portafolio-data.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="assets/js/portafolio-home.js"></script>
+  <script src="assets/js/en-vivo.js"></script>
   <script src="assets/js/contacto.js"></script>
   <script src="assets/js/chatbot.js"></script>
 </body>
