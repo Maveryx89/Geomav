@@ -161,10 +161,10 @@ const proyectosPortafolio = {
 const iconosPorTipo = { topografia: '📐', drones: '🚁', tours: '🏠', timelapse: '🎥' };
 
 // ─────────────────────────────────────────────
-// PROYECTOS EN VIVO (sección destacada de la portada y página /portafolio/)
+// RECORRIDOS 360° POR OBRA (página /portafolio/, sección Recorridos 360°)
 // Para agregar o actualizar una obra solo se edita este arreglo.
-//   estado: 'publicado' | 'obra' (en preparación) | 'pronto'
-//   portada/mini/pano: rutas desde la raíz del sitio, sin "/" inicial.
+//   estado: 'publicado' | 'obra' (en preparación) | 'pronto' (próximamente)
+//   mini: (opcional) miniatura, ruta desde la raíz del sitio sin "/" inicial.
 //   url: enlace del tour publicado (Netlify). Vacío = aún sin publicar.
 // ─────────────────────────────────────────────
 const enVivo = [
@@ -175,7 +175,7 @@ const enVivo = [
   { id:'parcela-n6', titulo:'Parcela N°6', lugar:'Talca, Maule', tipo:'Loteo · venta de parcelas', estado:'publicado', version:'Publicado',
     detalle:'21 lotes con disponibilidad en colores: disponible, reservado y vendido.', fecha:'21 lotes', url:'https://parcela-n-6.netlify.app/', color:'#4f7a3a', forma:'lote' },
   { id:'vilches', titulo:'Levantamiento Vilches', lugar:'Vilches, Maule', tipo:'Levantamiento topográfico', estado:'obra', version:'V. 0.08',
-    detalle:'Modelo 3D color y elevación con cortina comparadora, curvas de nivel y fotos 360°.', fecha:'Vuelo 08-12-2026', url:'', portada:'assets/img/vivo/vilches-portada.jpg', mini:'assets/img/vivo/vilches-mini.jpg', pano:'assets/img/vivo/vilches-360.jpg' },
+    detalle:'Modelo 3D color y elevación con cortina comparadora, curvas de nivel y fotos 360°.', fecha:'Vuelo 08-12-2026', url:'', mini:'assets/img/vivo/vilches-mini.jpg' },
   { id:'cesfam-chillan', titulo:'CESFAM Chillán Viejo', lugar:'Chillán Viejo, Ñuble', tipo:'Seguimiento de obra', estado:'pronto', version:'Próximamente',
     detalle:'Tour 360° en preparación. Mientras tanto, mira el time-lapse de la obra.', fecha:'Time-lapse disponible', url:'', enlaceAlt:'?tipo=timelapse&p=cesfam-chillan-viejo#portafolio', color:'#55606e', forma:'obra' },
   { id:'cesfam-rauco', titulo:'CESFAM Rauco', lugar:'Rauco, Maule', tipo:'Seguimiento de obra', estado:'pronto', version:'Próximamente',
