@@ -246,10 +246,14 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 32px;
+      justify-content: flex-start;
+      gap: 14px;
+      /* Empieza bajo el logo y la X; si la pantalla es baja, se desplaza */
+      padding: 160px 24px 32px;
+      overflow-y: auto;
     }
     .overlay-menu.abierto { display: flex; }
+    .overlay-menu > .boton { margin-top: 10px; }
 
     /* Logo dentro del menú móvil de pantalla completa, en la misma posición
        (esquina superior izquierda) y mismo tamaño que en el header. */
@@ -289,7 +293,8 @@
     }
     .boton-cerrar-menu:hover { background-color: var(--color-borde); }
     .overlay-enlace {
-      font-size: 1.8rem;
+      font-size: clamp(1.15rem, 5.2vw, 1.5rem);
+      line-height: 1.2;
       font-weight: 800;
       color: var(--color-primario);
       text-decoration: none;
