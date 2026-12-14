@@ -5,5 +5,11 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/dom_test.py                  render, eventos y acciones en navegador real
   python3 editor-360/tests/skin-engine/viewer_e2e.py                visor real (visor.js + Marzipano) con un skin con motor
   python3 editor-360/tests/skin-engine/editor_smoke.py              el editor exporta el ZIP con skin-engine.js solo si hace falta
+  python3 editor-360/tests/skin-engine/designer_test.py             diseñador: lienzo, árbol, propiedades, deshacer, guardar
+  python3 editor-360/tests/skin-engine/designer_fase3_test.py       diseñador fase 3: arrastrar/redimensionar, móvil por diferencias,
+                                                                    acciones por formulario, variables/CSV, eventos globales, plantillas
+  python3 editor-360/tests/skin-engine/plantillas_e2e.py            las 4 plantillas migradas en el visor real (menú, miniaturas,
+                                                                    comandos del visor, audio, video, celular)
+  node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

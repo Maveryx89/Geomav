@@ -128,3 +128,25 @@ test('fase 4: validación de tabla y leyenda', () => {
   assert.ok(base({}, [{ id: 'l', tipo: 'leyenda', tabla: 'nada' }]).some(e => /necesita tabla/.test(e)));
   assert.ok(base({ t: { tipo: 'tabla', filas: [] }, filtro: { valor: 1 } }).some(e => /reservado/.test(e)));
 });
+
+test('fase 3: listas de escenas, comandos del visor, audio/video e interfazVisor', () => {
+  const m = (arbol, extra) => SE.validate(Object.assign({ skin: { id: 'x' }, arbol }, extra || {}));
+  const clic = (a) => [{ id: 'b', tipo: 'boton', eventos: { alClic: [a] } }];
+  assert.deepEqual(m([{ id: 'm', tipo: 'menu', origen: 'escenas', eventos: { alElegir: [{ accion: 'ocultar', componente: 'm' }] } }, { id: 't', tipo: 'miniaturas' }]), []);
+  assert.ok(m([{ id: 'm', tipo: 'menu', origen: 'lotes' }]).some(e => /origen de la lista/.test(e)));
+  assert.deepEqual(m(clic({ accion: 'comandoVisor', comando: 'plano' })), []);
+  assert.ok(m(clic({ accion: 'comandoVisor', comando: 'borrarTodo' })).some(e => /comando de visor/.test(e)));
+  assert.deepEqual(m(clic({ accion: 'reproducirAudio', audio: 'media/fondo.mp3' })), []);
+  assert.ok(m(clic({ accion: 'reproducirAudio', audio: 'javascript:alert(1)' })).some(e => /reproducirAudio/.test(e)));
+  assert.ok(m(clic({ accion: 'controlVideo', modo: 'explotar' })).some(e => /modo de video/.test(e)));
+  assert.deepEqual(m([], { interfazVisor: 'ocultar' }), []);
+  assert.ok(m([], { interfazVisor: 'borrar' }).some(e => /interfazVisor/.test(e)));
+  assert.ok(m([], { variables: { tour: { valor: 1 } } }).some(e => /reservado/.test(e)));
+  assert.ok(m([], { variables: { dispositivo: { valor: 1 } } }).some(e => /reservado/.test(e)));
+});
+
+test('las 4 plantillas migradas son válidas y reemplazan la interfaz', () => {
+  const PL = require('../../visor/skin-plantillas.js');
+  assert.deepEqual(PL.map(p => p.id), ['portfolio', 'miniaturas', 'revista', 'empresa']);
+  PL.forEach(p => { assert.deepEqual(SE.validate(p.skin), [], p.id); assert.equal(p.skin.interfazVisor, 'ocultar'); });
+});

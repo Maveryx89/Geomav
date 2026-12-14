@@ -1649,8 +1649,40 @@ function aplicarLotes(t){
         if(isFinite(yw)||isFinite(pt)||isFinite(fv)){var p={},R=Math.PI/180;if(isFinite(yw))p.yaw=yw*R;if(isFinite(pt))p.pitch=pt*R;if(isFinite(fv))p.fov=fv*R;byId[id].scene.view().setParameters(p)}
       }
       else if(a.accion==='eventoGA4'&&GA){GA('event',String(a.nombre||'skin_evento').replace(/[^\w]/g,'_').slice(0,40),{valor:a.valor==null?'':String(a.valor).slice(0,100)})}
+      else if(a.accion==='comandoVisor')seComando(a.comando);
+      else if(a.accion==='reproducirAudio')seAudio(a,true);
+      else if(a.accion==='pausarAudio')seAudio(a,false);
+      else if(a.accion==='controlVideo')seVideo(a);
     }});
   }catch(e){if(window.console)console.error('Skin con motor no cargado:',e&&e.message||e);if(host&&host.parentNode)host.parentNode.removeChild(host);return}
+  /* comandos del visor: reutilizan sus botones aunque la interfaz nativa esté oculta */
+  function seComando(c){
+    var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
+    if(c==='anterior'||c==='siguiente'){if(!scenes.length)return;var i=Math.max(0,scenes.indexOf(cur)),j=(i+(c==='siguiente'?1:-1)+scenes.length)%scenes.length;go(scenes[j].data.id);return}
+    var b=ids[c]&&document.getElementById(ids[c]);if(b)b.click();
+  }
+  /* audio: una pista por archivo; pausarAudio sin audio pausa todas */
+  var AUD={};
+  function seAudio(a,play){
+    var u=String(a.audio||'').trim();
+    if(!play){Object.keys(AUD).forEach(function(k){if(!u||k===u)AUD[k].pause()});return}
+    if(!SE.safeSrc(u))return;
+    var au=AUD[u]||(AUD[u]=new Audio(u));au.loop=a.bucle===true;var v=parseFloat(a.volumen);if(isFinite(v))au.volume=Math.max(0,Math.min(1,v));
+    if(a.reiniciar===true)au.currentTime=0;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});
+  }
+  /* video: actúa sobre los videos de la página (o los de la etiqueta/clase indicada en "video") */
+  function seVideo(a){
+    var q=String(a.video||'').trim(),L=Array.prototype.slice.call(document.querySelectorAll('video')).filter(function(v){return !q||v.id===q||v.classList.contains(q)||v.getAttribute('data-video')===q});
+    L.forEach(function(v){var m=a.modo||'alternar';
+      if(m==='reproducir'||(m==='alternar'&&v.paused)){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
+      else if(m==='pausar'||m==='alternar')v.pause();
+      else if(m==='silenciar')v.muted=true;else if(m==='sonido')v.muted=false});
+  }
+  /* datos del tour y lista de escenas para {{tour.*}}, menu y miniaturas */
+  try{var I0=d.info||{};inst.tour({nombre:I0.title||d.name||'',subtitulo:I0.sub||'',descripcion:I0.desc||'',logo:B&&B.logo&&B.logo.file||''})}catch(e){}
+  inst.escenas(scenes.map(function(o){return {id:o.data.id,titulo:nmD(o.data),miniatura:o.data.thumb||'',etiquetas:o.data.tags||[]}}));
+  /* el skin puede reemplazar la interfaz nativa (barra, lista y distribuciones de skin) */
+  if(SK.interfazVisor==='ocultar'){var sti=document.createElement('style');sti.textContent='#bar,#list,#side,#sTog,#pfOpen,#thumbs,#magT,#magBar,#social,#portada{display:none!important}';document.head.appendChild(sti);document.body.classList.add('se-solo')}
   function hayLeyenda(L){return (L||[]).some(function(n){return n.tipo==='leyenda'||hayLeyenda(n.hijos)})}
   /* los colores de estado de la leyenda del skin mandan sobre los de fábrica (polígonos, fichas y leyenda) */
   (function col(L){(L||[]).forEach(function(n){if(n.tipo==='leyenda'&&Array.isArray(n.estados))n.estados.forEach(function(e){if(e&&G.LOTE[e.clave]&&/^#[0-9a-f]{6}$/i.test(e.color||''))G.LOTE[e.clave].c=e.color});col(n.hijos)})})(SK.arbol);

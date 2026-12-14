@@ -36,14 +36,15 @@ with sync_playwright() as p:
     # añadir botón dentro del contenedor + acción
     pg.click('#sdPc'); pg.click('#sdStage [data-se="panel-izq"]'); pg.click('#sdAdd button[title="Añadir Botón"]')
     check(pg.evaluate('__D.get().arbol[0].hijos.some(h=>h.tipo==="boton"&&/^boton\\d+$/.test(h.id))'), 'añadir botón con contenedor seleccionado lo mete adentro')
-    pg.select_option('#sdNewAc', 'abrirWhatsApp')
+    pg.select_option('#sdPanel select[data-aa="n:alClic"]', 'abrirWhatsApp')
     check(pg.evaluate('(()=>{const h=__D.get().arbol[0].hijos.filter(h=>/^boton\\d+$/.test(h.id))[0];return h.eventos.alClic[0].accion==="abrirWhatsApp"})()'), 'acción desde plantilla se agrega al alClic')
     # deshacer
     n0 = pg.evaluate('__D.get().arbol[0].hijos.length'); pg.click('#sdUn'); pg.click('#sdUn')
     check(pg.evaluate('__D.get().arbol[0].hijos.length') == n0 - 1, 'deshacer revierte pasos')
     # JSON inválido en acción no rompe
-    pg.click('#sdAdd button[title="Añadir Botón"]'); pg.select_option('#sdNewAc', 'esperar')
-    pg.fill('#sdPanel [data-ac="alClic:0"]', '{roto'); pg.dispatch_event('#sdPanel [data-ac="alClic:0"]', 'change')
+    pg.click('#sdAdd button[title="Añadir Botón"]'); pg.select_option('#sdPanel select[data-aa="n:alClic"]', 'esperar')
+    pg.click('#sdPanel [data-am="n:alClic/0|js"]')
+    pg.fill('#sdPanel [data-aj="n:alClic/0"]', '{roto'); pg.dispatch_event('#sdPanel [data-aj="n:alClic/0"]', 'change')
     check('JSON inválido' in pg.inner_text('#sdQ'), 'acción con JSON roto avisa y no cambia el skin')
     # mover, duplicar, eliminar
     a = pg.evaluate("(()=>{let c=0;(function w(l){l.forEach(n=>{c++;w(n.hijos||[])})})(__D.get().arbol);return c})()"); pg.click('#sdDup'); check(pg.evaluate("(()=>{let c=0;(function w(l){l.forEach(n=>{c++;w(n.hijos||[])})})(__D.get().arbol);return c})()") == a + 1, 'duplicar crea copia con id único')

@@ -672,6 +672,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="jszip.min.js"></script>
 <script src="visor/icons.js"></script>
 <script src="visor/skin-engine.js"></script>
+<script src="visor/skin-plantillas.js"></script>
 <script src="visor/skin-designer.js"></script>
 <script src="cubegen.js"></script>
 <script src="qrcode.js"></script>
@@ -3249,7 +3250,7 @@ function drawSkin(){
         S.set.skinEngine=o;pinta();toast('Skin con motor cargado: se usa al ver el tour');
       };r.readAsText(fl);
     };
-    $('#sk_seDesign').onclick=function(){if(!window.SkinDesigner){toast('El diseñador no está cargado',true);return}SkinDesigner.open(S.set.skinEngine||null,{onSave:function(k){S.set.skinEngine=k;pinta();toast('Skin guardado en el tour')}})};
+    $('#sk_seDesign').onclick=function(){if(!window.SkinDesigner){toast('El diseñador no está cargado',true);return}SkinDesigner.open(S.set.skinEngine||null,{escenas:S.scenes.map(function(s){return {id:s.id,titulo:s.name||s.id,miniatura:s.thumb||''}}),tour:{nombre:S.info&&S.info.title||S.name||'',subtitulo:S.info&&S.info.sub||'',logo:S.brand&&S.brand.logo&&(S.brand.logo.url||S.brand.logo.data)||''},onSave:function(k){S.set.skinEngine=k;pinta();toast('Skin guardado en el tour')}})};
     $('#sk_seClear').onclick=function(){delete S.set.skinEngine;pinta();toast('Skin con motor quitado')};
   })();
   $('#sk_orientOn').onchange=function(e){S.set.orient=e.target.checked?$('#sk_orient').value:'';$('#sk_orient').disabled=!e.target.checked};

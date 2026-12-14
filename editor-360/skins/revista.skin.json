@@ -1,0 +1,281 @@
+{
+  "skin": {
+    "id": "revista",
+    "version": 1,
+    "name": "Revista (Magazine)"
+  },
+  "tema": {
+    "colorPrimario": "#e0a100",
+    "fondo": "#14110c",
+    "texto": "#ffffff",
+    "fuente": "Georgia",
+    "radio": 6,
+    "desenfoque": 10
+  },
+  "interfazVisor": "ocultar",
+  "arbol": [
+    {
+      "id": "portada",
+      "tipo": "contenedor",
+      "nombre": "Título",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "x": 24,
+          "y": 20,
+          "modo": "fila",
+          "espacio": 14,
+          "alinear": "centro"
+        },
+        "mobile": {
+          "x": 12,
+          "y": 12
+        }
+      },
+      "hijos": [
+        {
+          "id": "logo",
+          "tipo": "imagen",
+          "origen": "{{tour.logo}}",
+          "visible": "{{tour.logo != ''}}",
+          "layout": {
+            "desktop": {
+              "ancho": 70,
+              "alto": 70
+            },
+            "mobile": {
+              "ancho": 44,
+              "alto": 44
+            }
+          },
+          "estilo": {
+            "ajuste": "contain"
+          }
+        },
+        {
+          "id": "textos",
+          "tipo": "contenedor",
+          "layout": {
+            "desktop": {
+              "modo": "columna",
+              "espacio": 2
+            }
+          },
+          "hijos": [
+            {
+              "id": "titulo",
+              "tipo": "texto",
+              "contenido": "{{tour.nombre}}",
+              "estilo": {
+                "tamano": 34,
+                "peso": 700,
+                "mobile": {
+                  "tamano": 20
+                }
+              }
+            },
+            {
+              "id": "sub",
+              "tipo": "texto",
+              "contenido": "{{escena.titulo}}",
+              "estilo": {
+                "tamano": 15,
+                "color": "var(--primario)",
+                "mobile": {
+                  "tamano": 12
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barra",
+      "tipo": "contenedor",
+      "nombre": "Barra inferior",
+      "layout": {
+        "desktop": {
+          "ancla": "centro-abajo",
+          "ancho": "100%",
+          "alto": 78,
+          "modo": "fila",
+          "espacio": 26,
+          "relleno": 10,
+          "alinear": "centro",
+          "distribuir": "centro",
+          "envolver": true
+        },
+        "mobile": {
+          "alto": "auto",
+          "relleno": 8,
+          "espacio": 4,
+          "distribuir": "alrededor"
+        }
+      },
+      "estilo": {
+        "fondo": "rgba(20,17,12,.78)",
+        "desenfoque": 10
+      },
+      "hijos": [
+        {
+          "id": "bEscenas",
+          "tipo": "boton",
+          "texto": "Escenas",
+          "icono": "menu",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "abrirVentana",
+                "componente": "grilla"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bInfo",
+          "tipo": "boton",
+          "texto": "Info",
+          "icono": "info",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "info"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bPlano",
+          "tipo": "boton",
+          "texto": "Plano",
+          "icono": "pin",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "plano"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bAnt",
+          "tipo": "boton",
+          "texto": "Anterior",
+          "icono": "flecha-izq",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "anterior"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bSig",
+          "tipo": "boton",
+          "texto": "Siguiente",
+          "icono": "flecha-der",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "siguiente"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bFull",
+          "tipo": "boton",
+          "texto": "Pantalla",
+          "icono": "pantalla-completa",
+          "estilo": {
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "pantallaCompleta"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "grilla",
+      "tipo": "ventana",
+      "titulo": "Escenas",
+      "layout": {
+        "desktop": {
+          "ancho": "80%",
+          "alto": "76%"
+        },
+        "mobile": {
+          "ancho": "94%",
+          "alto": "80%"
+        }
+      },
+      "hijos": [
+        {
+          "id": "grillaEscenas",
+          "tipo": "miniaturas",
+          "origen": "escenas",
+          "layout": {
+            "desktop": {
+              "ancho": "100%",
+              "modo": "grilla",
+              "columnas": 4,
+              "espacio": 10
+            },
+            "mobile": {
+              "columnas": 2
+            }
+          },
+          "item": {
+            "alto": 130,
+            "radio": 6,
+            "tamano": 12
+          },
+          "itemActivo": {
+            "borde": "2px solid var(--primario)"
+          },
+          "eventos": {
+            "alElegir": [
+              {
+                "accion": "cerrarVentana",
+                "componente": "grilla"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

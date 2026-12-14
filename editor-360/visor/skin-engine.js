@@ -10,20 +10,26 @@
   'use strict';
 
   var VERSION = 1;
-  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono', 'ventana', 'leyenda'];
+  var TIPOS = ['contenedor', 'texto', 'imagen', 'boton', 'icono', 'ventana', 'leyenda', 'menu', 'miniaturas'];
+  /* menu y miniaturas: lista de escenas que entrega el visor (inst.escenas); se ordenan con layout.modo como un contenedor */
+  var LISTAS = ['menu', 'miniaturas'];
   var CON_HIJOS = ['contenedor', 'ventana'];
   /* acciones que el motor resuelve solo, y las que delega al visor (onAction) */
   var ACC_PROPIAS = ['alternarVariable', 'fijarVariable', 'mostrar', 'ocultar', 'alternar', 'abrirVentana', 'cerrarVentana',
     'abrirURL', 'abrirWhatsApp', 'abrirCorreo', 'pantallaCompleta', 'esperar', 'si'];
-  var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4'];
-  var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar'];
+  var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4', 'comandoVisor'];
+  /* comandos que el visor resuelve con sus propios botones (aunque la interfaz nativa esté oculta) */
+  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente'];
+  var MODOS_VIDEO = ['reproducir', 'pausar', 'alternar', 'silenciar', 'sonido'];
+  var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar', 'alElegir'];
   var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];
-  var RESERVADAS = ['escena', 'lote', 'cambio', 'filtro'];
+  var RESERVADAS = ['escena', 'lote', 'cambio', 'filtro', 'tour', 'dispositivo'];
   var ESTADOS_BASE = [{ clave: 'disponible', etiqueta: 'Disponible', color: '#3BB273' }, { clave: 'reservado', etiqueta: 'Reservado', color: '#F2C94C' }, { clave: 'vendido', etiqueta: 'Vendido', color: '#E5604D' }];
   var ANCLAS = ['izq-arriba', 'centro-arriba', 'der-arriba', 'izq-centro', 'centro', 'der-centro',
     'izq-abajo', 'centro-abajo', 'der-abajo', 'estirar'];
   var MODOS = ['libre', 'fila', 'columna', 'grilla'];
   var ALINEAR = { inicio: 'flex-start', centro: 'center', fin: 'flex-end', estirar: 'stretch' };
+  var DISTRIBUIR = { inicio: 'flex-start', centro: 'center', fin: 'flex-end', entre: 'space-between', alrededor: 'space-around' };
   var ID_RE = /^[a-zA-Z][\w-]*$/;
   var VAR_RE = /^[a-zA-Z][\w.]*$/;
   var DECL_RE = /^[a-zA-Z]\w*$/;
@@ -230,6 +236,7 @@
     if (skin.skin && skin.skin.version !== undefined && skin.skin.version > VERSION)
       errs.push('Versión de skin ' + skin.skin.version + ' más nueva que el motor (' + VERSION + ')');
     if (!Array.isArray(skin.arbol)) { errs.push('Falta arbol (lista de componentes)'); return errs; }
+    if (skin.interfazVisor !== undefined && skin.interfazVisor !== 'mantener' && skin.interfazVisor !== 'ocultar') errs.push('interfazVisor debe ser "mantener" u "ocultar"');
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
       var vd = skin.variables[k];
       if (!DECL_RE.test(k)) errs.push('Nombre de variable inválido: ' + k);
@@ -250,6 +257,9 @@
         if (ACC_PROPIAS.indexOf(a.accion) < 0 && ACC_VISOR.indexOf(a.accion) < 0) { errs.push(q + ': acción desconocida "' + a.accion + '"'); return; }
         if (a.accion === 'si') { checkAcciones(a.entonces || [], q + '/entonces', depth + 1); if (a.sino !== undefined) checkAcciones(a.sino, q + '/sino', depth + 1); }
         if ((a.accion === 'alternarVariable' || a.accion === 'fijarVariable') && !VAR_RE.test(a.variable || '')) errs.push(q + ': variable inválida');
+        if (a.accion === 'comandoVisor' && COMANDOS.indexOf(a.comando) < 0) errs.push(q + ': comando de visor desconocido "' + a.comando + '"');
+        if (a.accion === 'controlVideo' && a.modo !== undefined && MODOS_VIDEO.indexOf(a.modo) < 0) errs.push(q + ': modo de video desconocido "' + a.modo + '"');
+        if (a.accion === 'reproducirAudio' && !safeSrc(a.audio)) errs.push(q + ': reproducirAudio necesita audio (https o ruta del tour)');
       });
     }
     function checkEventos(ev, validos, p) {
@@ -283,6 +293,7 @@
           if (n.estados !== undefined && (!Array.isArray(n.estados) || n.estados.some(function (e) { return !isObj(e) || !/^[a-z][a-z0-9_]*$/.test(e.clave || ''); })))
             errs.push(p + ': estados debe ser lista de {clave, etiqueta, color}');
         }
+        if (LISTAS.indexOf(n.tipo) >= 0 && n.origen !== undefined && n.origen !== 'escenas') errs.push(p + ': origen de la lista debe ser "escenas"');
         if (n.tipo === 'icono' && n.nombre_icono !== undefined && !ICONOS[n.nombre_icono])
           errs.push(p + ': ícono desconocido "' + n.nombre_icono + '"');
         checkEventos(n.eventos, EVENTOS_NODO, p);
@@ -331,6 +342,7 @@
       r.push('display:flex', 'flex-direction:' + (modo === 'fila' ? 'row' : 'column'));
       if (l.envolver) r.push('flex-wrap:wrap');
       r.push('align-items:' + (ALINEAR[l.alinear] || 'flex-start'));
+      if (DISTRIBUIR[l.distribuir]) r.push('justify-content:' + DISTRIBUIR[l.distribuir]);
     } else if (modo === 'grilla') {
       var c = clamp(l.columnas, 1, 12) || 2;
       r.push('display:grid', 'grid-template-columns:repeat(' + c + ',minmax(0,1fr))');
@@ -405,7 +417,7 @@
     var errs = validate(skin);
     if (errs.length) { var e = new Error('Skin inválido:\n' + errs.join('\n')); e.errores = errs; throw e; }
 
-    var vars = {}, subs = [], byId = {}, device = 'desktop', forzado = {}, previo = {}, limpiar = [];
+    var listas = [], escenasLista = [], vars = {}, subs = [], byId = {}, device = 'desktop', forzado = {}, previo = {}, limpiar = [];
     var presupuesto = 0, profEv = 0, vivo = true;
     var rootEl = document.createElement('div');
     rootEl.className = 'se-root';
@@ -441,7 +453,16 @@
       if (n.tipo === 'ventana') defs.push('z-index:50', 'max-width:94%', 'max-height:90%', 'overflow:auto', 'padding:16px', 'background:var(--fondo)', 'border-radius:var(--radio)', 'color:var(--texto)', 'display:flex', 'flex-direction:column', 'gap:8px');
       if (isObj(n.eventos) && Array.isArray(n.eventos.alClic) && n.tipo !== 'boton' && n.tipo !== 'icono') defs.push('cursor:pointer');
       var base = defs.concat(layoutToCss(l, parentModo), styleToCss(s, n.tipo));
-      if (n.tipo === 'contenedor') base = base.concat(containerCss(l));
+      if (n.tipo === 'contenedor' || LISTAS.indexOf(n.tipo) >= 0) base = base.concat(containerCss(l));
+      if (LISTAS.indexOf(n.tipo) >= 0) {
+        var it = isObj(n.item) ? n.item : {}, il = [], lw, lh;
+        if ((lw = safeLen(it.ancho))) il.push('width:' + lw); if ((lh = safeLen(it.alto))) il.push('height:' + lh);
+        out.push(sel(n.id) + ' .se-it{display:flex;flex-direction:' + (n.tipo === 'miniaturas' ? 'column' : 'row') + ';align-items:' + (n.tipo === 'miniaturas' ? 'stretch' : 'center') + ';gap:6px;flex:none;cursor:pointer;border:0;padding:' + (n.tipo === 'miniaturas' ? '0' : '8px 10px') + ';background:transparent;color:inherit;font:inherit;text-align:left;overflow:hidden;' + il.concat(styleToCss(it, 'boton')).join(';') + '}');
+        out.push(sel(n.id) + (n.tipo === 'miniaturas' ? ' .se-it img{display:block;width:100%;min-height:0;flex:1;object-fit:cover;border-radius:inherit}' : ' .se-it img{display:block;width:3.2em;height:100%;max-height:2.6em;flex:none;object-fit:cover;border-radius:4px}'));
+        out.push(sel(n.id) + ' .se-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
+        if (isObj(n.itemHover)) out.push(sel(n.id) + ' .se-it:hover{' + styleToCss(n.itemHover, 'boton').join(';') + '}');
+        if (isObj(n.itemActivo)) out.push(sel(n.id) + ' .se-it[data-activo="1"]{' + styleToCss(n.itemActivo, 'boton').join(';') + '}');
+      }
       out.push(sel(n.id) + '{' + base.join(';') + '}');
       var est = isObj(n.estados) ? n.estados : {};
       if (isObj(est.hover)) out.push(sel(n.id) + ':hover{' + styleToCss(est.hover, n.tipo).join(';') + '}');
@@ -631,8 +652,9 @@
         }
         textoFn();
       } else if (n.tipo === 'imagen') {
-        var src = safeSrc(n.origen);
-        if (src) el.src = src;
+        var org = String(n.origen == null ? '' : n.origen);
+        if (/\{\{/.test(org)) subs.push(function () { var s2 = safeSrc(interpolate(org, vars)); if (s2) { if (el.getAttribute('src') !== s2) el.src = s2; el.style.visibility = ''; } else { el.removeAttribute('src'); el.style.visibility = 'hidden'; } });
+        else { var src = safeSrc(org); if (src) el.src = src; }
         el.alt = String(n.alt || n.nombre || '').slice(0, 120);
         el.draggable = false;
       } else if (n.tipo === 'icono') {
@@ -656,6 +678,9 @@
             if (off) c.b.setAttribute('data-off', '1'); else c.b.removeAttribute('data-off');
           });
         });
+      } else if (LISTAS.indexOf(n.tipo) >= 0) {
+        el.setAttribute('role', 'list');
+        listas.push({ n: n, el: el });
       } else if (n.tipo === 'ventana') {
         el.setAttribute('role', 'dialog');
         if (n.modal !== false) el.setAttribute('aria-modal', 'true');
@@ -685,8 +710,50 @@
       return el;
     }
 
+    /* ---- listas de escenas (menu / miniaturas) ---- */
+    function dibujarLista(L) {
+      var n = L.n, el = L.el, etq = typeof n.filtroEtiqueta === 'string' ? n.filtroEtiqueta : '';
+      var conTitulo = n.mostrarTitulo !== false, conMini = n.mostrarMiniatura !== undefined ? !!n.mostrarMiniatura : n.tipo === 'miniaturas';
+      while (el.firstChild) el.removeChild(el.firstChild);
+      escenasLista.forEach(function (e) {
+        if (etq && e.etiquetas.indexOf(etq) < 0) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'se-it'; b.setAttribute('role', 'listitem');
+        b.setAttribute('data-escena', e.id); b.title = e.titulo;
+        if (conMini && e.miniatura) { var im = document.createElement('img'); im.src = e.miniatura; im.alt = ''; im.loading = 'lazy'; im.draggable = false; b.appendChild(im); }
+        if (conTitulo || !(conMini && e.miniatura)) { var t = document.createElement('span'); t.textContent = e.titulo; b.appendChild(t); }
+        b.addEventListener('click', function () {
+          var lista = [{ accion: 'irAEscena', escena: e.id }].concat(isObj(n.eventos) && Array.isArray(n.eventos.alElegir) ? n.eventos.alElegir : []);
+          lanzar(lista);
+        });
+        el.appendChild(b);
+      });
+      marcarListas();
+    }
+    function marcarListas() {
+      var act = vars.escena && vars.escena.id;
+      listas.forEach(function (L) {
+        Array.prototype.forEach.call(L.el.querySelectorAll('.se-it'), function (b) {
+          if (b.getAttribute('data-escena') === act) b.setAttribute('data-activo', '1'); else b.removeAttribute('data-activo');
+        });
+      });
+    }
+
     var inst = {
       el: rootEl,
+      /* el visor entrega la lista de escenas: [{id, titulo, miniatura, etiquetas}] */
+      escenas: function (lista) {
+        escenasLista = (Array.isArray(lista) ? lista : []).slice(0, 500).filter(isObj).map(function (e) {
+          return { id: String(e.id == null ? '' : e.id), titulo: String(e.titulo == null ? (e.id == null ? '' : e.id) : e.titulo).slice(0, 120),
+            miniatura: safeSrc(e.miniatura) || '', etiquetas: Array.isArray(e.etiquetas) ? e.etiquetas.map(String) : [] };
+        });
+        listas.forEach(dibujarLista);
+      },
+      /* datos del tour: {{tour.nombre}}, {{tour.subtitulo}}, {{tour.descripcion}}, {{tour.logo}} */
+      tour: function (info) {
+        info = isObj(info) ? info : {};
+        var t = {}; ['nombre', 'subtitulo', 'descripcion', 'logo'].forEach(function (k) { t[k] = info[k] == null ? '' : String(info[k]).slice(0, 400); });
+        fijar('tour', t); refrescar();
+      },
       vars: vars,
       get device() { return device; },
       set: function (name, val) {
@@ -701,7 +768,7 @@
       setDevice: function (d) {
         d = d === 'mobile' ? 'mobile' : 'desktop';
         if (d === device && styleEl.textContent) return;
-        device = d; rootEl.setAttribute('data-device', d); buildCss();
+        device = d; rootEl.setAttribute('data-device', d); vars.dispositivo = d === 'mobile' ? 'movil' : 'escritorio'; buildCss(); if (styleEl.parentNode) refrescar();
       },
       /* el visor avisa del cambio de escena: actualiza {{escena.*}} y dispara alSalirEscena / alEntrarEscena */
       escena: function (info) {
@@ -710,6 +777,7 @@
         fijar('escena', { id: String(info.id == null ? '' : info.id), titulo: String(info.titulo == null ? '' : info.titulo),
           indice: +info.indice || 0, etiquetas: Array.isArray(info.etiquetas) ? info.etiquetas.join(' ') : String(info.etiquetas || '') });
         refrescar();
+        marcarListas();
         fireGlobal('alEntrarEscena');
       },
       setActive: function (id, on) { if (byId[id]) { if (on) byId[id].el.setAttribute('data-activo', '1'); else byId[id].el.removeAttribute('data-activo'); } },
@@ -768,7 +836,8 @@
     interpolate: interpolate, evalExpr: evalExpr,
     safeColor: safeColor, safeLen: safeLen, safeSrc: safeSrc, safeHttps: safeHttps, safePhone: safePhone, safeEmail: safeEmail,
     parseCSV: parseCSV, construirTabla: construirTabla, normKey: normKey, normLote: normLote, normEstado: normEstado,
-    ACCIONES: ACC_PROPIAS.concat(ACC_VISOR), EVENTOS: EVENTOS_NODO.concat(EVENTOS_GLOBALES),
+    ACCIONES: ACC_PROPIAS.concat(ACC_VISOR), EVENTOS: EVENTOS_NODO.concat(EVENTOS_GLOBALES), EVENTOS_NODO: EVENTOS_NODO, EVENTOS_GLOBALES: EVENTOS_GLOBALES,
+    COMANDOS: COMANDOS, MODOS_VIDEO: MODOS_VIDEO, LISTAS: LISTAS,
     layoutToCss: layoutToCss, styleToCss: styleToCss
   };
 });
