@@ -12,8 +12,8 @@ var R=[
  {sel:'#tourName',menu:0,t:'Ponle nombre',d:'Escribe el nombre del tour. Es el título que verá el cliente.'},
  {sel:'[data-mode=link]',menu:0,t:'Conecta las escenas',d:'Con «+ Enlace» haz clic donde va la flecha y elige a qué escena lleva.'},
  {sel:'#btnPrev',menu:0,t:'Revisa el resultado',d:'«▶ Previsualizar» muestra el tour terminado en escritorio y celular, sin exportar.'}]},
-{id:'abrirzip',t:'Abrir un tour exportado (ZIP)',k:'abrir retomar continuar editar zip exportado anterior cargar tour guardado recuperar',p:[
- {tab:'pano',sub:'lista',sel:'#btnImport',t:'Abre el ZIP',d:'Pulsa «Abrir tour (ZIP)» y elige el ZIP que descargaste desde este editor. Reemplaza el tour actual (te pide confirmar).'},
+{id:'abrirzip',t:'Abrir un tour exportado (ZIP)',k:'abrir retomar continuar editar zip exportado exportados anterior cargar tour guardado recuperar 3dvista netlify publicado',p:[
+ {tab:'pano',sub:'lista',sel:'#btnImport',t:'Abre el ZIP',d:'Pulsa «Abrir tour (ZIP)» y elige el ZIP: del Editor 360, el publicado en Netlify o un tour exportado de 3DVista. Reemplaza el tour actual (te pide confirmar).'},
  {tab:'tours',sub:'lista',sel:'#secTours',t:'O ábrelo desde Mis Tours',d:'Los tours guardados en este navegador aparecen aquí. Un clic y sigues donde quedaste.'}]},
 {id:'vtp',t:'Importar un proyecto de 3DVista (.vtp)',k:'3dvista vtp importar migrar pasar proyecto traer convertir',p:[
  {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige el .vtp',d:'Pulsa «Importar proyecto 3DVista (.vtp)». Lee panoramas, nombres, vista inicial, fechas del comparador y el modelo 3D con sus puntos.'},
