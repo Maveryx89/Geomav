@@ -130,9 +130,11 @@
     var st = document.createElement('style'); st.id = 'sdzCss'; st.textContent = CSS; document.head.appendChild(st);
     var R = document.createElement('div'); R.id = 'sdz'; document.body.appendChild(R);
     var plantillas = Array.isArray(root.SkinPlantillas) ? root.SkinPlantillas : [];
+    var bloques = Array.isArray(root.SkinBloques) ? root.SkinBloques : [];
     R.innerHTML = '<div class="sdb"><b>' + esc(opts.title || 'Diseñador de skin') + '</b><span id="sdAdd"></span>' +
       '<select id="sdTpl" title="Partir de una plantilla"><option value="">Plantilla…</option><option value="_base">En blanco</option>' +
-      plantillas.map(function (p, i) { return '<option value="' + i + '">' + esc(p.nombre) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
+      plantillas.map(function (p, i) { return '<option value="' + i + '">' + esc(p.nombre) + '</option>'; }).join('') + '</select>' +
+      '<select id="sdBlq" title="Sumar un bloque al skin actual"><option value="">+ Bloque…</option>' + bloques.map(function (p, i) { return '<option value="' + i + '">' + esc(p.nombre) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
       '<button id="sdUn" title="Deshacer (Ctrl+Z)">↶</button><button id="sdRe" title="Rehacer (Ctrl+Y)">↷</button>' +
       '<button id="sdPc" class="on" title="Escritorio">🖥 Escritorio</button><button id="sdMo" title="Móvil">📱 Móvil</button>' +
       '<button id="sdJs" title="Descargar .skin.json">⬇ JSON</button><button id="sdOk" class="on">Guardar en el tour</button><button id="sdX">Cerrar</button></div>' +
@@ -172,9 +174,10 @@
         if (inst.tour) inst.tour(tourInfo);
         if (inst.escenas) { inst.escenas(escenas); inst.escena({ id: escenas[0].id, titulo: escenas[0].titulo, indice: 1 }); }
       } catch (e) { msg('No se pudo dibujar: ' + e.message, 'err'); return; }
-      Array.prototype.forEach.call(s.querySelectorAll('[data-se]'), function (el) {
-        el.style.pointerEvents = 'auto';
-        if (ocultos[el.getAttribute('data-se')]) el.style.setProperty('display', 'none', 'important');
+      Array.prototype.forEach.call(s.querySelectorAll('[data-se],[data-se-bd]'), function (el) {
+        var id = el.getAttribute('data-se') || el.getAttribute('data-se-bd');
+        if (el.hasAttribute('data-se')) el.style.pointerEvents = 'auto';
+        if (ocultos[id]) el.style.setProperty('display', 'none', 'important');
       });
       var o = document.createElement('div'); o.className = 'sdo'; o.id = 'sdSel';
       ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(function (h) { var i = document.createElement('i'); i.setAttribute('data-h', h); o.appendChild(i); });
@@ -206,7 +209,7 @@
       var pos = { nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50] };
       Array.prototype.forEach.call(o.children, function (i) { var p = pos[i.getAttribute('data-h')]; i.style.left = p[0] + '%'; i.style.top = p[1] + '%'; });
       var L = SE().resolveLayout(find(sel).n, dev);
-      dato(sel + ' · ' + Math.round(r.width) + '×' + Math.round(r.height) + ' px · ancla ' + (L.ancla || 'izq-arriba'));
+      dato(sel + ' · ' + Math.round(r.width) + '×' + Math.round(r.height) + ' px · ancla ' + anclaDe(find(sel).n, L));
     }
 
     /* ---- arrastrar y redimensionar ---- */
@@ -221,6 +224,8 @@
       var op = el.offsetParent || $('#sdStage'), r = op.getBoundingClientRect();
       return { x: r.left + op.clientLeft, y: r.top + op.clientTop, w: op.clientWidth || r.width, h: op.clientHeight || r.height };
     }
+    /* ancla efectiva: la ventana va al centro y la leyenda abajo al centro si no se indica */
+    function anclaDe(n, L) { return L.ancla || (n.tipo === 'ventana' ? 'centro' : n.tipo === 'leyenda' ? 'centro-abajo' : 'izq-arriba'); }
     function rectRel(el, M) { var r = el.getBoundingClientRect(); return { l: r.left - M.x, t: r.top - M.y, w: r.width, h: r.height }; }
     /* conserva la unidad del valor actual (% o px) */
     function enUnidad(px, actual, base) {
@@ -253,7 +258,7 @@
     function aplicarRect(id, r, M, conTamano, conPos) {
       var n = find(id).n, L = SE().resolveLayout(n, dev), c = {};
       if (conTamano) { c.ancho = enUnidad(r.w, L.ancho, M.w); c.alto = enUnidad(r.h, L.alto, M.h); }
-      if (conPos) { var p = rectALayout(r, L, M); c.x = enUnidad(p.x, L.x, M.w); c.y = enUnidad(p.y, L.y, M.h); }
+      if (conPos) { var p = rectALayout(r, { ancla: anclaDe(n, L) }, M); c.x = enUnidad(p.x, L.x, M.w); c.y = enUnidad(p.y, L.y, M.h); }
       escribirLayout(n, c);
     }
     /* imán: bordes y centro del padre (6 px) */
@@ -714,6 +719,20 @@
       if (dirty && !confirm('Reemplazar el skin actual por la plantilla? (se puede deshacer)')) return;
       push(); skin = v === '_base' ? skinBase() : clone(plantillas[+v].skin); sel = null; refresh();
       msg('Plantilla cargada: ' + (skin.skin.name || skin.skin.id) + '. Ajusta y guarda en el tour.', 'ok');
+    };
+    /* suma un bloque de la biblioteca: renombra ids que choquen y agrega sus variables si faltan */
+    $('#sdBlq').onchange = function () {
+      var v = $('#sdBlq').value; $('#sdBlq').value = ''; if (v === '') return;
+      var B = clone(bloques[+v].bloque), mapa = {};
+      walk(B.arbol, function (n) { var id = n.id; if (find(id)) { var i = 2; while (find(id + i) || mapa[id + i]) i++; mapa[id] = id + i; } });
+      var ren = function (x) { return mapa[x] || x; };
+      walk(B.arbol, function (n) { n.id = ren(n.id); (function fix(ev) { if (!isObj(ev)) return; Object.keys(ev).forEach(function (k) { (Array.isArray(ev[k]) ? ev[k] : []).forEach(function fa(a) { if (a.componente) a.componente = ren(a.componente); (a.entonces || []).forEach(fa); (a.sino || []).forEach(fa); }); }); })(n.eventos); });
+      push();
+      skin.variables = isObj(skin.variables) ? skin.variables : {};
+      Object.keys(B.variables || {}).forEach(function (k) { if (!skin.variables[k]) skin.variables[k] = B.variables[k]; });
+      B.arbol.forEach(function (n) { skin.arbol.push(n); });
+      sel = B.arbol[0].id; refresh();
+      msg('Bloque sumado: ' + bloques[+v].nombre + '. Edita la versión en Variables y las novedades en el texto del bloque.', 'ok');
     };
     $('#sdJs').onclick = function () {
       var errs = SE().validate(skin); if (errs.length) { msg('No se descarga: ' + errs[0], 'err'); return; }

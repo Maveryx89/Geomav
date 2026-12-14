@@ -162,6 +162,26 @@ with sync_playwright() as p:
     # rehacer
     pg.click('#sdUn'); pg.click('#sdRe')
     check(get(pg)['skin']['id'] == 'revista', 'deshacer y rehacer')
+    # --- 12. bloque "Bienvenida con versión y novedades" se suma al skin (dos veces: ids sin choque) ---
+    pg.select_option('#sdBlq', '0'); pg.select_option('#sdBlq', '0')
+    sk = get(pg); ids = [n['id'] for n in sk['arbol']]
+    b2 = [n for n in sk['arbol'] if n['id'] == 'bienvenida2']
+    check('bienvenida' in ids and b2 and b2[0]['hijos'][-1]['eventos']['alClic'][0]['componente'] == 'bienvenida2' and sk['variables']['version']['tipo'] == 'texto',
+          'bloque Bienvenida se suma dos veces con ids y acciones renombrados')
+    check(pg.evaluate('SkinEngine.validate(__D.get()).length') == 0 and sk['skin']['id'] == 'revista', 'el skin sigue válido y conserva la plantilla')
+    pg.screenshot(path=f'{out}/bloque_bienvenida.png')
+    pg.click('#sdTree .ey[data-ey="bienvenida2"]'); pg.click('#sdTree .sdn[data-id="bienvenida"]')
+    t = pg.locator('#sdStage [data-se="bienvenida"] .se-tit').bounding_box(); arrastrar(pg, t['x'] + 20, t['y'] + 8, 40, 0)
+    L = nodo(pg, 'bienvenida')['layout']['desktop']
+    check(L.get('x') == 40 and 'ancla' not in L, f'ventana sin ancla (centro) se arrastra sin saltar ({L})')
+    # comportamiento real del bloque (fuera del lienzo de diseño, donde los clics no ejecutan acciones)
+    r = pg.evaluate("""(()=>{const B=SkinBloques[0].bloque,h=document.createElement('div');h.style.cssText='position:fixed;inset:0;z-index:1';document.body.appendChild(h);
+      const i=SkinEngine.render({skin:{id:'bv'},variables:B.variables,arbol:B.arbol},h,{device:'desktop'});i.tour({nombre:'Loteo X',subtitulo:'Etapa 1'});
+      const q=id=>i.find(id),o=[];o.push(!q('bienvenida').hidden, q('bienvenida').innerText.includes('Loteo X'), q('bvNovedades').hidden);
+      q('bvVersion').click();o.push(!q('bvNovedades').hidden, q('bvNovTexto').textContent.startsWith('V. 0.01'));
+      q('bvComenzar').click();o.push(q('bienvenida').hidden);q('bvAbrir').click();o.push(!q('bienvenida').hidden, q('bvAbrir').textContent.includes('V. 0.01'));
+      i.destroy();h.remove();return o})()""")
+    check(all(r), f'bienvenida: abre al inicio, versión despliega novedades, Comenzar cierra y el botón la reabre ({r})')
     pg.click('#sdOk'); pg.wait_for_timeout(700)
     check(pg.evaluate('window.__saved&&window.__saved.skin.id') == 'revista', 'guardar en el tour entrega la plantilla editada')
     check(not errs, f'sin errores de página {errs[:2]}')

@@ -160,6 +160,37 @@
     { id: 'revista', nombre: 'Revista (Magazine)', skin: revista },
     { id: 'empresa', nombre: 'Empresa (Enterprise)', skin: empresa }
   ];
+  /* ---- bloques: piezas que se SUMAN al skin actual (biblioteca, como los bloques de 3DVista) ---- */
+  var bienvenida = {
+    variables: { version: { tipo: 'texto', valor: 'V. 0.01' } },
+    arbol: [
+      { id: 'bienvenida', tipo: 'ventana', nombre: 'Bienvenida', titulo: '{{tour.nombre}}', abierta: true, etiquetas: ['bienvenida'],
+        layout: { desktop: { ancho: 460, modo: 'columna', espacio: 10 }, mobile: { ancho: '92%' } },
+        estilo: { fondo: 'rgba(12,16,22,.92)', radio: 14, desenfoque: 12 },
+        hijos: [
+          { id: 'bvSub', tipo: 'texto', contenido: '{{tour.subtitulo}}', visible: "{{tour.subtitulo != ''}}", estilo: { tamano: 14, color: 'var(--primario)', peso: 600 } },
+          { id: 'bvDesc', tipo: 'texto', contenido: '{{tour.descripcion}}', visible: "{{tour.descripcion != ''}}", estilo: { tamano: 14, opacidad: 0.85 } },
+          { id: 'bvVersion', tipo: 'boton', nombre: 'Versión (abre novedades)', texto: '{{version}} · novedades ▾', layout: { desktop: { ancho: 190, alto: 30 } },
+            estilo: { tamano: 12, color: '#ffffff', fondo: 'rgba(255,255,255,.08)', radio: 999, borde: '1px solid rgba(255,255,255,.2)' },
+            eventos: { alClic: [{ accion: 'alternar', componente: 'bvNovedades' }] } },
+          { id: 'bvNovedades', tipo: 'contenedor', nombre: 'Novedades por versión', visible: false,
+            layout: { desktop: { ancho: '100%', alto: 170, modo: 'columna', relleno: 10, scroll: true } },
+            estilo: { fondo: 'rgba(255,255,255,.06)', radio: 8 },
+            hijos: [{ id: 'bvNovTexto', tipo: 'texto', nombre: 'Novedades (la versión nueva va arriba)',
+              contenido: 'V. 0.01 · ' + new Date().toISOString().slice(0, 10).split('-').reverse().join('-') + '\n• Primera versión publicada del recorrido.', estilo: { tamano: 13 } }] },
+          { id: 'bvComenzar', tipo: 'boton', texto: 'Comenzar recorrido', layout: { desktop: { ancho: '100%', alto: 42 } },
+            estilo: { fondo: 'var(--primario)', color: '#ffffff', radio: 10, peso: 700, alineacion: 'center' },
+            eventos: { alClic: [{ accion: 'cerrarVentana', componente: 'bienvenida' }] } }
+        ] },
+      { id: 'bvAbrir', tipo: 'boton', nombre: 'Botón Bienvenida', texto: '{{version}}', icono: 'info',
+        layout: { desktop: { ancla: 'der-abajo', x: 14, y: 14, ancho: 96, alto: 32 } },
+        estilo: { tamano: 12, color: '#ffffff', fondo: 'rgba(12,16,22,.7)', radio: 999, desenfoque: 8 },
+        eventos: { alClic: [{ accion: 'abrirVentana', componente: 'bienvenida' }] } }
+    ]
+  };
+  var BLOQUES = [{ id: 'bienvenida', nombre: 'Bienvenida con versión y novedades', bloque: bienvenida }];
+
   root.SkinPlantillas = LISTA;
-  if (typeof module === 'object' && module.exports) module.exports = LISTA;
+  root.SkinBloques = BLOQUES;
+  if (typeof module === 'object' && module.exports) { module.exports = LISTA; module.exports.bloques = BLOQUES; }
 })(typeof window !== 'undefined' ? window : this);

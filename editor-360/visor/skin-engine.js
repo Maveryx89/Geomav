@@ -486,7 +486,8 @@
           css.push(nodeCss(n, parentModo));
           if (n.hijos) {
             var l = resolveLayout(n, device);
-            walk(n.hijos, n.tipo === 'contenedor' ? (MODOS.indexOf(l.modo) >= 0 ? l.modo : 'libre') : 'libre');
+            /* la ventana ordena a sus hijos en columna (es display:flex), así que van en flujo */
+            walk(n.hijos, n.tipo === 'contenedor' ? (MODOS.indexOf(l.modo) >= 0 ? l.modo : 'libre') : n.tipo === 'ventana' ? 'columna' : 'libre');
           }
         });
       })(skin.arbol, 'libre');
