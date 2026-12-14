@@ -60,12 +60,66 @@ G.color=function(type,h){if(type==='lote')return (G.LOTE[h&&h.estado]||G.LOTE.di
 G.svg=function(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+G.ICONS[name].d+'"/></svg>'};
 
 /* Elemento DOM de un hotspot. type: 'link' | 'info' | 'embed'. label: nombre mostrado bajo el ícono. */
+/* ---------- coordenadas UTM (WGS84) en los hotspots: h.geo = {e, n, z, huso, hem} ---------- */
+/* Fechas en nombres de versión: "2026-03-15", "15-03-2026", "15/03/26", "DJI_20260315103000". Devuelve "AAAA-MM-DD" o "". */
+G.fechaDe=function(t){t=String(t||'');var m,y,mo,d,ok=function(){y=+y;mo=+mo;d=+d;if(y<100)y+=2000;if(y<1990||y>2100||mo<1||mo>12||d<1||d>31)return '';return y+'-'+(mo<10?'0':'')+mo+'-'+(d<10?'0':'')+d};
+  if((m=/(?:^|\D)((?:19|20)\d\d)[-_.\/: ](\d{1,2})[-_.\/: ](\d{1,2})(?!\d)/.exec(t))){y=m[1];mo=m[2];d=m[3];return ok()}
+  if((m=/(?:^|\D)(\d{1,2})[-_.\/](\d{1,2})[-_.\/](\d{4}|\d{2})(?!\d)/.exec(t))){y=m[3];mo=m[2];d=m[1];return ok()}
+  if((m=/(?:^|\D)((?:19|20)\d\d)(\d\d)(\d\d)(?!\d{1,3}(?:\D|$))/.exec(t))||(m=/(?:^|\D)((?:19|20)\d\d)(\d\d)(\d\d)/.exec(t))){y=m[1];mo=m[2];d=m[3];return ok()}
+  return '';};
+/* Texto corto para mostrar una fecha AAAA-MM-DD: "15-03-2026". */
+G.fechaTxt=function(f){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+/* Clave para reconocer "la misma fecha" en otra toma: la fecha si la hay; si no, el nombre en minúsculas. */
+G.claveVersion=function(t){return G.fechaDe(t)||String(t||'').trim().toLowerCase()};
+/* ---------- medir sobre el modelo 3D (glTF: Y hacia arriba; 1 unidad = esc metros) ----------
+   P: [[x,y,z],…]. modo: 'dist' (tramos), 'area' (polígono cerrado), 'alto' (diferencia de altura entre 2 puntos). */
+G.med3d=function(P,modo,esc){
+  esc=+esc>0?+esc:1;P=(P||[]).filter(function(q){return q&&q.length===3&&q.every(isFinite)}).map(function(q){return [q[0]*esc,q[1]*esc,q[2]*esc]});
+  var n=P.length,r={n:n,modo:modo},d3=function(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])},dh=function(a,b){return Math.hypot(b[0]-a[0],b[2]-a[2])};
+  if(modo==='area'){if(n<3)return r;var nx=0,ny=0,nz=0,pl=0,per=0,perH=0;
+    for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);pl+=a[0]*b[2]-b[0]*a[2];per+=d3(a,b);perH+=dh(a,b)}
+    r.area=Math.hypot(nx,ny,nz)/2;r.planta=Math.abs(pl)/2;r.perim=per;r.perimH=perH;return r}
+  if(n<2)return r;
+  var a0=P[0],b0=P[1];
+  if(modo==='alto'){r.alto=b0[1]-a0[1];r.horiz=dh(a0,b0);r.dist=d3(a0,b0);return r}
+  var t=0,th=0,segs=[];for(var k=1;k<n;k++){var s=d3(P[k-1],P[k]);segs.push(s);t+=s;th+=dh(P[k-1],P[k])}
+  r.dist=t;r.horiz=th;r.segs=segs;r.desn=P[n-1][1]-P[0][1];r.pend=th>1e-9?r.desn/th*100:null;return r};
+/* Texto de la medida en español de Chile: ["Distancia 12,34 m", …] */
+G.med3dTxt=function(r){
+  var f=function(v,d){return (+v).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d})},m=function(v){return f(v,2)+' m'},L=[];
+  if(r.modo==='area'){if(r.area==null)return L;L.push('Área en planta '+f(r.planta,2)+' m²'+(r.planta>=10000?' ('+f(r.planta/10000,4)+' ha)':''));L.push('Área real (inclinada) '+f(r.area,2)+' m²');L.push('Perímetro '+m(r.perim));return L}
+  if(r.modo==='alto'){if(r.alto==null)return L;L.push('Altura '+m(Math.abs(r.alto))+(r.alto<0?' (hacia abajo)':''));L.push('Distancia horizontal '+m(r.horiz));return L}
+  if(r.dist==null)return L;L.push('Distancia '+m(r.dist)+(r.segs&&r.segs.length>1?' · '+r.segs.length+' tramos':''));L.push('Horizontal '+m(r.horiz));
+  L.push('Desnivel '+(r.desn>=0?'+':'−')+m(Math.abs(r.desn))+(r.pend!=null?' · pendiente '+f(Math.abs(r.pend),1)+' %':''));return L};
+G.geoOk=function(g){if(!g||typeof g!=='object')return null;var e=+g.e,n=+g.n,hu=Math.round(+g.huso||19),hem=g.hem==='N'?'N':'S';
+  if(!(isFinite(e)&&isFinite(n)&&e>100000&&e<900000&&n>0&&n<10000000&&hu>=1&&hu<=60))return null;
+  var z=g.z===''||g.z==null?null:+g.z;return {e:e,n:n,z:isFinite(z)?z:null,huso:hu,hem:hem}};
+/* UTM → latitud/longitud (WGS84), fórmulas de Snyder; error < 1 m */
+G.utmLatLon=function(E,N,huso,hem){
+  var a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2),x=E-500000,y=hem==='S'?N-10000000:N;
+  var M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  var p1=mu+(3*e1/2-27*Math.pow(e1,3)/32)*Math.sin(2*mu)+(21*e1*e1/16-55*Math.pow(e1,4)/32)*Math.sin(4*mu)+(151*Math.pow(e1,3)/96)*Math.sin(6*mu)+(1097*Math.pow(e1,4)/512)*Math.sin(8*mu);
+  var C1=ep2*Math.pow(Math.cos(p1),2),T1=Math.pow(Math.tan(p1),2),N1=a/Math.sqrt(1-e2*Math.pow(Math.sin(p1),2)),R1=a*(1-e2)/Math.pow(1-e2*Math.pow(Math.sin(p1),2),1.5),D=x/(N1*k0);
+  var lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*Math.pow(D,4)/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*Math.pow(D,6)/720);
+  var lon=(D-(1+2*T1+C1)*Math.pow(D,3)/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*Math.pow(D,5)/120)/Math.cos(p1);
+  return [lat*180/Math.PI,(huso*6-183)+lon*180/Math.PI]};
+G.geoTxt=function(g){g=G.geoOk(g);if(!g)return '';var f=function(v,d){return v.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d})};
+  return 'E '+f(g.e,2)+' · N '+f(g.n,2)+(g.z!=null?' · Cota '+f(g.z,2)+' m':'')+' · UTM '+g.huso+g.hem};
+G.geoHtml=function(g){g=G.geoOk(g);if(!g)return '';var ll=G.utmLatLon(g.e,g.n,g.huso,g.hem);
+  return '<div class="geo"><span>'+G.esc(G.geoTxt(g))+'</span><a href="https://www.google.com/maps?q='+ll[0].toFixed(6)+','+ll[1].toFixed(6)+'" target="_blank" rel="noopener">Ver en mapa ↗</a></div>'};
+/* puntos de un levantamiento (CSV: Punto, Norte, Este, Cota, Descripción; también acepta Este antes que Norte) */
+G.parsePuntos=function(txt){var out=[];String(txt||'').replace(/^﻿/,'').split(/\r?\n/).forEach(function(l){
+  var c=l.split(/[,;\t]/).map(function(x){return x.trim()});if(c.length<4)return;
+  var a=parseFloat(c[1]),b=parseFloat(c[2]),z=parseFloat(c[3]);if(!isFinite(a)||!isFinite(b))return;
+  var n=a>1000000?a:b,e=a>1000000?b:a;if(!(n>1000000&&e>100000&&e<900000))return;
+  out.push({p:c[0].slice(0,40),n:n,e:e,z:isFinite(z)?z:null,d:(c[4]||'').slice(0,60)})});return out};
+
 G.hotspot=function(type,h,label){
   var el=document.createElement('div');
   el.className='hs '+type;
   el.style.setProperty('--c',G.color(type,h));
   var html='<div class="dot">'+G.svg(G.icon(type,h))+'</div>';
-  if(type==='info'||type==='nota')html+='<div class="bubble">'+(h.imgSrc?'<img class="fimg" alt="" src="'+G.esc(h.imgSrc)+'">':'')+'<b>'+G.esc(h.title||'Información')+'</b>'+G.esc(h.text||'')+(type==='nota'?'<div class="nmeta">'+G.esc((h.estado==='resuelta'?'Resuelta':'Abierta')+(h.fecha?' · '+h.fecha:''))+'</div>':'')+'</div>';
+  if(type==='info'||type==='nota')html+='<div class="bubble">'+(h.imgSrc?'<img class="fimg" alt="" src="'+G.esc(h.imgSrc)+'">':'')+'<b>'+G.esc(h.title||'Información')+'</b>'+G.esc(h.text||'')+(type==='nota'?'<div class="nmeta">'+G.esc((h.estado==='resuelta'?'Resuelta':'Abierta')+(h.fecha?' · '+h.fecha:''))+'</div>':'')+(h.geo?G.geoHtml(h.geo):'')+'</div>';
   else html+='<div class="lbl">'+G.esc(label||'')+'</div>';
   el.innerHTML=html;
   if(h&&(h.fijo==='piso'||h.fijo==='pared'))el.classList.add('fj-'+h.fijo);

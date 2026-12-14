@@ -1,0 +1,21 @@
+Motor de skins del Editor 360 - pruebas (diseño en el doc 38 del proyecto)
+
+Desde la raíz del repo:
+  node --test editor-360/tests/skin-engine/skin-engine.test.js     funciones puras (validación, herencia, variables, saneo)
+  python3 editor-360/tests/skin-engine/dom_test.py                  render, eventos y acciones en navegador real
+  python3 editor-360/tests/skin-engine/viewer_e2e.py                visor real (visor.js + Marzipano) con un skin con motor
+  python3 editor-360/tests/skin-engine/editor_smoke.py              el editor exporta el ZIP con skin-engine.js solo si hace falta
+  python3 editor-360/tests/skin-engine/designer_test.py             diseñador: lienzo, árbol, propiedades, deshacer, guardar
+  python3 editor-360/tests/skin-engine/designer_fase3_test.py       diseñador fase 3: arrastrar/redimensionar, móvil por diferencias,
+                                                                    acciones por formulario, variables/CSV, eventos globales, plantillas
+  python3 editor-360/tests/skin-engine/plantillas_e2e.py            las 4 plantillas migradas en el visor real (menú, miniaturas,
+                                                                    comandos del visor, audio, video, celular)
+  python3 editor-360/tests/skin-engine/geo_test.py                coordenada UTM y cota en hotspots (CSV GNSS, ZIP, ficha con mapa)
+  python3 editor-360/tests/skin-engine/comparador_test.py         comparador de avance: ▶ Ver avance, fecha entre cámaras, cortina entre cámaras, carga masiva con fecha
+  python3 editor-360/tests/skin-engine/guia_test.py               recorrido guiado paso a paso: visor (pasos, cortina, avance, resaltar, ?guia=) y editor
+  python3 editor-360/tests/skin-engine/medir3d_test.py            medir sobre el modelo 3D: cálculos, clic real sobre una caja glb, ocultar y escala
+  python3 editor-360/tests/skin-engine/informe_test.py            informe de avance: fechas, hitos, cámaras, notas, comparar, PDF real, ?informe=, editor
+  python3 editor-360/tests/skin-engine/vtp_test.py                importar proyecto 3DVista (.vtp sintético + Vilches real si está en /mnt/project-files)
+  node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
+
+Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

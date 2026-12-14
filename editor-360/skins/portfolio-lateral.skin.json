@@ -1,0 +1,411 @@
+{
+  "skin": {
+    "id": "portfolio-lateral",
+    "version": 1,
+    "name": "Menú lateral (Portfolio)"
+  },
+  "tema": {
+    "colorPrimario": "#0a9bd8",
+    "fondo": "#111418",
+    "texto": "#ffffff",
+    "fuente": "Inter",
+    "radio": 10,
+    "desenfoque": 12
+  },
+  "interfazVisor": "ocultar",
+  "variables": {
+    "menuAbierto": {
+      "tipo": "booleano",
+      "valor": true
+    },
+    "whatsapp": {
+      "tipo": "texto",
+      "valor": ""
+    },
+    "correo": {
+      "tipo": "texto",
+      "valor": ""
+    }
+  },
+  "arbol": [
+    {
+      "id": "lateral",
+      "tipo": "contenedor",
+      "nombre": "Panel lateral",
+      "visible": "{{menuAbierto}}",
+      "etiquetas": [
+        "menu"
+      ],
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "x": 0,
+          "y": 0,
+          "ancho": 290,
+          "alto": "100%",
+          "modo": "columna",
+          "espacio": 10,
+          "relleno": 18,
+          "alinear": "estirar",
+          "scroll": true
+        },
+        "mobile": {
+          "ancla": "centro-abajo",
+          "ancho": "100%",
+          "alto": "62%"
+        }
+      },
+      "estilo": {
+        "fondo": "rgba(12,16,22,.82)",
+        "desenfoque": 14,
+        "radio": 0,
+        "mobile": {
+          "radio": 16
+        }
+      },
+      "hijos": [
+        {
+          "id": "logo",
+          "tipo": "imagen",
+          "origen": "{{tour.logo}}",
+          "visible": "{{tour.logo != ''}}",
+          "layout": {
+            "desktop": {
+              "ancho": 120,
+              "alto": 60
+            }
+          },
+          "estilo": {
+            "ajuste": "contain"
+          }
+        },
+        {
+          "id": "titulo",
+          "tipo": "texto",
+          "contenido": "{{tour.nombre}}",
+          "estilo": {
+            "tamano": 20,
+            "peso": 700
+          }
+        },
+        {
+          "id": "subtitulo",
+          "tipo": "texto",
+          "contenido": "{{tour.subtitulo}}",
+          "estilo": {
+            "tamano": 13,
+            "opacidad": 0.75
+          }
+        },
+        {
+          "id": "nav",
+          "tipo": "contenedor",
+          "layout": {
+            "desktop": {
+              "ancho": "100%",
+              "modo": "columna",
+              "espacio": 2,
+              "alinear": "estirar"
+            }
+          },
+          "hijos": [
+            {
+              "id": "bInfo",
+              "tipo": "boton",
+              "texto": "Información",
+              "icono": "info",
+              "layout": {
+                "desktop": {
+                  "ancho": "100%",
+                  "alto": 38
+                }
+              },
+              "estilo": {
+                "radio": 8,
+                "tamano": 14,
+                "alineacion": "left",
+                "color": "#ffffff"
+              },
+              "estados": {
+                "hover": {
+                  "fondo": "rgba(255,255,255,.1)"
+                }
+              },
+              "eventos": {
+                "alClic": [
+                  {
+                    "accion": "comandoVisor",
+                    "comando": "info"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "bPlano",
+              "tipo": "boton",
+              "texto": "Plano",
+              "icono": "pin",
+              "layout": {
+                "desktop": {
+                  "ancho": "100%",
+                  "alto": 38
+                }
+              },
+              "estilo": {
+                "radio": 8,
+                "tamano": 14,
+                "alineacion": "left",
+                "color": "#ffffff"
+              },
+              "estados": {
+                "hover": {
+                  "fondo": "rgba(255,255,255,.1)"
+                }
+              },
+              "eventos": {
+                "alClic": [
+                  {
+                    "accion": "comandoVisor",
+                    "comando": "plano"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "bCompartir",
+              "tipo": "boton",
+              "texto": "Compartir",
+              "icono": "flecha-der",
+              "layout": {
+                "desktop": {
+                  "ancho": "100%",
+                  "alto": 38
+                }
+              },
+              "estilo": {
+                "radio": 8,
+                "tamano": 14,
+                "alineacion": "left",
+                "color": "#ffffff"
+              },
+              "estados": {
+                "hover": {
+                  "fondo": "rgba(255,255,255,.1)"
+                }
+              },
+              "eventos": {
+                "alClic": [
+                  {
+                    "accion": "comandoVisor",
+                    "comando": "compartir"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tEscenas",
+          "tipo": "texto",
+          "contenido": "ESCENAS",
+          "estilo": {
+            "tamano": 11,
+            "peso": 700,
+            "opacidad": 0.6
+          }
+        },
+        {
+          "id": "escenas",
+          "tipo": "menu",
+          "origen": "escenas",
+          "nombre": "Lista de escenas",
+          "mostrarMiniatura": true,
+          "layout": {
+            "desktop": {
+              "ancho": "100%",
+              "alto": "auto",
+              "modo": "columna",
+              "espacio": 4,
+              "scroll": true,
+              "alinear": "estirar"
+            }
+          },
+          "item": {
+            "alto": 44,
+            "radio": 8,
+            "tamano": 13
+          },
+          "itemHover": {
+            "fondo": "rgba(255,255,255,.08)"
+          },
+          "itemActivo": {
+            "fondo": "var(--primario)"
+          }
+        },
+        {
+          "id": "contacto",
+          "tipo": "contenedor",
+          "layout": {
+            "desktop": {
+              "modo": "fila",
+              "espacio": 8
+            }
+          },
+          "hijos": [
+            {
+              "id": "wa",
+              "tipo": "icono",
+              "icono": "telefono",
+              "nombre": "wa",
+              "layout": {
+                "desktop": {
+                  "ancho": 36,
+                  "alto": 36
+                }
+              },
+              "estilo": {
+                "color": "#ffffff",
+                "fondo": "rgba(12,16,22,.7)",
+                "radio": 999,
+                "desenfoque": 8
+              },
+              "estados": {
+                "hover": {
+                  "fondo": "var(--primario)"
+                }
+              },
+              "eventos": {
+                "alClic": [
+                  {
+                    "accion": "abrirWhatsApp",
+                    "numero": "{{whatsapp}}",
+                    "mensaje": "Hola, vi el recorrido {{tour.nombre}}"
+                  }
+                ]
+              },
+              "visible": "{{whatsapp != ''}}"
+            },
+            {
+              "id": "mail",
+              "tipo": "icono",
+              "icono": "correo",
+              "nombre": "mail",
+              "layout": {
+                "desktop": {
+                  "ancho": 36,
+                  "alto": 36
+                }
+              },
+              "estilo": {
+                "color": "#ffffff",
+                "fondo": "rgba(12,16,22,.7)",
+                "radio": 999,
+                "desenfoque": 8
+              },
+              "estados": {
+                "hover": {
+                  "fondo": "var(--primario)"
+                }
+              },
+              "eventos": {
+                "alClic": [
+                  {
+                    "accion": "abrirCorreo",
+                    "direccion": "{{correo}}",
+                    "asunto": "Consulta: {{tour.nombre}}"
+                  }
+                ]
+              },
+              "visible": "{{correo != ''}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abrirMenu",
+      "tipo": "icono",
+      "icono": "menu",
+      "nombre": "Abrir menú",
+      "visible": "{{!menuAbierto}}",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "x": 12,
+          "y": 12,
+          "ancho": 42,
+          "alto": 42
+        },
+        "mobile": {
+          "ancla": "izq-abajo",
+          "y": 16
+        }
+      },
+      "estilo": {
+        "color": "#ffffff",
+        "fondo": "rgba(12,16,22,.82)",
+        "radio": 10,
+        "desenfoque": 10
+      },
+      "eventos": {
+        "alClic": [
+          {
+            "accion": "fijarVariable",
+            "variable": "menuAbierto",
+            "valor": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cerrarMenu",
+      "tipo": "icono",
+      "icono": "flecha-izq",
+      "nombre": "Cerrar menú",
+      "visible": "{{menuAbierto}}",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "x": 296,
+          "y": 12,
+          "ancho": 32,
+          "alto": 32
+        },
+        "mobile": {
+          "ancla": "der-abajo",
+          "x": 12,
+          "y": "58%"
+        }
+      },
+      "estilo": {
+        "color": "#ffffff",
+        "fondo": "rgba(12,16,22,.82)",
+        "radio": 8
+      },
+      "eventos": {
+        "alClic": [
+          {
+            "accion": "fijarVariable",
+            "variable": "menuAbierto",
+            "valor": false
+          }
+        ]
+      }
+    }
+  ],
+  "eventos": {
+    "alCargarTour": [
+      {
+        "accion": "si",
+        "condicion": "{{dispositivo == 'movil'}}",
+        "entonces": [
+          {
+            "accion": "fijarVariable",
+            "variable": "menuAbierto",
+            "valor": false
+          }
+        ]
+      }
+    ]
+  }
+}

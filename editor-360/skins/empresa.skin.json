@@ -1,0 +1,264 @@
+{
+  "skin": {
+    "id": "empresa",
+    "version": 1,
+    "name": "Empresa (Enterprise)"
+  },
+  "tema": {
+    "colorPrimario": "#1fa2ff",
+    "fondo": "#0f1a26",
+    "texto": "#ffffff",
+    "fuente": "Inter",
+    "radio": 8,
+    "desenfoque": 0
+  },
+  "interfazVisor": "ocultar",
+  "variables": {
+    "whatsapp": {
+      "tipo": "texto",
+      "valor": ""
+    },
+    "correo": {
+      "tipo": "texto",
+      "valor": ""
+    }
+  },
+  "arbol": [
+    {
+      "id": "barra",
+      "tipo": "contenedor",
+      "nombre": "Barra superior",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "ancho": "100%",
+          "alto": 56,
+          "modo": "fila",
+          "espacio": 14,
+          "relleno": 12,
+          "alinear": "centro"
+        }
+      },
+      "estilo": {
+        "fondo": "#0f1a26",
+        "sombra": "0px 3px 0px var(--primario)"
+      },
+      "hijos": [
+        {
+          "id": "nombre",
+          "tipo": "texto",
+          "contenido": "{{tour.nombre}}",
+          "estilo": {
+            "tamano": 16,
+            "peso": 800,
+            "mobile": {
+              "tamano": 13
+            }
+          }
+        },
+        {
+          "id": "bEscena",
+          "tipo": "boton",
+          "texto": "{{escena.titulo}} ▾",
+          "layout": {
+            "desktop": {
+              "alto": 34
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(255,255,255,.08)",
+            "borde": "1px solid rgba(255,255,255,.2)",
+            "radio": 6,
+            "tamano": 13,
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "alternar",
+                "componente": "desplegable"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bInfo",
+          "tipo": "icono",
+          "icono": "info",
+          "layout": {
+            "desktop": {
+              "ancho": 28,
+              "alto": 28
+            }
+          },
+          "estilo": {
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "info"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bFull",
+          "tipo": "icono",
+          "icono": "pantalla-completa",
+          "layout": {
+            "desktop": {
+              "ancho": 28,
+              "alto": 28
+            }
+          },
+          "estilo": {
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "pantallaCompleta"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "desplegable",
+      "tipo": "menu",
+      "origen": "escenas",
+      "nombre": "Lista desplegable",
+      "visible": false,
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "x": 12,
+          "y": 60,
+          "ancho": 300,
+          "alto": "auto",
+          "modo": "columna",
+          "espacio": 2,
+          "relleno": 6,
+          "scroll": true,
+          "alinear": "estirar"
+        },
+        "mobile": {
+          "ancho": "92%"
+        }
+      },
+      "estilo": {
+        "fondo": "#0f1a26",
+        "radio": 8,
+        "sombra": "0px 8px 24px rgba(0,0,0,.5)"
+      },
+      "item": {
+        "alto": 36,
+        "radio": 6,
+        "tamano": 13
+      },
+      "itemHover": {
+        "fondo": "rgba(255,255,255,.08)"
+      },
+      "itemActivo": {
+        "fondo": "var(--primario)"
+      },
+      "eventos": {
+        "alElegir": [
+          {
+            "accion": "ocultar",
+            "componente": "desplegable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "redes",
+      "tipo": "contenedor",
+      "nombre": "Contacto",
+      "layout": {
+        "desktop": {
+          "ancla": "der-centro",
+          "x": 14,
+          "modo": "columna",
+          "espacio": 10
+        },
+        "mobile": {
+          "ancla": "der-abajo",
+          "y": 16
+        }
+      },
+      "hijos": [
+        {
+          "id": "wa",
+          "tipo": "icono",
+          "icono": "telefono",
+          "nombre": "wa",
+          "layout": {
+            "desktop": {
+              "ancho": 40,
+              "alto": 40
+            }
+          },
+          "estilo": {
+            "color": "#ffffff",
+            "fondo": "rgba(12,16,22,.7)",
+            "radio": 999,
+            "desenfoque": 8
+          },
+          "estados": {
+            "hover": {
+              "fondo": "var(--primario)"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "abrirWhatsApp",
+                "numero": "{{whatsapp}}",
+                "mensaje": "Hola, vi el recorrido {{tour.nombre}}"
+              }
+            ]
+          },
+          "visible": "{{whatsapp != ''}}"
+        },
+        {
+          "id": "mail",
+          "tipo": "icono",
+          "icono": "correo",
+          "nombre": "mail",
+          "layout": {
+            "desktop": {
+              "ancho": 40,
+              "alto": 40
+            }
+          },
+          "estilo": {
+            "color": "#ffffff",
+            "fondo": "rgba(12,16,22,.7)",
+            "radio": 999,
+            "desenfoque": 8
+          },
+          "estados": {
+            "hover": {
+              "fondo": "var(--primario)"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "abrirCorreo",
+                "direccion": "{{correo}}",
+                "asunto": "Consulta: {{tour.nombre}}"
+              }
+            ]
+          },
+          "visible": "{{correo != ''}}"
+        }
+      ]
+    }
+  ]
+}

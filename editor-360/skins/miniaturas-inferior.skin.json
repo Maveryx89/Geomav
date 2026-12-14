@@ -1,0 +1,164 @@
+{
+  "skin": {
+    "id": "miniaturas-inferior",
+    "version": 1,
+    "name": "Miniaturas inferior"
+  },
+  "tema": {
+    "colorPrimario": "#0a9bd8",
+    "fondo": "#111418",
+    "texto": "#ffffff",
+    "fuente": "Inter",
+    "radio": 10,
+    "desenfoque": 12
+  },
+  "interfazVisor": "ocultar",
+  "variables": {
+    "tiraAbierta": {
+      "tipo": "booleano",
+      "valor": true
+    }
+  },
+  "arbol": [
+    {
+      "id": "cabecera",
+      "tipo": "contenedor",
+      "nombre": "Barra superior",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-arriba",
+          "ancho": "100%",
+          "alto": 52,
+          "modo": "fila",
+          "espacio": 10,
+          "relleno": 10,
+          "alinear": "centro"
+        }
+      },
+      "estilo": {
+        "fondo": "rgba(12,16,22,.6)",
+        "desenfoque": 10
+      },
+      "hijos": [
+        {
+          "id": "bTira",
+          "tipo": "icono",
+          "icono": "menu",
+          "nombre": "Mostrar miniaturas",
+          "layout": {
+            "desktop": {
+              "ancho": 32,
+              "alto": 32
+            }
+          },
+          "estilo": {
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "alternarVariable",
+                "variable": "tiraAbierta"
+              }
+            ]
+          }
+        },
+        {
+          "id": "titulo",
+          "tipo": "texto",
+          "contenido": "{{tour.nombre}} · {{escena.titulo}}",
+          "estilo": {
+            "tamano": 16,
+            "peso": 600,
+            "mobile": {
+              "tamano": 13
+            }
+          }
+        },
+        {
+          "id": "bInfo",
+          "tipo": "icono",
+          "icono": "info",
+          "nombre": "Información",
+          "layout": {
+            "desktop": {
+              "ancho": 30,
+              "alto": 30
+            }
+          },
+          "estilo": {
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "info"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bFull",
+          "tipo": "icono",
+          "icono": "pantalla-completa",
+          "nombre": "Pantalla completa",
+          "layout": {
+            "desktop": {
+              "ancho": 30,
+              "alto": 30
+            }
+          },
+          "estilo": {
+            "color": "#ffffff"
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "pantallaCompleta"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tira",
+      "tipo": "miniaturas",
+      "origen": "escenas",
+      "nombre": "Tira de miniaturas",
+      "visible": "{{tiraAbierta}}",
+      "layout": {
+        "desktop": {
+          "ancla": "centro-abajo",
+          "y": 0,
+          "ancho": "100%",
+          "alto": 104,
+          "modo": "fila",
+          "espacio": 8,
+          "relleno": 8,
+          "scroll": true
+        }
+      },
+      "estilo": {
+        "fondo": "rgba(12,16,22,.7)",
+        "desenfoque": 10
+      },
+      "item": {
+        "ancho": 120,
+        "alto": 84,
+        "radio": 6,
+        "tamano": 11,
+        "fondo": "rgba(0,0,0,.35)",
+        "borde": "2px solid transparent"
+      },
+      "itemActivo": {
+        "borde": "2px solid var(--primario)"
+      },
+      "itemHover": {
+        "opacidad": 0.85
+      }
+    }
+  ]
+}
