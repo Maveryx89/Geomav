@@ -112,6 +112,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 #tl.show{display:flex}
 #tl button{background:transparent;color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 #tl button.on{background:var(--v-acc);color:var(--v-onacc);font-weight:700}
+#tl button.play{min-width:32px;padding:6px 9px;border:1px solid #fff4;font-size:11px;flex:none}#tl button.play.on{border-color:var(--v-acc)}
 #grp{position:absolute;right:12px;top:56px;z-index:5;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:45vw}
 #grp button{background:#0A1118cc;color:#fff;border:1px solid #fff3;border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;opacity:.6}
 #grp button.on{opacity:1;border-color:var(--v-acc);color:var(--v-acc)}
@@ -134,7 +135,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .cmpS button{background:transparent;color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;text-align:left;flex:none}
 .cmpS button.on{background:var(--v-acc);color:var(--v-onacc);font-weight:700}
 #cmpX{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:none;background:#0A1118cc;color:#fff;border:1px solid #fff3;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer}
-body.cmp #cmpH,body.cmp #cmpX{display:block}
+#cmpP{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:6;display:none;background:#0A1118cc;color:#fff;border:1px solid #fff3;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+#cmpP.on{background:var(--v-acc);color:var(--v-onacc)}
+body.cmp #cmpH,body.cmp #cmpX,body.cmp #cmpP{display:block}
 body.cmp .cmpS{display:flex}
 body.cmp #tl,body.cmp #capa,body.cmp #vc,body.cmp #grp,body.cmp #pano .hs{display:none!important}
 @media (max-width:600px){.cmpS{top:auto;bottom:58px;transform:none;max-height:112px;max-width:42vw}.cmpS button{padding:6px 9px;font-size:11px}}

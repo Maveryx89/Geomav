@@ -61,6 +61,16 @@ G.svg=function(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 
 /* Elemento DOM de un hotspot. type: 'link' | 'info' | 'embed'. label: nombre mostrado bajo el ícono. */
 /* ---------- coordenadas UTM (WGS84) en los hotspots: h.geo = {e, n, z, huso, hem} ---------- */
+/* Fechas en nombres de versión: "2026-03-15", "15-03-2026", "15/03/26", "DJI_20260315103000". Devuelve "AAAA-MM-DD" o "". */
+G.fechaDe=function(t){t=String(t||'');var m,y,mo,d,ok=function(){y=+y;mo=+mo;d=+d;if(y<100)y+=2000;if(y<1990||y>2100||mo<1||mo>12||d<1||d>31)return '';return y+'-'+(mo<10?'0':'')+mo+'-'+(d<10?'0':'')+d};
+  if((m=/(?:^|\D)((?:19|20)\d\d)[-_.\/: ](\d{1,2})[-_.\/: ](\d{1,2})(?!\d)/.exec(t))){y=m[1];mo=m[2];d=m[3];return ok()}
+  if((m=/(?:^|\D)(\d{1,2})[-_.\/](\d{1,2})[-_.\/](\d{4}|\d{2})(?!\d)/.exec(t))){y=m[3];mo=m[2];d=m[1];return ok()}
+  if((m=/(?:^|\D)((?:19|20)\d\d)(\d\d)(\d\d)(?!\d{1,3}(?:\D|$))/.exec(t))||(m=/(?:^|\D)((?:19|20)\d\d)(\d\d)(\d\d)/.exec(t))){y=m[1];mo=m[2];d=m[3];return ok()}
+  return '';};
+/* Texto corto para mostrar una fecha AAAA-MM-DD: "15-03-2026". */
+G.fechaTxt=function(f){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+/* Clave para reconocer "la misma fecha" en otra toma: la fecha si la hay; si no, el nombre en minúsculas. */
+G.claveVersion=function(t){return G.fechaDe(t)||String(t||'').trim().toLowerCase()};
 G.geoOk=function(g){if(!g||typeof g!=='object')return null;var e=+g.e,n=+g.n,hu=Math.round(+g.huso||19),hem=g.hem==='N'?'N':'S';
   if(!(isFinite(e)&&isFinite(n)&&e>100000&&e<900000&&n>0&&n<10000000&&hu>=1&&hu<=60))return null;
   var z=g.z===''||g.z==null?null:+g.z;return {e:e,n:n,z:isFinite(z)?z:null,huso:hu,hem:hem}};

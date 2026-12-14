@@ -202,10 +202,10 @@ if(LANG==='en'&&d.tr){(function(){var M=d.tr,SKIP={id:1,target:1,file:1,files:1,
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',tlPlay:'Ver avance',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',tlPlay:'Play progress',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -244,6 +244,7 @@ function vid360(s){
 var byId={},list=$('list'),cur=null,HIST=[];
 var quiz={n:0,pts:0,ans:{}};
 var cmp={on:false,o:null,v2:null,sc2:null,cache:{},x:50,L:0,R:1,ui:false,prevEp:0};
+var AV={t:0}; /* reproducción de la línea de tiempo (▶ Ver avance) */
 var scenes=d.scenes.map(function(s){
   var m=s.multires; // cubo multiresolución (teselas) o imagen equirectangular única
   var lim=G.viewLimit(Marzipano,m?m.levels[m.levels.length-1].size:s.width,s.zoom);
@@ -400,7 +401,10 @@ function go(id,instant){
 function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60);
   var o=byId[id];if(!o)return;
   o.scene.view().setParameters(o.data.initialViewParameters);
-  o.scene.switchTo({transitionDuration:instant?0:(T.transition==='fade'?600:900)});
+  /* La transición de Marzipano lleva TODAS las capas a opacidad 1: así quedaban visibles las versiones ocultas. Se respeta la opacidad de cada una. */
+  o.scene.switchTo({transitionDuration:instant?0:(T.transition==='fade'?600:900),transitionUpdate:function(v,ns){
+    ns.listLayers().forEach(function(L){var k=o.eps?o.eps.indexOf(L):-1,t=k>=0?o.epv[k]:(L===o.layerObj?(o.lvis!=null?o.lvis:o.op):1);L.mergeEffects({opacity:v*t})});
+    ns.hotspotContainer().domElement().style.opacity=v}});
   var prevCur=cur;cur=o;if(prevCur&&prevCur!==o&&!window.__goBack){HIST.push(prevCur.data.id);if(HIST.length>50)HIST.shift()}window.__goBack=false;
   scenes.forEach(function(x){x.a.className=x===o?'on':''});
   $('ttl').textContent=d.name+(d.scenes.length>1?' · '+nmD(o.data):'');
@@ -412,16 +416,28 @@ function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60
   speak('');
   var tl=$('tl');if(!tl){tl=document.createElement('div');tl.id='tl';document.body.appendChild(tl);stop(tl)}
   tl.innerHTML='';tl.className=o.eps?'show':'';
-  if(o.eps){[(o.data.epochBase||tr('base'))].concat(o.data.epochs.map(function(e){return e.label||''})).forEach(function(lb,i){var b=document.createElement('button');b.type='button';b.textContent=lb||('#'+(i+1));b.className=i===o.epi?'on':'';b.onclick=function(){setEpoch(o,i)};tl.appendChild(b)})}
+  if(o.eps){
+    var pb=document.createElement('button');pb.type='button';pb.id='tlPlay';pb.className='play';pb.textContent='▶';pb.title=tr('tlPlay');pb.setAttribute('aria-label',tr('tlPlay'));pb.onclick=function(){avance(o)};tl.appendChild(pb);
+    epLabels(o).forEach(function(lb,i){var b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=lb||('#'+(i+1));b.className=i===o.epi?'on':'';b.onclick=function(){avStop();setEpoch(o,i)};tl.appendChild(b)})}
   $('pano').style.filter=G.fxFilter(o.data.adjust);
   scenes.forEach(function(x){if(x.vid&&x!==o)x.vid.pause()});
   if(o.vid)o.vid.play();if(window.__vidUI)window.__vidUI(o);
   if(window.__onGo)window.__onGo(o);
 }
 function setEpoch(o,i){
-  o.epi=i;Array.prototype.forEach.call($('tl').children,function(b,k){b.className=k===i?'on':''});
+  o.epi=i;G.ultVer=G.claveVersion(epLabels(o)[i]);
+  Array.prototype.forEach.call($('tl').querySelectorAll('[data-i]'),function(b){b.className=+b.dataset.i===i?'on':'';if(+b.dataset.i===i&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'})});
   var from=o.epv.slice(),to=o.eps.map(function(_,k){return k===i-1?1:0}),t0=performance.now();
   (function f(t){var p=Math.min(1,(t-t0)/450);o.eps.forEach(function(L,k){o.epv[k]=from[k]+(to[k]-from[k])*p;L.setEffects({opacity:o.epv[k]})});if(p<1)requestAnimationFrame(f)})(t0);
+}
+function epLabels(o){return [(o.data.epochBase||tr('base'))].concat((o.data.epochs||[]).map(function(e){return e.label||''}))}
+/* ▶ Ver avance: recorre las fechas de la toma, una cada 2,2 s, y se detiene en la última. */
+function avStop(){if(AV.t){clearInterval(AV.t);AV.t=0}var p=$('tlPlay');if(p){p.textContent='▶';p.classList.remove('on')}var q=$('cmpP');if(q){q.textContent='▶ '+tr('tlPlay');q.classList.remove('on')}}
+function avance(o){
+  if(AV.t){avStop();return}if(!o||!o.eps)return;var n=o.eps.length;
+  if(o.epi>=n)setEpoch(o,0);var p=$('tlPlay');if(p){p.textContent='❚❚';p.classList.add('on')}
+  if(GA)GA('event','progress_play',{scene_id:o.data.id});
+  AV.t=setInterval(function(){if(cur!==o||cmp.on){avStop();return}setEpoch(o,o.epi+1);if(o.epi>=n)avStop()},2200);
 }
 $('capaR').addEventListener('input',function(e){if(cur&&cur.layerObj){cur.op=e.target.value/100;cur.layerObj.setEffects({opacity:cur.op})}});
 stop($('capa'));
@@ -772,7 +788,7 @@ function cmpOpts(o){
 }
 function cmpLeft(o,opt){ // lado izquierdo = visor principal (base, versión o capa)
   if(o.eps){var ei=opt.ei||0;o.epi=ei;o.eps.forEach(function(L,k){o.epv[k]=k===ei-1?1:0;L.setEffects({opacity:o.epv[k]})})}
-  if(o.layerObj)o.layerObj.setEffects({opacity:opt.layer?1:0});
+  if(o.layerObj){o.lvis=opt.layer?1:0;o.layerObj.setEffects({opacity:o.lvis})}
 }
 function cmpRight(o,opt){ // lado derecho = segundo visor, recortado por la cortina
   var s=o.data,key=s.id+'|'+(opt.base?'base':opt.file),sc=cmp.cache[key];
@@ -805,12 +821,22 @@ function cmpUI(){
   var L=document.createElement('div');L.id='cmpL';L.className='cmpS';
   var R=document.createElement('div');R.id='cmpR';R.className='cmpS';
   var X=document.createElement('button');X.id='cmpX';X.type='button';X.textContent='✕ '+tr('cmpOut');X.onclick=cmpOff;
-  [h,L,R,X].forEach(function(e){document.body.appendChild(e);stop(e)});
+  var P=document.createElement('button');P.id='cmpP';P.type='button';P.textContent='▶ '+tr('tlPlay');P.onclick=cmpPlay;
+  [h,L,R,X,P].forEach(function(e){document.body.appendChild(e);stop(e)});
   var drag=false;
   h.addEventListener('pointerdown',function(e){drag=true;try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
   h.addEventListener('pointermove',function(e){if(!drag)return;var r=$('pano').getBoundingClientRect();cmpPos((e.clientX-r.left)/r.width*100)});
   ['pointerup','pointercancel'].forEach(function(ev){h.addEventListener(ev,function(){drag=false})});
   h.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){cmpPos(cmp.x-4);e.preventDefault()}else if(e.key==='ArrowRight'){cmpPos(cmp.x+4);e.preventDefault()}});
+}
+/* En comparar, ▶ avanza el lado derecho por las fechas siguientes a la del lado izquierdo. */
+function cmpPlay(){
+  if(AV.t){avStop();return}if(!cmp.on)return;
+  var a=cmpOpts(cmp.o),last=a.length-1;if(a[last].layer)last--;
+  var sig=function(r){r++;if(r===cmp.L)r++;return r};
+  if(sig(cmp.R)>last){cmp.R=cmp.L===0?1:0;cmpApply()}
+  var q=$('cmpP');q.textContent='❚❚ '+tr('tlPlay');q.classList.add('on');
+  AV.t=setInterval(function(){if(!cmp.on){avStop();return}var r=sig(cmp.R);if(r>last){avStop();return}cmp.R=r;cmpApply();if(sig(r)>last)avStop()},2200);
 }
 function cmpOn(li,ri){
   if(!cur||cmp.on)return;var a=cmpOpts(cur);if(a.length<2)return;
@@ -824,15 +850,23 @@ function cmpOn(li,ri){
 function cmpOff(){
   if(!cmp.on)return;cmp.on=false;var o=cmp.o;
   document.body.classList.remove('cmp');$('pano2').style.display='none';
-  if(o.eps){o.epv=o.eps.map(function(){return 0});o.eps.forEach(function(L){L.setEffects({opacity:0})});if(cur===o)setEpoch(o,cmp.prevEp)}
-  if(o.layerObj)o.layerObj.setEffects({opacity:o.op});
+  avStop();
+  if(o.eps){o.epv=o.eps.map(function(){return 0});o.eps.forEach(function(L){L.setEffects({opacity:0})});if(cur===o)setEpoch(o,cmp.prevEp);else o.epi=0}
+  if(o.layerObj){o.lvis=null;o.layerObj.setEffects({opacity:o.op})}
   var b=$('bCmp');if(b)b.className='';
 }
 (function(){
   if(!scenes.some(function(o){return cmpOpts(o).length>1}))return;
   var b=document.createElement('button');b.id='bCmp';b.type='button';b.title=tr('cmp');b.setAttribute('aria-label',tr('cmp'));b.textContent='◧';b.style.display='none';
   bar0.insertBefore(b,$('bFull'));b.onclick=function(){if(cmp.on)cmpOff();else cmpOn()};
-  var prev=window.__onGo;window.__onGo=function(o){if(prev)prev(o);if(cmp.on&&cmp.o!==o)cmpOff();b.style.display=cmpOpts(o).length>1?'':'none'};
+  /* Al cambiar de cámara se mantiene la comparación (y la fecha vista) buscando la misma fecha o el mismo nombre en la nueva toma. */
+  var prev=window.__onGo;window.__onGo=function(o){if(prev)prev(o);avStop();
+    var busca=function(a,k){for(var i=0;i<a.length;i++)if(G.claveVersion(a[i].label)===k)return i;return -1};
+    if(cmp.on&&cmp.o!==o){
+      var a0=cmpOpts(cmp.o),kL=G.claveVersion(a0[cmp.L].label),kR=G.claveVersion(a0[cmp.R].label),x=cmp.x;cmpOff();
+      var a=cmpOpts(o);if(a.length>1){var li=busca(a,kL),ri=busca(a,kR);if(li<0)li=0;if(ri<0||ri===li)ri=li===a.length-1?0:a.length-1;cmpOn(li,ri);cmpPos(x)}
+    }else if(!cmp.on&&o.eps&&G.ultVer){var i=busca(epLabels(o).map(function(l){return {label:l}}),G.ultVer);if(i>=0&&i!==o.epi)setEpoch(o,i)}
+    b.style.display=cmpOpts(o).length>1?'':'none'};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')cmpOff()});
 })();
 
@@ -1658,6 +1692,7 @@ function aplicarLotes(t){
   /* comandos del visor: reutilizan sus botones aunque la interfaz nativa esté oculta */
   function seComando(c){
     var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
+    if(c==='avance'){var pa=document.getElementById(cmp.on?'cmpP':'tlPlay');if(pa)pa.click();return}
     if(c==='anterior'||c==='siguiente'){if(!scenes.length)return;var i=Math.max(0,scenes.indexOf(cur)),j=(i+(c==='siguiente'?1:-1)+scenes.length)%scenes.length;go(scenes[j].data.id);return}
     var b=ids[c]&&document.getElementById(ids[c]);if(b)b.click();
   }
