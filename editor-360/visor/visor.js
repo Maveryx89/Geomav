@@ -202,10 +202,10 @@ if(LANG==='en'&&d.tr){(function(){var M=d.tr,SKIP={id:1,target:1,file:1,files:1,
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',tlPlay:'Ver avance',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',tlPlay:'Ver avance',guia:'Recorrido guiado',gStep:'Paso {n} de {m}',gEnd:'Terminar el recorrido guiado',gPrev:'Paso anterior',gNext:'Paso siguiente',gPause:'Pausa',gPlay:'Seguir',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',tlPlay:'Play progress',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',tlPlay:'Play progress',guia:'Guided tour',gStep:'Step {n} of {m}',gEnd:'End guided tour',gPrev:'Previous step',gNext:'Next step',gPause:'Pause',gPlay:'Resume',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -870,6 +870,80 @@ function cmpOff(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape')cmpOff()});
 })();
 
+/* ---------- recorrido guiado paso a paso: texto + cámara + acción (settings.guia) ----------
+   guia = {pasos:[{titulo,texto,escena,vista:{yaw,pitch,fov},segundos,accion,izq,der,comando,resaltar}], inicio:false}
+   accion: '' | 'comparar' (fechas izq/der) | 'avance' (▶ de la línea de tiempo) | 'comando' (info, plano, medios, escenas, medir, compartir)
+   resaltar: anillo sobre un botón del visor (mismas claves que comando). */
+var GU={on:false,i:-1,t:0,rem:0,dur:0,pausa:false,raf:0,demo:0};
+(function(){
+  var g=T.guia,P=g&&Array.isArray(g.pasos)?g.pasos.filter(function(x){return x&&typeof x==='object'}):[];
+  if(!P.length)return;
+  var BTN={info:'bInfo',plano:'bPlan',medios:'bMedia',escenas:'bList',medir:'bMeasure',compartir:'bShare',comparar:'bCmp',pantalla:'bFull',recorrido:'bPilot',menu:'bList'};
+  var bar0=$('bar'),b=document.createElement('button');b.id='bGuia';b.type='button';b.title=tr('guia');b.setAttribute('aria-label',tr('guia'));b.textContent='🧭';
+  bar0.insertBefore(b,$('bFull'));b.onclick=function(){if(GU.on)fin();else iniciar(0)};
+  var box=document.createElement('div');box.id='guia';box.setAttribute('role','dialog');box.setAttribute('aria-label',tr('guia'));
+  box.innerHTML='<div class="gHd"><span id="gN"></span><button type="button" id="gX" aria-label="'+tr('gEnd')+'">✕</button></div><b id="gT"></b><p id="gTx"></p>'+
+    '<div class="gBar"><i id="gP"></i></div><div class="gCt"><button type="button" id="gA" aria-label="'+tr('gPrev')+'">◀</button><button type="button" id="gPa" aria-label="'+tr('gPause')+'">❚❚</button><button type="button" id="gS" aria-label="'+tr('gNext')+'">▶</button></div>';
+  document.body.appendChild(box);stop(box);
+  var ring=document.createElement('div');ring.id='guiaRing';document.body.appendChild(ring);
+  $('gX').onclick=fin;$('gA').onclick=function(){paso(GU.i-1)};$('gS').onclick=function(){if(GU.i>=P.length-1)fin();else paso(GU.i+1)};
+  $('gPa').onclick=function(){pausar(!GU.pausa)};
+  function txt(v){return String(v==null?'':v)}
+  function resaltar(k){var id=BTN[k]||k,e=k&&document.getElementById(id);
+    if(!e||!e.offsetParent){ring.className='';return}var r=e.getBoundingClientRect(),m=6;
+    ring.style.left=(r.left-m)+'px';ring.style.top=(r.top-m)+'px';ring.style.width=(r.width+2*m)+'px';ring.style.height=(r.height+2*m)+'px';ring.className='on'}
+  function comando(k){var e=document.getElementById(BTN[k]||'');if(e){e.click();GU.abierto=k}}
+  /* cierra lo que abrió un paso "Abrir…" (ficha, plano, medios, menú) antes de seguir */
+  function cerrarAbierto(){if(!GU.abierto)return;var k=GU.abierto;GU.abierto=0;
+    var m=$('info');if(k==='info'&&m&&m.className==='open')m.click();
+    if(k==='escenas'&&list)list.classList.remove('open');
+    GU.esc=true;try{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))}finally{GU.esc=false}}
+  function demoCortina(){cancelAnimationFrame(GU.demo);var t0=performance.now(),K=[50,25,75,50];
+    (function f(t){if(!cmp.on||!GU.on)return;var p=Math.min(1,(t-t0)/4200),s=p*3,k=Math.min(2,Math.floor(s)),u=s-k,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cmpPos(K[k]+(K[k+1]-K[k])*e);if(p<1)GU.demo=requestAnimationFrame(f)})(t0)}
+  function accion(st){
+    if(!GU.on)return;var a=st.accion||'';
+    if(a==='comparar'){var o=cur,L=cmpOpts(o);if(L.length<2)return;var bu=function(v,d){if(v==null||v==='')return d;var k=G.claveVersion(v);for(var i=0;i<L.length;i++)if(G.claveVersion(L[i].label)===k)return i;var n=parseInt(v,10);return n>=1&&n<=L.length?n-1:d};
+      if(cmp.on)cmpOff();cmpOn(bu(st.izq,0),bu(st.der,L.length-1));setTimeout(demoCortina,900)}
+    else if(a==='avance'){if(cur&&cur.eps&&!AV.t){setEpoch(cur,0);setTimeout(function(){if(GU.on&&!AV.t)avance(cur)},600)}}
+    else if(a==='comando'&&st.comando)comando(st.comando);
+    if(st.resaltar)setTimeout(function(){if(GU.on&&P[GU.i]===st)resaltar(st.resaltar)},a==='comando'?400:0);
+  }
+  function tic(){cancelAnimationFrame(GU.raf);var last=performance.now();
+    (function f(t){if(!GU.on)return;if(!GU.pausa){GU.rem-=t-last;$('gP').style.width=Math.max(0,Math.min(100,100-GU.rem/GU.dur*100))+'%';
+      if(GU.rem<=0){if(GU.i>=P.length-1){fin();return}paso(GU.i+1);return}}last=t;GU.raf=requestAnimationFrame(f)})(last)}
+  function paso(i){
+    if(i<0)i=0;if(i>=P.length)return;var st=P[i],prevSt=P[GU.i];GU.i=i;GU.pausa=false;
+    ring.className='';cancelAnimationFrame(GU.demo);avStop();
+    if(cmp.on&&st.accion!=='comparar')cmpOff();
+    cerrarAbierto();
+    $('gN').textContent=tr('gStep').replace('{n}',i+1).replace('{m}',P.length);$('gT').textContent=txt(st.titulo);$('gTx').textContent=txt(st.texto);
+    $('gPa').textContent='❚❚';$('gA').disabled=i===0;$('gS').textContent=i===P.length-1?'✓':'▶';
+    GU.dur=GU.rem=Math.max(2,Math.min(300,+st.segundos||8))*1000;$('gP').style.width='0%';
+    var v=st.vista&&isFinite(+st.vista.yaw)?{yaw:+st.vista.yaw,pitch:+st.vista.pitch||0,fov:+st.vista.fov||1.4}:null;
+    var mira=function(){if(GU.on&&P[GU.i]===st&&v&&cur)cur.scene.lookTo(v,{transitionDuration:1400})};
+    if(st.escena&&byId[st.escena]&&(!cur||cur.data.id!==st.escena)){go(st.escena,true);setTimeout(mira,150);setTimeout(function(){accion(st)},1100)}
+    else{mira();setTimeout(function(){accion(st)},v?900:200)}
+    if(GA)GA('event','guide_step',{step:i+1,title:txt(st.titulo).slice(0,90)});
+    tic();
+  }
+  function pausar(v){if(!GU.on)return;GU.pausa=v;$('gPa').textContent=v?'▶':'❚❚';$('gPa').setAttribute('aria-label',v?tr('gPlay'):tr('gPause'));box.classList.toggle('pausa',v)}
+  function iniciar(i){
+    if(window.setPilot&&pilot.on)window.setPilot(false);GU.auto=on;if(on)setAuto(false);
+    GU.on=true;box.className='on';document.body.classList.add('guia');b.className='on';
+    if(GA)GA('event','guide_start',{steps:P.length});paso(i||0);
+  }
+  function fin(){
+    if(!GU.on)return;cerrarAbierto();GU.on=false;cancelAnimationFrame(GU.raf);cancelAnimationFrame(GU.demo);avStop();if(cmp.on)cmpOff();
+    box.className='';ring.className='';document.body.classList.remove('guia');b.className='';if(GU.auto)setAuto(true);
+    if(GA)GA('event','guide_end',{step:GU.i+1,of:P.length});GU.i=-1;
+  }
+  $('pano').addEventListener('pointerdown',function(){if(GU.on&&!GU.pausa)pausar(true)});
+  document.addEventListener('keydown',function(e){if(!GU.on||GU.esc)return;if(e.key==='Escape')fin();else if(e.key===' '&&e.target===document.body){pausar(!GU.pausa);e.preventDefault()}});
+  window.addEventListener('resize',function(){if(GU.on&&P[GU.i]&&P[GU.i].resaltar)resaltar(P[GU.i].resaltar)});
+  window.__guia={iniciar:iniciar,fin:fin,paso:function(i){if(GU.on)paso(i)},estado:function(){return {on:GU.on,i:GU.i,n:P.length,pausa:GU.pausa}}};
+  if(g.inicio===true)setTimeout(function(){if(!GU.on)iniciar(0)},1600);
+})();
+
 /* ---------- modelo 3D (.glb) en ventana ---------- */
 function loadMV(){
   if(window.customElements&&customElements.get('model-viewer'))return Promise.resolve();
@@ -1052,6 +1126,7 @@ function applyLink(q,first){
     else if(q.ocultar!=null){var hid=sp(q.ocultar);window.__grpSet(function(n){return hid.indexOf(n.toLowerCase())>=0})}
   }
   if(q.etiqueta!=null&&window.__tagPick)window.__tagPick(q.etiqueta);
+  if(q.guia!=null&&q.guia!=='0'&&window.__guia)setTimeout(function(){window.__guia.iniciar(Math.max(0,(parseInt(q.guia,10)||1)-1))},400);
   if(q.comparar!=null&&q.comparar!=='0'&&cur){cmpOff();cmpOn((parseInt(q.izq,10)||1)-1,q.der?parseInt(q.der,10)-1:-1)}
   return !!o;
 }
@@ -1212,6 +1287,7 @@ function ACT(m){
   else if(A==='correo'){if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))location.href='mailto:'+v+(m.title?'?subject='+encodeURIComponent(m.title):'')}
   else if(A==='mapa'){if(v)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v),'_blank','noopener')}
   else if(A==='recorrido')clickId('bPilot');
+  else if(A==='guia'){if(window.__guia)window.__guia.iniciar(0)}
   else if(A==='medir')clickId('bMeasure');
   else if(A==='comparar')clickId('bCmp');
   else if(A==='full')clickId('bFull');
@@ -1692,6 +1768,7 @@ function aplicarLotes(t){
   /* comandos del visor: reutilizan sus botones aunque la interfaz nativa esté oculta */
   function seComando(c){
     var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
+    if(c==='guia'){if(window.__guia)window.__guia.iniciar(0);return}
     if(c==='avance'){var pa=document.getElementById(cmp.on?'cmpP':'tlPlay');if(pa)pa.click();return}
     if(c==='anterior'||c==='siguiente'){if(!scenes.length)return;var i=Math.max(0,scenes.indexOf(cur)),j=(i+(c==='siguiente'?1:-1)+scenes.length)%scenes.length;go(scenes[j].data.id);return}
     var b=ids[c]&&document.getElementById(ids[c]);if(b)b.click();

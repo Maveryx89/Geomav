@@ -346,6 +346,9 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 .bubble .nmeta{margin-top:6px;font-size:11px;opacity:.8}.hs.nota.res{opacity:.55}
 #noteTools .nt{padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin:6px 0;cursor:pointer;background:var(--panel2)}#noteTools .nt:hover{border-color:var(--acc)}#noteTools .nt small{display:block;color:var(--mut)}#noteTools .nt.res{opacity:.6}
 .epr{display:flex;gap:6px;align-items:center;margin:6px 0}.epr input{flex:1;min-width:0}
+.guP{border:1px solid var(--line,#ffffff22);border-radius:10px;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.guH{display:flex;align-items:center;gap:4px}.guH b{font-size:13px}.guH span{flex:1;min-width:0;font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guH button{padding:2px 7px;min-width:0}.guP textarea{resize:vertical}.guP .row label{flex:1;display:flex;flex-direction:column;gap:2px}.guP small.warn{color:#e0a030}
 .epHint{display:block;margin-top:6px;opacity:.8;line-height:1.35}#epSort{margin-top:6px}
 .sldr{width:100%;accent-color:var(--acc)}
 .pick{display:flex;gap:6px;flex-wrap:wrap}
@@ -571,6 +574,10 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
     <section class="sec" id="secLearn">
       <button class="sh" type="button">E-Learning<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="learnTools"></div>
+    </section>
+    <section class="sec t-proy" id="secGuia">
+      <button class="sh" type="button">Recorrido guiado<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="guiaUI"></div>
     </section>
     <section class="sec t-proy" id="secSet">
       <button class="sh" type="button">Ajustes del tour<span class="sp2"></span><i>▾</i></button>
@@ -867,7 +874,7 @@ function select(sc,opts){
   sc.ms.switchTo({transitionDuration:(opts&&opts.instant)?0:500});
   renderHotspots(sc);renderList();syncUI();applyFilt();
 }
-window.__GE={get S(){return S},select:function(x){select(x)},panel:function(h,n){openPanel(h,n)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)},hs:function(sc){renderHotspots(sc||S.cur)}};
+window.__GE={get S(){return S},select:function(x){select(x)},tab:function(t,s){setTab(t,false,s)},panel:function(h,n){openPanel(h,n)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)},hs:function(sc){renderHotspots(sc||S.cur)}};
 function applyFilt(){$('#pano').style.filter=S.cur?G.fxFilter(S.cur.adjust):''}
 
 /* ---------- hotspots ---------- */
@@ -1607,7 +1614,7 @@ var TABS=[
  {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}],['ajustes','Ajustes',[['secM3dEd']],function(){drawM3dEd()}],['camara','Cámara',[['secM3dEd']],function(){drawM3dEd()}],['hotspots','Hotspots',[['secM3dEd']],function(){drawM3dEd()}],['panos','Panoramas',[['secM3dEd']],function(){drawM3dEd()}],['entorno','Entorno',[['secM3dEd']],function(){drawM3dEd()}],['luces','Luces',[['secM3dEd']],function(){drawM3dEd()}],['animaciones','Animaciones',[['secM3dEd']],function(){drawM3dEd()}],['objetos','Objetos',[['secM3dEd']],function(){drawM3dEd()}],['variantes','Variantes',[['secM3dEd']],function(){drawM3dEd()}],['fx','FX',[['secM3dEd']],function(){drawM3dEd()}]]},
  {id:'plan',n:'Planos',subs:[['lista','Lista',[['secPlan',['!','Conectar automáticamente','Radar']]]],['hotspots','Hotspots',[['secPlan',['Conectar automáticamente']]],null,'Primero sube el plano y ubica las escenas en Planos › Lista.'],['radar','Radar',[['secPlan',['Radar']]],null,'Primero sube el plano en Planos › Lista.']]},
  {id:'audio',n:'Audios',subs:[['lista','Lista',[['secAudio',['Música de fondo']]]],['ajustes','Ajustes',[['secAudio',['Esta escena']]]]]},
- {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
+ {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['guia','Recorrido guiado',[['secGuia']],function(){drawGuia()}],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
  {id:'notas',n:'Notas',gx:1,subs:[['lista','Lista',[['secNotes']]]]}
 ];
 var CUR={tab:'pano',sub:'lista'},LASTSUB={};
@@ -2808,6 +2815,57 @@ $('#fileEpoch').onchange=async function(e){
   if(mal)toast(mal+(mal>1?' versiones no son':' versión no es')+' 2:1; se verá deformada.',true);
   else toast((n>1?n+' versiones agregadas':'Versión agregada')+(fechas?' y ordenadas por fecha':'')+'. Míralas en Previsualizar.');
 };
+/* ---------- recorrido guiado paso a paso (S.set.guia) ---------- */
+var GUIA_ACC=[['','Ninguna'],['comparar','Comparar dos fechas con la cortina'],['avance','▶ Ver avance (línea de tiempo)'],['comando','Abrir…']];
+var GUIA_CMD=[['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['escenas','Menú de escenas'],['medir','Medir'],['compartir','Compartir']];
+var GUIA_RES=[['','Nada'],['escenas','Menú de escenas'],['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['comparar','Comparar'],['medir','Medir'],['compartir','Compartir'],['pantalla','Pantalla completa']];
+function guiaDatos(){var g=S.set.guia;if(!g||typeof g!=='object'||!Array.isArray(g.pasos))g=S.set.guia={pasos:[],inicio:false};return g}
+function guiaVista(st){var sc=S.cur;if(!sc)return false;var p=sc.ms.view().parameters();st.escena=sc.id;st.vista={yaw:+p.yaw.toFixed(4),pitch:+p.pitch.toFixed(4),fov:+p.fov.toFixed(4)};return true}
+function guiaFechas(sc){if(!sc)return [];return [sc.epochBase||'Base'].concat((sc.epochs||[]).map(function(e,i){return e.label||('#'+(i+2))}))}
+function drawGuia(){
+  var u=$('#guiaUI');if(!u)return;var g=guiaDatos(),P=g.pasos;
+  var opt=function(L,v){return L.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===(v||'')?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')};
+  var byIdE=function(id){for(var i=0;i<S.scenes.length;i++)if(S.scenes[i].id===id)return S.scenes[i];return null};
+  var h='<small>Un recorrido con texto que mueve la cámara paso a paso y puede abrir el comparador, reproducir el avance o resaltar un botón. Se inicia con el botón 🧭 del tour. Ubica la vista en el panorama y pulsa “Agregar paso”.</small>'+
+    '<div class="chk"><input type="checkbox" id="guIni"'+(g.inicio?' checked':'')+'><label for="guIni" style="margin:0;color:inherit;font-size:13px">Iniciar solo al abrir el tour</label></div>';
+  P.forEach(function(st,i){
+    var sc=byIdE(st.escena),F=guiaFechas(sc),fo=F.map(function(f){return [f,f]});
+    h+='<div class="guP" data-i="'+i+'"><div class="guH"><b>Paso '+(i+1)+'</b><span>'+esc(sc?sc.name:(st.escena?'Escena no encontrada':'Sin vista'))+'</span>'+
+      '<button type="button" class="guVer" title="Ver esta vista">👁</button><button type="button" class="guCam" title="Usar la vista actual">📷</button><button type="button" class="guUp" title="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" class="guDn" title="Bajar"'+(i<P.length-1?'':' disabled')+'>↓</button><button type="button" class="danger guX" title="Quitar paso">✕</button></div>'+
+      '<input type="text" class="guT" maxlength="80" placeholder="Título del paso" value="'+esc(st.titulo||'')+'">'+
+      '<textarea class="guTx" rows="3" maxlength="600" placeholder="Texto que se muestra en este paso">'+esc(st.texto||'')+'</textarea>'+
+      '<div class="row"><label>Segundos<input type="number" class="guS" min="2" max="300" value="'+(st.segundos||8)+'"></label><label>Resaltar<select class="guR">'+opt(GUIA_RES,st.resaltar)+'</select></label></div>'+
+      '<label>Acción<select class="guA">'+opt(GUIA_ACC,st.accion)+'</select></label>'+
+      (st.accion==='comparar'?(F.length>1?'<div class="row"><label>Izquierda<select class="guI">'+opt(fo,st.izq||F[0])+'</select></label><label>Derecha<select class="guD">'+opt(fo,st.der||F[F.length-1])+'</select></label></div>':'<small class="warn">Esta escena no tiene versiones por fecha: agrégalas en Panoramas › Mejorar.</small>'):'')+
+      (st.accion==='avance'&&F.length<2?'<small class="warn">Esta escena no tiene versiones por fecha.</small>':'')+
+      (st.accion==='comando'?'<label>Abrir<select class="guC">'+opt(GUIA_CMD,st.comando||'info')+'</select></label>':'')+
+      '</div>';
+  });
+  h+='<button class="wide" id="guAdd" type="button">+ Agregar paso con la vista actual</button>';
+  if(P.length)h+='<button class="wide danger" id="guClr" type="button">Borrar el recorrido guiado</button><small>Pruébalo en Previsualizar con el botón 🧭.</small>';
+  u.innerHTML=h;
+  $('#guIni').onchange=function(e){g.inicio=e.target.checked};
+  $('#guAdd').onclick=function(){if(!S.cur){toast('Primero agrega un panorama.',true);return}var st={titulo:'',texto:'',segundos:8,accion:'',resaltar:''};guiaVista(st);P.push(st);drawGuia();
+    var ts=u.querySelectorAll('.guT');if(ts.length)ts[ts.length-1].focus()};
+  if($('#guClr'))$('#guClr').onclick=function(){if(confirm('¿Borrar todos los pasos del recorrido guiado?')){g.pasos=[];drawGuia()}};
+  Array.prototype.forEach.call(u.querySelectorAll('.guP'),function(el){
+    var i=+el.dataset.i,st=P[i],q=function(c){return el.querySelector(c)};
+    q('.guT').oninput=function(e){st.titulo=e.target.value};
+    q('.guTx').oninput=function(e){st.texto=e.target.value};
+    q('.guS').oninput=function(e){st.segundos=Math.max(2,Math.min(300,+e.target.value||8))};
+    q('.guR').onchange=function(e){st.resaltar=e.target.value};
+    q('.guA').onchange=function(e){st.accion=e.target.value;delete st.izq;delete st.der;if(st.accion!=='comando')delete st.comando;else st.comando='info';
+      if(st.accion==='comparar'){var F=guiaFechas(byIdE(st.escena));if(F.length>1){st.izq=F[0];st.der=F[F.length-1]}}drawGuia()};
+    if(q('.guI'))q('.guI').onchange=function(e){st.izq=e.target.value};
+    if(q('.guD'))q('.guD').onchange=function(e){st.der=e.target.value};
+    if(q('.guC'))q('.guC').onchange=function(e){st.comando=e.target.value};
+    q('.guCam').onclick=function(){if(guiaVista(st)){drawGuia();toast('Paso '+(i+1)+': vista actualizada.')}};
+    q('.guVer').onclick=function(){var sc=byIdE(st.escena);if(!sc)return;if(S.cur!==sc)select(sc,{instant:true});if(st.vista)setTimeout(function(){sc.ms.lookTo(st.vista,{transitionDuration:600})},S.cur===sc?0:80)};
+    q('.guUp').onclick=function(){if(i){P.splice(i-1,0,P.splice(i,1)[0]);drawGuia()}};
+    q('.guDn').onclick=function(){if(i<P.length-1){P.splice(i+1,0,P.splice(i,1)[0]);drawGuia()}};
+    q('.guX').onclick=function(){P.splice(i,1);drawGuia()};
+  });
+}
 function drawWps(){
   var sc=S.cur,u=$('#wpUI');if(!sc||!u)return;var W=sc.wps||(sc.wps=[]);
   u.innerHTML=W.map(function(w,i){return '<div class="epr"><span style="flex:1">Punto '+(i+1)+'</span><button type="button" class="wpGo" data-i="'+i+'">Ver</button><button type="button" class="danger wpX" data-i="'+i+'" aria-label="Quitar punto">✕</button></div>'}).join('')+
@@ -3366,7 +3424,7 @@ function fontApply(){
 function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
 async function saveTemplate(){
-  var st=Object.assign({},S.set);delete st.pass;
+  var st=Object.assign({},S.set);delete st.pass;delete st.guia;
   var t={format:'geomav-plantilla-1',creada:new Date().toISOString().slice(0,10),settings:st,
     brand:{accent:S.brand.accent||'',bar:S.brand.bar||'',logoLink:S.brand.logoLink||''},
     info:Object.assign({},S.info),buttons:(S.buttons||[]).map(function(b){return {k:b.k,label:b.label,val:b.val}})};

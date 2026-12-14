@@ -637,3 +637,23 @@ body.sk-v-ola #vc{bottom:96px}
   #magBar .mi{min-width:48px;flex:none}
   body.sk-revista #magT{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
 }
+
+/* recorrido guiado */
+#guia{box-sizing:border-box;position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;width:min(440px,calc(100% - 24px));background:#0A1118e6;color:#fff;border:1px solid #fff3;border-radius:14px;padding:12px 14px 10px;box-shadow:0 6px 24px #0008;backdrop-filter:blur(6px)}
+#guia.on{display:block}
+#guia .gHd{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+#guia .gHd button{background:transparent;border:0;color:#fff;font-size:14px;cursor:pointer;padding:2px 4px}
+#guia b{display:block;font-size:16px;margin:4px 0 2px}
+#guia p{margin:0 0 8px;font-size:13px;line-height:1.45;opacity:.92;max-height:30vh;overflow:auto}
+#guia .gBar{height:3px;background:#fff2;border-radius:2px;overflow:hidden}#guia .gBar i{display:block;height:100%;width:0;background:var(--v-acc)}
+#guia.pausa .gBar i{opacity:.5}
+#guia .gCt{display:flex;justify-content:center;gap:8px;margin-top:8px}
+#guia .gCt button{min-width:44px;min-height:34px;background:#fff1;color:#fff;border:1px solid #fff3;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+#guia .gCt button:disabled{opacity:.35;cursor:default}
+#guia .gCt #gPa{background:var(--v-acc);color:var(--v-onacc);border-color:transparent}
+#guiaRing{position:fixed;z-index:9;pointer-events:none;border:3px solid var(--v-acc);border-radius:12px;display:none;animation:gRing 1.2s ease-in-out infinite}
+#guiaRing.on{display:block}
+@keyframes gRing{0%,100%{box-shadow:0 0 0 0 #fff8}50%{box-shadow:0 0 0 8px #fff0}}
+body.guia #tl{bottom:auto;top:64px}
+body.guia.cmp #guia{bottom:96px}
+@media (max-width:600px){#guia{bottom:58px;padding:10px 12px 8px}#guia b{font-size:15px}#guia p{font-size:12.5px;max-height:22vh}body.guia.cmp #guia{bottom:180px}body.guia #vc{display:none}#guia{bottom:16px}}
