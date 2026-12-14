@@ -495,7 +495,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
   <button id="btnShare" class="primary" disabled title="Publica el tour en Netlify y obtén enlace, QR y código para insertar">☁ Publicar y compartir</button>
   </div>
   <input id="fileImgs" type="file" accept="image/*,video/mp4,video/webm,.mp4,.webm,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
-  <input id="fileZip" type="file" accept=".zip,application/zip" hidden><input id="fileVtp" type="file" accept=".vtp" hidden><input id="fileVtpDir" type="file" webkitdirectory multiple hidden><input id="fileVtpFs" type="file" accept="image/*,.glb,model/gltf-binary" multiple hidden>
+  <input id="fileZip" type="file" accept=".zip,application/zip" hidden><input id="fileTourDir" type="file" webkitdirectory multiple hidden><input id="fileVtp" type="file" accept=".vtp" hidden><input id="fileVtpDir" type="file" webkitdirectory multiple hidden><input id="fileVtpFs" type="file" accept="image/*,.glb,model/gltf-binary" multiple hidden>
 </header>
 <nav id="tabs" aria-label="Secciones del editor">
   <div id="tabRow" role="tablist"></div>
@@ -511,7 +511,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
     <section class="sec open t-pano" id="secScenes">
       <button class="sh" type="button">Escenas <span class="ct" id="count"></span><i>▾</i></button>
       <div class="sb">
-        <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button">Abrir tour (ZIP)</button></div><div class="row"><button id="btnVtp" type="button" title="Lee panoramas, fechas del comparador y el modelo 3D con sus puntos desde un proyecto de 3DVista">Importar proyecto 3DVista (.vtp)</button></div>
+        <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button" title="ZIP del Editor 360, ZIP publicado (Netlify) o tour exportado de 3DVista">Abrir tour (ZIP)</button></div><div class="row"><button id="btnImportDir" type="button" title="Carpeta de un tour ya publicado: del Editor 360 o exportado de 3DVista">Abrir carpeta de tour</button><button id="btnVtp" type="button" title="Lee panoramas, fechas del comparador y el modelo 3D con sus puntos desde un proyecto de 3DVista">Importar proyecto 3DVista (.vtp)</button></div>
         <input type="search" id="scQ" placeholder="Buscar escena o etiqueta…" aria-label="Buscar escena" autocomplete="off">
         <div id="tagBar"></div>
         <div id="list"></div>
@@ -687,6 +687,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="jszip.min.js"></script>
 <script src="visor/icons.js"></script>
 <script src="vtp-import.js"></script>
+<script src="tdv-import.js"></script>
 <script src="ctx-menu.js"></script>
 <script src="visor/skin-engine.js"></script>
 <script src="visor/skin-plantillas.js"></script>
@@ -1813,7 +1814,7 @@ async function abrirTour(){
   if(!RECOK){$('#fileZip').click();return}
   var h;
   try{
-    var r=await window.showOpenFilePicker({multiple:false,types:[{description:'Tour GEOMAV (.zip)',accept:{'application/zip':['.zip']}}]});
+    var r=await window.showOpenFilePicker({multiple:false,types:[{description:'Tour (.zip): Editor 360 o 3DVista',accept:{'application/zip':['.zip']}}]});
     h=r[0];
   }catch(e){return}   /* el usuario canceló */
   try{
@@ -1892,7 +1893,7 @@ var GE_VER='v1.6';
 function drawTours(){
   var u=$('#toursTools');if(!u)return;var nh=0,pw=0;S.scenes.forEach(function(sc){nh+=(sc.hs||[]).length;pw+=sc.blob?sc.blob.size:0});
   u.innerHTML='<div class="tcard"><h4>'+esc(S.name||$('#tourName').value||'Mi tour 360°')+'</h4><small>'+S.scenes.length+' panoramas · '+nh+' hotspots · '+(pw?fmtMB(pw):'sin imágenes')+'</small><small>El tour vive en esta ventana: guárdalo como ZIP para reabrirlo después.</small></div>'+
-    '<div class="row"><button class="primary" type="button" id="trOpen">Abrir tour (ZIP)</button><button type="button" id="trNew">+ Nuevo tour</button></div>'+
+    '<div class="row"><button class="primary" type="button" id="trOpen" title="ZIP del Editor 360, ZIP publicado o tour exportado de 3DVista">Abrir tour (ZIP)</button><button type="button" id="trOpenDir">Abrir carpeta</button><button type="button" id="trNew">+ Nuevo tour</button></div>'+
     '<div class="row"><button type="button" id="trPrev"'+(S.scenes.length?'':' disabled')+'>▶ Previsualizar</button><button type="button" id="trSave"'+(S.scenes.length?'':' disabled')+'>Guardar / publicar…</button></div>'+
     '<div class="row"><button type="button" id="trDup"'+(S.scenes.length?'':' disabled')+'>Duplicar tour (descargar copia)</button></div>'+
     '<div class="row"><button type="button" id="trVid"'+(S.scenes.length?'':' disabled')+'>Exportar recorrido en video…</button></div>'+
@@ -1901,7 +1902,7 @@ function drawTours(){
     '<h5>Ayuda y versión</h5><small>Editor de tours 360° GEOMAV '+GE_VER+'. La app de escritorio para Windows se actualiza sola desde las notas de versión.</small>'+
     '<div class="row"><button type="button" id="trNotas">Notas de versión</button><button type="button" id="trBug">Reportar un problema</button></div>'+
     '<div class="row"><button type="button" id="trPref">Preferencias del editor…</button></div>';
-  $('#trOpen').onclick=abrirTour;
+  $('#trOpen').onclick=abrirTour;$('#trOpenDir').onclick=function(){$('#fileTourDir').click()};
   if($('#recQ')){$('#recQ').oninput=function(e){RECQ.q=e.target.value;recDraw()};
     $('#recOrd').onchange=function(e){RECQ.ord=e.target.value;recDraw()}}
   recDraw();
@@ -3580,6 +3581,8 @@ $('#tourName').oninput=function(e){S.name=e.target.value};
 $('#btnAdd').onclick=$('#btnAdd2').onclick=function(){$('#fileImgs').click()};
 $('#fileImgs').onchange=function(e){addFiles(e.target.files);e.target.value=''};
 $('#btnImport').onclick=function(){$('#fileZip').click()};
+$('#btnImportDir').onclick=function(){$('#fileTourDir').click()};
+$('#fileTourDir').onchange=function(e){var L=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(L.length)importDir(L)};
 /* ---------- importar proyecto de 3DVista (.vtp): solo datos del usuario, ver vtp-import.js ---------- */
 var VTP=null;
 $('#btnVtp').onclick=function(){$('#fileVtp').click()};
@@ -3813,20 +3816,80 @@ async function saveBlob(blob,name){
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 }
 
+/* ---------- abrir tours exportados: ZIP o carpeta, del Editor 360 (tour.json) o de 3DVista (script.js). Ver tdv-import.js ---------- */
 async function importZip(file){
+  try{toast('Abriendo tour…');await abrirFuente(GEOMAV.tdv.fuenteDeZip(await JSZip.loadAsync(file)),file.name)}
+  catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
+}
+async function importDir(files){
+  try{toast('Abriendo carpeta…');var n=(files[0].webkitRelativePath||'').split('/')[0]||'tour';await abrirFuente(GEOMAV.tdv.fuenteDeLista(files),n)}
+  catch(e){toast('No se pudo abrir: '+(e&&e.message||e),true)}
+}
+async function abrirFuente(F,nombre){
+  if(F.tipo==='geomav')return importGeomav(F);
+  if(F.tipo==='tdv')return importTdv(F,nombre);
+  throw new Error('No se reconoce el tour: debe traer tour.json (Editor 360) o script.js / script_general.js (3DVista).');
+}
+/* Rearma una panorámica equirectangular desde teselas de cubo. get(cara,fila,col) -> Promise<Blob|null>.
+   N: {cara, filas, cols}. Devuelve un File JPG de ancho 4 × cara (máx. MAX_W). */
+async function equiDesdeCubo(get,N,nombre,paso){
+  var S0=Math.min(N.cara,MAX_W/4),k=S0/N.cara,ts=N.cara/N.cols,th=N.cara/N.filas,px={},faltan=0,caras='fblrud';
+  for(var fi=0;fi<6;fi++){var f=caras[fi];if(paso)paso('cara '+(fi+1)+' de 6');
+    var c=document.createElement('canvas');c.width=c.height=S0;var g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#0A1118';g.fillRect(0,0,S0,S0);
+    var jobs=[];for(var r=0;r<N.filas;r++)for(var q=0;q<N.cols;q++)jobs.push([r,q]);
+    await Promise.all(jobs.map(async function(j){var b=await get(f,j[0],j[1]);if(!b){faltan++;return}
+      try{var bm=await createImageBitmap(b);g.drawImage(bm,Math.round(j[1]*ts*k),Math.round(j[0]*th*k),Math.ceil(bm.width*k),Math.ceil(bm.height*k));bm.close&&bm.close()}catch(e){faltan++}}));
+    px[f]=g.getImageData(0,0,S0,S0).data}
+  if(faltan>=N.filas*N.cols*6)throw new Error('no se encontraron las teselas de “'+nombre+'”');
+  if(paso)paso('uniendo');await new Promise(function(r){setTimeout(r,0)});
+  var W=S0*4,out=GEOMAV.tdv.cuboAEqui(px,S0,W),cv=document.createElement('canvas');cv.width=W;cv.height=W/2;
+  cv.getContext('2d').putImageData(new ImageData(out,W,W/2),0,0);
+  var bl=await canvasBlob(cv,'image/jpeg',.9);
+  return {file:new File([bl],slug(nombre)+'.jpg',{type:'image/jpeg'}),faltan:faltan};
+}
+function blobDe(F,p,tipo){var z=F.file(p);return z?z.async('blob').then(function(b){return new Blob([b],{type:tipo||'image/jpeg'})}):Promise.resolve(null)}
+/* Tour exportado de 3DVista: escenas (rearmadas desde el cubo), nombres, vista inicial, enlaces y títulos de puntos. */
+async function importTdv(F,nombre){
+  var D=await GEOMAV.tdv.datosTdv(F),r=GEOMAV.tdv.leerTdv(D.d,D.T,nombre);
+  if(!r.escenas.length)throw new Error('El tour de 3DVista no trae panorámicas que se puedan leer.');
+  if(S.scenes.length&&!confirm('Se reemplazará el tour actual por “'+r.nombre+'” ('+r.escenas.length+' escenas de 3DVista). ¿Continuar?'))return;
+  S.scenes.slice().forEach(function(sc){try{viewer.destroyScene(sc.ms)}catch(e){}URL.revokeObjectURL(sc.url)});
+  S.scenes=[];S.cur=null;closePanel();
+  var mapa={},nE=0,nL=0,nI=0,inc=[];
+  for(var i=0;i<r.escenas.length;i++){var e=r.escenas[i],N=GEOMAV.tdv.elegirNivel(e.niveles,2048);
+    var paso=function(t){toast('Escena '+(i+1)+' de '+r.escenas.length+' ('+e.nombre+'): '+t+'…')};
+    var tipo=/\.webp$/i.test(N.url('f',0,0))?'image/webp':/\.png$/i.test(N.url('f',0,0))?'image/png':'image/jpeg';
+    try{var q=await equiDesdeCubo(function(f,y,x){return blobDe(F,N.url(f,y,x),tipo)},N,e.nombre,paso)}catch(x){inc.push(e.nombre);continue}
+    if(q.faltan)inc.push(e.nombre);
+    var sc=await addImage(q.file,{id:e.id,name:e.nombre,init:e.vista});if(!sc)continue;mapa[e.id]=sc;nE++;
+  }
+  r.escenas.forEach(function(e){var sc=mapa[e.id];if(!sc)return;
+    e.enlaces.forEach(function(l){var t=mapa[l.destino];if(!t)return;sc.hs.push({id:uid(),type:'link',yaw:l.yaw,pitch:l.pitch,rot:0,target:t.id});nL++});
+    e.info.forEach(function(n){sc.hs.push({id:uid(),type:'info',yaw:n.yaw,pitch:n.pitch,title:n.titulo,text:''});nI++})});
+  S.name=r.nombre;$('#tourName').value=S.name;
+  renderList();if(S.scenes[0])select(S.scenes[0],{instant:true});syncUI();histReset();
+  toast('Tour de 3DVista abierto: '+nE+' escenas'+(nL?', '+nL+' enlaces':'')+(nI?', '+nI+' puntos de información':'')+'.'+(inc.length?' Incompletas: '+inc.slice(0,4).join(', ')+(inc.length>4?'…':'')+'.':'')+(r.avisos.length?' '+r.avisos[0]:''),!!inc.length);
+  window.__ultimoTdv={escenas:nE,enlaces:nL,info:nI,incompletas:inc,nombre:r.nombre};
+}
+async function importGeomav(zip){
   try{
-    toast('Abriendo tour…');
-    var zip=await JSZip.loadAsync(file);
-    var tj=zip.file('tour.json');if(!tj)throw new Error('El ZIP no tiene tour.json (solo se pueden abrir tours exportados desde este editor)');
+    var tj=zip.file('tour.json');if(!tj)throw new Error('No se encontró tour.json');
     var data=JSON.parse(await tj.async('string'));
     if(S.scenes.length&&!confirm('Se reemplazará el tour actual. ¿Continuar?'))return;
     S.scenes.slice().forEach(function(sc){try{viewer.destroyScene(sc.ms)}catch(e){}URL.revokeObjectURL(sc.url)});
     S.scenes=[];S.cur=null;closePanel();
     for(var i=0;i<data.scenes.length;i++){
-      var s=data.scenes[i],f=zip.file(s.file);if(!f)continue;
-      var buf=await f.async('blob');
-      var type=/\.png$/i.test(s.file)?'image/png':/\.webp$/i.test(s.file)?'image/webp':'image/jpeg';
-      var fl=new File([buf],s.id+'.'+ext({type:type}),{type:type});
+      var s=data.scenes[i],f=zip.file(s.file),fl;
+      if(f){
+        var buf=await f.async('blob');
+        var type=/\.png$/i.test(s.file)?'image/png':/\.webp$/i.test(s.file)?'image/webp':'image/jpeg';
+        fl=new File([buf],s.id+'.'+ext({type:type}),{type:type});
+      }else if(s.multires&&s.multires.tiles&&(s.multires.levels||[]).length>1){
+        /* tour publicado en calidad alta (sin originales): se rearma desde las teselas del visor */
+        var lv=s.multires.levels,zi=lv.length-1;for(var li=lv.length-1;li>=1;li--)if(lv[li].size>=2048)zi=li;
+        var L=lv[zi],nt=L.size/L.tileSize,tpl=s.multires.tiles;
+        try{fl=(await equiDesdeCubo(function(fc,y,x){return blobDe(zip,tpl.replace('{z}',zi).replace('{f}',fc).replace('{y}',y).replace('{x}',x))},{cara:L.size,filas:nt,cols:nt},s.name||s.id,function(t){toast('Escena '+(i+1)+': '+t+'…')})).file}catch(x){continue}
+      }else continue;
       var hs0=(s.linkHotspots||[]).map(function(h){return {id:uid(),type:'link',yaw:h.yaw,pitch:h.pitch,rot:h.rotation||0,icon:h.icon,color:h.color,target:h.target,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim}})
         .concat((s.infoHotspots||[]).map(function(h){return {id:uid(),type:'info',yaw:h.yaw,pitch:h.pitch,title:h.title||'',text:h.text||'',icon:h.icon,color:h.color,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim,geo:GEOMAV.geoOk(h.geo)||undefined}}))
         .concat((s.embedHotspots||[]).map(function(h){return {id:uid(),type:'embed',yaw:h.yaw,pitch:h.pitch,title:h.title||'',url:h.url||'',pdfRef:h.pdf||'',icon:h.icon,color:h.color,grp:h.grp,fijo:h.fijo,forma:h.forma,anim:h.anim}}));
