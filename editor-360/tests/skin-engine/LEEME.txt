@@ -13,6 +13,7 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/geo_test.py                coordenada UTM y cota en hotspots (CSV GNSS, ZIP, ficha con mapa)
   python3 editor-360/tests/skin-engine/comparador_test.py         comparador de avance: ▶ Ver avance, fecha entre cámaras, cortina entre cámaras, carga masiva con fecha
   python3 editor-360/tests/skin-engine/guia_test.py               recorrido guiado paso a paso: visor (pasos, cortina, avance, resaltar, ?guia=) y editor
+  python3 editor-360/tests/skin-engine/medir3d_test.py            medir sobre el modelo 3D: cálculos, clic real sobre una caja glb, ocultar y escala
   node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

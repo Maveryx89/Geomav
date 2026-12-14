@@ -71,6 +71,26 @@ G.fechaDe=function(t){t=String(t||'');var m,y,mo,d,ok=function(){y=+y;mo=+mo;d=+
 G.fechaTxt=function(f){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''};
 /* Clave para reconocer "la misma fecha" en otra toma: la fecha si la hay; si no, el nombre en minúsculas. */
 G.claveVersion=function(t){return G.fechaDe(t)||String(t||'').trim().toLowerCase()};
+/* ---------- medir sobre el modelo 3D (glTF: Y hacia arriba; 1 unidad = esc metros) ----------
+   P: [[x,y,z],…]. modo: 'dist' (tramos), 'area' (polígono cerrado), 'alto' (diferencia de altura entre 2 puntos). */
+G.med3d=function(P,modo,esc){
+  esc=+esc>0?+esc:1;P=(P||[]).filter(function(q){return q&&q.length===3&&q.every(isFinite)}).map(function(q){return [q[0]*esc,q[1]*esc,q[2]*esc]});
+  var n=P.length,r={n:n,modo:modo},d3=function(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])},dh=function(a,b){return Math.hypot(b[0]-a[0],b[2]-a[2])};
+  if(modo==='area'){if(n<3)return r;var nx=0,ny=0,nz=0,pl=0,per=0,perH=0;
+    for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);pl+=a[0]*b[2]-b[0]*a[2];per+=d3(a,b);perH+=dh(a,b)}
+    r.area=Math.hypot(nx,ny,nz)/2;r.planta=Math.abs(pl)/2;r.perim=per;r.perimH=perH;return r}
+  if(n<2)return r;
+  var a0=P[0],b0=P[1];
+  if(modo==='alto'){r.alto=b0[1]-a0[1];r.horiz=dh(a0,b0);r.dist=d3(a0,b0);return r}
+  var t=0,th=0,segs=[];for(var k=1;k<n;k++){var s=d3(P[k-1],P[k]);segs.push(s);t+=s;th+=dh(P[k-1],P[k])}
+  r.dist=t;r.horiz=th;r.segs=segs;r.desn=P[n-1][1]-P[0][1];r.pend=th>1e-9?r.desn/th*100:null;return r};
+/* Texto de la medida en español de Chile: ["Distancia 12,34 m", …] */
+G.med3dTxt=function(r){
+  var f=function(v,d){return (+v).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d})},m=function(v){return f(v,2)+' m'},L=[];
+  if(r.modo==='area'){if(r.area==null)return L;L.push('Área en planta '+f(r.planta,2)+' m²'+(r.planta>=10000?' ('+f(r.planta/10000,4)+' ha)':''));L.push('Área real (inclinada) '+f(r.area,2)+' m²');L.push('Perímetro '+m(r.perim));return L}
+  if(r.modo==='alto'){if(r.alto==null)return L;L.push('Altura '+m(Math.abs(r.alto))+(r.alto<0?' (hacia abajo)':''));L.push('Distancia horizontal '+m(r.horiz));return L}
+  if(r.dist==null)return L;L.push('Distancia '+m(r.dist)+(r.segs&&r.segs.length>1?' · '+r.segs.length+' tramos':''));L.push('Horizontal '+m(r.horiz));
+  L.push('Desnivel '+(r.desn>=0?'+':'−')+m(Math.abs(r.desn))+(r.pend!=null?' · pendiente '+f(Math.abs(r.pend),1)+' %':''));return L};
 G.geoOk=function(g){if(!g||typeof g!=='object')return null;var e=+g.e,n=+g.n,hu=Math.round(+g.huso||19),hem=g.hem==='N'?'N':'S';
   if(!(isFinite(e)&&isFinite(n)&&e>100000&&e<900000&&n>0&&n<10000000&&hu>=1&&hu<=60))return null;
   var z=g.z===''||g.z==null?null:+g.z;return {e:e,n:n,z:isFinite(z)?z:null,huso:hu,hem:hem}};

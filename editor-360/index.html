@@ -1883,7 +1883,7 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
     u.innerHTML=V.length?'<label>Variante inicial</label><select id="m3Va"><option value="">Por defecto</option>'+V.map(function(n){return '<option'+(h.variant===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>':'<small>Este modelo no trae variantes (extensión KHR_materials_variants del GLB).</small>';
     if($('#m3Va'))$('#m3Va').onchange=function(e){h.variant=e.target.value;m3Upd()}}
 }
-function m3x(h){var o={};['animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
+function m3x(h){var o={};['noMedir','escala','animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
   var AO={};Object.keys(h.actObj||{}).forEach(function(k){var a=h.actObj[k];if(a&&a.act)AO[k]=a});
   if(Object.keys(AO).length)o.actObj=AO;
@@ -1919,7 +1919,10 @@ function drawM3dEd(){
   if(sb==='ajustes')b='<h5>Ajustes de modelo 3D</h5><label>Nombre</label><input type="text" data-k="title" maxlength="60" value="'+esc(h.title||'')+'" placeholder="Ej: Modelo de la obra">'+
     '<small>Archivo: '+esc(h.fname||'modelo.glb')+(h.blob?' · '+fmtMB(h.blob.size):'')+' · en la escena “'+esc(o.sc.name)+'”.</small>'+
     '<div class="row"><button type="button" id="m3Go">Ver el hotspot en la escena</button></div>'+
-    chk('spin','Girar solo al abrir',h.spin!==false)+'<div class="row">'+num('rps','Velocidad de giro (°/s)',1,360,1,'32')+'</div>'+chk('anim','Reproducir la animación del modelo (si trae)',!!h.anim);
+    chk('spin','Girar solo al abrir',h.spin!==false)+'<div class="row">'+num('rps','Velocidad de giro (°/s)',1,360,1,'32')+'</div>'+chk('anim','Reproducir la animación del modelo (si trae)',!!h.anim)+
+    '<h5>Medir en el tour</h5>'+chk('noMedir','Ocultar el botón 📏 Medir en este modelo',!!h.noMedir)+
+    '<div class="row">'+num('escala','Escala: metros por unidad del modelo',0.0001,1000,'any','1')+'</div>'+
+    '<small>Los modelos de DJI Terra, Metashape, Pix4D o RealityCapture ya vienen en metros (escala 1). Si mides algo conocido y no calza, ajusta aquí: por ejemplo, si 10 m reales dan 2 unidades, escribe 5.</small>';
   else if(sb==='camara')b='<h5>Ajustes de cámara</h5><small>Gira y acerca el modelo en la vista previa y fija esa vista como la inicial.</small><button class="primary wide" type="button" id="m3Start">Poner esta vista como punto de inicio</button>'+
     '<div class="row">'+num('orbH','Ángulo horizontal (°)',-180,360,5,'0')+num('orbV','Inclinación (°)',0,180,5,'75')+'</div>'+
     '<div class="row">'+num('fov','Campo de visión FOV (°)',10,90,1)+'<div style="flex:1"><label>Distancia</label><input type="text" value="'+(h.radM!=null?(+h.radM).toFixed(2)+' m':'auto')+'" disabled></div></div>'+
