@@ -579,6 +579,10 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
       <button class="sh" type="button">Recorrido guiado<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="guiaUI"></div>
     </section>
+    <section class="sec t-proy" id="secInforme">
+      <button class="sh" type="button">Informe de avance<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="infUI"></div>
+    </section>
     <section class="sec t-proy" id="secSet">
       <button class="sh" type="button">Ajustes del tour<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="setTools"></div>
@@ -1614,7 +1618,7 @@ var TABS=[
  {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}],['ajustes','Ajustes',[['secM3dEd']],function(){drawM3dEd()}],['camara','Cámara',[['secM3dEd']],function(){drawM3dEd()}],['hotspots','Hotspots',[['secM3dEd']],function(){drawM3dEd()}],['panos','Panoramas',[['secM3dEd']],function(){drawM3dEd()}],['entorno','Entorno',[['secM3dEd']],function(){drawM3dEd()}],['luces','Luces',[['secM3dEd']],function(){drawM3dEd()}],['animaciones','Animaciones',[['secM3dEd']],function(){drawM3dEd()}],['objetos','Objetos',[['secM3dEd']],function(){drawM3dEd()}],['variantes','Variantes',[['secM3dEd']],function(){drawM3dEd()}],['fx','FX',[['secM3dEd']],function(){drawM3dEd()}]]},
  {id:'plan',n:'Planos',subs:[['lista','Lista',[['secPlan',['!','Conectar automáticamente','Radar']]]],['hotspots','Hotspots',[['secPlan',['Conectar automáticamente']]],null,'Primero sube el plano y ubica las escenas en Planos › Lista.'],['radar','Radar',[['secPlan',['Radar']]],null,'Primero sube el plano en Planos › Lista.']]},
  {id:'audio',n:'Audios',subs:[['lista','Lista',[['secAudio',['Música de fondo']]]],['ajustes','Ajustes',[['secAudio',['Esta escena']]]]]},
- {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['guia','Recorrido guiado',[['secGuia']],function(){drawGuia()}],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
+ {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['guia','Recorrido guiado',[['secGuia']],function(){drawGuia()}],['informe','Informe',[['secInforme']],function(){drawInforme()}],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
  {id:'notas',n:'Notas',gx:1,subs:[['lista','Lista',[['secNotes']]]]}
 ];
 var CUR={tab:'pano',sub:'lista'},LASTSUB={};
@@ -2095,7 +2099,7 @@ var TM_ACT=[
  ['atras','Historial (volver)','hist','a'],['compartir','Compartir en redes sociales','share','a'],['multimedia','Control multimedia','play','a'],['lista','Control lista','list','a'],['idioma','Cambiar lenguaje','lang','a'],
  ['captura','Guardar captura','cam','a'],['voz','Texto a voz','tts','a'],['elearning','E-Learning','quiz','a'],
  ['contacto','Info y contacto','card','g'],['whatsapp','WhatsApp','wa','g'],['llamar','Llamar','tel','g'],['correo','Correo','mail','g'],['mapa','Cómo llegar','map','g'],['recorrido','Recorrido automático','pilot','g'],
- ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g'],
+ ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['guia','Recorrido guiado','play','g'],['informe','Informe de avance (PDF)','down','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g'],
  ['obj3d','Modelo 3D: mostrar/ocultar una parte','cube','g'],['var3d','Modelo 3D: cambiar variante','cube','g']
 ];
 var TM_SVG={pano:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14c3-3 9-3 12 0"/>',album:'<rect x="6" y="4" width="15" height="12" rx="1.5"/><path d="M3 8v12h14M9 13l3-3 3 3 2-2 2 2"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',v360:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3zM3 9c6-3 12-3 18 0"/>',audio:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
@@ -2869,6 +2873,33 @@ function drawGuia(){
     q('.guX').onclick=function(){P.splice(i,1);drawGuia()};
   });
 }
+/* ---------- informe de avance (S.set.informe) ---------- */
+function infDatos(){var c=S.set.informe;if(!c||typeof c!=='object')c=S.set.informe={boton:null,mandante:'',contratista:'',ubicacion:'',hitos:[]};if(!Array.isArray(c.hitos))c.hitos=[];return c}
+function drawInforme(){
+  var u=$('#infUI');if(!u)return;var c=infDatos(),H=c.hitos;
+  var fechas={};S.scenes.forEach(function(sc){if(!(sc.epochs||[]).length)return;[sc.epochBase].concat(sc.epochs.map(function(e){return e.label})).forEach(function(l){var f=GEOMAV.fechaDe(l);if(f)fechas[f]=1})});
+  var nf=Object.keys(fechas).length,cams=S.scenes.filter(function(sc){return (sc.epochs||[]).length}).length;
+  var h='<small>El visitante pulsa 📄, elige una fecha (y otra para comparar si quiere) y obtiene una hoja con el avance, una vista de cada cámara en esa fecha y las notas de obra. La imprime o la guarda en PDF desde el navegador.</small>'+
+    '<div class="tcard"><b>'+cams+'</b> cámaras con versiones · <b>'+nf+'</b> fechas reconocidas'+(cams&&!nf?'<br><small class="warn">Pon fechas en los nombres de las versiones (ej: 15-03-2026) en Panoramas › Mejorar.</small>':'')+'</div>'+
+    '<label for="infBt">Botón 📄 en el tour</label><select id="infBt"><option value="">Automático (si hay versiones con fecha)</option><option value="si"'+(c.boton===true?' selected':'')+'>Siempre</option><option value="no"'+(c.boton===false?' selected':'')+'>No mostrar</option></select>'+
+    '<h5>Datos del proyecto</h5>'+
+    '<label>Mandante</label><input type="text" class="infK" data-k="mandante" maxlength="80" value="'+esc(c.mandante||'')+'" placeholder="Ej: Servicio de Salud Valdivia">'+
+    '<label>Contratista</label><input type="text" class="infK" data-k="contratista" maxlength="80" value="'+esc(c.contratista||'')+'" placeholder="Ej: Constructora XYZ">'+
+    '<label>Ubicación</label><input type="text" class="infK" data-k="ubicacion" maxlength="120" value="'+esc(c.ubicacion||'')+'" placeholder="Ej: Gabriela Mistral 1171, Paillaco">'+
+    '<h5>Hitos y % de avance</h5><small>El informe muestra el último hito hasta la fecha elegida, con su barra de avance, y la lista de hitos anteriores.</small>'+
+    H.map(function(x,i){return '<div class="epr infH" data-i="'+i+'"><input type="text" class="infF" value="'+esc(x.fecha||'')+'" placeholder="dd-mm-aaaa" style="flex:none;width:96px"><input type="number" class="infA" min="0" max="100" step="1" value="'+(x.avance==null?'':x.avance)+'" placeholder="%" style="flex:none;width:58px"><input type="text" class="infT" maxlength="120" value="'+esc(x.texto||'')+'" placeholder="Ej: Obra gruesa terminada"><button type="button" class="danger infX" aria-label="Quitar hito">✕</button></div>'+
+      (x.fecha&&!GEOMAV.fechaDe(x.fecha)?'<small class="warn">Fecha no reconocida en el hito '+(i+1)+'.</small>':'')}).join('')+
+    '<button class="wide" id="infAdd" type="button">+ Agregar hito</button><small>Pruébalo en Previsualizar con el botón 📄. El enlace <code>?informe=15-03-2026</code> lo abre directo en esa fecha.</small>';
+  u.innerHTML=h;
+  $('#infBt').onchange=function(e){c.boton=e.target.value==='si'?true:e.target.value==='no'?false:null};
+  Array.prototype.forEach.call(u.querySelectorAll('.infK'),function(i){i.oninput=function(){c[i.dataset.k]=i.value.trim()}});
+  Array.prototype.forEach.call(u.querySelectorAll('.infH'),function(r){var x=H[+r.dataset.i];
+    r.querySelector('.infF').onchange=function(e){x.fecha=e.target.value.trim();var f=GEOMAV.fechaDe(x.fecha);if(f){x.fecha=GEOMAV.fechaTxt(f);H.sort(function(a,b){var fa=GEOMAV.fechaDe(a.fecha)||'9',fb=GEOMAV.fechaDe(b.fecha)||'9';return fa<fb?-1:fa>fb?1:0})}drawInforme()};
+    r.querySelector('.infA').oninput=function(e){x.avance=e.target.value===''?null:Math.max(0,Math.min(100,+e.target.value))};
+    r.querySelector('.infT').oninput=function(e){x.texto=e.target.value};
+    r.querySelector('.infX').onclick=function(){H.splice(+r.dataset.i,1);drawInforme()}});
+  $('#infAdd').onclick=function(){H.push({fecha:'',avance:null,texto:''});drawInforme();var f=u.querySelectorAll('.infF');if(f.length)f[f.length-1].focus()};
+}
 function drawWps(){
   var sc=S.cur,u=$('#wpUI');if(!sc||!u)return;var W=sc.wps||(sc.wps=[]);
   u.innerHTML=W.map(function(w,i){return '<div class="epr"><span style="flex:1">Punto '+(i+1)+'</span><button type="button" class="wpGo" data-i="'+i+'">Ver</button><button type="button" class="danger wpX" data-i="'+i+'" aria-label="Quitar punto">✕</button></div>'}).join('')+
@@ -3427,7 +3458,7 @@ function fontApply(){
 function blobToData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var t=m[1]||'application/octet-stream',raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return new Blob([a],{type:t})}
 async function saveTemplate(){
-  var st=Object.assign({},S.set);delete st.pass;delete st.guia;
+  var st=Object.assign({},S.set);delete st.pass;delete st.guia;delete st.informe;
   var t={format:'geomav-plantilla-1',creada:new Date().toISOString().slice(0,10),settings:st,
     brand:{accent:S.brand.accent||'',bar:S.brand.bar||'',logoLink:S.brand.logoLink||''},
     info:Object.assign({},S.info),buttons:(S.buttons||[]).map(function(b){return {k:b.k,label:b.label,val:b.val}})};

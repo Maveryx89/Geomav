@@ -19,7 +19,7 @@
     'abrirURL', 'abrirWhatsApp', 'abrirCorreo', 'pantallaCompleta', 'esperar', 'si'];
   var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4', 'comandoVisor'];
   /* comandos que el visor resuelve con sus propios botones (aunque la interfaz nativa esté oculta) */
-  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia'];
+  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe'];
   var MODOS_VIDEO = ['reproducir', 'pausar', 'alternar', 'silenciar', 'sonido'];
   var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar', 'alElegir'];
   var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];

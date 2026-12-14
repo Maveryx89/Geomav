@@ -21,7 +21,7 @@
   var EV_NOMBRE = { alClic: 'Al hacer clic', alPasarMouse: 'Al pasar el mouse', alSalirMouse: 'Al salir el mouse', alMostrar: 'Al mostrarse', alOcultar: 'Al ocultarse',
     alElegir: 'Al elegir una escena', alCargarTour: 'Al cargar el tour', alEntrarEscena: 'Al entrar a una escena', alSalirEscena: 'Al salir de una escena',
     alCambiarVariable: 'Al cambiar una variable', alInactividad: 'Tras inactividad' };
-  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia'];
+  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe'];
   var MODOS_VIDEO = ['alternar', 'reproducir', 'pausar', 'silenciar', 'sonido'];
   var TIPOS_VAR = ['booleano', 'texto', 'numero', 'tabla'];
 

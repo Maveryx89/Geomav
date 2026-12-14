@@ -202,10 +202,10 @@ if(LANG==='en'&&d.tr){(function(){var M=d.tr,SKIP={id:1,target:1,file:1,files:1,
 var I18={
   es:{scenes:'Escenas',gyro:'Giroscopio',auto:'Autorrotación',full:'Pantalla completa',info:'Info',infoT:'Información del tour',plan:'Plano',sound:'Sonido',tour:'Recorrido automático',pw:'Protegido con contraseña',pwIn:'Contraseña',enter:'Entrar',pwBad:'Contraseña incorrecta',close:'Cerrar',all:'Todas',
     base:'Base',groups:'Grupos',question:'Pregunta',points:'Puntos',correct:'¡Correcto!',wrong:'Incorrecto. La respuesta correcta está marcada.',next:'Seguir',score:'Puntaje',done:'Evaluación terminada',of:'de',right:'correctas',csv:'Descargar reporte (.csv)',again:'Repetir',review:'Ver resultado',qcsv:'Pregunta,Respuesta,Correcta,Puntos',
-    cmp:'Comparar con cortina',tlPlay:'Ver avance',guia:'Recorrido guiado',gStep:'Paso {n} de {m}',gEnd:'Terminar el recorrido guiado',gPrev:'Paso anterior',gNext:'Paso siguiente',gPause:'Pausa',gPlay:'Seguir',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mAlto:'Altura',mCopy:'Copiar',mNote3d:'Medida sobre el modelo · 1 unidad = {e}. La precisión depende del modelo.',mHint3d:'Toca dos o más puntos del modelo.',mHint3a:'Toca 3 o más puntos para encerrar el área.',mHint3h:'Toca el punto bajo y luego el alto.',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
+    cmp:'Comparar con cortina',tlPlay:'Ver avance',guia:'Recorrido guiado',rep:'Informe de avance',repDate:'Fecha',repCmp:'Comparar con',repNoCmp:'—',repPrint:'Imprimir / Guardar PDF',repVs:'comparado con',repOwner:'Mandante',repBuilder:'Contratista',repPlace:'Ubicación',repMade:'Emitido',repProg:'Avance de la obra',repCams:'Cámaras',repNone:'sin toma',repLast:'última toma anterior',repFoot:'Informe generado desde el recorrido 360° · GEOMAV',gStep:'Paso {n} de {m}',gEnd:'Terminar el recorrido guiado',gPrev:'Paso anterior',gNext:'Paso siguiente',gPause:'Pausa',gPlay:'Seguir',cmpOut:'Salir de comparar',share:'Compartir',copyView:'Copiar enlace de esta vista',copyTour:'Copiar enlace del tour',copied:'Enlace copiado',more:'Más opciones…',pubOnly:'Los enlaces funcionan en el tour publicado.',model:'Modelo 3D',loading:'Cargando…',mErr:'No se pudo cargar el modelo 3D',sTour:'Recorrido',menu:'Menú',measure:'Medir',mDist:'Distancia',mArea:'Área',mAlto:'Altura',mCopy:'Copiar',mNote3d:'Medida sobre el modelo · 1 unidad = {e}. La precisión depende del modelo.',mHint3d:'Toca dos o más puntos del modelo.',mHint3a:'Toca 3 o más puntos para encerrar el área.',mHint3h:'Toca el punto bajo y luego el alto.',mUndo:'Deshacer',mClear:'Borrar',mPer:'Perímetro',mSegs:'tramos',mHintD:'Toca dos o más puntos en el suelo.',mHintA:'Toca 3 o más puntos en el suelo para cerrar el área.',mNote:'Medida aproximada sobre suelo plano · cámara a {h}.',mGround:'Toca un punto del suelo (bajo el horizonte).',mFar:'Ese punto está demasiado lejos para medirlo bien.',media:'Fotos y videos',photos:'Fotos',videos:'Videos',sAuto:'Girar',sFull:'Pantalla',sCmp:'Comparar'},
   en:{scenes:'Scenes',gyro:'Gyroscope',auto:'Auto-rotate',full:'Fullscreen',info:'Info',infoT:'Tour information',plan:'Floor plan',sound:'Sound',tour:'Auto tour',pw:'This tour is password protected',pwIn:'Password',enter:'Enter',pwBad:'Wrong password',close:'Close',all:'All',
     base:'Base',groups:'Groups',question:'Question',points:'Points',correct:'Correct!',wrong:'Incorrect. The right answer is highlighted.',next:'Continue',score:'Score',done:'Quiz finished',of:'of',right:'correct',csv:'Download report (.csv)',again:'Try again',review:'See result',qcsv:'Question,Answer,Correct,Points',
-    cmp:'Compare with slider',tlPlay:'Play progress',guia:'Guided tour',gStep:'Step {n} of {m}',gEnd:'End guided tour',gPrev:'Previous step',gNext:'Next step',gPause:'Pause',gPlay:'Resume',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mAlto:'Height',mCopy:'Copy',mNote3d:'Measured on the model · 1 unit = {e}. Accuracy depends on the model.',mHint3d:'Tap two or more points on the model.',mHint3a:'Tap 3 or more points to enclose the area.',mHint3h:'Tap the low point, then the high one.',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
+    cmp:'Compare with slider',tlPlay:'Play progress',guia:'Guided tour',rep:'Progress report',repDate:'Date',repCmp:'Compare with',repNoCmp:'—',repPrint:'Print / Save PDF',repVs:'compared with',repOwner:'Owner',repBuilder:'Contractor',repPlace:'Location',repMade:'Issued',repProg:'Work progress',repCams:'Cameras',repNone:'no capture',repLast:'latest earlier capture',repFoot:'Report generated from the 360° tour · GEOMAV',gStep:'Step {n} of {m}',gEnd:'End guided tour',gPrev:'Previous step',gNext:'Next step',gPause:'Pause',gPlay:'Resume',cmpOut:'Exit compare',share:'Share',copyView:'Copy link to this view',copyTour:'Copy tour link',copied:'Link copied',more:'More options…',pubOnly:'Links work in the published tour.',model:'3D model',loading:'Loading…',mErr:'The 3D model could not be loaded',sTour:'Tour',menu:'Menu',measure:'Measure',mDist:'Distance',mArea:'Area',mAlto:'Height',mCopy:'Copy',mNote3d:'Measured on the model · 1 unit = {e}. Accuracy depends on the model.',mHint3d:'Tap two or more points on the model.',mHint3a:'Tap 3 or more points to enclose the area.',mHint3h:'Tap the low point, then the high one.',mUndo:'Undo',mClear:'Clear',mPer:'Perimeter',mSegs:'segments',mHintD:'Tap two or more points on the ground.',mHintA:'Tap 3 or more points on the ground to close the area.',mNote:'Approximate, flat ground · camera at {h}.',mGround:'Tap a point on the ground (below the horizon).',mFar:'That point is too far to measure well.',media:'Photos & videos',photos:'Photos',videos:'Videos',sAuto:'Rotate',sFull:'Fullscreen',sCmp:'Compare'}
 };
 function tr(k){return (I18[LANG]&&I18[LANG][k])||I18.es[k]||k}
 function nmD(x){return (LANG==='en'&&x.nameEn)?x.nameEn:x.name}
@@ -967,6 +967,68 @@ function mvLocal(src){
     window.GEOMAV_KTX2=dir+'ktx2/';
   }catch(e){}
 }
+/* ---------- informe de avance (📄): elige fecha, arma una hoja imprimible y se guarda como PDF con el navegador ----------
+   settings.informe = {boton, mandante, contratista, ubicacion, hitos:[{fecha,avance,texto}]} */
+(function(){
+  var C=T.informe&&typeof T.informe==='object'?T.informe:{};
+  /* fechas del tour: cada toma con versiones aporta sus fechas (misma fecha escrita distinto = una sola) */
+  var F={},CAMS=[];
+  scenes.forEach(function(o){var s=o.data;if(!s.epochs||!s.epochs.length)return;
+    var L=[{label:s.epochBase||tr('base'),file:s.file||(s.multires&&s.multires.preview)||''}].concat(s.epochs.map(function(e){return {label:e.label||'',file:e.file}}));
+    var cam={o:o,v:[]};L.forEach(function(x){var k=G.claveVersion(x.label);if(!k)return;cam.v.push({k:k,file:x.file,label:x.label});if(!F[k])F[k]={k:k,label:x.label,f:G.fechaDe(x.label)}});CAMS.push(cam)});
+  var FE=Object.keys(F).map(function(k){return F[k]}).sort(function(a,b){if(a.f&&b.f)return a.f<b.f?-1:a.f>b.f?1:0;return a.f?-1:b.f?1:0});
+  if(C.boton===false||(!FE.length&&C.boton!==true))return;
+  var HI=(Array.isArray(C.hitos)?C.hitos:[]).filter(function(x){return x&&G.fechaDe(x.fecha)}).map(function(x){return {f:G.fechaDe(x.fecha),av:Math.max(0,Math.min(100,+x.avance||0)),tx:String(x.texto||'')}}).sort(function(a,b){return a.f<b.f?-1:1});
+  var bar0=$('bar'),b=document.createElement('button');b.id='bInforme';b.type='button';b.title=tr('rep');b.setAttribute('aria-label',tr('rep'));b.textContent='📄';
+  bar0.insertBefore(b,$('bFull'));
+  var w=document.createElement('div');w.id='informe';w.setAttribute('role','dialog');w.setAttribute('aria-label',tr('rep'));
+  w.innerHTML='<div class="ihd"><b>'+tr('rep')+'</b><label>'+tr('repDate')+' <select id="iFe"></select></label><label>'+tr('repCmp')+' <select id="iCo"></select></label>'+
+    '<button type="button" id="iPr">🖨 '+tr('repPrint')+'</button><button type="button" id="iX" aria-label="'+tr('close')+'">✕</button></div><div class="ipg" id="iPg"></div>';
+  document.body.appendChild(w);stop(w);
+  var op=function(sel,L,v,vacio){sel.innerHTML=(vacio?'<option value="">'+vacio+'</option>':'')+L.map(function(x){return '<option value="'+x.k.replace(/"/g,'&quot;')+'"'+(x.k===v?' selected':'')+'>'+(x.f?G.fechaTxt(x.f):x.label).replace(/</g,'&lt;')+'</option>'}).join('')};
+  function el(t,c,tx){var e=document.createElement(t);if(c)e.className=c;if(tx!=null)e.textContent=tx;return e}
+  function fTxt(x){return x?(x.f?G.fechaTxt(x.f):x.label):''}
+  /* toma de una cámara a una fecha: la de esa fecha, o la última anterior (se avisa) */
+  function toma(cam,k){var idx=FE.map(function(x){return x.k}),i=idx.indexOf(k),mejor=null;
+    cam.v.forEach(function(v){var j=idx.indexOf(v.k);if(j<=i&&(!mejor||j>mejor.j))mejor={j:j,v:v}});return mejor?{v:mejor.v,exacta:mejor.v.k===k}:null}
+  function vista(cam,t,titulo){
+    var fig=el('figure','ivw'),yaw=+((cam.o.data.initialViewParameters||{}).yaw)||0,px=((yaw/(2*Math.PI)+0.5)%1+1)%1*100;
+    var im=el('div','iim');if(t&&t.v.file){im.style.backgroundImage='url("'+String(t.v.file).replace(/["\\\n]/g,'')+'")';im.style.backgroundPosition=px.toFixed(1)+'% 50%'}else im.classList.add('vacia');
+    fig.appendChild(im);var lb=t&&t.v.label&&G.fechaTxt(G.fechaDe(t.v.label))!==titulo&&t.v.label!==titulo?t.v.label:(t&&!t.exacta?G.fechaTxt(G.fechaDe(t.v.label))||t.v.label:'');
+    fig.appendChild(el('figcaption',null,titulo+(t?(lb?' · '+lb:''):' · '+tr('repNone'))+(t&&!t.exacta?' ('+tr('repLast')+')':'')));return fig}
+  function armar(){
+    var k=$('iFe').value,kc=$('iCo').value,x=F[k],xc=kc&&F[kc],pg=$('iPg'),I=d.info||{},hoy=new Date();pg.innerHTML='';
+    var hd=el('header','icab');if(B.logo&&B.logo.file){var lg=el('img');lg.src=B.logo.file;lg.alt='';hd.appendChild(lg)}
+    var ht=el('div');ht.appendChild(el('h1',null,I.title||d.name||''));if(I.sub)ht.appendChild(el('p','isub',I.sub));
+    ht.appendChild(el('p','ifecha',tr('rep')+' · '+fTxt(x)+(xc?' · '+tr('repVs')+' '+fTxt(xc):'')));hd.appendChild(ht);pg.appendChild(hd);
+    var dt=[[tr('repOwner'),C.mandante],[tr('repBuilder'),C.contratista],[tr('repPlace'),C.ubicacion],[tr('repMade'),hoy.toLocaleDateString('es-CL')]].filter(function(r){return r[1]});
+    if(dt.length){var tb=el('table','idat');dt.forEach(function(r){var tr0=el('tr');tr0.appendChild(el('th',null,r[0]));tr0.appendChild(el('td',null,String(r[1])));tb.appendChild(tr0)});pg.appendChild(tb)}
+    /* avance: último hito hasta la fecha elegida */
+    if(HI.length&&x&&x.f){var hs=HI.filter(function(h){return h.f<=x.f}),u=hs[hs.length-1];
+      var sec=el('section','iav');sec.appendChild(el('h2',null,tr('repProg')));
+      if(u){var br=el('div','ibar');var fi=el('i');fi.style.width=u.av+'%';br.appendChild(fi);sec.appendChild(el('p','ipct',u.av.toLocaleString('es-CL')+' % · '+G.fechaTxt(u.f)));sec.appendChild(br)}
+      if(hs.length){var ul=el('ul','ihi');hs.forEach(function(h){ul.appendChild(el('li',null,G.fechaTxt(h.f)+' · '+h.av.toLocaleString('es-CL')+' %'+(h.tx?' · '+h.tx:'')))});sec.appendChild(ul)}
+      pg.appendChild(sec)}
+    /* cámaras */
+    var sc=el('section','icams');sc.appendChild(el('h2',null,tr('repCams')+' ('+CAMS.length+')'));
+    CAMS.forEach(function(cam){var ca=el('article','icam');ca.appendChild(el('h3',null,nmD(cam.o.data)+(subD(cam.o.data)?' · '+subD(cam.o.data):'')));
+      var row=el('div','ifig'+(xc?' dos':''));if(xc)row.appendChild(vista(cam,toma(cam,kc),fTxt(xc)));row.appendChild(vista(cam,toma(cam,k),fTxt(x)));ca.appendChild(row);
+      var N=(cam.o.data.notaHotspots||[]).filter(function(n){var nf=n&&G.fechaDe(n.fecha);return n&&(n.title||n.text)&&!(nf&&x&&x.f&&nf>x.f)});
+      if(N.length){var ul=el('ul','inot');N.forEach(function(n){ul.appendChild(el('li',null,(n.estado?'['+n.estado+'] ':'')+(n.title||'')+(n.text?': '+n.text:'')+(n.fecha?' · '+n.fecha:'')))});ca.appendChild(ul)}
+      sc.appendChild(ca)});
+    pg.appendChild(sc);
+    var pie=el('footer','ipie',tr('repFoot'));if(T.siteUrl&&/^https:\/\//.test(T.siteUrl)){pie.appendChild(document.createTextNode(' · '+T.siteUrl))}pg.appendChild(pie);
+  }
+  function abrir(k){
+    var kk=k&&F[G.claveVersion(k)]?G.claveVersion(k):(G.ultVer&&F[G.ultVer]?G.ultVer:(FE.length?FE[FE.length-1].k:''));
+    op($('iFe'),FE,kk);op($('iCo'),FE,'',tr('repNoCmp'));armar();w.className='open';document.body.classList.add('informe');
+    if(GA)GA('event','report_open',{date:kk})}
+  function cerrar(){w.className='';document.body.classList.remove('informe')}
+  b.onclick=function(){abrir()};$('iX').onclick=cerrar;$('iFe').onchange=armar;$('iCo').onchange=armar;
+  $('iPr').onclick=function(){if(GA)GA('event','report_print',{date:$('iFe').value});window.print()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&w.className)cerrar()});
+  window.__informe={abrir:abrir,cerrar:cerrar,fechas:function(){return FE.map(fTxt)}};
+})();
 /* Medir sobre el modelo 3D: distancia (con horizontal, desnivel y pendiente), área (planta y real) y altura.
    Los puntos se marcan con clic sobre el modelo; 1 unidad del modelo = h.escala metros (por defecto 1). */
 function medir3d(m,w,v,h){
@@ -1175,6 +1237,7 @@ function applyLink(q,first){
     else if(q.ocultar!=null){var hid=sp(q.ocultar);window.__grpSet(function(n){return hid.indexOf(n.toLowerCase())>=0})}
   }
   if(q.etiqueta!=null&&window.__tagPick)window.__tagPick(q.etiqueta);
+  if(q.informe!=null&&q.informe!=='0'&&window.__informe)setTimeout(function(){window.__informe.abrir(q.informe)},300);
   if(q.guia!=null&&q.guia!=='0'&&window.__guia)setTimeout(function(){window.__guia.iniciar(Math.max(0,(parseInt(q.guia,10)||1)-1))},400);
   if(q.comparar!=null&&q.comparar!=='0'&&cur){cmpOff();cmpOn((parseInt(q.izq,10)||1)-1,q.der?parseInt(q.der,10)-1:-1)}
   return !!o;
@@ -1337,6 +1400,7 @@ function ACT(m){
   else if(A==='mapa'){if(v)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v),'_blank','noopener')}
   else if(A==='recorrido')clickId('bPilot');
   else if(A==='guia'){if(window.__guia)window.__guia.iniciar(0)}
+  else if(A==='informe'){if(window.__informe)window.__informe.abrir(v)}
   else if(A==='medir')clickId('bMeasure');
   else if(A==='comparar')clickId('bCmp');
   else if(A==='full')clickId('bFull');
@@ -1818,6 +1882,7 @@ function aplicarLotes(t){
   function seComando(c){
     var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
     if(c==='guia'){if(window.__guia)window.__guia.iniciar(0);return}
+    if(c==='informe'){if(window.__informe)window.__informe.abrir();return}
     if(c==='avance'){var pa=document.getElementById(cmp.on?'cmpP':'tlPlay');if(pa)pa.click();return}
     if(c==='anterior'||c==='siguiente'){if(!scenes.length)return;var i=Math.max(0,scenes.indexOf(cur)),j=(i+(c==='siguiente'?1:-1)+scenes.length)%scenes.length;go(scenes[j].data.id);return}
     var b=ids[c]&&document.getElementById(ids[c]);if(b)b.click();
