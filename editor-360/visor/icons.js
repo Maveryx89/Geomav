@@ -60,12 +60,36 @@ G.color=function(type,h){if(type==='lote')return (G.LOTE[h&&h.estado]||G.LOTE.di
 G.svg=function(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+G.ICONS[name].d+'"/></svg>'};
 
 /* Elemento DOM de un hotspot. type: 'link' | 'info' | 'embed'. label: nombre mostrado bajo el ícono. */
+/* ---------- coordenadas UTM (WGS84) en los hotspots: h.geo = {e, n, z, huso, hem} ---------- */
+G.geoOk=function(g){if(!g||typeof g!=='object')return null;var e=+g.e,n=+g.n,hu=Math.round(+g.huso||19),hem=g.hem==='N'?'N':'S';
+  if(!(isFinite(e)&&isFinite(n)&&e>100000&&e<900000&&n>0&&n<10000000&&hu>=1&&hu<=60))return null;
+  var z=g.z===''||g.z==null?null:+g.z;return {e:e,n:n,z:isFinite(z)?z:null,huso:hu,hem:hem}};
+/* UTM → latitud/longitud (WGS84), fórmulas de Snyder; error < 1 m */
+G.utmLatLon=function(E,N,huso,hem){
+  var a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2),x=E-500000,y=hem==='S'?N-10000000:N;
+  var M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  var p1=mu+(3*e1/2-27*Math.pow(e1,3)/32)*Math.sin(2*mu)+(21*e1*e1/16-55*Math.pow(e1,4)/32)*Math.sin(4*mu)+(151*Math.pow(e1,3)/96)*Math.sin(6*mu)+(1097*Math.pow(e1,4)/512)*Math.sin(8*mu);
+  var C1=ep2*Math.pow(Math.cos(p1),2),T1=Math.pow(Math.tan(p1),2),N1=a/Math.sqrt(1-e2*Math.pow(Math.sin(p1),2)),R1=a*(1-e2)/Math.pow(1-e2*Math.pow(Math.sin(p1),2),1.5),D=x/(N1*k0);
+  var lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*Math.pow(D,4)/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*Math.pow(D,6)/720);
+  var lon=(D-(1+2*T1+C1)*Math.pow(D,3)/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*Math.pow(D,5)/120)/Math.cos(p1);
+  return [lat*180/Math.PI,(huso*6-183)+lon*180/Math.PI]};
+G.geoTxt=function(g){g=G.geoOk(g);if(!g)return '';var f=function(v,d){return v.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d})};
+  return 'E '+f(g.e,2)+' · N '+f(g.n,2)+(g.z!=null?' · Cota '+f(g.z,2)+' m':'')+' · UTM '+g.huso+g.hem};
+G.geoHtml=function(g){g=G.geoOk(g);if(!g)return '';var ll=G.utmLatLon(g.e,g.n,g.huso,g.hem);
+  return '<div class="geo"><span>'+G.esc(G.geoTxt(g))+'</span><a href="https://www.google.com/maps?q='+ll[0].toFixed(6)+','+ll[1].toFixed(6)+'" target="_blank" rel="noopener">Ver en mapa ↗</a></div>'};
+/* puntos de un levantamiento (CSV: Punto, Norte, Este, Cota, Descripción; también acepta Este antes que Norte) */
+G.parsePuntos=function(txt){var out=[];String(txt||'').replace(/^﻿/,'').split(/\r?\n/).forEach(function(l){
+  var c=l.split(/[,;\t]/).map(function(x){return x.trim()});if(c.length<4)return;
+  var a=parseFloat(c[1]),b=parseFloat(c[2]),z=parseFloat(c[3]);if(!isFinite(a)||!isFinite(b))return;
+  var n=a>1000000?a:b,e=a>1000000?b:a;if(!(n>1000000&&e>100000&&e<900000))return;
+  out.push({p:c[0].slice(0,40),n:n,e:e,z:isFinite(z)?z:null,d:(c[4]||'').slice(0,60)})});return out};
+
 G.hotspot=function(type,h,label){
   var el=document.createElement('div');
   el.className='hs '+type;
   el.style.setProperty('--c',G.color(type,h));
   var html='<div class="dot">'+G.svg(G.icon(type,h))+'</div>';
-  if(type==='info'||type==='nota')html+='<div class="bubble">'+(h.imgSrc?'<img class="fimg" alt="" src="'+G.esc(h.imgSrc)+'">':'')+'<b>'+G.esc(h.title||'Información')+'</b>'+G.esc(h.text||'')+(type==='nota'?'<div class="nmeta">'+G.esc((h.estado==='resuelta'?'Resuelta':'Abierta')+(h.fecha?' · '+h.fecha:''))+'</div>':'')+'</div>';
+  if(type==='info'||type==='nota')html+='<div class="bubble">'+(h.imgSrc?'<img class="fimg" alt="" src="'+G.esc(h.imgSrc)+'">':'')+'<b>'+G.esc(h.title||'Información')+'</b>'+G.esc(h.text||'')+(type==='nota'?'<div class="nmeta">'+G.esc((h.estado==='resuelta'?'Resuelta':'Abierta')+(h.fecha?' · '+h.fecha:''))+'</div>':'')+(h.geo?G.geoHtml(h.geo):'')+'</div>';
   else html+='<div class="lbl">'+G.esc(label||'')+'</div>';
   el.innerHTML=html;
   if(h&&(h.fijo==='piso'||h.fijo==='pared'))el.classList.add('fj-'+h.fijo);
