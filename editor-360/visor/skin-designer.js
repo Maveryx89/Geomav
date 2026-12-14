@@ -763,6 +763,29 @@
         empujar(e.key === 'ArrowLeft' ? -p : e.key === 'ArrowRight' ? p : 0, e.key === 'ArrowUp' ? -p : e.key === 'ArrowDown' ? p : 0);
       }
     }
+    /* clic derecho: menú propio (GEOMAV.ctxMenu, ctx-menu.js del editor) */
+    R.addEventListener('contextmenu', function (ev) {
+      var CM = window.GEOMAV && window.GEOMAV.ctxMenu; if (!CM || CM.nativo(ev)) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var comunes = [{ sep: 1 }, { t: 'Deshacer', k: 'Ctrl+Z', id: 'undo', dis: !undo.length, fn: deshacer }, { t: 'Rehacer', k: 'Ctrl+Y', id: 'redo', dis: !redo.length, fn: rehacer },
+        { t: 'Ver ' + (dev === 'mobile' ? 'escritorio' : 'celular'), id: 'disp', fn: function () { setDev(dev === 'mobile' ? 'desktop' : 'mobile'); } }];
+      var el = ev.target.closest && (ev.target.closest('#sdStage [data-se]') || ev.target.closest('.sdn[data-id]'));
+      var id = el && (el.getAttribute('data-se') || el.getAttribute('data-id')), f = id && find(id);
+      var agregar = TIPOS.map(function (t) { return { t: t[2] + '  ' + t[1], id: 'add-' + t[0], fn: function () { add(t[0]); } }; });
+      if (!f) { sel = null; refresh(); CM(ev.clientX, ev.clientY, [{ t: 'Agregar', id: 'agregar', sub: agregar }].concat(comunes), 'Diseñador de skin'); return; }
+      if (id !== sel) { sel = id; refresh(); }
+      var cont = f.n.tipo === 'contenedor' || f.n.tipo === 'ventana';
+      CM(ev.clientX, ev.clientY, [
+        { t: cont ? 'Agregar dentro' : 'Agregar al lado', id: 'agregar', sub: agregar },
+        { sep: 1 },
+        { t: 'Duplicar', id: 'duplicar', fn: duplicar },
+        { t: 'Subir en el orden', id: 'subir', dis: f.i === 0, fn: function () { mover(-1); } },
+        { t: 'Bajar en el orden', id: 'bajar', dis: f.i === f.l.length - 1, fn: function () { mover(1); } },
+        { t: (ocultos[id] ? 'Mostrar' : 'Ocultar') + ' en el lienzo', id: 'ocultar', fn: function () { ocultos[id] = !ocultos[id]; drawStage(); drawPanel(); } },
+        { sep: 1 },
+        { t: 'Eliminar', k: 'Supr', id: 'eliminar', peligro: 1, fn: borrar }
+      ].concat(comunes), (f.n.tipo || '') + ' · ' + id);
+    });
     document.addEventListener('keydown', kd, true);
     refresh();
     return { get: function () { return clone(skin); }, close: function () { cerrar(true); }, device: function (d) { setDev(d === 'mobile' ? 'mobile' : 'desktop'); }, select: function (id) { sel = id; refresh(); } };

@@ -16,6 +16,7 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/medir3d_test.py            medir sobre el modelo 3D: cálculos, clic real sobre una caja glb, ocultar y escala
   python3 editor-360/tests/skin-engine/informe_test.py            informe de avance: fechas, hitos, cámaras, notas, comparar, PDF real, ?informe=, editor
   python3 editor-360/tests/skin-engine/vtp_test.py                importar proyecto 3DVista (.vtp sintético + Vilches real si está en /mnt/project-files)
+  python3 editor-360/tests/skin-engine/menu_contextual_test.py    clic derecho: menú propio en panorama, hotspots, lista de escenas y diseñador
   node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).
