@@ -18,6 +18,7 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/vtp_test.py                importar proyecto 3DVista (.vtp sintético + Vilches real si está en /mnt/project-files)
   python3 editor-360/tests/skin-engine/menu_contextual_test.py    clic derecho: menú propio en panorama, hotspots, lista de escenas y diseñador
   python3 editor-360/tests/skin-engine/asistente_test.py          asistente ✦: búsqueda por frase, recetas, guía en pantalla (escritorio y celular)
+  python3 editor-360/tests/skin-engine/abrir_tour_test.py         abrir tours ya exportados: ZIP o carpeta, del Editor 360 (también ZIP web sin originales) y de 3DVista
   node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).
