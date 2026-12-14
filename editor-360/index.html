@@ -349,6 +349,9 @@ small.hlp.open{display:block!important;background:rgba(10,34,64,.04);border-left
 .guP{border:1px solid var(--line,#ffffff22);border-radius:10px;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
 .guH{display:flex;align-items:center;gap:4px}.guH b{font-size:13px}.guH span{flex:1;min-width:0;font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guH button{padding:2px 7px;min-width:0}.guP textarea{resize:vertical}.guP .row label{flex:1;display:flex;flex-direction:column;gap:2px}.guP small.warn{color:#e0a030}
+#vtpDlg{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:#0008;padding:12px}#vtpDlg.open{display:flex}
+.vtpB{background:var(--bg,#fff);color:inherit;border-radius:12px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 40px #0006;display:flex;flex-direction:column;gap:8px}
+.vtpH{display:flex;align-items:center;gap:8px}.vtpH b{flex:1}.vtpL{margin:0;padding-left:4px;list-style:none;max-height:200px;overflow:auto;font-size:13px}.vtpL li{opacity:.6}.vtpL li.ok{opacity:1;color:#1a7f37}.vtpE{margin:0;font-size:13px}#vtpP{font-size:12px;opacity:.8}
 .epHint{display:block;margin-top:6px;opacity:.8;line-height:1.35}#epSort{margin-top:6px}
 .sldr{width:100%;accent-color:var(--acc)}
 .pick{display:flex;gap:6px;flex-wrap:wrap}
@@ -492,7 +495,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
   <button id="btnShare" class="primary" disabled title="Publica el tour en Netlify y obtén enlace, QR y código para insertar">☁ Publicar y compartir</button>
   </div>
   <input id="fileImgs" type="file" accept="image/*,video/mp4,video/webm,.mp4,.webm,.jpg,.jpeg,.png,.webp,.avif,.insp,.heic,.heif" multiple hidden>
-  <input id="fileZip" type="file" accept=".zip,application/zip" hidden>
+  <input id="fileZip" type="file" accept=".zip,application/zip" hidden><input id="fileVtp" type="file" accept=".vtp" hidden><input id="fileVtpDir" type="file" webkitdirectory multiple hidden><input id="fileVtpFs" type="file" accept="image/*,.glb,model/gltf-binary" multiple hidden>
 </header>
 <nav id="tabs" aria-label="Secciones del editor">
   <div id="tabRow" role="tablist"></div>
@@ -508,7 +511,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
     <section class="sec open t-pano" id="secScenes">
       <button class="sh" type="button">Escenas <span class="ct" id="count"></span><i>▾</i></button>
       <div class="sb">
-        <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button">Abrir tour (ZIP)</button></div>
+        <div class="row"><button class="primary" id="btnAdd" type="button">+ Añadir panoramas</button><button id="btnImport" type="button">Abrir tour (ZIP)</button></div><div class="row"><button id="btnVtp" type="button" title="Lee panoramas, fechas del comparador y el modelo 3D con sus puntos desde un proyecto de 3DVista">Importar proyecto 3DVista (.vtp)</button></div>
         <input type="search" id="scQ" placeholder="Buscar escena o etiqueta…" aria-label="Buscar escena" autocomplete="off">
         <div id="tagBar"></div>
         <div id="list"></div>
@@ -683,6 +686,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="marzipano.min.js"></script>
 <script src="jszip.min.js"></script>
 <script src="visor/icons.js"></script>
+<script src="vtp-import.js"></script>
 <script src="visor/skin-engine.js"></script>
 <script src="visor/skin-plantillas.js"></script>
 <script src="visor/skin-designer.js"></script>
@@ -3493,6 +3497,64 @@ $('#tourName').oninput=function(e){S.name=e.target.value};
 $('#btnAdd').onclick=$('#btnAdd2').onclick=function(){$('#fileImgs').click()};
 $('#fileImgs').onchange=function(e){addFiles(e.target.files);e.target.value=''};
 $('#btnImport').onclick=function(){$('#fileZip').click()};
+/* ---------- importar proyecto de 3DVista (.vtp): solo datos del usuario, ver vtp-import.js ---------- */
+var VTP=null;
+$('#btnVtp').onclick=function(){$('#fileVtp').click()};
+$('#fileVtp').onchange=async function(e){var f=e.target.files[0];e.target.value='';if(f)await abrirVtp(f)};
+$('#fileVtpDir').onchange=function(e){var L=Array.prototype.slice.call(e.target.files||[]);e.target.value='';vtpArchivos(L)};
+$('#fileVtpFs').onchange=function(e){var L=Array.prototype.slice.call(e.target.files||[]);e.target.value='';vtpArchivos(L)};
+async function abrirVtp(f){
+  try{
+    var zip=await JSZip.loadAsync(f),sj=zip.file('script.js');if(!sj)throw new Error('El archivo no trae script.js: no parece un proyecto de 3DVista.');
+    var r=GEOMAV.vtp.leer(JSON.parse(await sj.async('string')),f.name);
+    VTP={r:r,files:{},faltan:Object.keys(r.archivos).map(function(k){return GEOMAV.vtp._base(r.archivos[k])})};vtpDlg();
+  }catch(x){toast('No se pudo leer el proyecto: '+(x&&x.message||x),true)}
+}
+function vtpArchivos(L){if(!VTP||!L.length)return;L.forEach(function(f){VTP.files[f.name.toLowerCase()]=f});var m=GEOMAV.vtp.emparejar(VTP.r,Object.keys(VTP.files).map(function(k){return VTP.files[k]}));VTP.hay=m.hay;VTP.faltan=m.faltan;vtpDlg()}
+function vtpDlg(){
+  var r=VTP.r,w=$('#vtpDlg');if(!w){w=document.createElement('div');w.id='vtpDlg';document.body.appendChild(w)}
+  var nv=r.escenas.reduce(function(a,e){return a+e.versiones.length},0),nArch=Object.keys(r.archivos).length,ok=nArch-VTP.faltan.length;
+  var baseOk=r.escenas.filter(function(e){return VTP.hay&&VTP.hay[e.base.archivo.toLowerCase()]}).length;
+  w.innerHTML='<div class="vtpB" role="dialog" aria-label="Importar proyecto 3DVista"><div class="vtpH"><b>Importar “'+esc(r.nombre)+'” desde 3DVista</b><button type="button" class="vtpX" aria-label="Cerrar">✕</button></div>'+
+    '<p><b>'+r.escenas.length+'</b> escenas ('+r.panoramas+' panorámicas'+(nv?', '+nv+' como versiones por fecha para el comparador':'')+')'+(r.modelos.length?' · <b>'+r.modelos.length+'</b> modelo(s) 3D con '+r.modelos.reduce(function(a,m){return a+m.spots.filter(function(s){return s.escena}).length},0)+' puntos hacia panorámicas':'')+'.</p>'+
+    '<ul class="vtpL">'+r.escenas.map(function(e){var y=VTP.hay&&VTP.hay[e.base.archivo.toLowerCase()];return '<li class="'+(y?'ok':'')+'">'+(y?'✓ ':'○ ')+esc(e.nombre)+(e.versiones.length?' <small>· '+(e.versiones.length+1)+' fechas</small>':'')+'</li>'}).join('')+
+      r.modelos.map(function(m){var y=VTP.hay&&VTP.hay[m.archivo.toLowerCase()];return '<li class="'+(y?'ok':'')+'">'+(y?'✓ ':'○ ')+'Modelo 3D: '+esc(m.nombre)+'</li>'}).join('')+'</ul>'+
+    '<small>3DVista no guarda las fotos dentro del .vtp: elige la carpeta del proyecto (o los archivos) y se emparejan por nombre. Solo se leen tus datos (panoramas, fechas, modelo y puntos); no se usa nada del reproductor de 3DVista.</small>'+
+    '<div class="row"><button type="button" id="vtpDir" class="primary">Elegir carpeta del proyecto…</button><button type="button" id="vtpFs">Elegir archivos…</button></div>'+
+    (VTP.hay?'<p class="vtpE">Encontrados <b>'+ok+'</b> de '+nArch+' archivos.'+(VTP.faltan.length?' Faltan: '+VTP.faltan.slice(0,6).map(esc).join(', ')+(VTP.faltan.length>6?' y '+(VTP.faltan.length-6)+' más':'')+'.':'')+'</p>':'')+
+    (r.avisos.length?'<small class="warn">'+r.avisos.map(esc).join('<br>')+'</small>':'')+
+    '<div class="row"><button type="button" id="vtpGo" class="primary"'+(baseOk?'':' disabled')+'>Importar '+(baseOk?baseOk+' escenas':'')+'</button></div><div id="vtpP"></div></div>';
+  w.className='open';
+  w.querySelector('.vtpX').onclick=function(){w.className=''};
+  $('#vtpDir').onclick=function(){$('#fileVtpDir').click()};$('#vtpFs').onclick=function(){$('#fileVtpFs').click()};
+  $('#vtpGo').onclick=function(){importarVtp()};
+}
+async function importarVtp(){
+  var r=VTP.r,H=VTP.hay||{},P=$('#vtpP'),f=function(n){return H[String(n||'').toLowerCase()]};
+  if(S.scenes.length&&!confirm('Se agregarán las escenas de 3DVista al tour actual. ¿Continuar?'))return;
+  $('#vtpGo').disabled=true;var paso=function(t){if(P)P.textContent=t},mapa={},nE=0,nV=0,nM=0;
+  if(!S.scenes.length)S.name=r.nombre;
+  for(var i=0;i<r.escenas.length;i++){var e=r.escenas[i],fb=f(e.base.archivo);if(!fb)continue;
+    paso('Escena '+(i+1)+' de '+r.escenas.length+': '+e.nombre+'…');
+    var sc=await addImage(fb,{name:e.nombre,init:e.base.vista});if(!sc)continue;nE++;mapa[e.clave]=sc;
+    if(e.versiones.length){sc.epochBase=e.baseEtiqueta;sc.epochs=sc.epochs||[];
+      for(var k=0;k<e.versiones.length;k++){var v=e.versiones[k],fv=f(v.pano.archivo);if(!fv)continue;
+        paso('Escena '+(i+1)+': versión '+(k+1)+' de '+e.versiones.length+'…');var pi=await prepImg(fv,MAX_W);if(!pi)continue;
+        sc.epochs.push({blob:pi.blob,url:pi.url,width:pi.w,label:v.etiqueta||v.pano.nombre});nV++}}
+  }
+  var primera=S.scenes.length?mapa[r.escenas.filter(function(e){return mapa[e.clave]})[0].clave]:null;
+  for(var j=0;j<r.modelos.length;j++){var m=r.modelos[j],fm=f(m.archivo);if(!fm||!primera)continue;
+    paso('Modelo 3D: '+m.nombre+'…');
+    var vistos={},panos=m.spots.filter(function(s){var sc=mapa[s.escena];if(!sc||vistos[sc.id])return false;vistos[sc.id]=1;return true}).map(function(s){return {id:mapa[s.escena].id,pos:s.pos[0]+'m '+s.pos[1]+'m '+s.pos[2]+'m',nrm:'0m 1m 0m',rum:0}});
+    var mb=new Blob([fm],{type:'model/gltf-binary'});
+    primera.hs.push({id:uid(),type:'modelo',yaw:0,pitch:-0.35-0.12*j,title:m.nombre,spin:false,anim:false,exp:1,blob:mb,url:URL.createObjectURL(mb),fname:m.archivo,panos:panos,panoFly:true});nM++;
+    if(fm.size>50e6)toast('El modelo “'+m.nombre+'” pesa '+fmtMB(fm.size)+': considera optimizarlo para la web.',true);
+  }
+  renderList();var p0=S.scenes[S.scenes.length-nE]||S.scenes[0];if(p0)select(p0,{instant:true});syncUI();
+  paso('Listo: '+nE+' escenas, '+nV+' versiones por fecha'+(nM?', '+nM+' modelo(s) 3D':'')+'.');
+  toast('Proyecto de 3DVista importado: '+nE+' escenas'+(nV?', '+nV+' versiones':'')+(nM?', '+nM+' modelo(s) 3D':'')+'.');
+  VTP.listo={escenas:nE,versiones:nV,modelos:nM};
+}
 $('#fileZip').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)importZip(f)};
 var drop=$('#drop');
 ['dragenter','dragover'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
