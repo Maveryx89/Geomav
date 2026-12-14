@@ -688,6 +688,7 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
 <script src="visor/icons.js"></script>
 <script src="vtp-import.js"></script>
 <script src="ctx-menu.js"></script>
+<script src="asistente.js"></script>
 <script src="visor/skin-engine.js"></script>
 <script src="visor/skin-plantillas.js"></script>
 <script src="visor/skin-designer.js"></script>
@@ -883,7 +884,7 @@ function select(sc,opts){
   sc.ms.switchTo({transitionDuration:(opts&&opts.instant)?0:500});
   renderHotspots(sc);renderList();syncUI();applyFilt();
 }
-window.__GE={get S(){return S},select:function(x){select(x)},tab:function(t,s){setTab(t,false,s)},panel:function(h,n){openPanel(h,n)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)},hs:function(sc){renderHotspots(sc||S.cur)}};
+window.__GE={get S(){return S},select:function(x){select(x)},tab:function(t,s){setTab(t,false,s)},panel:function(h,n){openPanel(h,n)},zip:function(o){return buildTourZip(o)},imp:function(f){return importZip(f)},hs:function(sc){renderHotspots(sc||S.cur)},menu:function(v){setMenu(v)}};
 function applyFilt(){$('#pano').style.filter=S.cur?G.fxFilter(S.cur.adjust):''}
 
 /* ---------- hotspots ---------- */
@@ -1407,7 +1408,8 @@ document.addEventListener('contextmenu',function(e){
   var b=e.target.closest&&e.target.closest('button:not([disabled]),a[href]'),it=[];
   if(b){var nb=(b.title||b.textContent||'').trim().replace(/\s+/g,' ');it.push({t:'Usar «'+(nb.length>34?nb.slice(0,33)+'…':nb)+'»',id:'usar',fn:function(){b.click()}},{sep:1})}
   it.push({t:'Previsualizar el tour',id:'prev',dis:$('#btnPrev').disabled,fn:function(){$('#btnPrev').click()}},
-    {t:'Guía paso a paso',id:'guia',fn:function(){$('#btnHelp').click()}});
+    {t:'Guía paso a paso',id:'guia',fn:function(){$('#btnHelp').click()}},
+    {t:'Asistente: ¿qué quieres hacer?',id:'asistente',fn:function(){G.asistente&&G.asistente.abrir()}});
   G.ctxMenu(e.clientX,e.clientY,it.concat(ctxComunes()),'Editor 360');
 });
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Delete'||!S.sel||S.pending||!S.cur||document.getElementById('sdz')||(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)))return;if($('#panel').style.display!=='block'||S.cur.hs.indexOf(S.sel)<0)return;e.preventDefault();ctxBorrarHs(S.sel,S.cur)});
