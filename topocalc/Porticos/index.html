@@ -1729,8 +1729,11 @@ body[data-mtab="indicadores"] .ind-block{ display:flex; flex-direction:column; }
 .com-sin-nombres .leaflet-tooltip.com-lbl{ display:none; }
 /* nombre del pórtico junto al punto: solo con zoom cercano (ver zoomCapas) */
 .pt-lbl-ic{ background:none; border:0; }
-.pt-lbl{ display:inline-block; background:#fff; color:#0A2240; border:1px solid #0A2240; border-radius:4px; padding:2px 5px; font:700 11px/1 Inter, Arial, sans-serif; white-space:nowrap; transform:translate(12px, -50%); box-shadow:0 1px 3px rgba(0,0,0,.25); pointer-events:none; }
-.pt-lbl.pt-sel{ transform:translate(16px, -50%); color:#E0245E; border-color:#E0245E; }
+.pt-lbl{ display:inline-block; background:#fff; color:#0A2240; border:1px solid #0A2240; border-radius:4px; padding:2px 5px; font:700 11px/1 Inter, Arial, sans-serif; white-space:nowrap; --g:12px; transform:translate(var(--g), -50%); box-shadow:0 1px 3px rgba(0,0,0,.25); pointer-events:none; }
+.pt-lbl.pt-sel{ --g:16px; color:#E0245E; border-color:#E0245E; }
+.pt-lbl.pos-l{ transform:translate(calc(-100% - var(--g)), -50%); }
+.pt-lbl.pos-t{ transform:translate(-50%, calc(-100% - var(--g) + 3px)); }
+.pt-lbl.pos-b{ transform:translate(-50%, calc(var(--g) - 3px)); }
 .pt-sin-nombres .pt-lbl{ display:none; }
 .prov-lbl{ color:#5B3A8A; font:800 13px/1 Inter, Arial, sans-serif; letter-spacing:.12em; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; white-space:nowrap; transform:translate(-50%, -50%); pointer-events:none; }
 .prov-sin-nombres .prov-lbl{ display:none; }
@@ -4375,7 +4378,7 @@ window.PORTICOS_LISTA = (function(){
     filaAcc(); pintarMapa(); pintarAvance(); pintarEditBar();
     if(document.body.getAttribute("data-mtab") === "indicadores") pintarIndicadores();
   };
-  var selPortico = null, marcadores = {};
+  var selPortico = null, marcadores = {}, etiquetas = [];
   tb.addEventListener("click", function(e){
     var b = e.target.closest(".estado-btn"); if(b){ abrirPortico(b.dataset.portico); return; }
     if(e.target.closest("a, button")) return;
@@ -5438,7 +5441,7 @@ window.PORTICOS_LISTA = (function(){
   function pintarMapa(){
     if(!mapa || !capa || !ultimoData) return;
     var abierto = null; Object.keys(marcadores).forEach(function(n){ if(marcadores[n].isPopupOpen()) abierto = n; }); if(reabrirPopup && selPortico) abierto = String(selPortico);
-    capa.clearLayers(); marcadores = {};
+    capa.clearLayers(); marcadores = {}; etiquetas = [];
     var con = 0, pts = [], destacado = null;
     lista().forEach(function(p, k){
       if(!tieneCoords(p)) return;
@@ -5457,7 +5460,7 @@ window.PORTICOS_LISTA = (function(){
         .addTo(capa);
       mk.on("click", (function(n){ return function(ev){ if(medir){ var mm = marcadores[n]; if(mm) mm.closePopup(); medPts.push([ev.latlng.lat, ev.latlng.lng]); pintarMedida(); return; } reabrirPopup = true; setTimeout(function(){ reabrirPopup = false; }, 900); seleccionarPortico(n, true); }; })(num));
       marcadores[num] = mk; if(esSel) destacado = mk;
-      L.marker([p.lat, p.lng], { icon:L.divIcon({ className:"pt-lbl-ic", html:'<span class="pt-lbl' + (esSel ? ' pt-sel' : '') + '">' + esc(p.nombre) + '</span>', iconSize:[0, 0], iconAnchor:[0, 0] }), interactive:false, keyboard:false }).addTo(capa);
+      etiquetas.push({ ll:L.latLng(p.lat, p.lng), r: esSel ? 14 : 10, sel: esSel, mk: L.marker([p.lat, p.lng], { icon:L.divIcon({ className:"pt-lbl-ic", html:'<span class="pt-lbl' + (esSel ? ' pt-sel' : '') + '">' + esc(p.nombre) + '</span>', iconSize:[0, 0], iconAnchor:[0, 0] }), interactive:false, keyboard:false }).addTo(capa) });
     });
     if(destacado){
       var pSel = null; lista().forEach(function(x, k){ if(numDe(x, k) === String(selPortico)) pSel = x; });
@@ -5472,6 +5475,7 @@ window.PORTICOS_LISTA = (function(){
     if(pts.length && !mapa._encuadrado){ mapa.fitBounds(L.latLngBounds(pts), { padding:[28,28], maxZoom:13 }); mapa._encuadrado = true; }
     if(abierto && marcadores[abierto]) marcadores[abierto].openPopup();
     if(lyCom) lyCom.setStyle(estiloComuna);
+    acomodarEtiquetas();
     pintarRuta();
     var info = document.getElementById("mapaInfo");
     if(info) info.textContent = "Regi\u00f3n de O'Higgins \u00b7 " + (hayFiltro() ? con + " de " + lista().length + " p\u00f3rticos (filtrados)" : con + " de " + lista().length + " p\u00f3rticos con coordenadas");
@@ -5534,10 +5538,31 @@ window.PORTICOS_LISTA = (function(){
     return { color:"#0A2240", weight: sel ? 2.6 : 1.7, opacity:.85,
              fillColor: sel ? "#2C6B7E" : "#0A2240", fillOpacity: sel ? .14 : (conP ? .045 : .012) };
   }
+  /* nombres de pórticos: cada etiqueta va a la derecha, y si choca con otra o con un punto pasa a la izquierda, arriba o abajo (la opción con menos choque) */
+  function acomodarEtiquetas(){
+    if(!mapa || !etiquetas.length || mapa.getContainer().classList.contains("pt-sin-nombres")) return;
+    var puestos = [], puntos = etiquetas.map(function(e){ var q = mapa.latLngToContainerPoint(e.ll); return { x:q.x, y:q.y, r:e.r - 2 }; });
+    function choque(b){
+      var a = 0;
+      puestos.forEach(function(o){ var w = Math.min(b.x2, o.x2) - Math.max(b.x1, o.x1), h = Math.min(b.y2, o.y2) - Math.max(b.y1, o.y1); if(w > 0 && h > 0) a += w * h; });
+      puntos.forEach(function(o){ var w = Math.min(b.x2, o.x + o.r) - Math.max(b.x1, o.x - o.r), h = Math.min(b.y2, o.y + o.r) - Math.max(b.y1, o.y - o.r); if(w > 0 && h > 0) a += w * h; });
+      return a;
+    }
+    etiquetas.slice().sort(function(a, b){ return (b.sel ? 1 : 0) - (a.sel ? 1 : 0); }).forEach(function(e){
+      var el = e.mk.getElement(), sp = el && el.firstChild; if(!sp) return;
+      var q = mapa.latLngToContainerPoint(e.ll), w = sp.offsetWidth, h = sp.offsetHeight, g = e.r + 2;
+      var ops = [["r", q.x + g, q.y - h / 2], ["l", q.x - g - w, q.y - h / 2], ["t", q.x - w / 2, q.y - g - h + 3], ["b", q.x - w / 2, q.y + g - 3]];
+      var mejor = null;
+      for(var k = 0; k < ops.length; k++){ var b = { x1:ops[k][1], y1:ops[k][2], x2:ops[k][1] + w, y2:ops[k][2] + h }, c = choque(b); if(!mejor || c < mejor.c) mejor = { c:c, b:b, p:ops[k][0] }; if(c === 0) break; }
+      ["l", "t", "b"].forEach(function(p){ sp.classList.toggle("pos-" + p, mejor.p === p); });
+      puestos.push(mejor.b);
+    });
+  }
   function zoomCapas(){
     if(!mapa) return; var z = mapa.getZoom(), c = mapa.getContainer();
     c.classList.toggle("com-sin-nombres", z < 10);
-    c.classList.toggle("pt-sin-nombres", z < 13); /* nombres de pórticos (P13…) desde zoom 13 */
+    c.classList.toggle("pt-sin-nombres", z < 12); /* nombres de pórticos (P13…) desde zoom 12 */
+    acomodarEtiquetas();
     c.classList.toggle("vial-sin-nombres", z < 13);
     c.classList.toggle("ipt-lejos", z < 11);
     c.classList.toggle("prov-sin-nombres", z >= 10);
