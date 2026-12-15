@@ -59,7 +59,14 @@
     '.gm-ab-r span:last-child{color:#0A2240;text-align:right;line-height:1.5;word-break:break-word}' +
     '.gm-ab-r a{color:#2C6B7E;text-decoration:none}' +
     '.gm-ab-x{margin-top:14px;width:100%;padding:10px;border-radius:8px;border:0;background:#0A2240;color:#F4F3EF;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}' +
-    '.gm-ab-c{margin-top:10px;font-size:11px;color:#7a8497}';
+    '.gm-ab-c{margin-top:10px;font-size:11px;color:#7a8497}' +
+    'button.gm-ab-v{border:0;cursor:pointer;font-family:inherit}' +
+    '.gm-ab-nov{margin:10px 0 0;text-align:left;font-size:12.5px;line-height:1.45;background:#fff;border:1px solid #cfd3da;' +
+    'border-radius:10px;padding:8px 10px;max-height:220px;overflow:auto}' +
+    '.gm-ab-nov[hidden]{display:none}' +
+    '.gm-ab-nv{padding:6px 0;border-bottom:1px solid #e4e6ea}.gm-ab-nv:last-child{border-bottom:0}' +
+    '.gm-ab-nv b{color:#0A2240}.gm-ab-nv small{color:#7a8497;margin-left:6px}' +
+    '.gm-ab-nv ul{margin:3px 0 0;padding-left:18px;color:#33415a}';
 
   function addStyle() {
     var st = document.createElement('style');
@@ -68,11 +75,15 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  function fecha(f) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f); return m ? m[3] + '-' + m[2] + '-' + m[1] : f; }
+
   var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></svg>';
 
   function abrir() {
     if (document.getElementById('gm-ab-ov')) return;
     var prevFocus = document.activeElement;
+    /* novedades opcionales: la app define window.GM_NOVEDADES = [{ v, f:'AAAA-MM-DD', t:[...] }] (la más nueva primero) */
+    var nov = Array.isArray(window.GM_NOVEDADES) ? window.GM_NOVEDADES : [];
     var ov = document.createElement('div');
     ov.className = 'gm-ab-ov';
     ov.id = 'gm-ab-ov';
@@ -83,7 +94,13 @@
       '<div class="gm-ab-box">' +
         '<div class="gm-ab-logo"><img src="' + C.logo + '" alt="Logo GEOMAV"></div>' +
         '<h2 class="gm-ab-t">' + esc(C.app) + '</h2>' +
-        '<div class="gm-ab-v">Versión ' + esc(C.version) + '</div>' +
+        (nov.length
+          ? '<button type="button" class="gm-ab-v" id="gm-ab-vb" aria-expanded="false" aria-controls="gm-ab-nov">Versión ' + esc(C.version) + ' · novedades ▾</button>' +
+            '<div class="gm-ab-nov" id="gm-ab-nov" hidden>' + nov.map(function (n) {
+              return '<div class="gm-ab-nv"><b>' + esc(n.v) + '</b>' + (n.f ? '<small>' + esc(fecha(n.f)) + '</small>' : '') +
+                '<ul>' + (n.t || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+            }).join('') + '</div>'
+          : '<div class="gm-ab-v">Versión ' + esc(C.version) + '</div>') +
         (C.desc ? '<p class="gm-ab-d">' + esc(C.desc) + '</p>' : '<div style="height:12px"></div>') +
         '<div class="gm-ab-rows">' +
           '<div class="gm-ab-r"><span>Creador</span><span><b>' + esc(C.creador) + '</b></span></div>' +
@@ -98,6 +115,12 @@
       '</div>';
     document.body.appendChild(ov);
     var x = document.getElementById('gm-ab-x');
+    var vb = document.getElementById('gm-ab-vb');
+    if (vb) vb.addEventListener('click', function () {
+      var p = document.getElementById('gm-ab-nov'), abre = p.hidden;
+      p.hidden = !abre; vb.setAttribute('aria-expanded', abre ? 'true' : 'false');
+      vb.innerHTML = 'Versión ' + esc(C.version) + ' · novedades ' + (abre ? '▴' : '▾');
+    });
     function cerrar() {
       document.removeEventListener('keydown', onKey, true);
       if (ov.parentNode) ov.parentNode.removeChild(ov);
