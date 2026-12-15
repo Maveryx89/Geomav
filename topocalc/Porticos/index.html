@@ -5561,7 +5561,7 @@ window.PORTICOS_LISTA = (function(){
   function zoomCapas(){
     if(!mapa) return; var z = mapa.getZoom(), c = mapa.getContainer();
     c.classList.toggle("com-sin-nombres", z < 10);
-    c.classList.toggle("pt-sin-nombres", z < 11); /* nombres de pórticos (P13…) desde zoom 11 */
+    c.classList.toggle("pt-sin-nombres", z < 12); /* nombres de pórticos (P13…) desde zoom 12 */
     acomodarEtiquetas();
     c.classList.toggle("vial-sin-nombres", z < 13);
     c.classList.toggle("ipt-lejos", z < 11);
