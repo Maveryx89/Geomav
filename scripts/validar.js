@@ -43,6 +43,14 @@ const ru = ex('topocalc/_comun/rutas.js') ? rd('topocalc/_comun/rutas.js') : '',
 if(!mSw) err('service-worker.js: no se encontró CACHE_VERSION'); if(!mV) err('rutas.js: no se encontró TOPO_VERSION');
 if(mSw && mV){ const n = (mV[1].match(/v(\d+)\s*$/)||[])[1]; if(n !== mSw[1]) err(`Versión desfasada: TOPO_VERSION="${mV[1]}" pero el service worker es v${mSw[1]} (deben terminar en el mismo vNN)`); }
 
+/* novedades por versión (ⓘ): la primera entrada debe ser la versión publicada (mismo vNN, o la misma versión si no lleva vNN) */
+function novedades(nf, version){
+  sintaxis(nf); const v1 = (rd(nf).match(/v:\s*'([^']*)'/)||[])[1] || '';
+  const n = (version.match(/v(\d+)\s*$/)||[])[1], n1 = (v1.match(/v(\d+)\s*$/)||[])[1];
+  if(n ? n1 !== n : v1 !== version) err(`${nf}: la primera novedad es "${v1}" pero la app es "${version}" (agrega arriba lo que cambió en esta subida)`);
+}
+if(mV){ if(ex('topocalc/_comun/novedades-topo.js')) novedades('topocalc/_comun/novedades-topo.js', mV[1]); else err('falta topocalc/_comun/novedades-topo.js'); }
+
 /* 4) versión declarada en cada app y coherente con su caché */
 const apps = [['comida/index.html','comida/sw.js',/const V='comida-v(\d+)'/],['comida/dueno.html','comida/sw.js',/const V='comida-v(\d+)'/],['familia/index.html','familia/sw.js',/const V = 'familia-v(\d+)'/],['viaje/index.html','viaje/sw.js',/const V = 'viaje-v(\d+)'/],
   ['topocalc/Porticos/index.html','topocalc/Porticos/sw.js',/const VERSION = 'porticos-v(\d+)'/],
@@ -53,7 +61,7 @@ for(const [h, s, re] of apps){ if(!ex(h)) continue; const m = rd(h).match(/acerc
   if(s && ex(s)){ const c = rd(s).match(re), n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(c && n !== c[1]) err(`${h}: versión "${m[1]}" no coincide con la caché ${s} (v${c[1]})`); }
   /* novedades por versión (opcional): la primera entrada debe ser la vNN publicada */
   const nf = path.dirname(h) + '/novedades.js';
-  if(ex(nf)){ sintaxis(nf); const v1 = (rd(nf).match(/v:\s*'v(\d+)'/)||[])[1], n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(v1 !== n) err(`${nf}: la primera novedad es v${v1} pero la app es v${n} (agrega arriba lo que cambió en esta subida)`); } }
+  if(ex(nf)) novedades(nf, m[1]); }
 
 // Registro de errores: debe existir, estar en precache y cargarse desde tema.js
 if(!ex('topocalc/_comun/errores.js')) err('falta topocalc/_comun/errores.js');

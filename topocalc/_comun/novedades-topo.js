@@ -1,0 +1,21 @@
+/* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
+   Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
+window.GM_NOVEDADES = [
+  { v: '1.3.0 · v53', f: '2026-12-15', t: ['Novedades por versión en el ⓘ (esta lista).'] },
+  { v: '1.2.1 · v52', f: '2026-12-11', t: ['Visor de Video: subtítulos configurables (YouTube con tamaño e idioma, o archivo .srt/.vtt propio con estilo).'] },
+  { v: '1.2.0 · v51', f: '2026-12-08', t: ['Registro de errores en el equipo (botón ⚠ si algo falla).'] },
+  { v: '1.1.1 · v50', f: '2026-12-08', t: ['Corrección en Replanteo de un Punto.'] },
+  { v: '1.1.0 · v49', f: '2026-12-08', t: ['La versión aparece en el ⓘ.'] },
+  { v: 'v42–v48', f: '2026-12-08', t: ['Nuevas herramientas: Efectos de foto (vértigo, avance, parallax 3D, rack focus, bokeh, niebla, cielo), Dolly Zoom en cámara, Efectos de video y Fotos a video.'] },
+  { v: 'v41', f: '2026-12-07', t: ['Estadísticas de uso (Google Analytics).'] },
+  { v: 'v38–v40', f: '2026-11-30', t: ['Visor 360°, Alinear fotos y Editor de Tours 360° pasan al grupo Herramientas.', 'Visor de Video: recientes con título, miniatura, favoritos y borrado individual.'] },
+  { v: 'v34–v37', f: '2026-11-28', t: ['Pizarra de planificación más compacta en el teléfono y con diálogos propios.'] },
+  { v: 'v31–v33', f: '2026-11-25', t: ['Nueva herramienta Alinear fotos (360° y normales, por grupos, con visor de comparación).'] },
+  { v: 'v24–v30', f: '2026-11-17', t: ['Tour 360° GEOMAV: fotos propias, zoom, modo edición y exportación ZIP.'] },
+  { v: 'v19–v23', f: '2026-11-15', t: ['Diseño compacto y parejo en todas las herramientas; «Datos y resultados» plegado.'] },
+  { v: 'v14–v18', f: '2026-11-11', t: ['Nuevo grupo Herramientas con el Visor de Video (YouTube, Dailymotion; vertical 9:16).'] },
+  { v: 'v12–v13', f: '2026-11-08', t: ['10 herramientas nuevas desde programas Casio fx-9860GII.', 'Alineamiento por PI con curvas, espirales, replanteo por progresiva y taludes.'] },
+  { v: 'v11', f: '2026-11-03', t: ['Botón ⓘ «Acerca de».'] },
+  { v: 'v8–v10', f: '2026-10-31', t: ['Menú por grupos como página principal.', 'Ayuda común en las 81 herramientas (recorrido guiado, manual, siglas).'] },
+  { v: 'v5–v7', f: '2026-10-20', t: ['Visor 360°: portada, compartir con QR y código de inserción; recibir imágenes desde la galería del teléfono.'] }
+];

@@ -5,12 +5,12 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` | 1.2.0 · v51 | `topocalc/service-worker.js` → `topocalc-v51` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.3.0 · v53 | `topocalc/service-worker.js` → `topocalc-v53` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
 | Pórticos de Vigilancia | `data-version` en `topocalc/Porticos/index.html` (novedades en `topocalc/Porticos/novedades.js`) | 1.1.0 · v41 | `topocalc/Porticos/sw.js` → `porticos-v41` |
-| Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` | 1.0.0 | — |
+| Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` (novedades en `novedades.js` de cada carpeta) | 1.1.0 | (caché de Topo de Bolsillo) |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |
 | Visor 360° | `data-version` en `360/index.html` | 1.0.0 | — |
 | Generador de Firma de Correo | `data-version` en `firma/index.html` | 1.0.0 | — |
@@ -20,6 +20,9 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+El historial completo, el que ve el usuario en el ⓘ, está en `topocalc/_comun/novedades-topo.js` (Pórticos: `topocalc/Porticos/novedades.js`; Last Planner: `novedades.js` de su carpeta). **Regla:** en cada subida, agregar arriba la novedad; `scripts/validar.js` lo comprueba.
+- **1.3.0 · v53** — Novedades por versión en el ⓘ de todas las apps de topocalc.
+- **1.2.1 · v52** — Visor de Video: subtítulos configurables.
 - **1.2.0 · v51** — Registro de errores en el equipo (botón ⚠ si algo falla) y generador de herramientas nuevas (`scripts/nueva-herramienta.js`).
 - **1.1.1 · v50** — Se agrega el `meta.js` que faltaba en Replanteo de un Punto; validación automática (`scripts/validar.js` + GitHub Actions).
 - **1.1.0 · v49** — La versión aparece en ⓘ en todas las apps.

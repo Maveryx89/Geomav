@@ -84,6 +84,7 @@
     var prevFocus = document.activeElement;
     /* novedades opcionales: la app define window.GM_NOVEDADES = [{ v, f:'AAAA-MM-DD', t:[...] }] (la más nueva primero) */
     var nov = Array.isArray(window.GM_NOVEDADES) ? window.GM_NOVEDADES : [];
+    if (!s.getAttribute('data-version') && nov[0] && nov[0].v) C.version = nov[0].v;
     var ov = document.createElement('div');
     ov.className = 'gm-ab-ov';
     ov.id = 'gm-ab-ov';
@@ -97,7 +98,7 @@
         (nov.length
           ? '<button type="button" class="gm-ab-v" id="gm-ab-vb" aria-expanded="false" aria-controls="gm-ab-nov">Versión ' + esc(C.version) + ' · novedades ▾</button>' +
             '<div class="gm-ab-nov" id="gm-ab-nov" hidden>' + nov.map(function (n) {
-              return '<div class="gm-ab-nv"><b>' + esc(n.v) + '</b>' + (n.f ? '<small>' + esc(fecha(n.f)) + '</small>' : '') +
+              return '<div class="gm-ab-nv"><b>' + esc(n.v || fecha(n.f || '')) + '</b>' + (n.v && n.f ? '<small>' + esc(fecha(n.f)) + '</small>' : '') +
                 '<ul>' + (n.t || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
             }).join('') + '</div>'
           : '<div class="gm-ab-v">Versión ' + esc(C.version) + '</div>') +
