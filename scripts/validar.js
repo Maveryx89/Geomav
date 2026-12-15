@@ -50,7 +50,10 @@ const apps = [['comida/index.html','comida/sw.js',/const V='comida-v(\d+)'/],['c
   ['compras/index.html',null],['360/index.html',null],['firma/index.html',null]];
 for(const [h, s, re] of apps){ if(!ex(h)) continue; const m = rd(h).match(/acerca-de\.js"[^>]*data-version="([^"]+)"/);
   if(!m){ err(`${h}: el ⓘ no declara data-version`); continue; }
-  if(s && ex(s)){ const c = rd(s).match(re), n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(c && n !== c[1]) err(`${h}: versión "${m[1]}" no coincide con la caché ${s} (v${c[1]})`); } }
+  if(s && ex(s)){ const c = rd(s).match(re), n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(c && n !== c[1]) err(`${h}: versión "${m[1]}" no coincide con la caché ${s} (v${c[1]})`); }
+  /* novedades por versión (opcional): la primera entrada debe ser la vNN publicada */
+  const nf = path.dirname(h) + '/novedades.js';
+  if(ex(nf)){ sintaxis(nf); const v1 = (rd(nf).match(/v:\s*'v(\d+)'/)||[])[1], n = (m[1].match(/v(\d+)\s*$/)||[])[1]; if(v1 !== n) err(`${nf}: la primera novedad es v${v1} pero la app es v${n} (agrega arriba lo que cambió en esta subida)`); } }
 
 // Registro de errores: debe existir, estar en precache y cargarse desde tema.js
 if(!ex('topocalc/_comun/errores.js')) err('falta topocalc/_comun/errores.js');
