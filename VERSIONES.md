@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.4.0 · v54 | `topocalc/service-worker.js` → `topocalc-v54` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.5.0 · v55 | `topocalc/service-worker.js` → `topocalc-v55` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -21,6 +21,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 ## Historial de Topo de Bolsillo
 El historial completo, el que ve el usuario en el ⓘ, está en `topocalc/_comun/novedades-topo.js` (Pórticos: `topocalc/Porticos/novedades.js`; Last Planner: `novedades.js` de su carpeta). **Regla:** en cada subida, agregar arriba la novedad; `scripts/validar.js` lo comprueba.
+- **1.5.0 · v55** — Mejoras con mínimos cuadrados y precisión: Nivelación Diferencial (chequeo ΣBS−ΣFS, cierre contra BM, tolerancia m√K y cotas compensadas), Poligonal Cerrada (método MMC con σ y elipses, semáforo de precisión), Nivelación Trigonométrica (σ del desnivel), Chequeo de Estación Total (calibración del distanciómetro por MMC), Cuadriláteros (residuos y S₀; ajuste MMC de los 6 lados) y Radiación (σ de cada punto). Núcleo MMC compartido en `topocalc/_comun/mmc.js`.
 - **1.4.0 · v54** — Nuevo grupo **Ajuste y Calidad** con 9 herramientas: Estadística de Mediciones, Tolerancias de Cierre, Media Ponderada, Propagación de Errores, Error Esperado de Ángulo y Distancia, Ajuste de Red de Nivelación (MMC), Poligonal por Mínimos Cuadrados, Helmert 2D por MMC y Cierres de Circuito GNSS.
 - **1.3.0 · v53** — Novedades por versión en el ⓘ de todas las apps de topocalc.
 - **1.2.1 · v52** — Visor de Video: subtítulos configurables.

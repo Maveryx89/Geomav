@@ -127,8 +127,8 @@ function svgCuadrilatero(mode, fuente){
       const mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
       labels += `<text x="${mx.toFixed(1)}" y="${(my-6).toFixed(1)}" font-size="9" font-family="var(--font-mono)" fill="var(--accent-text)" text-anchor="middle">${sideNames[i]}</text>`;
     }
-    labels += `<text x="${((A.x+C.x)/2).toFixed(1)}" y="${((A.y+C.y)/2-6).toFixed(1)}" font-size="9" font-family="var(--font-mono)" fill="var(--blueprint)" text-anchor="middle">e</text>`;
-    labels += `<text x="${((B.x+D.x)/2+12).toFixed(1)}" y="${((B.y+D.y)/2).toFixed(1)}" font-size="9" font-family="var(--font-mono)" fill="var(--blueprint)" text-anchor="middle">f</text>`;
+    labels += `<text x="${((A.x+C.x)/2).toFixed(1)}" y="${((A.y+C.y)/2-6).toFixed(1)}" font-size="9" font-family="var(--font-mono)" fill="var(--blueprint)" text-anchor="middle">f</text>`;
+    labels += `<text x="${((B.x+D.x)/2+12).toFixed(1)}" y="${((B.y+D.y)/2).toFixed(1)}" font-size="9" font-family="var(--font-mono)" fill="var(--blueprint)" text-anchor="middle">e</text>`;
   }
   const vNames=['A','B','C','D'];
   const dots = pts.map((p,i)=>{

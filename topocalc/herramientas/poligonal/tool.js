@@ -68,6 +68,20 @@ function calcPoligonal(n, azimutAB, minDivDeg, angDec, estaciones, E0, N0, metod
           errEW,errNS,perimetro,errLineal,precision,areaM2,areaHa:areaM2/10000,
           dentroTolerancia: Math.abs(EcDeg) <= maxErrDeg, metodo: metodo==='bowditch'?'bowditch':'transit'};
 }
+/* Método MMC (Ghilani y Wolf, Adjustment Computations cap. 16): ajuste paramétrico de la poligonal cerrada con
+   A fijo y azimut A→B fijo (punto auxiliar lejano + ángulo 0 con σ muy pequeño). Ángulo i = az(i→i+1) − az(i→i−1). */
+function calcPoligonalCerradaMMC(r, n, azAB, angDec, dists, E0, N0, sa, sdA, sdB){
+  const L=POL_LABELS, fijos={[L[0]]:{e:E0,n:N0}, _AZ:{e:E0+1e4*Math.sin(toRad(azAB)), n:N0+1e4*Math.cos(toRad(azAB))}};
+  const aprox={}; for(let i=1;i<n;i++) aprox[L[i]]={e:r.coordE[i], n:r.coordN[i]};
+  const obs=[{t:'A', b:'_AZ', i:L[0], f:L[1], val:0, sig:1e-4}];
+  for(let i=0;i<n;i++){
+    obs.push({t:'D', i:L[i], j:L[(i+1)%n], val:dists[i], sig:NaN});
+    obs.push({t:'A', b:L[(i-1+n)%n], i:L[i], f:L[(i+1)%n], val:toRad(angDec[i]), sig:NaN});
+  }
+  return calcPoligonalMMC(fijos, aprox, obs, {sa, sdA, sdB, sys:angleSystem});
+}
+/* Precisión relativa exigida (FGCS, Wolf y Ghilani, Topografía cap. 10) */
+const POL_NORMAS=[['5000','1:5.000 · 3.er orden clase II / obra'],['10000','1:10.000 · 3.er orden clase I'],['20000','1:20.000 · 2.º orden clase II'],['50000','1:50.000 · 2.º orden clase I'],['100000','1:100.000 · 1.er orden']];
 let polN = 5;
 function renderPoligonal(){
   const body = `
@@ -91,17 +105,28 @@ function renderPoligonal(){
       ${fieldRow('Coord. Norte inicial','pol_n0',6076388.97)}
     </div>
     <div class="field-row"><label for="pol_metodo">Método de compensación</label>
-      <select id="pol_metodo"><option value="transit" selected>Regla del Tránsito</option><option value="bowditch">Regla de Bowditch (Compás)</option></select></div>
+      <select id="pol_metodo"><option value="transit" selected>Regla del Tránsito</option><option value="bowditch">Regla de Bowditch (Compás)</option><option value="mmc">Mínimos cuadrados (riguroso)</option></select></div>
+    <div id="pol_mmcBox" style="display:none;">
+      <div class="field-inline2">
+        ${fieldRow(`σ ángulo (${smallUnitLabel()})`,'pol_sa', angleSystem==='cent'? 15:5)}
+        ${fieldRow('σ distancia: a (mm)','pol_sda',3)}
+      </div>
+      ${fieldRow('σ distancia: b (ppm)','pol_sdb',3)}
+    </div>
+    <div class="field-row"><label for="pol_norma">Precisión exigida (semáforo)</label>
+      <select id="pol_norma">${POL_NORMAS.map(([v,t])=>`<option value="${v}"${v==='10000'?' selected':''}>${t}</option>`).join('')}</select></div>
   </div>
   <div id="polStations"></div>
   <button class="btn" id="btnPol" type="button">Calcular Poligonal</button>
   <div id="resPol"></div>`;
-  toolShell('poligonal','Calcula el cierre angular, ajusta coordenadas por regla del Tránsito o de Bowditch (a elección), obtiene coordenadas, error de cierre y área de una poligonal cerrada de campo.', body, ['Ec']);
+  toolShell('poligonal','Calcula el cierre angular, ajusta coordenadas por regla del Tránsito, de Bowditch o por mínimos cuadrados (a elección, con σ y elipse de cada vértice), obtiene coordenadas, error de cierre y área de una poligonal cerrada de campo.', body, ['Ec']);
   renderPolStations();
   polOrigenMeta = null;
   libretaTraerA('pol_lib','pol_e0','pol_n0', m=>{ polOrigenMeta = m; });
   document.getElementById('polMinus').addEventListener('click', ()=>{ if(polN>3){polN--; document.getElementById('polNVal').textContent=polN; renderPolStations();}});
   document.getElementById('polPlus').addEventListener('click', ()=>{ if(polN<16){polN++; document.getElementById('polNVal').textContent=polN; renderPolStations();}});
+  const sel=document.getElementById('pol_metodo'), box=document.getElementById('pol_mmcBox');
+  sel.addEventListener('change', ()=>{ box.style.display = sel.value==='mmc' ? '' : 'none'; });
   document.getElementById('btnPol').addEventListener('click', calcularPoligonalUI);
 }
 let polOrigenMeta = null;
@@ -158,7 +183,21 @@ function calcularPoligonalUI(){
   }
   const estaciones = dists.map(dist => ({dist}));
   const metodo = document.getElementById('pol_metodo').value;
-  const r = calcPoligonal(polN, azAB, minDiv, angDec, estaciones, E0, N0, metodo);
+  const r = calcPoligonal(polN, azAB, minDiv, angDec, estaciones, E0, N0, metodo==='mmc'?'bowditch':metodo);
+  let mm=null;
+  if(metodo==='mmc'){
+    const sa=val('pol_sa'), sdA=val('pol_sda'), sdB=val('pol_sdb');
+    if([sa,sdA,sdB].some(v=>isNaN(v)||v<0)){ box.innerHTML = `<p class="err-msg">Completa las precisiones σ del método de mínimos cuadrados.</p>`; return; }
+    mm = calcPoligonalCerradaMMC(r, polN, azAB, angDec, dists, E0, N0, sa, sdA, sdB);
+    if(mm.error){ box.innerHTML = `<p class="err-msg">${mm.error}</p>`; return; }
+    for(let i=1;i<polN;i++){ r.coordE[i]=mm.C[POL_LABELS[i]].e; r.coordN[i]=mm.C[POL_LABELS[i]].n; }
+    r.coordE[polN]=r.coordE[0]; r.coordN[polN]=r.coordN[0];
+    let a2=0; for(let i=0;i<polN;i++){ a2 += r.coordE[i]*r.coordN[(i+1)%polN] - r.coordE[(i+1)%polN]*r.coordN[i]; }
+    r.areaM2=Math.abs(a2)/2; r.areaHa=r.areaM2/10000; r.metodo='mmc';
+    for(let i=0;i<polN;i++){ const a=r.coordE[i], b=r.coordN[i], c=r.coordE[(i+1)%polN], d=r.coordN[(i+1)%polN];
+      r.az[i]=normDeg(toDeg(Math.atan2(c-a, d-b))); r.rumbos[i]=azToRumbo(r.az[i]); r.dist[i]=Math.hypot(c-a,d-b); }
+  }
+  const meta = parseFloat(document.getElementById('pol_norma').value);
 
   let tableRows='';
   for(let i=0;i<polN;i++){
@@ -187,10 +226,11 @@ function calcularPoligonalUI(){
   </div>
   <div class="results" style="margin-top:12px;">
     <h3>Cierre lineal y área</h3>
-    <div class="result-row"><span class="k">Método de compensación</span><span class="v">${r.metodo==='bowditch'?'Bowditch (Compás)':'Tránsito'}</span></div>
+    <div class="result-row"><span class="k">Método de compensación</span><span class="v">${r.metodo==='mmc'?'Mínimos cuadrados':(r.metodo==='bowditch'?'Bowditch (Compás)':'Tránsito')}</span></div>
     <div class="result-row"><span class="k">Perímetro</span><span class="v">${fmtNum(r.perimetro,2)} m</span></div>
     <div class="result-row"><span class="k">Error de cierre lineal</span><span class="v">${fmtNum(r.errLineal,4)} m</span></div>
-    <div class="result-row"><span class="k">Precisión relativa</span><span class="v">1 : ${fmtNum(r.precision,0)}</span></div>
+    <div class="result-row"><span class="k">Precisión relativa</span><span class="v">1 : ${isFinite(r.precision)?fmtNum(r.precision,0):'∞'}</span></div>
+    <div class="result-row"><span class="k">Exigida 1:${fmtNum(meta,0)}</span><span class="v">${r.precision>=meta?'<span class="pill ok"><span class="dot"></span>Cumple</span>':(r.precision>=meta/2?'<span class="pill" style="background:rgba(214,158,46,.15);color:#B7791F;"><span class="dot" style="background:#D69E2E;"></span>No cumple por poco</span>':'<span class="pill bad"><span class="dot"></span>No cumple</span>')}</span></div>
     <div class="result-row"><span class="k">Área</span><span class="v accent big">${fmtNum(r.areaHa,4)} ha</span></div>
     <div class="result-row"><span class="k">Área</span><span class="v">${fmtNum(r.areaM2,2)} m²</span></div>
   </div>
@@ -201,7 +241,7 @@ function calcularPoligonalUI(){
       <tbody>${tableRows}</tbody>
     </table></div>
     <div class="plot-wrap">${svgPoligonalCerrada(r.coordE, r.coordN)}</div>
-  </div>`;
+  </div>${mm?polMMCHtml(mm):''}`;
 
   const csvRows = ['nombre,este,norte,cota'];
   for(let i=0;i<polN;i++) csvRows.push(`${POL_LABELS[i]},${r.coordE[i]},${r.coordN[i]},`);
@@ -221,6 +261,22 @@ function calcularPoligonalUI(){
     btnGuardar.textContent = `Guardado (${polN} puntos, grupo «${grupo}») ✓`;
   });
   box.appendChild(btnGuardar);
+}
+function polMMCHtml(mm){
+  const su=smallUnitLabel(), fA=v=>fmtNum(v/mm.conv,1);
+  const pill = mm.chi ? (mm.chi.ok?'<span class="pill ok"><span class="dot"></span>Acepta</span>':'<span class="pill bad"><span class="dot"></span>Rechaza → σ con S₀</span>') : '—';
+  const pts = mm.puntos.slice().sort((x,y)=>POL_LABELS.indexOf(x.p)-POL_LABELS.indexOf(y.p)).map(p=>`<tr><td>${p.p}</td><td>${fmtNum(p.se*1000,1)}</td><td>${fmtNum(p.sn*1000,1)}</td><td>${fmtNum(p.a*mm.k95*1000,1)}</td><td>${fmtNum(p.b*mm.k95*1000,1)}</td><td>${fmtAngle(toDeg(p.az))}</td></tr>`).join('');
+  const obs = mm.obs.filter(o=>o.b!=='_AZ').map(o=>`<tr><td>${o.t==='D'?'D '+o.i+'–'+o.j:'∠ '+o.i}</td><td>${o.t==='D'?fmtNum(o.v*1000,1)+' mm':fA(o.v)+' '+su}</td><td style="${o.sosp?'color:var(--accent);font-weight:700':''}">${isFinite(o.est)?fmtNum(o.est,2):'—'}</td></tr>`).join('');
+  return `<div class="results" style="margin-top:12px;">
+    <h3>Ajuste por mínimos cuadrados</h3>
+    <div class="result-row"><span class="k">Redundancia r / iteraciones</span><span class="v">${mm.r} / ${mm.it}</span></div>
+    <div class="result-row"><span class="k">Desv. estándar de referencia S₀</span><span class="v accent big">${fmtNum(mm.S0,2)}</span></div>
+    <div class="result-row"><span class="k">Prueba χ² (95 %): ${fmtNum(mm.chi?mm.chi.lo:0,2)} ≤ ${fmtNum(mm.vtwv,2)} ≤ ${fmtNum(mm.chi?mm.chi.hi:0,2)}</span><span class="v">${pill}</span></div>
+    <div class="result-row"><span class="k">Observaciones sospechosas (|v/σv| > 3,29)</span><span class="v">${mm.obs.some(o=>o.sosp)?'<span class="pill bad"><span class="dot"></span>revisar en rojo</span>':'<span class="pill ok"><span class="dot"></span>ninguna</span>'}</span></div>
+    <div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr><th>Vértice</th><th>σE mm</th><th>σN mm</th><th>Elipse a 95 % mm</th><th>b 95 % mm</th><th>Az. eje a</th></tr></thead><tbody>${pts}</tbody></table></div>
+    <div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr><th>Obs.</th><th>Residuo v</th><th>v/σv</th></tr></thead><tbody>${obs}</tbody></table></div>
+    <p class="tool-blurb" style="margin-top:8px;">A y el azimut A→B quedan fijos; se ajustan los demás vértices con pesos 1/σ². Para redes con más control usa «Poligonal por Mínimos Cuadrados». Fuente: Ghilani y Wolf, <i>Adjustment Computations</i> caps. 16 y 19.</p>
+  </div>`;
 }
 function svgPoligonalCerrada(coordE, coordN){
   const W=320, H=190;

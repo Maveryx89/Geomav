@@ -73,21 +73,27 @@ function renderCuadrilateroTriangulacion(){
     const [A1,A2,A3,A4,B1,B2,B3,B4] = vals;
     const r = ajusteCuadrilateroAngulos(A1,A2,A3,A4,B1,B2,B3,B4);
     const fA=(d)=>fmtAngle(d);
+    const K8=['A1','A2','A3','A4','B1','B2','B3','B4'], obsV=[A1,A2,A3,A4,B1,B2,B3,B4];
+    const toSmall=dg=> angleSystem==='cent' ? dg/0.9*10000 : dg*3600, su=angleSystem==='cent'?'cc':'"';
+    const vS=K8.map((k,i)=>toSmall(r.finales[k]-obsV[i])), S0=Math.sqrt(vS.reduce((q,x)=>q+x*x,0)/4);
+    const vTd=i=>`<td>${vS[i]>=0?'+':''}${fmtNum(vS[i],2)}${su}</td>`;
     box.innerHTML = `<div class="results" style="margin-top:14px;">
       <div class="result-row"><span class="k">Cierre I · triángulo ABC</span><span class="v">${fmtAngle(r.I)}</span></div>
       <div class="result-row"><span class="k">Cierre J · triángulo BCD</span><span class="v">${fmtAngle(r.J)}</span></div>
       <div class="result-row"><span class="k">Cierre K · triángulo CDA</span><span class="v">${fmtAngle(r.K)}</span></div>
-      <div class="table-wrap" style="margin-top:10px;"><table class="data-table"><thead><tr><th>Ángulo</th><th>Observado</th><th>Corregido final</th></tr></thead><tbody>
-        <tr><td>A1</td><td>${fA(A1)}</td><td>${fA(r.finales.A1)}</td></tr>
-        <tr><td>A2</td><td>${fA(A2)}</td><td>${fA(r.finales.A2)}</td></tr>
-        <tr><td>A3</td><td>${fA(A3)}</td><td>${fA(r.finales.A3)}</td></tr>
-        <tr><td>A4</td><td>${fA(A4)}</td><td>${fA(r.finales.A4)}</td></tr>
-        <tr><td>B1</td><td>${fA(B1)}</td><td>${fA(r.finales.B1)}</td></tr>
-        <tr><td>B2</td><td>${fA(B2)}</td><td>${fA(r.finales.B2)}</td></tr>
-        <tr><td>B3</td><td>${fA(B3)}</td><td>${fA(r.finales.B3)}</td></tr>
-        <tr><td>B4</td><td>${fA(B4)}</td><td>${fA(r.finales.B4)}</td></tr>
+      <div class="table-wrap" style="margin-top:10px;"><table class="data-table"><thead><tr><th>Ángulo</th><th>Observado</th><th>Corregido final</th><th>v</th></tr></thead><tbody>
+        <tr><td>A1</td><td>${fA(A1)}</td><td>${fA(r.finales.A1)}</td>${vTd(0)}</tr>
+        <tr><td>A2</td><td>${fA(A2)}</td><td>${fA(r.finales.A2)}</td>${vTd(1)}</tr>
+        <tr><td>A3</td><td>${fA(A3)}</td><td>${fA(r.finales.A3)}</td>${vTd(2)}</tr>
+        <tr><td>A4</td><td>${fA(A4)}</td><td>${fA(r.finales.A4)}</td>${vTd(3)}</tr>
+        <tr><td>B1</td><td>${fA(B1)}</td><td>${fA(r.finales.B1)}</td>${vTd(4)}</tr>
+        <tr><td>B2</td><td>${fA(B2)}</td><td>${fA(r.finales.B2)}</td>${vTd(5)}</tr>
+        <tr><td>B3</td><td>${fA(B3)}</td><td>${fA(r.finales.B3)}</td>${vTd(6)}</tr>
+        <tr><td>B4</td><td>${fA(B4)}</td><td>${fA(r.finales.B4)}</td>${vTd(7)}</tr>
       </tbody></table></div>
-      <p class="tool-blurb" style="margin-top:8px;">Mayor ajuste adicional por la condición de lado: ${fmtNum(r.corrLadoDeg*3600,2)}".</p>
+      <div class="result-row" style="margin-top:8px;"><span class="k">Desv. estándar de referencia S₀ = √(Σv²/r), r = 4 condiciones</span><span class="v accent">± ${fmtNum(S0,2)}${su}</span></div>
+      <div class="result-row"><span class="k">σ de un ángulo ajustado ≈ S₀·√(1 − 4/8)</span><span class="v">± ${fmtNum(S0*Math.SQRT1_2,2)}${su}</span></div>
+      <p class="tool-blurb" style="margin-top:8px;">Mayor ajuste adicional por la condición de lado: ${fmtNum(toSmall(r.corrLadoDeg),2)}${su}. Pesos iguales; v = corregido − observado. Fuente: Ghilani y Wolf, <i>Adjustment Computations</i> §15.6.</p>
       <div class="plot-wrap">${svgCuadrilatero('tri', "coordenadas_de_una_curva.xlsx · hoja 'triangulacion'")}</div>
     </div>`;
   });

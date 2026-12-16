@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.5.0 · v55', f: '2026-12-16', t: ['Mejoras con mínimos cuadrados y precisión: Nivelación Diferencial (chequeo ΣBS−ΣFS, cierre contra BM, tolerancia m√K y cotas compensadas), Poligonal Cerrada (método MMC con σ y elipses, semáforo de precisión), Nivelación Trigonométrica (σ del desnivel), Chequeo de Estación Total (calibración del distanciómetro por MMC), Cuadriláteros (residuos y S₀; ajuste MMC de los 6 lados) y Radiación (σ de cada punto).'] },
   { v: '1.4.0 · v54', f: '2026-12-16', t: ['Nuevo grupo Ajuste y Calidad (9 herramientas): Estadística de Mediciones (rechazo sin efecto máscara), Tolerancias de Cierre, Media Ponderada, Propagación de Errores, Error Esperado de Ángulo y Distancia, Ajuste de Red de Nivelación, Poligonal por Mínimos Cuadrados con elipses de error, Helmert 2D y Cierres de Circuito GNSS.'] },
   { v: '1.3.0 · v53', f: '2026-12-15', t: ['Novedades por versión en el ⓘ (esta lista).'] },
   { v: '1.2.1 · v52', f: '2026-12-11', t: ['Visor de Video: subtítulos configurables (YouTube con tamaño e idioma, o archivo .srt/.vtt propio con estilo).'] },

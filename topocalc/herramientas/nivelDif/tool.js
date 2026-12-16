@@ -208,6 +208,24 @@ function svgNivelacionDiferencial(cotas, filas){
 
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">\n${out}</svg>`;
 }
+/* Cierre, tolerancia m√K y compensación (Wolf y Ghilani, Topografía §5.4–5.6).
+   filas: [{bs, fs, d}] · d = distancia desde el punto anterior (m, opcional).
+   Compensación de la cota de cada punto: −e·(Lk/L) con distancias, o −e·(nk/n) por número de estaciones. */
+function calcCierreNivelacion(cota0, filas, out, cotaF, mmK, Lkm){
+  const n=filas.length, tp=filas.map((f,i)=> i===n-1 || isFinite((filas[i+1]||{}).bs));
+  const sBS=filas.reduce((s,f)=>s+(isFinite(f.bs)?f.bs:0),0), sFS=filas.reduce((s,f,i)=>s+(tp[i]&&isFinite(f.fs)?f.fs:0),0);
+  const res={sBS, sFS, dif:sBS-sFS, dH:out[n-1].cota-cota0}; res.aritOk=Math.abs(res.dif-res.dH)<5e-4;
+  if(!isFinite(cotaF)) return res;
+  const conDist=filas.every(f=>isFinite(f.d)&&f.d>0);
+  let acc=0, est=0; const peso=filas.map(f=>{ if(isFinite(f.bs)) est++; acc+=conDist?f.d:0; return conDist?acc:est; });
+  const tot=peso[n-1]||1, e=out[n-1].cota-cotaF;
+  const K = conDist ? acc/1000 : (isFinite(Lkm)&&Lkm>0 ? Lkm : NaN);
+  res.e=e; res.conDist=conDist; res.K=K; res.tol=isFinite(K)? mmK/1000*Math.sqrt(K) : NaN; res.ok=isFinite(res.tol)? Math.abs(e)<=res.tol : null;
+  res.corr=peso.map(w=>-e*w/tot); res.comp=out.map((o,i)=>o.cota+res.corr[i]);
+  return res;
+}
+/* Tolerancias de cierre por orden (FGCS): m en mm·√K */
+const ND_ORDENES=[['3','1.er orden, clase I (3 mm√K)'],['4','1.er orden, clase II (4 mm√K)'],['6','2.º orden, clase I (6 mm√K)'],['8','2.º orden, clase II (8 mm√K)'],['12','3.er orden (12 mm√K)'],['20','Obra / topografía general (20 mm√K)']];
 let ndN = 4;
 function renderNivelDif(){
   const body = `<div class="field-card">
@@ -218,11 +236,15 @@ function renderNivelDif(){
   </div>
   <div id="ndFilas"></div>
   <div class="field-card">
-    ${fieldRow('Cota de llegada conocida (opcional, para cierre)','nd_cotaF','',{placeholder:'dejar vacío si no aplica'})}
+    <h3>Cierre y compensación (opcional)</h3>
+    ${fieldRow('Cota de llegada conocida (BM de cierre o el mismo BM)','nd_cotaF','',{placeholder:'dejar vacío si no aplica'})}
+    <div class="field-row"><label for="nd_orden">Tolerancia m√K</label><select id="nd_orden">${ND_ORDENES.map(([v,t])=>`<option value="${v}"${v==='12'?' selected':''}>${t}</option>`).join('')}</select></div>
+    ${fieldRow('Longitud total K (km), si no ingresas distancias','nd_km','',{placeholder:'ej. 0,8'})}
+    <p class="tool-blurb" style="margin:4px 0 0;">Si completas la distancia de cada vista, la compensación es proporcional a la distancia acumulada y K se calcula solo; si no, se reparte por número de estaciones.</p>
   </div>
   <button class="btn" id="btnND" type="button">Calcular</button>
   <div id="resND"></div>`;
-  toolShell('nivelDif','Nivelación diferencial por vistas atrás (BS) y adelante (FS): calcula la altura de instrumento y la cota de cada punto de cambio.', body, ['BS','FS','HI']);
+  toolShell('nivelDif','Nivelación diferencial por vistas atrás (BS) y adelante (FS): altura de instrumento, cota de cada punto, chequeo aritmético ΣBS − ΣFS, error de cierre contra un BM, tolerancia m√K y cotas compensadas.', body, ['BS','FS','HI']);
   const draw = ()=>{
     let html='';
     for(let i=0;i<ndN;i++){
@@ -232,6 +254,7 @@ function renderNivelDif(){
           ${fieldRow('Vista atrás — BS (m)',`nd_bs_${i}`, i===0? 1.520 : '')}
           ${fieldRow('Vista adelante — FS (m)',`nd_fs_${i}`, 1.180+i*0.1)}
         </div>
+        ${fieldRow('Distancia desde el punto anterior (m, opcional)',`nd_d_${i}`,'',{placeholder:'BS + FS de este tramo'})}
       </div>`;
     }
     document.getElementById('ndFilas').innerHTML = html;
@@ -242,31 +265,36 @@ function renderNivelDif(){
   document.getElementById('btnND').addEventListener('click', ()=>{
     const cota0=val('nd_cota0'); const box=document.getElementById('resND');
     if(isNaN(cota0)){ box.innerHTML=`<p class="err-msg">Ingresa la cota de partida.</p>`; return; }
+    const num = id => { const r=document.getElementById(id).value.trim().replace(',','.'); return r===''?NaN:parseFloat(r); };
     const filas=[];
-    for(let i=0;i<ndN;i++){
-      const bsRaw=document.getElementById(`nd_bs_${i}`).value, fsRaw=document.getElementById(`nd_fs_${i}`).value;
-      filas.push({bs: bsRaw===''?NaN:parseFloat(bsRaw), fs: fsRaw===''?NaN:parseFloat(fsRaw)});
-    }
+    for(let i=0;i<ndN;i++) filas.push({bs:num(`nd_bs_${i}`), fs:num(`nd_fs_${i}`), d:num(`nd_d_${i}`)});
+    if(!isFinite(filas[0].bs)){ box.innerHTML=`<p class="err-msg">La vista 1 debe tener lectura atrás (BS) sobre el BM.</p>`; return; }
+    if(filas.some(f=>!isFinite(f.fs))){ box.innerHTML=`<p class="err-msg">Cada vista necesita su lectura adelante (FS).</p>`; return; }
     const out = calcNivelacionDiferencial(cota0, filas);
+    const cotas=[cota0, ...out.map(o=>o.cota)];
+    const c = calcCierreNivelacion(cota0, filas, out, num('nd_cotaF'), parseFloat(document.getElementById('nd_orden').value), num('nd_km'));
+    const comp = !!c.comp;
     let rows='';
-    const cotas=[cota0];
     out.forEach((o,i)=>{
-      rows += `<tr><td>V${i+1}</td><td>${isNaN(o.bs)?'—':fmtNum(o.bs,3)}</td><td>${isNaN(o.fs)?'—':fmtNum(o.fs,3)}</td><td>${o.hi!==null?fmtNum(o.hi,3):'—'}</td><td>${fmtNum(o.cota,3)}</td></tr>`;
-      cotas.push(o.cota);
+      rows += `<tr><td>V${i+1}</td><td>${isNaN(o.bs)?'—':fmtNum(o.bs,3)}</td><td>${fmtNum(o.fs,3)}</td><td>${o.hi!==null?fmtNum(o.hi,3):'—'}</td><td>${fmtNum(o.cota,3)}</td>${comp?`<td>${(c.corr[i]>=0?'+':'')+fmtNum(c.corr[i]*1000,1)}</td><td><b>${fmtNum(c.comp[i],3)}</b></td>`:''}</tr>`;
     });
-    const cotaFRaw = document.getElementById('nd_cotaF').value;
-    let cierreRow='';
-    if(cotaFRaw!==''){
-      const cotaFconocida = parseFloat(cotaFRaw);
-      const cotaFcalc = out[out.length-1].cota;
-      const errCierre = cotaFcalc - cotaFconocida;
-      cierreRow = `<div class="result-row"><span class="k">Error de cierre</span><span class="v ${Math.abs(errCierre)<0.01?'accent':''}">${errCierre>=0?'+':''}${fmtNum(errCierre,4)} m</span></div>`;
+    const pill = (ok,si,no) => `<span class="pill ${ok?'ok':'bad'}"><span class="dot"></span>${ok?si:no}</span>`;
+    let cierre='';
+    if(comp){
+      cierre = `<div class="result-row"><span class="k">Error de cierre e = cota calc. − cota conocida</span><span class="v accent big">${c.e>=0?'+':''}${fmtNum(c.e*1000,1)} mm</span></div>
+      <div class="result-row"><span class="k">Tolerancia m√K${isFinite(c.K)?` (K = ${fmtNum(c.K,3)} km)`:''}</span><span class="v">${isFinite(c.tol)?'± '+fmtNum(c.tol*1000,1)+' mm':'— ingresa distancias o K'}</span></div>
+      ${c.ok===null?'':`<div class="result-row"><span class="k">Estado</span><span class="v">${pill(c.ok,'Dentro de tolerancia','Fuera de tolerancia: repetir la nivelación')}</span></div>`}
+      <div class="result-row"><span class="k">Compensación</span><span class="v">${c.conDist?'proporcional a la distancia':'por número de estaciones'}</span></div>`;
     }
     box.innerHTML = `<div class="results" style="margin-top:14px;">
-      ${cierreRow}
-      <div class="table-wrap" style="margin-top:${cierreRow?'10px':'0'};"><table class="data-table"><thead><tr><th>Vista</th><th>BS</th><th>FS</th><th>H.I.</th><th>Cota</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="plot-wrap">${(filas.length>0 && isFinite(filas[0].bs) && filas.every(f=>isFinite(f.fs)) && filas.length<=7) ? svgNivelacionDiferencial(cotas, filas) : svgPerfilNivel(cotas, cotas.map((_,i)=> i===0?'BM':(i===cotas.length-1?'PF':'PC'+i)))}</div>
+      <div class="result-row"><span class="k">Chequeo aritmético ΣBS − ΣFS</span><span class="v">${fmtNum(c.sBS,3)} − ${fmtNum(c.sFS,3)} = ${c.dif>=0?'+':''}${fmtNum(c.dif,3)} m</span></div>
+      <div class="result-row"><span class="k">Cota final − cota inicial</span><span class="v">${c.dH>=0?'+':''}${fmtNum(c.dH,3)} m ${pill(c.aritOk,'cuadra','no cuadra')}</span></div>
+      ${cierre}
+      <div class="table-wrap" style="margin-top:10px;"><table class="data-table"><thead><tr><th>Vista</th><th>BS</th><th>FS</th><th>H.I.</th><th>Cota</th>${comp?'<th>Corr. (mm)</th><th>Cota comp.</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="plot-wrap">${(filas.every(f=>isFinite(f.fs)) && filas.length<=7) ? svgNivelacionDiferencial(cotas, filas) : svgPerfilNivel(cotas, cotas.map((_,i)=> i===0?'BM':(i===cotas.length-1?'PF':'PC'+i)))}</div>
+      ${comp?'<p class="tool-blurb" style="margin-top:8px;">Fuente: Wolf y Ghilani, <i>Topografía</i> §5.4–5.6 (chequeo aritmético, cierre y compensación); tolerancias de orden FGCS.</p>':''}
     </div>`;
+    if(comp){ const csv=['punto,cota_calculada,correccion_m,cota_compensada', `BM,${cota0},0,${cota0}`, ...out.map((o,i)=>`${i===out.length-1?'PF':'PC'+(i+1)},${o.cota},${c.corr[i]},${c.comp[i]}`)]; addCSVButton(box,'nivelacion_compensada.csv',csv.join('\n')); }
   });
 }
 
