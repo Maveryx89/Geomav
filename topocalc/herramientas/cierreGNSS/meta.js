@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Cierres de Circuito GNSS» (grupo: Ajuste y Calidad). */
+const TOOLS = { "cierreGNSS": {"name": "Cierres de Circuito GNSS", "desc": "Cierre de vectores en ppm (FGCS)", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 28L14 10L30 12L33 28Z\"/><path d=\"M33 28L36 31\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"8\" cy=\"28\" r=\"2\" fill=\"currentColor\"/><circle cx=\"14\" cy=\"10\" r=\"2\" fill=\"currentColor\"/><circle cx=\"30\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"33\" cy=\"28\" r=\"2\" fill=\"currentColor\"/></svg>"} };

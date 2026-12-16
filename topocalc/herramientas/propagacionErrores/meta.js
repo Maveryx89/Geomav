@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Propagación de Errores» (grupo: Ajuste y Calidad). */
+const TOOLS = { "propagacionErrores": {"name": "Propagación de Errores", "desc": "σ de un resultado y qué medida aporta más", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"3\"/><circle cx=\"8\" cy=\"28\" r=\"3\"/><path d=\"M11 12l10 7M11 28l10-7\"/><circle cx=\"25\" cy=\"20\" r=\"4\"/><path d=\"M29 20h3\"/><circle cx=\"35\" cy=\"20\" r=\"2\" fill=\"currentColor\"/></svg>"} };

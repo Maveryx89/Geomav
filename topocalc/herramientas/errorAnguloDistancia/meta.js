@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Error Esperado de Ángulo y Distancia» (grupo: Ajuste y Calidad). */
+const TOOLS = { "errorAnguloDistancia": {"name": "Error Esperado de Ángulo y Distancia", "desc": "σ a priori por puntería, centrado y MED", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 32L32 32\"/><path d=\"M8 32L28 10\"/><path d=\"M18 32a10 10 0 0 0-3-7.3\" stroke-dasharray=\"2 2\"/><circle cx=\"28\" cy=\"10\" r=\"3.5\"/><circle cx=\"32\" cy=\"32\" r=\"3.5\"/></svg>"} };

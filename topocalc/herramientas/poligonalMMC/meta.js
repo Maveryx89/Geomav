@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Poligonal por Mínimos Cuadrados» (grupo: Ajuste y Calidad). */
+const TOOLS = { "poligonalMMC": {"name": "Poligonal por Mínimos Cuadrados", "desc": "Coordenadas MMC, σ y elipses de error", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 30L14 12L26 16L34 8\"/><ellipse cx=\"14\" cy=\"12\" rx=\"2.5\" ry=\"5\" transform=\"rotate(30 14 12)\"/><ellipse cx=\"26\" cy=\"16\" rx=\"2.5\" ry=\"5\" transform=\"rotate(-40 26 16)\"/><path d=\"M3 33l3-5 3 5zM31 11l3-5 3 5z\" fill=\"currentColor\"/></svg>"} };

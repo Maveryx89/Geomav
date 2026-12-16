@@ -1,0 +1,3 @@
+"use strict";
+/* Metadatos de la herramienta «Ajuste de Red de Nivelación (MMC)» (grupo: Ajuste y Calidad). */
+const TOOLS = { "ajusteNivelacionMMC": {"name": "Ajuste de Red de Nivelación (MMC)", "desc": "Cotas por MMC, S₀, residuos y χ²", "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 30L20 10L32 26Z\"/><path d=\"M20 10v20M8 30l24-4\" stroke-dasharray=\"2 2\"/><path d=\"M5 34l3-5 3 5z\" fill=\"currentColor\"/><circle cx=\"20\" cy=\"10\" r=\"2.5\" fill=\"currentColor\"/><circle cx=\"32\" cy=\"26\" r=\"2.5\" fill=\"currentColor\"/></svg>"} };

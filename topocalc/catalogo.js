@@ -86,6 +86,23 @@ const GRUPOS = [
   ]
  },
  {
+  "id": "ajuste",
+  "nombre": "Ajuste y Calidad",
+  "desc": "Estadística, tolerancias, propagación de errores y ajustes por mínimos cuadrados",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M4 34h32\"/><path d=\"M6 34 C12 34 14 8 20 8 S28 34 34 34\" fill=\"currentColor\" fill-opacity=\".12\"/><path d=\"M20 8v26\" stroke-dasharray=\"2 2\"/></svg>",
+  "tools": [
+   "estadisticaMediciones",
+   "toleranciasCierre",
+   "mediaPonderada",
+   "propagacionErrores",
+   "errorAnguloDistancia",
+   "ajusteNivelacionMMC",
+   "poligonalMMC",
+   "helmert2D",
+   "cierreGNSS"
+  ]
+ },
+ {
   "id": "superficies",
   "nombre": "Superficies y Volúmenes",
   "desc": "Áreas, sectores y movimiento de tierras",
@@ -206,6 +223,78 @@ const GRUPOS = [
  }
 ];
 const CATALOGO = {
+ "cierreGNSS": {
+  "name": "Cierres de Circuito GNSS",
+  "desc": "Cierre de vectores en ppm (FGCS)",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 28L14 10L30 12L33 28Z\"/><path d=\"M33 28L36 31\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"8\" cy=\"28\" r=\"2\" fill=\"currentColor\"/><circle cx=\"14\" cy=\"10\" r=\"2\" fill=\"currentColor\"/><circle cx=\"30\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"33\" cy=\"28\" r=\"2\" fill=\"currentColor\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "helmert2D": {
+  "name": "Helmert 2D por Mínimos Cuadrados",
+  "desc": "4 parámetros desde puntos comunes",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 30h14V16H5z\"/><path d=\"M22 26l10-8 6 8-10 8z\" fill=\"currentColor\" fill-opacity=\".12\"/><path d=\"M14 10c6-4 12-3 16 2\" /><path d=\"M30 8v4h-4\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "poligonalMMC": {
+  "name": "Poligonal por Mínimos Cuadrados",
+  "desc": "Coordenadas MMC, σ y elipses de error",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 30L14 12L26 16L34 8\"/><ellipse cx=\"14\" cy=\"12\" rx=\"2.5\" ry=\"5\" transform=\"rotate(30 14 12)\"/><ellipse cx=\"26\" cy=\"16\" rx=\"2.5\" ry=\"5\" transform=\"rotate(-40 26 16)\"/><path d=\"M3 33l3-5 3 5zM31 11l3-5 3 5z\" fill=\"currentColor\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "ajusteNivelacionMMC": {
+  "name": "Ajuste de Red de Nivelación (MMC)",
+  "desc": "Cotas por MMC, S₀, residuos y χ²",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 30L20 10L32 26Z\"/><path d=\"M20 10v20M8 30l24-4\" stroke-dasharray=\"2 2\"/><path d=\"M5 34l3-5 3 5z\" fill=\"currentColor\"/><circle cx=\"20\" cy=\"10\" r=\"2.5\" fill=\"currentColor\"/><circle cx=\"32\" cy=\"26\" r=\"2.5\" fill=\"currentColor\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "errorAnguloDistancia": {
+  "name": "Error Esperado de Ángulo y Distancia",
+  "desc": "σ a priori por puntería, centrado y MED",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 32L32 32\"/><path d=\"M8 32L28 10\"/><path d=\"M18 32a10 10 0 0 0-3-7.3\" stroke-dasharray=\"2 2\"/><circle cx=\"28\" cy=\"10\" r=\"3.5\"/><circle cx=\"32\" cy=\"32\" r=\"3.5\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "propagacionErrores": {
+  "name": "Propagación de Errores",
+  "desc": "σ de un resultado y qué medida aporta más",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"12\" r=\"3\"/><circle cx=\"8\" cy=\"28\" r=\"3\"/><path d=\"M11 12l10 7M11 28l10-7\"/><circle cx=\"25\" cy=\"20\" r=\"4\"/><path d=\"M29 20h3\"/><circle cx=\"35\" cy=\"20\" r=\"2\" fill=\"currentColor\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "mediaPonderada": {
+  "name": "Media Ponderada",
+  "desc": "Pesos, media ponderada y su σ",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6v26M8 32h24\"/><path d=\"M6 14h28\"/><circle cx=\"10\" cy=\"20\" r=\"4\"/><circle cx=\"30\" cy=\"19\" r=\"6\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "toleranciasCierre": {
+  "name": "Tolerancias de Cierre",
+  "desc": "Angular K√n, nivelación m√K y precisión 1:N",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M8 30 L14 10 L30 8 L33 26 L11 31\"/><path d=\"M8 30 L11 31\" stroke=\"var(--danger)\" stroke-width=\"2.2\"/><path d=\"M24 30l3 3 6-8\" stroke-width=\"2\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
+ "estadisticaMediciones": {
+  "name": "Estadística de Mediciones",
+  "desc": "VMP, σ, error probable y rechazo 3σ",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M4 34h32\"/><path d=\"M6 34 C12 34 14 8 20 8 S28 34 34 34\" fill=\"currentColor\" fill-opacity=\".1\"/><path d=\"M20 8v26\" stroke-dasharray=\"2 2\"/><path d=\"M13 34v-12M27 34v-12\" stroke-width=\"1\" stroke-dasharray=\"1.5 1.5\"/></svg>",
+  "grupo": "ajuste",
+  "oculta": false,
+  "migrada": true
+ },
  "puntosLibreta": {
   "name": "Libreta de Puntos",
   "desc": "Guarda, importa y exporta coordenadas",
