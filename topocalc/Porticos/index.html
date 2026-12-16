@@ -1850,6 +1850,37 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 @media (min-width:861px) and (pointer:coarse){
   .ep-ar button{ min-width:22px; height:20px; line-height:20px; font-size:9px; box-sizing:border-box; text-align:center; }
 }
+/* ===== v43: listado y mapa de Pórticos con proporción y bordes como el mapa de Google ===== */
+:root{ --radius-gm:16px; }
+body[data-mtab="porticos"] .porticos-inner, body[data-mtab="porticos"] #mapaWrap{ border-radius:var(--radius-gm); }
+@media (max-width:860px){
+  /* celular: cuadro vertical 5:7 (≈1:1,4), casi todo el ancho, como Google */
+  body.pm-mapa[data-mtab="porticos"] .semanal-layout > .porticos-panel{ aspect-ratio:5 / 7; min-height:360px; }
+  body.pm-mapa[data-mtab="porticos"] .mapa-canvas{ aspect-ratio:5 / 7; min-height:320px; }
+}
+@media screen and (min-width:861px){
+  /* computador: listado y mapa lado a lado con la misma altura (el listado se estira hasta el borde inferior del mapa) */
+  body[data-mtab="porticos"] .semanal-layout{ align-items:stretch; }
+  body[data-mtab="porticos"] .semanal-layout > .porticos-panel{ height:auto; }
+  body[data-mtab="porticos"] .porticos-mapa #mapaWrap{ height:100%; box-sizing:border-box; }
+}
+/* ===== botones flotantes sobre el mapa, estilo Google ===== */
+.mapa-stage{ isolation:isolate; }
+.gm-ctrls{ position:absolute; inset:0; pointer-events:none; z-index:600; }
+.gm-b{ pointer-events:auto; position:absolute; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; cursor:pointer; background:#202124; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.35); font:600 14px/1 var(--font-body, Inter, Arial, sans-serif); text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.gm-b:hover{ background:#303134; } .gm-b:focus-visible{ outline:2px solid #8AB4F8; outline-offset:2px; }
+.gm-b svg{ width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; }
+.gm-exp, .gm-ubic{ width:44px; height:44px; border-radius:50%; }
+.gm-exp{ top:12px; right:12px; }
+.gm-ubic{ right:12px; bottom:28px; }
+.gm-abrir{ left:12px; bottom:28px; height:44px; padding:0 18px 0 14px; border-radius:22px; }
+.gm-abrir .gm-pin{ stroke:none; width:22px; height:22px; }
+.gm-ubic.on svg{ stroke:#8AB4F8; }
+.mapa-wrap.mapa-full{ position:fixed !important; inset:0; z-index:2000; margin:0 !important; border-radius:0 !important; height:auto !important; display:flex; flex-direction:column; }
+.mapa-wrap.mapa-full > .mapa-stage{ flex:1 1 auto; min-height:0; }
+.mapa-wrap.mapa-full .mapa-canvas{ height:100% !important; aspect-ratio:auto !important; max-height:none !important; }
+.mapa-wrap.mapa-full .mapa-leyenda{ display:none; }
+body.mapa-full-on{ overflow:hidden; }
 </style>
 <script src="/topocalc/_comun/analitica.js" defer></script>
 </head>
@@ -1956,6 +1987,11 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
             <div class="mt-s" id="mapaEstado" role="status" aria-live="polite"></div>
           </div>
           <div class="mapa-stage" id="mapaStage"><div class="mapa-canvas" id="mapaPorticos"></div>
+          <div class="gm-ctrls" aria-label="Accesos del mapa">
+            <button type="button" class="gm-b gm-exp" id="gmExp" aria-label="Ampliar mapa" title="Ampliar mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <a class="gm-b gm-abrir" id="gmAbrir" href="https://www.google.com/maps/@-34.4,-71.0,9z" target="_blank" rel="noopener" title="Abrir esta vista en Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true" class="gm-pin"><path fill="#EA4335" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><path fill="#4285F4" d="M12 2c-1.9 0-3.7.8-5 2l5 5V2z"/><path fill="#FBBC04" d="M5 9c0 1.6.6 3.4 1.5 5.2L12 9 7 4C5.8 5.3 5 7 5 9z"/><path fill="#34A853" d="M12 9l-5.5 5.2C8.6 18.4 12 22 12 22l1.3-1.6L12 9z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg><span>Abrir en Maps</span></a>
+            <button type="button" class="gm-b gm-ubic" id="gmUbic" aria-label="Mi ubicaci&oacute;n" title="Mi ubicaci&oacute;n"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          </div>
           <div class="ficha-portico" id="fichaPortico" hidden aria-live="polite"></div></div>
           <div class="mapa-leyenda" id="mapaLeyenda"></div>
           <div class="mapa-leyenda capas-ley" id="capasLeyenda"><span><i class="ly ly-prov"></i><span class="lb-l">L&iacute;mite provincial</span><span class="lb-s">Provincial</span></span><span><i class="ly ly-com"></i><span class="lb-l">L&iacute;mite comunal</span><span class="lb-s">Comunal</span></span><span><i class="ly ly-vec"></i><span class="lb-l">Comuna vecina (otra regi&oacute;n)</span><span class="lb-s">Vecina</span></span><span><i class="ly ly-vial"></i><span class="lb-l">Ruta (rol MOP)</span><span class="lb-s">Ruta MOP</span></span></div>
@@ -5721,6 +5757,31 @@ window.PORTICOS_LISTA = (function(){
     });
   }
 
+  /* ---------- botones flotantes estilo Google: ampliar, Abrir en Maps, Mi ubicación ---------- */
+  (function(){
+    var bExp = document.getElementById("gmExp"), aMaps = document.getElementById("gmAbrir"), bUb = document.getElementById("gmUbic"), gps = document.getElementById("btnGps");
+    var ICO_EXP = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', ICO_RED = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+    function ampliar(on){
+      if(!wrapMapa) return;
+      wrapMapa.classList.toggle("mapa-full", on); document.body.classList.toggle("mapa-full-on", on);
+      bExp.querySelector("svg").innerHTML = on ? ICO_RED : ICO_EXP;
+      bExp.setAttribute("aria-label", on ? "Reducir mapa" : "Ampliar mapa"); bExp.title = bExp.getAttribute("aria-label");
+      if(mapa) setTimeout(function(){ mapa.invalidateSize(); }, 60);
+    }
+    if(bExp) bExp.addEventListener("click", function(){ ampliar(!wrapMapa.classList.contains("mapa-full")); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && wrapMapa && wrapMapa.classList.contains("mapa-full")) ampliar(false); });
+    if(aMaps) aMaps.addEventListener("click", function(){
+      if(!mapa) return;
+      var mk = selPortico && marcadores[selPortico];
+      if(mk){ var ll = mk.getLatLng(); aMaps.href = "https://www.google.com/maps/search/?api=1&query=" + ll.lat.toFixed(6) + "," + ll.lng.toFixed(6); return; }
+      var c = mapa.getCenter(); aMaps.href = "https://www.google.com/maps/@" + c.lat.toFixed(5) + "," + c.lng.toFixed(5) + "," + mapa.getZoom() + "z";
+    });
+    if(bUb && gps){
+      bUb.addEventListener("click", function(){ gps.click(); });
+      new MutationObserver(function(){ bUb.classList.toggle("on", gps.getAttribute("aria-pressed") === "true"); }).observe(gps, { attributes:true, attributeFilter:["aria-pressed"] });
+    }
+  })();
+
   if(window.matchMedia && window.matchMedia("(min-width:861px)").matches){
     if(btnMapa && wrapMapa && wrapMapa.hidden) btnMapa.click();
   }
@@ -6682,7 +6743,7 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 <script src="novedades.js"></script>
-<script src="../_comun/acerca-de.js" data-version="1.1.0 · v42" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
+<script src="../_comun/acerca-de.js" data-version="1.1.0 · v43" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
 <script src="../_comun/errores.js"></script>
 <script>try{ if(window.matchMedia("(max-width:860px)").matches){ var fb=document.getElementById("fBuscar"); if(fb) fb.placeholder="Buscar"; } }catch(e){}</script>
 <script>
