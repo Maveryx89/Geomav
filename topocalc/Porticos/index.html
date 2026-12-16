@@ -1178,16 +1178,28 @@ body[data-mtab="avance"] .ayuda-avance{ display:flex; }
 /* recorrido guiado */
 .tour-capa{ position:fixed; inset:0; z-index:200; }
 .tour-velo{ position:fixed; inset:0; background:rgba(10,34,64,.62); }
-.tour-hl{ position:fixed; border-radius:12px; box-shadow:0 0 0 9999px rgba(10,34,64,.62), 0 0 0 3px var(--accent); transition:all .25s ease; pointer-events:none; }
-.tour-card{ position:fixed; width:min(340px, calc(100vw - 24px)); background:var(--paper-raised); color:var(--ink); border-radius:12px; padding:16px 16px 12px; box-shadow:0 18px 40px -12px rgba(0,0,0,.5); font-size:.92rem; line-height:1.45; }
-.tour-card h4{ margin:0 0 6px; font-size:1rem; }
+.tour-hl{ position:fixed; border-radius:12px; box-shadow:0 0 0 9999px rgba(10,34,64,.62), 0 0 0 3px var(--accent); transition:all .3s ease; pointer-events:none; }
+.tour-card{ position:fixed; width:min(360px, calc(100vw - 24px)); background:var(--paper-raised); color:var(--ink); border-radius:14px; padding:12px 16px 12px; box-shadow:0 18px 40px -12px rgba(0,0,0,.5); font-size:.92rem; line-height:1.45; opacity:0; transition:left .3s ease, top .3s ease; }
+.tour-card.tour-in{ animation:tourIn .22s ease forwards; }
+@keyframes tourIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.tour-card.tour-centro{ width:min(400px, calc(100vw - 24px)); }
+.tour-barra{ display:flex; gap:3px; margin:0 0 10px; }
+.tour-barra i{ flex:1; height:4px; border-radius:2px; background:var(--line-strong); }
+.tour-barra i.ok{ background:var(--blueprint); opacity:.55; } .tour-barra i.on{ background:var(--accent); }
+.tour-cab{ display:flex; align-items:center; gap:8px; margin:0 0 6px; }
+.tour-ic{ font-size:1.25rem; line-height:1; flex:none; }
+.tour-card h4{ margin:0; font-size:1.02rem; flex:1; }
+.tour-x{ flex:none; width:28px; height:28px; border:none; background:none; color:var(--ink-soft); font-size:.95rem; cursor:pointer; border-radius:6px; }
+.tour-x:hover{ background:color-mix(in srgb, var(--ink) 8%, transparent); }
 .tour-card p{ margin:0 0 12px; }
 .tour-pie{ display:flex; align-items:center; gap:8px; }
 .tour-pie .tour-n{ flex:1; font-size:.75rem; color:var(--ink-soft); }
 .tour-pie button{ font:inherit; font-size:.85rem; font-weight:700; border-radius:8px; padding:8px 12px; cursor:pointer; border:1px solid var(--line-strong); background:var(--paper-raised); color:var(--ink); }
 .tour-pie .tour-sig{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .tour-pie .tour-saltar{ border:none; background:none; color:var(--ink-soft); padding:8px 4px; }
-.tour-pie button:focus-visible{ outline:2px solid var(--blueprint); outline-offset:2px; }
+.tour-pie button:focus-visible, .tour-x:focus-visible{ outline:2px solid var(--blueprint); outline-offset:2px; }
+@media (max-width:860px){ #btnTour{ display:none; } .tour-pie button{ min-height:40px; } }
+@media (prefers-reduced-motion:reduce){ .tour-hl, .tour-card{ transition:none; } .tour-card.tour-in{ animation:none; opacity:1; } }
 
 /* ===== clima por sector ===== */
 .wx-d,.wx-m,.wx-c,.wx-hd,.wx-hoy{ cursor:pointer; } .wx-d:hover,.wx-m:hover{ outline:1.5px solid #2F7FD1; }
@@ -1856,6 +1868,7 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
     <span class="spacer"></span>
     <a class="theme-toggle manual-btn" id="btnManual" href="manual.html" aria-label="Manual de uso" title="Manual de uso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5v-2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M9 7h6M9 11h4"/></svg></a>
     <button class="btn-sm" id="btnInstalar" type="button" hidden aria-label="Instalar la app en este dispositivo">📲 Instalar</button>
+    <button class="btn-sm" id="btnTour" type="button" title="Ver el recorrido guiado de la app">🧭 Recorrido guiado</button>
     <button class="btn-sm" id="printResumenBtn" type="button" aria-label="Resumen ejecutivo">Resumen<span class="rs-lg"> ejecutivo</span></button>
     <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">
       <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -6540,65 +6553,113 @@ window.PORTICOS_LISTA = (function(){
   }, true);
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") Array.prototype.forEach.call(document.querySelectorAll("details.ayuda[open]"), function(d){ d.open = false; }); });
 })();
-/* ===== recorrido guiado (primera visita o ?tour=1) ===== */
+/* ===== recorrido guiado (primera visita, ?tour=1 o botón «Recorrido guiado») ===== */
 (function(){
   "use strict";
   var KEY = "porticos-tour-v1";
+  var escritorio = function(){ return !(window.matchMedia && matchMedia("(max-width:860px)").matches); };
   function visible(el){ if(!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }
-  function primero(sel){ var l = document.querySelectorAll(sel); for(var i=0;i<l.length;i++){ if(visible(l[i])) return l[i]; } return null; }
+  function primero(sel){ if(!sel) return null; var l = document.querySelectorAll(sel); for(var i=0;i<l.length;i++){ if(visible(l[i])) return l[i]; } return null; }
+  function tabActual(){ return document.body.getAttribute("data-mtab") || "semanal"; }
+  function irTab(t){ if(!t || tabActual() === t) return false; var b = document.querySelector('#mTabs [data-mtab="'+t+'"]'); if(b){ b.click(); return true; } return false; }
+  var SEM = '.pizarra-block[data-board="semanal"] ', INT = '.pizarra-block[data-board="intermedio"] ';
   var PASOS = [
-    { t:"Bienvenido/a", p:"Aquí se sigue la instalación de los p\u00f3rticos de vigilancia: qu\u00e9 se programa, qu\u00e9 se ejecuta y c\u00f3mo va el proyecto. Puedes consultar todo sin clave." },
-    { sel:"#mTabs", t:"Secciones", p:"Semanal e Intermedio: programaci\u00f3n. P\u00f3rticos: listado, fotos y mapa. Avance: lo ejecutado cada semana. Indicadores: el resumen del proyecto." },
-    { sel:".ayuda > summary", t:"Ayuda en cada pantalla", p:"Toca <b>?</b> para ver una explicaci\u00f3n corta de la secci\u00f3n en la que est\u00e1s." },
-    { sel:"#btnManual", t:"Manual completo", p:"Gu\u00eda paso a paso, glosario y preguntas frecuentes. Se puede descargar en PDF." },
-    { sel:"#printResumenBtn", t:"Resumen ejecutivo", p:"Informe de 8 hojas A3: mapa de situación, pórticos trazados, semana presente, semana anterior y siguiente, intermedio, restricciones, indicadores y estado de los pórticos. Se descarga directo en PDF." },
-    { t:"\u00bfVas a modificar datos?", p:"Registrar avance, subir fotos o programar tareas requiere el <b>PIN del equipo</b>. Si solo vas a consultar, no necesitas nada m\u00e1s." }
+    { ic:"👋", t:"Bienvenido/a a Pórticos", p:"Aquí se sigue la instalación de los pórticos de vigilancia de la Región de O’Higgins: qué se programa, qué se ejecuta y cómo va el proyecto.<br>Te mostramos lo principal en <b>1 minuto</b>. Consultar no requiere clave.", ini:true },
+    { tab:"semanal", sel:"#mTabs", ic:"🗂️", t:"Cinco secciones", p:"<b>Semanal</b> e <b>Intermedio</b>: programación. <b>Pórticos</b>: listado, fichas y mapa. <b>Recorrido virtual</b>: vista 360°. <b>Indicadores</b>: cómo va el proyecto." },
+    { tab:"semanal", sel:SEM+".board-scroll, "+SEM+".m-view", ic:"📋", t:"Plan semanal", p:"Cada tarjeta es una tarea, con su <b>comuna y pórtico</b>. Cambia de semana con <b>Anterior · Esta semana · Siguiente</b> o elige una fecha." },
+    { tab:"semanal", sel:SEM+".menu-mas > summary, "+SEM+".sec-kebab", ic:"⋯", t:"Más opciones", p:"Importar la planilla Excel, rescatar condiciones y exportar la programación a <b>Excel, PDF o imagen A3</b>." },
+    { tab:"intermedio", sel:INT+".board-scroll, "+INT+".m-view", ic:"📅", t:"Plan intermedio", p:"La programación de las próximas <b>~8 semanas</b>, para anticipar recursos y restricciones." },
+    { tab:"porticos", sel:".porticos-panel", ic:"📍", t:"Listado de pórticos", p:"Busca por nombre o comuna y filtra por <b>estado</b>. Toca un pórtico para abrir su ventana: <b>ficha técnica</b>, <b>fotos por partida</b>, <b>visor 3D</b>, clima e historial." },
+    { tab:"porticos", sel:"#mapaWrap, #mapaPorticos", ic:"🗺️", t:"Mapa de pórticos", p:"Colores según estado. Al acercarte aparece el <b>nombre de cada pórtico</b> (ej. P13), acomodado para no encimarse. Usa <b>Mi ubicación</b>, <b>Medir</b> y las capas <b>Comunas, Rutas y Plan regulador</b>. Funciona sin señal." },
+    { tab:"recorrido", sel:"#rvBlock .rv-frame", ic:"🌐", t:"Recorrido virtual", p:"Recorre los pórticos en <b>360°</b> sin ir a terreno. Con <b>Abrir aparte</b> lo ves en pantalla completa." },
+    { tab:"indicadores", sel:"#indBlock .ind-acc", ic:"📊", t:"Informes y equipo", p:"<b>Informe semanal</b> listo para enviar y <b>Bitácora</b> con cada cambio registrado. Más abajo se despliegan las <b>Restricciones</b> abiertas y el <b>Organigrama</b> de la obra." },
+    { tab:"indicadores", sel:"#indRow2, #indBody", ic:"📈", t:"Indicadores", p:"Avance global, cumplimiento del plan semanal (PPC), causas de no cumplimiento, curva S, avance por semana y estado de cada pórtico." },
+    { tab:"semanal", sel:"#printResumenBtn", ic:"📄", t:"Resumen ejecutivo", p:"Informe de 8 hojas A3 (mapa, pórticos, semanas, intermedio, restricciones, indicadores y estado), directo en PDF." },
+    { tab:"semanal", sel:".ayuda > summary", ic:"❓", t:"Ayuda en cada pantalla", p:"Toca <b>?</b> para una explicación corta de la sección en la que estás." },
+    { sel:"#btnManual", ic:"📖", t:"Manual completo", p:"Guía paso a paso, glosario y preguntas frecuentes. Se puede descargar en PDF." },
+    { sel:"[data-gm-ab-btn]", ic:"ℹ️", t:"Novedades", p:"En el <b>ⓘ</b> ves la versión de la app y qué cambió en cada actualización." },
+    { sel:"#btnTour", ic:"🧭", t:"Vuelve cuando quieras", p:"Este botón repite el recorrido. Si aparece <b>Instalar</b>, úsalo para tener Pórticos como app en tu equipo." , solo:escritorio },
+    { ic:"🔐", t:"¿Vas a modificar datos?", p:"Registrar avance, subir fotos o programar tareas pide el <b>PIN del equipo</b>. Para consultar no necesitas nada más.", fin:true }
   ];
-  var capa, hl, card, i = 0, pasos = [];
-  function cerrar(){ try{ localStorage.setItem(KEY, "visto"); }catch(e){} if(capa) capa.remove(); capa = null; window.removeEventListener("resize", ubicar); document.removeEventListener("keydown", teclas); }
-  function teclas(e){ if(e.key === "Escape") cerrar(); else if(e.key === "ArrowRight") ir(i+1); else if(e.key === "ArrowLeft") ir(i-1); }
-  function ubicar(){
-    var s = pasos[i], el = s.el, vw = window.innerWidth, vh = window.innerHeight, c = card.getBoundingClientRect();
-    if(!el){ hl.style.display = "none"; capa.querySelector(".tour-velo").style.display = "block";
-      card.style.left = Math.max(12, (vw - c.width)/2) + "px"; card.style.top = Math.max(12, (vh - c.height)/2) + "px"; return; }
-    capa.querySelector(".tour-velo").style.display = "none"; hl.style.display = "block";
-    var r = el.getBoundingClientRect(), pad = 6;
-    hl.style.left = (r.left - pad) + "px"; hl.style.top = (r.top - pad) + "px"; hl.style.width = (r.width + pad*2) + "px"; hl.style.height = (r.height + pad*2) + "px";
-    var arriba = r.top + r.height/2 > vh/2;
-    var top = arriba ? r.top - pad - 12 - c.height : r.bottom + pad + 12;
-    top = Math.min(Math.max(12, top), vh - c.height - 12);
-    var left = Math.min(Math.max(12, r.left + r.width/2 - c.width/2), vw - c.width - 12);
-    card.style.left = left + "px"; card.style.top = top + "px";
+  var capa, hl, card, i = 0, pasos = [], tab0 = null, tmr = 0;
+  function cerrar(){
+    try{ localStorage.setItem(KEY, "visto"); }catch(e){}
+    clearTimeout(tmr); if(capa) capa.remove(); capa = null;
+    window.removeEventListener("resize", ubicar); window.removeEventListener("scroll", ubicar, true); document.removeEventListener("keydown", teclas, true);
+    if(tab0) irTab(tab0); tab0 = null;
+    var b = document.getElementById("btnTour"); if(b && visible(b)) b.focus();
   }
-  function ir(n){
-    if(n < 0) return; if(n >= pasos.length){ cerrar(); return; }
-    i = n; var s = pasos[i];
-    if(s.el && s.el.scrollIntoView){ var r = s.el.getBoundingClientRect(); if(r.top < 0 || r.bottom > window.innerHeight) s.el.scrollIntoView({ block:"center" }); }
-    card.innerHTML = '<h4>'+s.t+'</h4><p>'+s.p+'</p><div class="tour-pie"><span class="tour-n">'+(i+1)+' de '+pasos.length+'</span>'
-      + (i < pasos.length - 1 ? '<button type="button" class="tour-saltar">Saltar</button>' : '')
-      + (i > 0 ? '<button type="button" class="tour-ant">Anterior</button>' : '')
-      + '<button type="button" class="tour-sig">'+(i === pasos.length - 1 ? 'Listo' : 'Siguiente')+'</button></div>';
+  function teclas(e){
+    if(e.key === "Escape"){ e.stopPropagation(); cerrar(); }
+    else if(e.key === "ArrowRight") ir(i+1); else if(e.key === "ArrowLeft") ir(i-1);
+    else if(e.key === "Tab" && card){ var f = card.querySelectorAll("button"); if(!f.length) return; var a = f[0], z = f[f.length-1];
+      if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+  }
+  function ubicar(){
+    if(!capa) return;
+    var s = pasos[i], el = s.el, vw = window.innerWidth, vh = window.innerHeight, c = card.getBoundingClientRect(), velo = capa.querySelector(".tour-velo");
+    card.classList.toggle("tour-centro", !el);
+    if(!el || !visible(el)){ hl.style.display = "none"; velo.style.display = "block";
+      card.style.left = Math.max(12, (vw - c.width)/2) + "px"; card.style.top = Math.max(12, (vh - c.height)/2) + "px"; return; }
+    velo.style.display = "none"; hl.style.display = "block";
+    var r = el.getBoundingClientRect(), pad = 6;
+    var top0 = Math.max(4, r.top - pad), bot0 = Math.min(vh - 4, r.bottom + pad);
+    hl.style.left = (r.left - pad) + "px"; hl.style.top = top0 + "px"; hl.style.width = (r.width + pad*2) + "px"; hl.style.height = Math.max(20, bot0 - top0) + "px";
+    var top, left, espAbajo = vh - bot0, espArriba = top0;
+    if(espAbajo >= c.height + 24) top = bot0 + 12;
+    else if(espArriba >= c.height + 24) top = top0 - 12 - c.height;
+    else if(vw - r.right >= c.width + 24){ left = r.right + pad + 12; top = r.top; }
+    else if(r.left >= c.width + 24){ left = r.left - pad - 12 - c.width; top = r.top; }
+    else top = vh - c.height - 12; /* elemento grande: tarjeta abajo, sobre él */
+    if(left == null) left = r.left + r.width/2 - c.width/2;
+    card.style.left = Math.min(Math.max(12, left), vw - c.width - 12) + "px";
+    card.style.top = Math.min(Math.max(12, top), vh - c.height - 12) + "px";
+  }
+  function altoFijo(){ var h = 0; [".topbar", "#mTabs"].forEach(function(q){ var e = document.querySelector(q); if(e && visible(e)){ var b = e.getBoundingClientRect().bottom; if(b < 220 && b > h) h = b; } }); return h; }
+  function pintar(){
+    var s = pasos[i], n = pasos.length, ult = i === n - 1;
+    s.el = primero(s.sel);
+    if(s.el){ var r = s.el.getBoundingClientRect(), th = altoFijo(), vh = window.innerHeight;
+      if(r.top < th + 8 || r.bottom > vh - 20){ var dy = r.height > (vh - th) * 0.6 ? r.top - th - 10 : r.top + r.height/2 - (th + vh)/2; window.scrollBy(0, dy); } }
+    var barra = ""; for(var k=0;k<n;k++) barra += '<i class="'+(k < i ? "ok" : k === i ? "on" : "")+'"></i>';
+    card.innerHTML = '<div class="tour-barra" aria-hidden="true">'+barra+'</div>'
+      + '<div class="tour-cab"><span class="tour-ic" aria-hidden="true">'+(s.ic||"")+'</span><h4 id="tourT">'+s.t+'</h4>'
+      + '<button type="button" class="tour-x" aria-label="Cerrar recorrido">✕</button></div>'
+      + '<p id="tourP">'+s.p+'</p><div class="tour-pie"><span class="tour-n">'+(s.ini ? "" : (i)+' de '+(n-1))+'</span>'
+      + (s.ini ? '<button type="button" class="tour-saltar">Ahora no</button>' : (i > 0 ? '<button type="button" class="tour-ant">Anterior</button>' : ''))
+      + '<button type="button" class="tour-sig">'+(s.ini ? 'Comenzar' : ult ? 'Listo' : 'Siguiente')+'</button></div>';
     card.querySelector(".tour-sig").onclick = function(){ ir(i+1); };
     var a = card.querySelector(".tour-ant"); if(a) a.onclick = function(){ ir(i-1); };
-    var k = card.querySelector(".tour-saltar"); if(k) k.onclick = cerrar;
-    requestAnimationFrame(ubicar);
-    card.querySelector(".tour-sig").focus();
+    var k2 = card.querySelector(".tour-saltar"); if(k2) k2.onclick = cerrar;
+    card.querySelector(".tour-x").onclick = cerrar;
+    card.classList.remove("tour-in"); void card.offsetWidth; card.classList.add("tour-in");
+    requestAnimationFrame(function(){ ubicar(); setTimeout(ubicar, 120); });
+    card.querySelector(".tour-sig").focus({ preventScroll:true });
+  }
+  function ir(n){
+    if(!capa || n < 0) return; if(n >= pasos.length){ cerrar(); return; }
+    i = n; clearTimeout(tmr);
+    var cambio = irTab(pasos[i].tab);
+    if(cambio){ card.classList.remove("tour-in"); tmr = setTimeout(pintar, 320); } else pintar();
   }
   function iniciar(){
     if(capa) return;
-    pasos = PASOS.map(function(s){ return { t:s.t, p:s.p, el: s.sel ? primero(s.sel) : null, sel:s.sel }; }).filter(function(s){ return !s.sel || s.el; });
-    capa = document.createElement("div"); capa.className = "tour-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", "Recorrido guiado");
-    capa.innerHTML = '<div class="tour-velo"></div><div class="tour-hl"></div><div class="tour-card"></div>';
+    tab0 = tabActual();
+    pasos = PASOS.filter(function(s){ return !s.solo || s.solo(); }).map(function(s){ var o = {}; for(var k in s) o[k] = s[k]; return o; });
+    capa = document.createElement("div"); capa.className = "tour-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
+    capa.setAttribute("aria-labelledby", "tourT"); capa.setAttribute("aria-describedby", "tourP");
+    capa.innerHTML = '<div class="tour-velo"></div><div class="tour-hl"></div><div class="tour-card" aria-live="polite"></div>';
     document.body.appendChild(capa);
     hl = capa.querySelector(".tour-hl"); card = capa.querySelector(".tour-card");
-    window.addEventListener("resize", ubicar); document.addEventListener("keydown", teclas);
+    window.addEventListener("resize", ubicar); window.addEventListener("scroll", ubicar, true); document.addEventListener("keydown", teclas, true);
     ir(0);
   }
   window.LP_tour = iniciar;
+  var bt = document.getElementById("btnTour"); if(bt) bt.addEventListener("click", iniciar);
   var forzar = /[?&]tour=1\b/.test(location.search), visto = false;
   try{ visto = localStorage.getItem(KEY) === "visto"; }catch(e){}
   if(forzar){ try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} }
-  if(forzar || !visto) setTimeout(iniciar, forzar ? 400 : 1200);
+  if(forzar || !visto) setTimeout(iniciar, forzar ? 600 : 1500);
 })();
 </script>
 <script>
@@ -6621,7 +6682,7 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 <script src="novedades.js"></script>
-<script src="../_comun/acerca-de.js" data-version="1.1.0 · v41" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
+<script src="../_comun/acerca-de.js" data-version="1.1.0 · v42" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
 <script src="../_comun/errores.js"></script>
 <script>try{ if(window.matchMedia("(max-width:860px)").matches){ var fb=document.getElementById("fBuscar"); if(fb) fb.placeholder="Buscar"; } }catch(e){}</script>
 <script>
