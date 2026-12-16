@@ -1850,6 +1850,20 @@ footer.app-foot .foot-copy{ grid-column:1 / -1; justify-self:center; text-align:
 @media (min-width:861px) and (pointer:coarse){
   .ep-ar button{ min-width:22px; height:20px; line-height:20px; font-size:9px; box-sizing:border-box; text-align:center; }
 }
+/* ===== v43: listado y mapa de Pórticos con proporción y bordes como el mapa de Google ===== */
+:root{ --radius-gm:16px; }
+body[data-mtab="porticos"] .porticos-inner, body[data-mtab="porticos"] #mapaWrap{ border-radius:var(--radius-gm); }
+@media (max-width:860px){
+  /* celular: cuadro vertical 5:7 (≈1:1,4), casi todo el ancho, como Google */
+  body.pm-mapa[data-mtab="porticos"] .semanal-layout > .porticos-panel{ aspect-ratio:5 / 7; min-height:360px; }
+  body.pm-mapa[data-mtab="porticos"] .mapa-canvas{ aspect-ratio:5 / 7; min-height:320px; }
+}
+@media screen and (min-width:861px){
+  /* computador: listado y mapa lado a lado con la misma altura (el listado se estira hasta el borde inferior del mapa) */
+  body[data-mtab="porticos"] .semanal-layout{ align-items:stretch; }
+  body[data-mtab="porticos"] .semanal-layout > .porticos-panel{ height:auto; }
+  body[data-mtab="porticos"] .porticos-mapa #mapaWrap{ height:100%; box-sizing:border-box; }
+}
 </style>
 <script src="/topocalc/_comun/analitica.js" defer></script>
 </head>
@@ -6682,7 +6696,7 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 <script src="novedades.js"></script>
-<script src="../_comun/acerca-de.js" data-version="1.1.0 · v42" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
+<script src="../_comun/acerca-de.js" data-version="1.1.0 · v43" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
 <script src="../_comun/errores.js"></script>
 <script>try{ if(window.matchMedia("(max-width:860px)").matches){ var fb=document.getElementById("fBuscar"); if(fb) fb.placeholder="Buscar"; } }catch(e){}</script>
 <script>

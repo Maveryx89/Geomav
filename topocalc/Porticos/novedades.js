@@ -1,6 +1,7 @@
 /* Pórticos · Novedades por versión (se ven en el ⓘ «Acerca de»).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma vNN del service worker (sw.js). */
 window.GM_NOVEDADES = [
+  { v: 'v43', f: '2026-12-16', t: ['Listado y mapa de Pórticos con el formato del mapa de Google: en el teléfono, cuadro vertical (5:7) casi a todo el ancho y bordes redondeados.', 'En computador: listado y mapa lado a lado con la misma altura.'] },
   { v: 'v42', f: '2026-12-16', t: ['Recorrido guiado renovado: recorre las 5 secciones (incluye mapa con nombres, recorrido virtual e indicadores), con barra de progreso.', 'En computador: botón «Recorrido guiado» en la barra superior, junto a Instalar.'] },
   { v: 'v41', f: '2026-12-15', t: ['Novedades por versión en el ⓘ (esta lista).'] },
   { v: 'v40', f: '2026-12-15', t: ['Mapa: los nombres de los pórticos aparecen desde zoom 12 y se acomodan solos (derecha, izquierda, arriba o abajo) para no encimarse.'] },
