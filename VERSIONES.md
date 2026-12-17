@@ -9,7 +9,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
-| Pórticos de Vigilancia | `data-version` en `topocalc/Porticos/index.html` (novedades en `topocalc/Porticos/novedades.js`) | 1.1.0 · v44 | `topocalc/Porticos/sw.js` → `porticos-v44` |
+| Pórticos de Vigilancia | `data-version` en `topocalc/Porticos/index.html` (novedades en `topocalc/Porticos/novedades.js`) | 1.1.0 · v45 | `topocalc/Porticos/sw.js` → `porticos-v45` |
 | Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` (novedades en `novedades.js` de cada carpeta) | 1.1.0 | (caché de Topo de Bolsillo) |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |
 | Visor 360° | `data-version` en `360/index.html` | 1.0.0 | — |

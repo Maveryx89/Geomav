@@ -1,6 +1,7 @@
 /* Pórticos · Novedades por versión (se ven en el ⓘ «Acerca de»).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma vNN del service worker (sw.js). */
 window.GM_NOVEDADES = [
+  { v: 'v45', f: '2026-12-17', t: ['Ruta en vehículo: ya se puede calcular estando en movimiento (antes daba error). Con «Salir desde mi ubicación», la ruta parte del punto donde estabas al calcular; toca Recalcular para actualizarla.'] },
   { v: 'v44', f: '2026-12-17', t: ['Al abrir la ficha de un pórtico, el punto queda centrado en el espacio libre del mapa (a la izquierda de la ficha en computador, arriba de ella en el teléfono).'] },
   { v: 'v43', f: '2026-12-16', t: ['Listado y mapa de Pórticos con el formato del mapa de Google: en el teléfono, cuadro vertical (5:7) casi a todo el ancho y bordes redondeados.', 'En computador: listado y mapa lado a lado con la misma altura.', 'Botones sobre el mapa como en Google: ampliar a pantalla completa, «Abrir en Maps» y Mi ubicación.'] },
   { v: 'v42', f: '2026-12-16', t: ['Recorrido guiado renovado: recorre las 5 secciones (incluye mapa con nombres, recorrido virtual e indicadores), con barra de progreso.', 'En computador: botón «Recorrido guiado» en la barra superior, junto a Instalar.'] },
