@@ -4445,6 +4445,7 @@ window.PORTICOS_LISTA = (function(){
     if(!selPortico) fichaAbierta = false; else if(!desdeMapa) fichaAbierta = !esMovil() || fichaModoLista;
     mapaMovil(!desdeMapa);
     pintarFicha();
+    if(mapa && !desdeMapa && selPortico && fichaAbierta && !fichaModoLista && marcadores[selPortico]) centrarLibre(marcadores[selPortico], 12);
     filaAcc(); if(fichaModoLista && selPortico) setTimeout(listaAlTope, 60);
     actualizarURL();
   }
@@ -4631,16 +4632,25 @@ window.PORTICOS_LISTA = (function(){
       if(ver && mk && !sinMover && movil){
         mk.closePopup();
         setTimeout(function(){ st.scrollIntoView({ behavior:"smooth", block:"center" }); }, 120);
-        var z = Math.max(mapa.getZoom(), 13), s2 = mapa.getSize();
-        var c2 = mapa.project(mk.getLatLng(), z).add([0, s2.y * .25]);
-        mapa.setView(mapa.unproject(c2, z), z, { animate:true });
       }
-      if(ver && mk && !sinMover && !movil){
-        var sz = mapa.getSize();
-        var c = mapa.project(mk.getLatLng(), mapa.getZoom()).add([sz.x * .25, 0]);
-        mapa.panTo(mapa.unproject(c, mapa.getZoom()), { animate:true });
-      }
+      if(ver && mk && !sinMover) centrarLibre(mk, movil ? 13 : 12);
     }, 60);
+  }
+  /* centra el pórtico en el espacio del mapa que deja libre la ficha (derecha en PC, abajo en celular) */
+  function centrarLibre(mk, zMin){
+    if(!mapa || !mk) return;
+    function ir(){
+      var box = document.getElementById("fichaPortico"), cont = mapa.getContainer();
+      mapa.invalidateSize();
+      var sz = mapa.getSize(), z = Math.max(mapa.getZoom(), zMin || 12), cx = sz.x / 2, cy = sz.y / 2;
+      if(box && fichaAbierta && !fichaModoLista && !box.hidden){
+        if(window.matchMedia("(max-width:860px)").matches){ var top = box.offsetTop - cont.offsetTop; if(top > 40 && top < sz.y) cy = top / 2; }
+        else { var w = box.offsetWidth; if(w > 0 && w < sz.x) cx = (sz.x - w) / 2; }
+      }
+      var c = mapa.project(mk.getLatLng(), z).add([sz.x / 2 - cx, sz.y / 2 - cy]);
+      mapa.stop(); mapa.setView(mapa.unproject(c, z), z, { animate:true });
+    }
+    ir(); setTimeout(ir, 380); /* de nuevo al terminar la animación de la ficha y el cambio de alto del mapa */
   }
   window.abrirFicha = function(num){
     salirModoLista();
@@ -6743,7 +6753,7 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 <script src="novedades.js"></script>
-<script src="../_comun/acerca-de.js" data-version="1.1.0 · v43" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
+<script src="../_comun/acerca-de.js" data-version="1.1.0 · v44" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
 <script src="../_comun/errores.js"></script>
 <script>try{ if(window.matchMedia("(max-width:860px)").matches){ var fb=document.getElementById("fBuscar"); if(fb) fb.placeholder="Buscar"; } }catch(e){}</script>
 <script>
