@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="dialogo.js?v=20261128a"></script>
+<script src="dialogo.js?v=20261217a"></script>
 <script src="clima.js?v=20261020a"></script>
 <script src="estado-porticos.js?v=20261118a"></script>
 <script src="visor-3d.js?v=20261128a"></script>
@@ -5233,7 +5233,7 @@ window.PORTICOS_LISTA = (function(){
   var OHIGGINS = [[-35.02,-72.06],[-33.83,-69.98]];
   var mapa = null, capa = null, capaRuta = null, capaGps = null, capaMedir = null, capaBases = null, rutaPts = [], reabrirPopup = false;
   var gpsPos = null, gpsWatch = null, gpsAcc = null, rutaDesdeMi = false, medir = false, medPts = [];
-  var rutaVia = null, rutaViaEstado = "", rutaSalida = "", rutaReq = 0, rutaAlmOn = false, rutaAlmMin = 60, rutaAlmDesde = "13:00";
+  var rutaGpsNo = false, rutaVia = null, rutaViaEstado = "", rutaSalida = "", rutaReq = 0, rutaAlmOn = false, rutaAlmMin = 60, rutaAlmDesde = "13:00";
   function tieneCoords(p){ return typeof p.lat === "number" && typeof p.lng === "number" && isFinite(p.lat) && isFinite(p.lng); }
   /* ---------- GPS en el mapa y medición de distancia ---------- */
   function fmtDist(m){ return m < 1000 ? Math.round(m) + " m" : (m / 1000).toLocaleString("es-CL", { maximumFractionDigits: 2 }) + " km"; }
@@ -5245,7 +5245,7 @@ window.PORTICOS_LISTA = (function(){
   }
   function detenerGps(){
     if(gpsWatch != null && navigator.geolocation){ navigator.geolocation.clearWatch(gpsWatch); }
-    gpsWatch = null; gpsPos = null; gpsAcc = null; rutaDesdeMi = false;
+    gpsWatch = null; gpsPos = null; gpsAcc = null; rutaDesdeMi = false; rutaGpsNo = false;
     if(capaGps) capaGps.clearLayers();
     var b = document.getElementById("btnGps"); if(b) b.setAttribute("aria-pressed", "false");
     var c = document.getElementById("btnCentrar"); if(c) c.hidden = true;
@@ -5471,7 +5471,7 @@ window.PORTICOS_LISTA = (function(){
   (function(){
     var panel = document.getElementById("rutaPanel"); if(!panel) return;
     panel.addEventListener("change", function(e){
-      if(e.target && e.target.id === "rutaDesdeMi"){ rutaDesdeMi = e.target.checked; pintarRuta(); }
+      if(e.target && e.target.id === "rutaDesdeMi"){ rutaDesdeMi = e.target.checked; rutaGpsNo = !rutaDesdeMi; pintarRuta(); }
       else if(e.target && e.target.id === "rutaSalida"){ rutaSalida = e.target.value || ""; pintarRuta(); }
       else if(e.target && e.target.id === "rutaAlmOn"){ rutaAlmOn = e.target.checked; pintarRuta(); }
       else if(e.target && e.target.id === "rutaAlmMin"){ rutaAlmMin = Math.max(10, Math.min(180, parseInt(e.target.value, 10) || 60)); pintarRuta(); }
@@ -5484,7 +5484,17 @@ window.PORTICOS_LISTA = (function(){
     panel.addEventListener("click", function(e){
       var b = e.target.closest("button[data-r]"); if(!b) return;
       var acc = b.getAttribute("data-r"), i = +b.getAttribute("data-i"); if(isNaN(i)) i = -1;
-      if(acc === "via"){ calcularViaje(); return; }
+      if(acc === "via"){
+        /* GPS activo y sin marcar «Salir desde mi ubicación»: preguntar (una vez por sesión de GPS si responde que no) */
+        if(gpsPos && !rutaDesdeMi && !rutaGpsNo && window.PORTICOS_UI && PORTICOS_UI.pedir){
+          PORTICOS_UI.pedir({ titulo:"\u00bfSalir desde tu ubicaci\u00f3n?", texto:"Tienes el GPS activo. \u00bfQuieres que la ruta parta desde donde est\u00e1s ahora?", ok:"S\u00ed, usar mi ubicaci\u00f3n", cancelar:"No" }).then(function(v){
+            if(v){ rutaDesdeMi = true; } else rutaGpsNo = true;
+            calcularViaje();
+          });
+          return;
+        }
+        calcularViaje(); return;
+      }
       if(acc === "inf"){ abrirInformeViaje(); return; }
       if(rutaViaEstado !== "cargando") rutaViaEstado = "";
       if(acc === "base"){ rutaPts.push({ n:b.getAttribute("data-b"), est:0 }); }
