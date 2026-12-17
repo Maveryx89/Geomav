@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="dialogo.js?v=20261128a"></script>
+<script src="dialogo.js?v=20261217a"></script>
 <script src="clima.js?v=20261020a"></script>
 <script src="estado-porticos.js?v=20261118a"></script>
 <script src="visor-3d.js?v=20261128a"></script>
@@ -5233,7 +5233,7 @@ window.PORTICOS_LISTA = (function(){
   var OHIGGINS = [[-35.02,-72.06],[-33.83,-69.98]];
   var mapa = null, capa = null, capaRuta = null, capaGps = null, capaMedir = null, capaBases = null, rutaPts = [], reabrirPopup = false;
   var gpsPos = null, gpsWatch = null, gpsAcc = null, rutaDesdeMi = false, medir = false, medPts = [];
-  var rutaVia = null, rutaViaEstado = "", rutaSalida = "", rutaReq = 0, rutaAlmOn = false, rutaAlmMin = 60, rutaAlmDesde = "13:00";
+  var rutaGpsNo = false, rutaVia = null, rutaViaEstado = "", rutaSalida = "", rutaReq = 0, rutaAlmOn = false, rutaAlmMin = 60, rutaAlmDesde = "13:00";
   function tieneCoords(p){ return typeof p.lat === "number" && typeof p.lng === "number" && isFinite(p.lat) && isFinite(p.lng); }
   /* ---------- GPS en el mapa y medición de distancia ---------- */
   function fmtDist(m){ return m < 1000 ? Math.round(m) + " m" : (m / 1000).toLocaleString("es-CL", { maximumFractionDigits: 2 }) + " km"; }
@@ -5245,7 +5245,7 @@ window.PORTICOS_LISTA = (function(){
   }
   function detenerGps(){
     if(gpsWatch != null && navigator.geolocation){ navigator.geolocation.clearWatch(gpsWatch); }
-    gpsWatch = null; gpsPos = null; gpsAcc = null; rutaDesdeMi = false;
+    gpsWatch = null; gpsPos = null; gpsAcc = null; rutaDesdeMi = false; rutaGpsNo = false;
     if(capaGps) capaGps.clearLayers();
     var b = document.getElementById("btnGps"); if(b) b.setAttribute("aria-pressed", "false");
     var c = document.getElementById("btnCentrar"); if(c) c.hidden = true;
@@ -5262,8 +5262,10 @@ window.PORTICOS_LISTA = (function(){
       pintarGps();
       estadoMapa("GPS activo \u00b7 precisi\u00f3n \u00b1" + Math.round(gpsAcc) + " m");
       document.getElementById("btnCentrar").hidden = false;
+      var prim = primera;
       if(primera && mapa){ primera = false; mapa.setView(gpsPos, Math.max(mapa.getZoom(), 14), { animate:true }); }
-      pintarRuta(); refrescarPopups();
+      if(prim || (rutaDesdeMi && !rutaVia && rutaViaEstado !== "cargando")) pintarRuta();
+      refrescarPopups();
     }
     function fallo(err){
       var c = err && err.code;
@@ -5332,8 +5334,9 @@ window.PORTICOS_LISTA = (function(){
     if(rutaSalida && /^\d{2}:\d{2}$/.test(rutaSalida)){ var p = rutaSalida.split(":"); d.setHours(+p[0], +p[1], 0, 0); if(d.getTime() < Date.now() - 60000) d.setDate(d.getDate() + 1); }
     return d;
   }
-  function claveRuta(rp){ return rp.map(function(x){ return x.ll[0].toFixed(5) + "," + x.ll[1].toFixed(5); }).join(";"); }
-  function puntosRuta(){ var rc = rutaCoords(); return (rutaDesdeMi && gpsPos && rc.length ? [{ n:"gps", p:{ nombre:"Mi ubicaci\u00f3n", comuna:"" }, ll:gpsPos }] : []).concat(rc); }
+  function claveRuta(rp){ return rp.map(function(x){ return x.n === "gps" ? "gps" : x.ll[0].toFixed(5) + "," + x.ll[1].toFixed(5); }).join(";"); }
+  function origenGps(){ return rutaVia && rutaVia.desde ? rutaVia.desde : gpsPos; }
+  function puntosRuta(){ var rc = rutaCoords(); return (rutaDesdeMi && gpsPos && rc.length ? [{ n:"gps", p:{ nombre:"Mi ubicaci\u00f3n", comuna:"" }, ll:gpsPos.slice() }] : []).concat(rc); }
   function calcularViaje(){
     var rp = puntosRuta(); if(rp.length < 2) return;
     if(rp.length > 60){ rutaViaEstado = "err:Demasiados puntos (m\u00e1ximo 60)."; rutaVia = null; return pintarRuta(); }
@@ -5345,9 +5348,10 @@ window.PORTICOS_LISTA = (function(){
       clearTimeout(to); if(req !== rutaReq) return;
       if(!j || j.code !== "Ok" || !j.routes || !j.routes[0]) throw new Error(j && j.code ? j.code : "sin ruta");
       var r0 = j.routes[0];
-      rutaVia = { key:key, dist:r0.distance, dur:r0.duration, legs:(r0.legs || []).map(function(l){ return { d:l.distance, t:l.duration }; }), geom:(r0.geometry && r0.geometry.coordinates || []).map(function(c){ return [c[1], c[0]]; }) };
-      rutaViaEstado = "ok"; pintarRuta();
-      if(mapa && rutaVia.geom.length > 1){ try{ mapa.fitBounds(L.latLngBounds(rutaVia.geom), { padding:[30, 30] }); }catch(e){} }
+      var desde = rp[0].n === "gps" ? rp[0].ll : null;
+      rutaVia = { key:key, desde:desde, dist:r0.distance, dur:r0.duration, legs:(r0.legs || []).map(function(l){ return { d:l.distance, t:l.duration }; }), geom:(r0.geometry && r0.geometry.coordinates || []).map(function(c){ return [c[1], c[0]]; }) };
+      var geom = rutaVia.geom; rutaViaEstado = "ok"; pintarRuta();
+      if(mapa && geom.length > 1){ try{ mapa.fitBounds(L.latLngBounds(geom), { padding:[30, 30] }); }catch(e){} }
     }).catch(function(e){
       clearTimeout(to); if(req !== rutaReq) return;
       rutaVia = null; rutaViaEstado = "err:" + (e && e.name === "AbortError" ? "Tiempo de espera agotado." : "No se pudo calcular la ruta (" + (e && e.message ? e.message : "error") + ")."); pintarRuta();
@@ -5376,7 +5380,7 @@ window.PORTICOS_LISTA = (function(){
   function datosViaje(){
     var rc = rutaCoords(), conMi = !!(rutaDesdeMi && gpsPos); if(!rutaVia || !rc.length) return null;
     var HH = horasRuta(rc, conMi), sal = salidaDate().getTime(), filas = [];
-    if(conMi) filas.push({ nombre:"Mi ubicaci\u00f3n", comuna:"", gps:true, lat:gpsPos[0], lng:gpsPos[1], est:0, llega:null, sale:sal, tramoKm:0, tramoMin:0 });
+    if(conMi) filas.push({ nombre:"Mi ubicaci\u00f3n", comuna:"", gps:true, lat:origenGps()[0], lng:origenGps()[1], est:0, llega:null, sale:sal, tramoKm:0, tramoMin:0 });
     rc.forEach(function(x, i){
       var lg = rutaVia.legs[conMi ? i : i - 1], h = HH[i], prim = (i === 0 && !conMi);
       filas.push({ num:x.n, nombre:x.p.nombre, comuna:x.p.comuna || "", base:!!x.p.base, lat:x.ll[0], lng:x.ll[1], est:x.it.est || 0, llega:prim ? null : h.a, sale:h.d, tramoKm:lg ? lg.d / 1000 : 0, tramoMin:lg ? lg.t / 60 : 0, alm:h.alm || null });
@@ -5408,8 +5412,8 @@ window.PORTICOS_LISTA = (function(){
     }
     if(!rc.length){ panel.hidden = false; panel.innerHTML = '<div class="ruta-h"><strong>Ruta</strong><span>Agrega p\u00f3rticos desde el mapa y/o un punto de inicio o t\u00e9rmino</span></div>' + basesHtml(); refrescarPopups(); return; }
     var km = 0; for(var i = 1; i < rc.length; i++) km += distKm(rc[i - 1].ll, rc[i].ll);
-    var conMi = !!(rutaDesdeMi && gpsPos), rp = (conMi ? [{ n:"gps", p:{ nombre:"Mi ubicaci\u00f3n", comuna:"" }, ll:gpsPos }] : []).concat(rc);
-    if(conMi) km += distKm(gpsPos, rc[0].ll);
+    var conMi = !!(rutaDesdeMi && gpsPos), rp = (conMi ? [{ n:"gps", p:{ nombre:"Mi ubicaci\u00f3n", comuna:"" }, ll:origenGps() }] : []).concat(rc);
+    if(conMi) km += distKm(origenGps(), rc[0].ll);
     var tramos = [], pos = 0, MAXP = 11;
     while(pos < rp.length - 1 || !tramos.length){ var fin = Math.min(pos + MAXP - 1, rp.length - 1); tramos.push(rp.slice(pos, fin + 1)); if(fin >= rp.length - 1) break; pos = fin; }
     function ll(x){ return x.ll[0] + "," + x.ll[1]; }
@@ -5467,7 +5471,7 @@ window.PORTICOS_LISTA = (function(){
   (function(){
     var panel = document.getElementById("rutaPanel"); if(!panel) return;
     panel.addEventListener("change", function(e){
-      if(e.target && e.target.id === "rutaDesdeMi"){ rutaDesdeMi = e.target.checked; pintarRuta(); }
+      if(e.target && e.target.id === "rutaDesdeMi"){ rutaDesdeMi = e.target.checked; rutaGpsNo = !rutaDesdeMi; pintarRuta(); }
       else if(e.target && e.target.id === "rutaSalida"){ rutaSalida = e.target.value || ""; pintarRuta(); }
       else if(e.target && e.target.id === "rutaAlmOn"){ rutaAlmOn = e.target.checked; pintarRuta(); }
       else if(e.target && e.target.id === "rutaAlmMin"){ rutaAlmMin = Math.max(10, Math.min(180, parseInt(e.target.value, 10) || 60)); pintarRuta(); }
@@ -5480,7 +5484,17 @@ window.PORTICOS_LISTA = (function(){
     panel.addEventListener("click", function(e){
       var b = e.target.closest("button[data-r]"); if(!b) return;
       var acc = b.getAttribute("data-r"), i = +b.getAttribute("data-i"); if(isNaN(i)) i = -1;
-      if(acc === "via"){ calcularViaje(); return; }
+      if(acc === "via"){
+        /* GPS activo y sin marcar «Salir desde mi ubicación»: preguntar (una vez por sesión de GPS si responde que no) */
+        if(gpsPos && !rutaDesdeMi && !rutaGpsNo && window.PORTICOS_UI && PORTICOS_UI.pedir){
+          PORTICOS_UI.pedir({ titulo:"\u00bfSalir desde tu ubicaci\u00f3n?", texto:"Tienes el GPS activo. \u00bfQuieres que la ruta parta desde donde est\u00e1s ahora?", ok:"S\u00ed, usar mi ubicaci\u00f3n", cancelar:"No" }).then(function(v){
+            if(v){ rutaDesdeMi = true; } else rutaGpsNo = true;
+            calcularViaje();
+          });
+          return;
+        }
+        calcularViaje(); return;
+      }
       if(acc === "inf"){ abrirInformeViaje(); return; }
       if(rutaViaEstado !== "cargando") rutaViaEstado = "";
       if(acc === "base"){ rutaPts.push({ n:b.getAttribute("data-b"), est:0 }); }
@@ -6753,7 +6767,7 @@ window.PORTICOS_LISTA = (function(){
 })();
 </script>
 <script src="novedades.js"></script>
-<script src="../_comun/acerca-de.js" data-version="1.1.0 · v44" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
+<script src="../_comun/acerca-de.js" data-version="1.1.0 · v45" data-app="Programación de Pórticos de Vigilancia" data-desc="Programación y seguimiento de la instalación de pórticos de vigilancia, Región de O’Higgins." data-host=".topbar" data-clase="theme-toggle" defer></script>
 <script src="../_comun/errores.js"></script>
 <script>try{ if(window.matchMedia("(max-width:860px)").matches){ var fb=document.getElementById("fBuscar"); if(fb) fb.placeholder="Buscar"; } }catch(e){}</script>
 <script>

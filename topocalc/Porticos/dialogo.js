@@ -1,6 +1,6 @@
 /* Diálogos propios de Pórticos: reemplazan window.prompt() y window.alert().
    window.PORTICOS_UI = {
-     pedir({titulo, texto, campos:[{id,label,tipo,valor,placeholder,ayuda}], ok}) -> Promise<{id:valor}|null>
+     pedir({titulo, texto, campos:[{id,label,tipo,valor,placeholder,ayuda}], ok, cancelar}) -> Promise<{id:valor}|null>
      pin(titulo, {siempre, autor}) -> Promise<string>   ('' si cancela; pide también el nombre si falta)
      avisar(msg, tipo)  -> aviso que se cierra solo ('error' queda más tiempo)
      copiar(titulo, texto) -> muestra un texto para copiar a mano
@@ -42,7 +42,7 @@
           + (tipo === 'password' ? ' inputmode="numeric" maxlength="12"' : '') + ' value="' + esc(c.valor) + '" placeholder="' + esc(c.placeholder || '') + '"'
           + (c.solo ? ' readonly' : '') + '>' + (c.ayuda ? '<span class="dlg-h">' + esc(c.ayuda) + '</span>' : '') + '</label>';
       });
-      h += '<div class="dlg-a">' + (o.sinCancelar ? '' : '<button type="button" class="dlg-no">Cancelar</button>') + '<button type="submit" class="dlg-ok">' + esc(o.ok || 'Aceptar') + '</button></div></form>';
+      h += '<div class="dlg-a">' + (o.sinCancelar ? '' : '<button type="button" class="dlg-no">' + esc(o.cancelar || 'Cancelar') + '</button>') + '<button type="submit" class="dlg-ok">' + esc(o.ok || 'Aceptar') + '</button></div></form>';
       ov.innerHTML = h; document.body.appendChild(ov);
       var prev = document.activeElement, hecho = false;
       function fin(v){ if(hecho) return; hecho = true; document.removeEventListener('keydown', tecla, true); ov.remove(); try{ if(prev && prev.focus) prev.focus(); }catch(e){} res(v); }
