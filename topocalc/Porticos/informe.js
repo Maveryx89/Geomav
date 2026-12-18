@@ -355,15 +355,41 @@ function tituloSemana(pref, d0){ return pref + " · " + rangoSem(d0); }
 function causaTxt(M, c){ return c ? c + ". " + (M.CAUSAS[c] || c) : "sin causa registrada"; }
 
 /* ====================== HOJA 2 · PÓRTICOS TRAZADOS (matriz por partida) ====================== */
+/* Hoja 2 · plantilla aprobada por Mario (18-12-2026): títulos arriba con el punto de color debajo,
+   columnas centradas bajo su título; secuencia principal + Grouting + Empalmes y Rep. vereda (desde Comentarios). */
+var H2_EXTRA = [{ n:"Empalmes", re:/^empalmes?$/i, col:"#1F8A8A" }, { n:"Rep. vereda", re:/^reposici[oó]n (de )?veredas?$/i, col:"#8A6D3B" }];
+var H2_X = [59.94, 75.16, 91.85, 113.67, 129.51, 145.2, 162.59, 180.23, 197.59, 215.5, 234, 254.5];   /* centros (mm) de la plantilla de 12 columnas */
+var H2_TAM = { "Excavación":2.2, "Emplantillado":2.2, "Fundación":2.64 };
+function hoja2Cols(M){
+  var cols = ORDEN.map(function(p){ return { n:p, t:p.replace(/^Inst\. (de )?/, ""), col:COL[p] }; }), fe = {};
+  Object.keys(M.ejec).forEach(function(k){ fe[k] = M.ejec[k]; });
+  if(ORDEN.indexOf("Grouting") < 0){
+    cols.push({ n:"Grouting", t:"Grouting", col:TONOS[(window.PARTIDA_TONE || {})["Grouting"] || "neutral"] || "#8C949E" });
+    var g = window.PORTICOS_ESTADO && window.PORTICOS_ESTADO.ejecutadas ? window.PORTICOS_ESTADO.ejecutadas(["Grouting"], M.PR, M.AV) : {};
+    Object.keys(g).forEach(function(k){ fe[k] = g[k]; });
+  }
+  H2_EXTRA.forEach(function(x){
+    cols.push({ n:x.n, t:x.n, col:x.col });
+    M.AV.forEach(function(a){ if(a.partida !== "Comentarios" || !x.re.test(String(a.obs || "").trim()) || !a.fecha) return; var k = a.portico + "|" + x.n; if(!fe[k] || a.fecha < fe[k]) fe[k] = a.fecha; });
+  });
+  return { cols:cols, fe:fe };
+}
 function hoja2(M){
-  var PN = M.PN, TR = M.TRAZ, NIV = M.NIV, PORT = M.PORT;
+  var PN = M.PN, TR = M.TRAZ, NIV = M.NIV, PORT = M.PORT, C = hoja2Cols(M), cols = C.cols, FE = C.fe;
   var o = frame(2, "INFORME DE AVANCE · PÓRTICOS DE VIGILANCIA · DETALLE", "Pórticos trazados · avance por partida", "corte al " + M.corte);
   var post = TR.filter(function(n){ return NIV[n] >= 1; }), com = {}; TR.forEach(function(n){ com[PN[n].comuna] = 1; });
-  o = o.concat(kpis([[TR.length, "pórticos trazados de " + PORT.length], [post.length, "con partidas posteriores"], [Object.keys(com).length, "comunas"], [Object.keys(M.ejec).length, "partidas ejecutadas"]]));
-  var x0 = 16, W = 265, y = 54, CW = Math.min(26.6, (W - 53) / Math.max(1, ORDEN.length)), corto = function(p){ return p.replace(/^Inst\. (de )?/, ""); };   /* el ancho de cada columna se reparte segun cuantas partidas haya (hoy 9 o 10) */
+  var nEj = Object.keys(FE).filter(function(k){ return PN[k.split("|")[0]]; }).length;
+  o = o.concat(kpis([[TR.length, "pórticos trazados de " + PORT.length], [post.length, "con partidas posteriores"], [Object.keys(com).length, "comunas"], [nEj, "partidas ejecutadas"]]));
+  var x0 = 16, W = 265, y = 54, XC = 33.85, GW = 10.4;
+  var X = cols.length === H2_X.length ? H2_X : cols.map(function(c, i){ return 60 + i * (194.5 / Math.max(1, cols.length - 1)); });
+  var paso = cols.length > 1 ? (X[X.length - 1] - X[0]) / (cols.length - 1) : 20;
   o.push(R(x0, y, W, 11, CHIP, { rx:.8 }));
-  o.push(T(x0 + 2, y + 5.5, "Pórtico", 3.2, 700, MUTE)); o.push(T(x0 + 22, y + 5.5, "Comuna", 3.2, 700, MUTE));
-  ORDEN.forEach(function(p, i){ var cx = x0 + 52 + i * CW; o.push(circ(cx + 1.6, y + 5.5, 1.3, COL[p])); var pc = corto(p), hs = Math.max(2.4, Math.min(3, 3 * (CW - 4) / tw(pc, 3, 700))); o.push(T(cx + 3.8, y + 5.5, fit(pc, hs, 700, CW - 4), hs, 700, NAVY)); });
+  o.push(T(x0 + 2, y + 5.5, "Pórtico", 3.2, 700, MUTE)); o.push(T(XC, y + 5.5, "Comuna", 3.2, 700, MUTE));
+  cols.forEach(function(c, i){
+    var cx = X[i], hs = Math.min(H2_TAM[c.t] || 3, 3), maxw = paso + 1;
+    if(tw(c.t, hs, 700) > maxw) hs = Math.max(2, hs * maxw / tw(c.t, hs, 700));
+    o.push(T(cx, y + 3.7, c.t, hs, 700, NAVY, { anchor:"middle" })); o.push(circ(cx, y + 7.55, 1.3, c.col));
+  });
   var lst = TR.slice().sort(function(a, b){ return PN[a].comuna.localeCompare(PN[b].comuna, "es") || cmpNat(PN[a].nombre, PN[b].nombre); });
   var ng = Object.keys(com).length, avail = 399 - (y + 11), rhG = lst.length ? (avail - ng * 10.9) / lst.length : 8, agrup = rhG >= 6.2;
   var rh = Math.min(8, agrup ? rhG : (lst.length ? avail / lst.length : 8)), k = Math.min(1, rh / 7.2), prev = null, yy = y + 11 + (agrup ? 0 : rh / 2);
@@ -376,14 +402,15 @@ function hoja2(M){
       prev = c;
     }
     if(i % 2) o.push(R(x0, yy - rh / 2, W, rh, "rgba(10,34,64,.03)"));
-    o.push(T(x0 + 2, yy, PN[n].nombre, 3.5 * k, 700, NAVY)); o.push(T(x0 + 22, yy, fit(c, 3.3 * k, 400, 28), 3.3 * k, 400, NAVY));
-    ORDEN.forEach(function(p, j){
-      var cx = x0 + 52 + j * CW, fe = M.ejec[n + "|" + p];
-      if(fe){ o.push(circ(cx + 1.6, yy, 1.2 * Math.max(.7, k), COL[p])); o.push(T(cx + 3.8, yy, fdm(fe), 3.3 * k, 400, NAVY)); } else o.push(T(cx + 3.8, yy, "—", 3.3 * k, 400, "rgba(10,34,64,.3)"));
+    o.push(T(x0 + 2, yy, PN[n].nombre, 3.5 * k, 700, NAVY)); o.push(T(XC, yy, fit(c, 3.3 * k, 400, X[0] - GW / 2 - XC - 1.5), 3.3 * k, 400, NAVY));
+    cols.forEach(function(col, j){
+      var cx = X[j], fe = FE[n + "|" + col.n];
+      if(fe){ o.push(circ(cx - GW / 2 + .91, yy, 1.2 * Math.max(.7, k), col.col)); o.push(T(cx - GW / 2 + 3.1, yy, fdm(fe), 3.3 * k, 400, NAVY)); }
+      else o.push(T(cx, yy, "—", 3.3 * k, 400, "rgba(10,34,64,.3)", { anchor:"middle" }));
     });
     yy += rh;
   });
-  o.push(T(16, yy + (agrup ? 3 : 4), "Fecha = primer día de ejecución registrado de cada partida (programación y registros de avance). Orden: comuna y número de pórtico.", 2.6, 400, MUTE));
+  o.push(T(16, yy + (agrup ? 3 : 4), "Fecha = primer día de ejecución registrado de cada partida (programación y registros de avance; Empalmes y Rep. vereda desde comentarios). Orden: comuna y número de pórtico.", 2.6, 400, MUTE));
   return svgDoc(o, "Pórticos · Informe de avance · Hoja 2 · Pórticos trazados");
 }
 
