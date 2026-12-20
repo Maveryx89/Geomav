@@ -45,7 +45,9 @@
       return {
         id: o.id, nombre: nom, ruta: ruta, archivo: base(ruta), carpeta: carpeta(ruta), fecha: fechaDe(base(ruta)),
         vista: { yaw: (+ip.yaw || 0) * deg, pitch: (+ip.pitch || 0) * deg, fov: (+ip.hfov || +o.hfov && +o.hfov < 180 && +o.hfov || 100) * deg },
-        gps: g, tipo: o.sourceType || 'erect'
+        gps: g, tipo: o.sourceType || 'erect',
+        /* foto fija: en 3DVista una panorámica con HFOV menor a 360° (p. ej. fotos de dron recortadas, 67°) */
+        plana: isFinite(+o.hfov) && +o.hfov > 0 && +o.hfov <= 90 ? { hfov: +o.hfov } : null
       };
     }).filter(function (p) { return p.archivo; });
     if (panos.length > P.length) avisos.push((panos.length - P.length) + ' panoramas sin ruta de archivo se omitieron.');
