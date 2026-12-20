@@ -19,7 +19,9 @@ for n, r, hf in P:
              {"class": "PanoramaCamera", "id": pid(n) + "_camera", "initialPosition": {"class": "PanoramaCameraPosition", "yaw": 0, "pitch": 0, "hfov": hf}}]
 sprites = [{"class": "AnimatedSpriteModel3DObject", "id": "sp1", "label": "Cam 1", "worldPosition": {"x": 0, "y": 4, "z": 0}, "behaviours": [{"action": "openPanorama", "media": "this." + pid(1)}]},
            {"class": "AnimatedSpriteModel3DObject", "id": "sp2", "label": "Cam 2", "worldPosition": {"x": 3, "y": 4, "z": 1}, "behaviours": [{"action": "openPanorama", "media": "this." + pid(3)}]}]
-model = {"class": "Model3D", "id": "model_C", "path": "C:\\Proyectos_3Dvista\\CESFAM_Paillaco\\01_Modelo_3D\\Cesfam Paillaco 2.1.glb", "objects": ["this.sp1", "this.sp2"]}
+model = {"class": "Model3D", "id": "model_C", "path": "C:\\Proyectos_3Dvista\\CESFAM_Paillaco\\01_Modelo_3D\\Cesfam Paillaco 2.1.glb", "objects": ["this.sp1", "this.sp2"], "camera": "this.cam_C"}
+# cámara de vuelo inicial del modelo en 3DVista: en (-10, 24, -10), mirando a 135° y 30° hacia abajo
+camC = {"class": "FlyOverModel3DCamera", "id": "cam_C", "initialX": -10, "initialY": 24, "initialZ": -10, "initialYaw": 135, "initialPitch": -30, "initialFov": 75}
 RP = 'C:\\Proyectos_3Dvista\\CESFAM_Paillaco\\03_Planos\\'
 fotos = [{"class": "PhotoEditable", "id": "photo_A", "path": RP + "Plano_02_Planta_acceso_A.jpg"}, {"class": "PhotoEditable", "id": "photo_B", "path": RP + "Plano_03_Planta_acceso_B.jpg"},
          {"class": "PhotoEditable", "id": "photo_U", "path": RP + "Plano_01_Emplazamiento.jpg"}]
@@ -34,7 +36,7 @@ panel = {"class": "Container", "id": "Container_LEFT", "data": {"name": "--- LEF
 loc = {"album_P.label": "Planos", "album_U.label": "Ubicación", "photo_A.label": "Plano_02_Planta_acceso_A", "model_C.label": "Modelo CESFAM"}
 script = {"class": "ShowProject", "medias": ["this.model_C"] + ["this." + pid(n) for n, *_ in P],
           "locales": [{"class": "Locale", "data": {k: {"class": "LocaleValue", "value": v} for k, v in loc.items()}}],
-          "definitions": defs + sprites + [model] + fotos + albums + [panel]}
+          "definitions": defs + sprites + [model, camC] + fotos + albums + [panel]}
 vtp = os.path.join(TMP, 'CESFAM_v36.vtp')
 with zipfile.ZipFile(vtp, 'w') as z: z.writestr('script.js', json.dumps(script)); z.writestr('version', '2026.1.2')
 FOT = os.path.join(TMP, 'archivos'); os.makedirs(FOT)
@@ -49,7 +51,7 @@ def check(c, m):
 open(os.path.join(TMP, 's.json'), 'w').write(json.dumps(script))
 out = subprocess.run(['node', '-e', "global.window=globalThis;require(process.argv[1]+'/visor/icons.js');var V=require(process.argv[1]+'/vtp-import.js');"
                       "var r=V.leer(JSON.parse(require('fs').readFileSync(process.argv[2],'utf8')),'CESFAM_v36.vtp');"
-                      "console.log(JSON.stringify({esc:r.escenas.map(e=>[e.nombre,e.base.plana,e.versiones.length]),alb:r.albumes.map(a=>[a.nombre,a.fotos.map(f=>f.archivo)]),vid:r.videos,c:r.contacto,arch:Object.keys(r.archivos).length}))",
+                      "console.log(JSON.stringify({esc:r.escenas.map(e=>[e.nombre,e.base.plana,e.versiones.length]),alb:r.albumes.map(a=>[a.nombre,a.fotos.map(f=>f.archivo)]),vid:r.videos,c:r.contacto,arch:Object.keys(r.archivos).length,cam:r.modelos[0].camara}))",
                       ED, os.path.join(TMP, 's.json')], capture_output=True, text=True)
 r = json.loads(out.stdout) if out.returncode == 0 else {}
 if out.returncode: print(out.stderr)
@@ -58,6 +60,7 @@ check(r.get('alb') == [['Planos', ['Plano_02_Planta_acceso_A.jpg', 'Plano_03_Pla
 V = r.get('vid', [])
 check([v['id'] for v in V] == ['k45lIe5YZj4', '3wDPf-XMMaU', 'nWgvclGVTP0', 'AbCdEfGhIjK'] and V[0].get('destacado') and V[1]['fecha'] == '13-08-2024', f'lector: videos (destacado primero, luego los vuelos con fecha) ({[v["titulo"] for v in V]})')
 check(r.get('c', {}).get('whatsapp') == '56900000000' and r['c']['correo'] == 'obra@ejemplo.cl' and r['c']['ga'] == 'G-WRLQ3MLLSD', 'lector: contacto y GA de los scripts del tour')
+check(r.get('cam') == {'orbH': 225, 'orbV': 60, 'radM': 40, 'camT': '14.495m 4m 14.495m', 'fov': 47}, f'lector: vista inicial del modelo desde la cámara de 3DVista ({r.get("cam")})')
 check(r.get('arch') == 8, f'lector: pide 4 fotos + modelo + 3 fotos de álbum ({r.get("arch")})')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -75,12 +78,13 @@ with sync_playwright() as p:
     pe.set_input_files('#fileVtpFs', [os.path.join(FOT, f) for f in sorted(os.listdir(FOT))]); pe.wait_for_timeout(400)
     pe.click('#vtpGo'); pe.wait_for_function('window.__GE.S.scenes.length===2&&window.__GE.S.videos.length===4', timeout=60000); pe.wait_for_timeout(800)
     st = pe.evaluate("""(()=>{const S=__GE.S;return {plana:S.scenes.map(s=>s.plana&&s.plana.hfov),alb:S.albums.map(a=>[a.name,a.images.length]),vid:S.videos.map(v=>v.title),
-        ga:S.set.gaId,menu:S.tmenu.map(m=>[m.label,m.act,m.val]),pr:S.scenes[0].hs.filter(h=>h.type==='modelo').map(h=>!!h.principal)}})()""")
+        ga:S.set.gaId,menu:S.tmenu.map(m=>[m.label,m.act,m.val]),pr:S.scenes[0].hs.filter(h=>h.type==='modelo').map(h=>!!h.principal),camT:(S.scenes[0].hs.find(h=>h.type==='modelo')||{}).camT}})()""")
     check(st['plana'] == [67, 60], f'editor: cámaras como foto fija ({st["plana"]})')
     check(st['alb'] == [['Planos', 2], ['Ubicación', 1]], f'editor: álbumes con sus fotos ({st["alb"]})')
     check(st['vid'][:2] == ['Time lapse de la obra', 'Vuelo 19 · 13-08-2024'] and len(st['vid']) == 4, f'editor: videos con título y fecha ({st["vid"]})')
     check(st['ga'] == 'G-WRLQ3MLLSD', 'editor: ID de Google Analytics')
     check(st['pr'] == [True], 'editor: el modelo queda como pantalla principal')
+    check(st.get('camT') == '14.495m 4m 14.495m', f'editor: el modelo guarda el punto de mira de 3DVista ({st.get("camT")})')
     lab = [m[0] for m in st['menu']]
     check(lab == ['Modelo 3D', 'Planos', 'Ubicación', 'Videos', 'WhatsApp', 'Correo', 'Sitio web'], f'editor: menú como el del CESFAM ({lab})')
     check(not ee, f'editor sin errores ({ee[:2]})')
@@ -91,9 +95,18 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{srvT.server_address[1]}/index.html')
     pg.wait_for_function("(()=>{const v=document.querySelector('#m3d model-viewer');return v&&v.loaded})()", timeout=40000); pg.wait_for_timeout(500)
     check(pg.evaluate("window.__m3pEstado().abierto"), 'tour exportado: parte en el modelo 3D')
+    cam = pg.evaluate("(()=>{const v=document.querySelector('#m3d model-viewer');return [v.getAttribute('camera-target'),v.getAttribute('camera-orbit')]})()")
+    check(cam == ['14.495m 4m 14.495m', '225deg 60deg 40.000m'], f'tour exportado: el modelo parte en la vista de 3DVista ({cam})')
+    check(pg.inner_text('#ttl') == 'CESFAM · Modelo CESFAM', f'título: nombra el modelo, no la última cámara ({pg.inner_text("#ttl")})')
     m = pg.evaluate("Array.from(document.querySelectorAll('#tmDD button span')).map(s=>s.textContent)")
     check(m[:4] == ['Modelo 3D', 'Planos', 'Ubicación', 'Videos'], f'tour exportado: menú con modelo, álbumes y videos ({m})')
     pg.evaluate("document.querySelectorAll('#m3d .mvhs')[0].click()"); pg.wait_for_timeout(1500)
+    check(pg.evaluate("document.querySelectorAll('#pano .hs.modelo').length") == 0, 'en la foto no se repite el punto del modelo principal (ya está «◀ Modelo 3D»)')
+    check(pg.inner_text('#ttl') == 'CESFAM · Cam 1', f'título: vuelve a la cámara al salir del modelo ({pg.inner_text("#ttl")})')
+    kids = pg.evaluate("Array.from(document.getElementById('tl').children).map(b=>b.id||b.textContent).slice(0,3)")
+    check(kids[:2] == ['tlPlay', 'tlVid'], f'«▶ Vuelo» queda junto a ▶, siempre a la vista ({kids})')
+    sol = pg.evaluate("(()=>{const a=document.getElementById('tl').getBoundingClientRect(),b=document.getElementById('vc').getBoundingClientRect();return a.right<=b.left||a.bottom<=b.top})()")
+    check(sol, 'la línea de fechas no tapa los botones ▲▼◀▶')
     tl = pg.evaluate("Array.from(document.querySelectorAll('#tl button[data-i]')).map(b=>[b.textContent,b.classList.contains('vid')])")
     check(tl == [['04-01-2023', True], ['13-08-2024', True]], f'línea de tiempo marca las fechas con video ({tl})')
     vb = pg.evaluate("(()=>{const b=document.getElementById('tlVid');return [b.textContent,b.style.display]})()")
