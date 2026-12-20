@@ -247,9 +247,12 @@ var cmp={on:false,o:null,v2:null,sc2:null,cache:{},x:50,L:0,R:1,ui:false,prevEp:
 var AV={t:0}; /* reproducción de la línea de tiempo (▶ Ver avance) */
 var scenes=d.scenes.map(function(s){
   var m=s.multires; // cubo multiresolución (teselas) o imagen equirectangular única
-  var lim=G.viewLimit(Marzipano,m?m.levels[m.levels.length-1].size:s.width,s.zoom);
+  var PL=G.esPlana(s)?G.plana(Marzipano,s.file,s.width,s.height,s.plana.hfov,s.plana):null; // foto fija (no 360)
+  if(PL)m=null;
+  var lim=PL?PL.limiter:G.viewLimit(Marzipano,m?m.levels[m.levels.length-1].size:s.width,s.zoom);
   var view=new Marzipano.RectilinearView(s.initialViewParameters,lim);
-  if(s.video360&&s.video360.file&&!m){var V=vid360(s);var sc=viewer.createScene({source:new Marzipano.SingleAssetSource(V.asset),geometry:new Marzipano.EquirectGeometry([{width:1}]),view:view})}
+  if(PL)var sc=viewer.createScene({source:PL.source,geometry:PL.geometry,view:view});
+  else if(s.video360&&s.video360.file&&!m){var V=vid360(s);var sc=viewer.createScene({source:new Marzipano.SingleAssetSource(V.asset),geometry:new Marzipano.EquirectGeometry([{width:1}]),view:view})}
   else var sc=viewer.createScene(m?{source:Marzipano.ImageUrlSource.fromString(m.tiles,{cubeMapPreviewUrl:m.preview}),geometry:new Marzipano.CubeGeometry(m.levels),view:view,pinFirstLevel:true}
     :{source:Marzipano.ImageUrlSource.fromString(s.file),geometry:new Marzipano.EquirectGeometry([{width:s.width}]),view:view});
   var o={data:s,scene:sc};byId[s.id]=o;if(V)o.vid=V;V=null;
@@ -261,7 +264,8 @@ var scenes=d.scenes.map(function(s){
     o.layerObj.setEffects({opacity:o.op});
   }
   if(s.epochs&&s.epochs.length){ // versiones de la toma (fechas, acabados)
-    o.eps=s.epochs.map(function(e){var L=sc.createLayer({source:Marzipano.ImageUrlSource.fromString(e.file),geometry:new Marzipano.EquirectGeometry([{width:e.width||4096}])});L.setEffects({opacity:0});return L});
+    o.eps=s.epochs.map(function(e){var P2=PL&&G.plana(Marzipano,e.file,e.width||s.width,e.height||s.height,s.plana.hfov,s.plana);
+      var L=sc.createLayer(P2?{source:P2.source,geometry:P2.geometry}:{source:Marzipano.ImageUrlSource.fromString(e.file),geometry:new Marzipano.EquirectGeometry([{width:e.width||4096}])});L.setEffects({opacity:0});return L});
     o.epv=o.eps.map(function(){return 0});o.epi=0;
   }
   function put(el,h,opts){if(h.grp)el.dataset.grp=h.grp;stop(el);sc.hotspotContainer().createHotspot(el,{yaw:h.yaw,pitch:h.pitch},opts||G.hsOpts(h))}
@@ -337,6 +341,22 @@ var M3T={h:null,map:{},v:null,listo:false,corriendo:false};
   });
 })();
 window.__m3t=M3T;   /* visible para pruebas automáticas */
+/* ---------- modelo 3D como pantalla principal del tour ----------
+   Un modelo marcado "principal" se abre al iniciar, a pantalla completa y bajo la interfaz.
+   Sus puntos llevan a las panorámicas o fotos; el botón "Modelo 3D" vuelve a él sin recargarlo
+   (conserva la cámara). Es la forma de trabajo del CESFAM en 3DVista. */
+var M3P={h:null,listo:false};
+(d.scenes||[]).some(function(sc){return (sc.modelHotspots||[]).some(function(h){if(h&&h.file&&h.principal){M3P.h=h;return true}return false})});
+function m3pBtn(){
+  var m=$('m3d'),vis=!!(M3P.h&&!(m&&m.classList.contains('open')));
+  var b=$('m3dV');
+  if(!b&&M3P.h){b=document.createElement('button');b.type='button';b.id='m3dV';b.textContent='\u25C0 '+tr('model');b.setAttribute('aria-label',tr('model'));b.onclick=function(){m3pAbrir()};document.body.appendChild(b);stop(b)}
+  if(b)b.className=vis?'show':'';
+  document.body.classList.toggle('m3p',!!(M3P.h&&m&&m.classList.contains('principal')&&m.classList.contains('open')));
+}
+function m3pAbrir(){if(!M3P.h)return;if(cmp.on)cmpOff();openModel(M3P.h,true)}
+window.__m3p=m3pAbrir;
+window.__m3pEstado=function(){var m=$('m3d');return {h:!!M3P.h,abierto:!!(m&&m.classList.contains('open')&&m.classList.contains('principal')),listo:M3P.listo}};
 function m3xyz(p){var a=String(p||'').trim().split(/\s+/).map(function(t){return parseFloat(t)||0});return [a[0]||0,a[1]||0,a[2]||0]}
 /* Separa la cámara del punto marcado siguiendo la normal de la superficie:
    si se marcó el suelo, la vista queda a la altura de los ojos y no dentro del piso. */
@@ -400,6 +420,7 @@ function go(id,instant){
 }
 function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60);
   var o=byId[id];if(!o)return;
+  var m3=$('m3d');if(m3&&m3.classList.contains('principal')&&m3.classList.contains('open')&&!window.__m3pKeep){m3.className='';m3pBtn()}
   o.scene.view().setParameters(o.data.initialViewParameters);
   /* La transición de Marzipano lleva TODAS las capas a opacidad 1: así quedaban visibles las versiones ocultas. Se respeta la opacidad de cada una. */
   o.scene.switchTo({transitionDuration:instant?0:(T.transition==='fade'?600:900),transitionUpdate:function(v,ns){
@@ -782,7 +803,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')qClose()});
 /* ---------- cortina comparadora: dos fechas lado a lado ---------- */
 function cmpOpts(o){
   var s=o.data,a=[{label:s.epochBase||tr('base'),base:true}];
-  (s.epochs||[]).forEach(function(e,i){a.push({label:e.label||('#'+(i+2)),file:e.file,width:e.width,ei:i+1})});
+  (s.epochs||[]).forEach(function(e,i){a.push({label:e.label||('#'+(i+2)),file:e.file,width:e.width,height:e.height,ei:i+1})});
   if(s.layer&&s.layer.file)a.push({label:s.layer.name||'Capa',file:s.layer.file,width:s.layer.width,layer:true});
   return a;
 }
@@ -794,9 +815,10 @@ function cmpRight(o,opt){ // lado derecho = segundo visor, recortado por la cort
   var s=o.data,key=s.id+'|'+(opt.base?'base':opt.file),sc=cmp.cache[key];
   if(!sc){
     var m=opt.base&&s.multires,w=opt.base?s.width:(opt.width||4096);
-    var lim=Marzipano.RectilinearView.limit.traditional(m?m.levels[m.levels.length-1].size:w,100*Math.PI/180);
+    var PL=G.esPlana(s)&&!opt.layer?G.plana(Marzipano,opt.base?s.file:opt.file,opt.base?s.width:(opt.width||s.width),opt.base?s.height:(opt.height||s.height),s.plana.hfov,s.plana):null;
+    var lim=PL?PL.limiter:Marzipano.RectilinearView.limit.traditional(m?m.levels[m.levels.length-1].size:w,100*Math.PI/180);
     var view=new Marzipano.RectilinearView(o.scene.view().parameters(),lim);
-    sc=cmp.v2.createScene(m?{source:Marzipano.ImageUrlSource.fromString(m.tiles,{cubeMapPreviewUrl:m.preview}),geometry:new Marzipano.CubeGeometry(m.levels),view:view,pinFirstLevel:true}
+    sc=PL?cmp.v2.createScene({source:PL.source,geometry:PL.geometry,view:view}):cmp.v2.createScene(m?{source:Marzipano.ImageUrlSource.fromString(m.tiles,{cubeMapPreviewUrl:m.preview}),geometry:new Marzipano.CubeGeometry(m.levels),view:view,pinFirstLevel:true}
       :{source:Marzipano.ImageUrlSource.fromString(opt.base?s.file:opt.file),geometry:new Marzipano.EquirectGeometry([{width:w}]),view:view});
     if(opt.base){var fx=G.adjustEffects(s.adjust);if(fx)sc.layer().setEffects(fx)}
     cmp.cache[key]=sc;
@@ -1078,27 +1100,31 @@ function medir3d(m,w,v,h){
   v.addEventListener('camera-change',function(){if(ME.on)dibujar()});
   window.__m3dMedir={activar:set,modo:function(k){var b=pn.querySelector('[data-m="'+k+'"]');if(b)b.click()},agregar:agregar,estado:function(){return {on:ME.on,modo:ME.modo,P:ME.P.slice(),txt:G.med3dTxt(G.med3d(ME.P,ME.modo,esc))}}};
 }
-function openModel(h){
+function openModel(h,principal){
   var m=$('m3d');
+  if(M3P.h&&h===M3P.h)principal=true;
+  if(principal&&M3P.listo&&m&&m.__h===h){m.className='open principal';m3pBtn();if(GA)GA('event','model_open',{title:h.title||'',principal:true});return}
   if(!m){
     m=document.createElement('div');m.id='m3d';
     m.innerHTML='<div class="mbox"><div class="mhd"><b></b><button type="button" class="m3M" title="'+tr('measure')+'" aria-label="'+tr('measure')+'">📏</button><button type="button" class="m3X" aria-label="'+tr('close')+'">✕</button></div><div class="mvw"><span class="mld">'+tr('loading')+'</span></div></div>';
     document.body.appendChild(m);stop(m);
-    var close=function(){m.className='';m.querySelector('.mvw').innerHTML=''};
+    var close=function(){if(m.classList.contains('principal'))return;m.className='';m.querySelector('.mvw').innerHTML='';if(m.__h===M3P.h)M3P.listo=false;m.__h=null;m3pBtn()};
     m.querySelector('.mhd .m3X').onclick=close;
     m.addEventListener('click',function(e){if(e.target===m)close()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.className)close()});
   }
   m.querySelector('.mhd b').textContent=h.title||tr('model');
-  var w=m.querySelector('.mvw');w.innerHTML='<span class="mld">'+tr('loading')+'</span>';m.className='open';
+  var w=m.querySelector('.mvw');w.innerHTML='<span class="mld">'+tr('loading')+'</span>';m.className=principal?'open principal':'open';
+  if(m.__h===M3P.h)M3P.listo=false;m.__h=h;m3pBtn();
   if(GA)GA('event','model_open',{title:h.title||''});
   loadMV().then(function(){
-    if(m.className!=='open')return;
+    if(!m.classList.contains('open')||m.__h!==h)return;
     var v=document.createElement('model-viewer');
     v.setAttribute('src',h.file);G.mvApply(v,h);w.style.background=h.bg==='transp'?'transparent':'';
     /* panorámicas ubicadas dentro del modelo: punto por cada una y vuelo hasta ella */
     var PA=(h.panos||[]).filter(function(x){return x&&x.pos&&byId[x.id]});
-    var cerrar=function(){m.className='';w.innerHTML=''};
+    /* en modo principal el modelo solo se oculta: al volver conserva la cámara */
+    var cerrar=function(){if(principal){m.className='';m3pBtn();return}m.className='';w.innerHTML='';m.__h=null};
     var xyz=m3xyz;
     function volar(p,luego){
       var secs=Math.max(0.3,Math.min(6,+h.panoSecs||1.5));
@@ -1114,7 +1140,7 @@ function openModel(h){
     }
     function irA(id,p,n){
       if(!byId[id])return;
-      volar(m3alto(p,n,h.panoAlt),function(){if(m.className!=='open')return;cerrar();go(id)});
+      volar(m3alto(p,n,h.panoAlt),function(){if(!m.classList.contains('open'))return;cerrar();go(id)});
     }
     var lista=(h.mhs||[]).concat(PA.map(function(x){return {pos:x.pos,nrm:x.nrm,kind:'pano',title:(byId[x.id]||{}).name||'',target:x.id,__pano:1}}));
     /* ejecuta todas las acciones de un hotspot del modelo, en orden */
@@ -1162,7 +1188,7 @@ function openModel(h){
       sl.onchange=function(){v.variantName=sl.value};sl.style.cssText='position:absolute;left:10px;bottom:10px;z-index:2;padding:6px 8px;border-radius:8px;border:1px solid #0003;font:14px system-ui,sans-serif';w.style.position='relative';w.appendChild(sl)});
     v.setAttribute('ar','');v.setAttribute('alt',h.title||tr('model'));
     v.addEventListener('error',function(){w.innerHTML='<span class="mld">'+tr('mErr')+'</span>'});
-    w.innerHTML='';w.appendChild(v);medir3d(m,w,v,h);
+    w.innerHTML='';w.appendChild(v);medir3d(m,w,v,h);if(principal)M3P.listo=true;
     /* FX: viñeteado y niebla como capa sobre el modelo */
     var vg=Math.max(0,Math.min(100,+h.vig||0)),fg=Math.max(0,Math.min(100,+h.fog||0));
     if(vg||fg){
@@ -1807,14 +1833,16 @@ function intro(o){
     var bp=$('bPilot');if(bp&&bp.className==='on')return;
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
     ['lotW','polyC'].forEach(function(id){var e=$(id);if(e)e.className=''});
-    var first=scenes[0];go(first.data.id);if(T.intro==='planeta')intro(first);
+    var first=scenes[0];go(first.data.id);if(M3P.h)m3pAbrir();else if(T.intro==='planeta')intro(first);
     if(T.pilotStart&&window.setPilot)setTimeout(function(){window.setPilot(true)},T.intro==='planeta'?4500:800);
   },5000);
 })();
 
 /* ---------- contraseña simple (protección débil, solo en el navegador) ---------- */
 function startTour(){
-  if(scenes.length){var lp=linkParams();applyLink(lp,true);setAuto(on);if(T.intro==='planeta'&&lp.yaw==null&&cur)intro(cur)}
+  if(scenes.length){var lp=linkParams();applyLink(lp,true);setAuto(on);
+    if(M3P.h&&!(lp.escena||lp.scene||lp.media))m3pAbrir();
+    else if(T.intro==='planeta'&&lp.yaw==null&&cur)intro(cur)}
   if(T.pilotStart&&window.setPilot)window.setPilot(true);
   if(/^(alum|radial|aro|contorno|neon|cuadro|solido)$/.test(T.barStyle||''))document.body.setAttribute('data-bs',T.barStyle);
   if(window.__tmAuto)setTimeout(window.__tmAuto,900);
@@ -1883,6 +1911,7 @@ function aplicarLotes(t){
     var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
     if(c==='guia'){if(window.__guia)window.__guia.iniciar(0);return}
     if(c==='informe'){if(window.__informe)window.__informe.abrir();return}
+    if(c==='modelo3d'){if(window.__m3p)window.__m3p();return}
     if(c==='avance'){var pa=document.getElementById(cmp.on?'cmpP':'tlPlay');if(pa)pa.click();return}
     if(c==='anterior'||c==='siguiente'){if(!scenes.length)return;var i=Math.max(0,scenes.indexOf(cur)),j=(i+(c==='siguiente'?1:-1)+scenes.length)%scenes.length;go(scenes[j].data.id);return}
     var b=ids[c]&&document.getElementById(ids[c]);if(b)b.click();

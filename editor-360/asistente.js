@@ -95,6 +95,12 @@ var R=[
  {tab:'m3d',sub:'lista',sel:'#secM3d',t:'Sube el modelo',d:'Sube el .glb. También puedes abrirlo desde un punto con el botón de modelo 3D sobre el visor.'},
  {tab:'m3d',sub:'ajustes',sel:'h5:Medir en el tour || #secM3dEd',t:'Medir',d:'El botón 📏 permite medir distancias y áreas sobre el modelo. Ajusta la escala si hace falta.'},
  {tab:'m3d',sub:'panos',sel:'#secM3dEd',t:'Ubica las panoramas',d:'Coloca cada panorama en el modelo para saltar del 3D a la foto 360 (Click & Go).'}]},
+{id:'fotofija',t:'Mostrar una toma fija de dron (HFOV) en el comparador',k:'fija plana hfov campo vision recortada dron comparador cesfam deformada',p:[
+ {tab:'pano',sub:'lista',sel:'#secPano || #btnAdd',t:'Sube la foto',d:'Una foto que no es 2:1 entra sola como foto fija. Se ve entera y sin deformarse.'},
+ {tab:'pano',sub:'ajustes',sel:'h5:Foto fija (no 360)',t:'Campo de visión',d:'En «Foto fija (no 360)» escribe el HFOV de la foto (por ejemplo 67°). Desde 3DVista se importa solo.'}]},
+{id:'modeloprincipal',t:'Que el tour parta en el modelo 3D (pantalla principal)',k:'modelo 3d principal inicio pantalla completa partir empezar portada volver cesfam obra camaras puntos',p:[
+ {tab:'m3d',sub:'ajustes',sel:'h5:Pantalla principal || #secM3dEd',t:'Márcalo como principal',d:'En Ajustes del modelo marca «El tour parte en este modelo». Sus puntos llevan a las fotos y «◀ Modelo 3D» vuelve.'},
+ {tab:'m3d',sub:'panos',sel:'#secM3dEd',t:'Ubica las cámaras',d:'Coloca cada foto o panorámica en el modelo. Al importar desde 3DVista ya vienen ubicadas.'}]},
 {id:'lotes',t:'Marcar lotes de un loteo (precio y estado)',k:'lote lotes loteo parcela venta precio superficie estado disponible vendido reservado poligono terreno',p:[
  {sel:'[data-mode=lote]',menu:0,t:'Punto de lote',d:'Marca cada lote con número, superficie, precio y estado (disponible, reservado, vendido).'},
  {sel:'[data-mode=poligono]',menu:0,t:'Dibuja el contorno',d:'Con el polígono dibujas el área del lote sobre la panorama; toma el color según su estado.'}]},

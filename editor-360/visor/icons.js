@@ -232,6 +232,49 @@ G.viewLimit=function(M,res,z){
   return z&&(z.min||z.max)?M.util.compose(t,M.RectilinearView.limit.vfov(mn,mx)):t;
 };
 
+/* Foto fija (no 360): una foto normal de dron o cámara con su campo de visión horizontal (HFOV).
+   Se dibuja en la cara frontal de un cubo, que es una proyección rectilínea de 90°: la foto se ve sin
+   deformarse, igual que la foto original. Las demás caras quedan negras. Se arma por teselas de 512 px
+   desde la foto cargada una sola vez, así la memoria depende del tamaño de la foto y no del cubo.
+   Sirve hasta 90° de HFOV (las fotos de dron recortadas suelen tener 55–80°).
+   Devuelve {source, geometry, limiter}: el limitador encuadra la foto completa en pantalla y permite
+   acercarse hasta 2,5× sin salir de la foto. */
+G.planaMax=90;
+G.plana=function(M,url,w,h,hfovDeg,z){
+  var hf=Math.max(5,Math.min(G.planaMax,+hfovDeg||70))*Math.PI/180,t=Math.tan(hf/2),r=(+h||1)/(+w||1),T=512;
+  var S=Math.max(T,Math.min(4096,Math.round((+w||2048)/t/T)*T)),lv=[{tileSize:T,size:T}];if(S>T)lv.push({tileSize:T,size:S});
+  var imgP=null;
+  function cargar(){if(!imgP)imgP=new Promise(function(ok,no){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){imgP=null;no(new Error('No se pudo cargar '+url))};i.src=url});return imgP}
+  function negro(){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,8,8);return c}
+  var source={loadAsset:function(stage,tile,done){
+    var vivo=true,L=lv[tile.z]?lv[tile.z].size:S,pw=L*t,ph=pw*r,ox=(L-pw)/2,oy=(L-ph)/2,x0=tile.x*T,y0=tile.y*T;
+    var dentro=tile.face==='f'&&x0<ox+pw&&x0+T>ox&&y0<oy+ph&&y0+T>oy;
+    var fin=function(c){setTimeout(function(){if(vivo)done(null,tile,new M.StaticAsset(c))},0)};
+    if(!dentro)fin(negro());
+    else cargar().then(function(img){
+      if(!vivo)return;var c=document.createElement('canvas');c.width=c.height=T;var g=c.getContext('2d');
+      g.fillStyle='#000';g.fillRect(0,0,T,T);g.drawImage(img,ox-x0,oy-y0,pw,ph);fin(c);
+    },function(e){if(vivo)done(e,tile)});
+    return function(){vivo=false;done.apply(null,arguments)};
+  }};
+  var vf=2*Math.atan(t*r),zmax=(z&&z.zoom===false)?1:2.5;
+  /* fov de Marzipano = vertical. Encaja la foto entera según la forma de la pantalla. */
+  function encaje(a){a=a>0?a:16/9;return Math.max(vf,2*Math.atan(t/a))}
+  var limiter=function(p){
+    var a=p.width&&p.height?p.width/p.height:16/9,fit=encaje(a),mn=Math.min(fit,2*Math.atan(Math.tan(fit/2)/zmax));
+    p.fov=Math.max(mn,Math.min(fit,p.fov||fit));p.roll=0;
+    var tv=Math.tan(p.fov/2),th=tv*a;
+    /* centro permitido: la ventana no sale de la foto (en tangentes, exacto para la cara frontal) */
+    var my=Math.max(0,t-th),mp=Math.max(0,t*r-tv);
+    var ty=Math.max(-my,Math.min(my,Math.tan(p.yaw||0))),tp=Math.max(-mp,Math.min(mp,Math.tan(p.pitch||0)));
+    p.yaw=Math.atan(ty);p.pitch=Math.atan(tp);
+    return p;
+  };
+  return {source:source,geometry:new M.CubeGeometry(lv),limiter:limiter,fit:encaje};
+};
+/* ¿La escena es una foto fija? Acepta {plana:{hfov}} del tour o del editor. */
+G.esPlana=function(s){return !!(s&&s.plana&&+s.plana.hfov>0)};
+
 /* Ajustes de imagen (brillo, contraste, saturación: -100..100) -> efectos de color de Marzipano. null si no hay cambios. */
 G.adjustEffects=function(a){
   a=a||{};var b=+a.b||0,c=+a.c||0,sa=+a.s||0;
