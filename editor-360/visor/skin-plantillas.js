@@ -154,11 +154,95 @@
     ]
   };
 
+
+  /* ---- GEOMAV: igual al skin base de 3DVista (CESFAM Paillaco v36/v37) ----
+     Menú lateral negro a la derecha con ≡, título en caja blanca + caja azul (Oswald cursiva),
+     botonera redonda 🧹 📏 3D ▲ ▼ ◄ ► ● + − abajo a la derecha. Los botones del menú salen del
+     «Menú» del tour (Planos, Proyecto, Contacto…), así se editan en un solo lugar. */
+  var AZUL = '#5CA1DE', NEGRO55 = 'rgba(0,0,0,.55)';
+  function bNav(id, texto, comando, nombre, tam) {
+    return { id: id, tipo: 'boton', nombre: nombre, texto: texto, layout: { desktop: { ancho: 56, alto: 56 }, mobile: { ancho: 40, alto: 40 } },
+      estilo: { fondo: NEGRO55, color: '#ffffff', radio: 999, tamano: tam || 22, alineacion: 'center', fuente: 'Arial', mobile: { tamano: (tam || 22) - 6 } },
+      estados: { hover: { fondo: AZUL } },
+      eventos: { alClic: [{ accion: 'comandoVisor', comando: comando }] } };
+  }
+  function hueco(id) { return { id: id, tipo: 'contenedor', nombre: 'Espacio', layout: { desktop: { ancho: 56, alto: 56 }, mobile: { ancho: 40, alto: 40 } } }; }
+  function bCto(id, texto, fondo, eventos, visible) {
+    return { id: id, tipo: 'boton', texto: texto, visible: visible, layout: { desktop: { ancho: 36, alto: 36 } },
+      estilo: { fondo: fondo, color: '#ffffff', radio: 999, tamano: 13, alineacion: 'center', fuente: 'Arial', peso: 700 },
+      eventos: { alClic: eventos } };
+  }
+  var geomav = {
+    skin: { id: 'geomav-3dvista', version: 1, name: 'GEOMAV (skin base de 3DVista)' },
+    tema: { colorPrimario: AZUL, fondo: '#111111', texto: '#ffffff', fuente: 'Oswald', radio: 0, desenfoque: 0 },
+    interfazVisor: 'ocultarTodo',
+    variables: {
+      menuAbierto: { tipo: 'booleano', valor: false },
+      pie: { tipo: 'texto', valor: 'GEOMAV SpA\ngeomav.me' },
+      whatsapp: { tipo: 'texto', valor: '' },
+      correo: { tipo: 'texto', valor: '' },
+      web: { tipo: 'texto', valor: '' }
+    },
+    arbol: [
+      { id: 'titulo', tipo: 'contenedor', nombre: 'Título (caja blanca y caja azul)', visible: "{{tour.nombre != ''}}",
+        layout: { desktop: { ancla: 'izq-arriba', x: 70, y: 34, ancho: 402, modo: 'columna', espacio: 6, alinear: 'estirar' },
+          mobile: { x: 14, y: 14, ancho: 230, espacio: 3 } },
+        hijos: [
+          { id: 'tituloCaja', tipo: 'contenedor', layout: { desktop: { modo: 'columna', relleno: 6 }, mobile: { relleno: 3 } }, estilo: { fondo: '#ffffff' },
+            hijos: [{ id: 'tituloTexto', tipo: 'texto', nombre: 'Nombre del tour', contenido: '{{tour.nombre}}',
+              estilo: { color: '#000000', tamano: 31, peso: 700, cursiva: true, mayusculas: true, interlineado: 1.15, mobile: { tamano: 18 } } }] },
+          { id: 'subtituloCaja', tipo: 'contenedor', visible: "{{tour.subtitulo != ''}}", layout: { desktop: { modo: 'columna', relleno: 6 }, mobile: { relleno: 3 } }, estilo: { fondo: 'var(--primario)' },
+            hijos: [{ id: 'subtituloTexto', tipo: 'texto', nombre: 'Subtítulo', contenido: '{{tour.subtitulo}}',
+              estilo: { color: '#ffffff', tamano: 26, peso: 400, cursiva: true, mayusculas: true, interlineado: 1.15, mobile: { tamano: 15 } } }] }
+        ] },
+      { id: 'abrirMenu', tipo: 'icono', icono: 'menu', nombre: 'Botón ≡ (abre el menú)', visible: '{{!menuAbierto}}',
+        layout: { desktop: { ancla: 'der-arriba', x: 25, y: 25, ancho: 60, alto: 60, relleno: 15 }, mobile: { x: 10, y: 10, ancho: 42, alto: 42, relleno: 10 } },
+        estilo: { color: '#ffffff', fondo: 'rgba(0,0,0,.25)', radio: 999, borde: '2px solid rgba(255,255,255,.85)' },
+        estados: { hover: { fondo: 'var(--primario)' } },
+        eventos: { alClic: [{ accion: 'fijarVariable', variable: 'menuAbierto', valor: true }] } },
+      { id: 'lateral', tipo: 'contenedor', nombre: 'Menú lateral', visible: '{{menuAbierto}}', etiquetas: ['menu'],
+        layout: { desktop: { ancla: 'der-arriba', x: 0, y: 0, ancho: 300, alto: '100%', modo: 'columna', espacio: 28, relleno: 24, alinear: 'estirar', distribuir: 'centro', z: 40, scroll: true },
+          mobile: { ancho: '78%', espacio: 16, relleno: 16 } },
+        estilo: { fondo: 'rgba(0,0,0,.7)' },
+        hijos: [
+          { id: 'logo', tipo: 'imagen', origen: '{{tour.logo}}', visible: "{{tour.logo != ''}}", layout: { desktop: { ancho: '100%', alto: 110 }, mobile: { alto: 70 } }, estilo: { ajuste: 'contain' } },
+          { id: 'menuTour', tipo: 'menu', origen: 'menuTour', nombre: 'Botones del menú (salen del Menú del tour)',
+            layout: { desktop: { ancho: '100%', alto: 'auto', modo: 'columna', espacio: 0, alinear: 'estirar' } },
+            item: { alto: 50, tamano: 18, color: '#ffffff', cursiva: true, alineacion: 'left', radio: 0, bordeAbajo: '1px solid rgba(255,255,255,.3)', mobile: { alto: 40, tamano: 15 } },
+            itemHover: { color: 'var(--primario)' },
+            eventos: { alElegir: [{ accion: 'fijarVariable', variable: 'menuAbierto', valor: false }] } },
+          { id: 'pieMenu', tipo: 'contenedor', nombre: 'Pie del menú (empresa y contacto)',
+            layout: { desktop: { ancho: '100%', modo: 'columna', espacio: 10, relleno: 0 } },
+            hijos: [
+              { id: 'pieRaya', tipo: 'contenedor', layout: { desktop: { ancho: 40, alto: 2 } }, estilo: { fondo: 'var(--primario)' } },
+              { id: 'pieTexto', tipo: 'texto', nombre: 'Empresa y datos', contenido: '{{pie}}', estilo: { tamano: 16, cursiva: true, interlineado: 1.25, mobile: { tamano: 13 } } },
+              { id: 'pieBotones', tipo: 'contenedor', layout: { desktop: { modo: 'fila', espacio: 10, alinear: 'centro' } }, hijos: [
+                { id: 'cerrarMenu', tipo: 'icono', icono: 'flecha-izq', nombre: 'Cerrar menú', layout: { desktop: { ancho: 36, alto: 36 } },
+                  estilo: { color: '#ffffff', radio: 999, borde: '2px solid rgba(255,255,255,.85)' },
+                  eventos: { alClic: [{ accion: 'fijarVariable', variable: 'menuAbierto', valor: false }] } },
+                bCto('ctoWa', '✆', '#25D366', [{ accion: 'abrirWhatsApp', numero: '{{whatsapp}}', mensaje: 'Hola, vi el recorrido {{tour.nombre}}' }], "{{whatsapp != ''}}"),
+                bCto('ctoMail', '✉', AZUL, [{ accion: 'abrirCorreo', direccion: '{{correo}}', asunto: '{{tour.nombre}}' }], "{{correo != ''}}"),
+                bCto('ctoWeb', 'www', '#777777', [{ accion: 'abrirURL', url: '{{web}}' }], "{{web != ''}}")
+              ] }
+            ] }
+        ] },
+      { id: 'botonera', tipo: 'contenedor', nombre: 'Botonera (cortina, medir, 3D, flechas, zoom)',
+        layout: { desktop: { ancla: 'der-abajo', x: 24, y: 40, modo: 'grilla', columnas: 3, espacio: 10 }, mobile: { x: 10, y: 70, espacio: 6 } },
+        hijos: [
+          hueco('bnH1'), bNav('bnCortina', '🧹', 'comparar', 'Cortina / comparar fechas', 22), bNav('bnMas', '+', 'acercar', 'Acercar', 26),
+          bNav('bnVistas', '👁', 'vistas', 'Vistas del modelo', 22), bNav('bnMedir', '📏', 'medir', 'Medir', 22), bNav('bnMenos', '−', 'alejar', 'Alejar', 26),
+          bNav('bn3D', '3D', 'modelo3d', 'Volver al modelo 3D', 20), bNav('bnArriba', '▲', 'arriba', 'Arriba', 22), bNav('bnCentro', '●', 'centrar', 'Vista inicial', 22),
+          bNav('bnIzq', '◄', 'izquierda', 'Izquierda', 22), bNav('bnAbajo', '▼', 'abajo', 'Abajo', 22), bNav('bnDer', '►', 'derecha', 'Derecha', 22)
+        ] }
+    ]
+  };
+
   var LISTA = [
     { id: 'portfolio', nombre: 'Menú lateral (Portfolio)', skin: portfolio },
     { id: 'miniaturas', nombre: 'Miniaturas inferior', skin: miniaturas },
     { id: 'revista', nombre: 'Revista (Magazine)', skin: revista },
-    { id: 'empresa', nombre: 'Empresa (Enterprise)', skin: empresa }
+    { id: 'empresa', nombre: 'Empresa (Enterprise)', skin: empresa },
+    { id: 'geomav', nombre: 'GEOMAV (skin base de 3DVista)', skin: geomav }
   ];
   /* ---- bloques: piezas que se SUMAN al skin actual (biblioteca, como los bloques de 3DVista) ---- */
   var bienvenida = {

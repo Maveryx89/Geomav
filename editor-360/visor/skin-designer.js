@@ -21,7 +21,8 @@
   var EV_NOMBRE = { alClic: 'Al hacer clic', alPasarMouse: 'Al pasar el mouse', alSalirMouse: 'Al salir el mouse', alMostrar: 'Al mostrarse', alOcultar: 'Al ocultarse',
     alElegir: 'Al elegir una escena', alCargarTour: 'Al cargar el tour', alEntrarEscena: 'Al entrar a una escena', alSalirEscena: 'Al salir de una escena',
     alCambiarVariable: 'Al cambiar una variable', alInactividad: 'Tras inactividad' };
-  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe'];
+  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe',
+    'modelo3d', 'vistas', 'medir', 'arriba', 'abajo', 'izquierda', 'derecha', 'acercar', 'alejar', 'centrar'];
   var MODOS_VIDEO = ['alternar', 'reproducir', 'pausar', 'silenciar', 'sonido'];
   var TIPOS_VAR = ['booleano', 'texto', 'numero', 'tabla'];
 
@@ -125,6 +126,8 @@
     if (document.getElementById('sdz')) return;
     var skin = skin0 ? clone(skin0) : skinBase();
     var escenas = Array.isArray(opts.escenas) && opts.escenas.length ? opts.escenas : escenasMuestra();
+    /* botones del Menú del tour (origen «menuTour»): los del tour o, si no hay, unos de muestra como los del skin base */
+    var menuTour = Array.isArray(opts.menuTour) && opts.menuTour.length ? opts.menuTour : ['Fotos aéreas', 'Ubicación', 'Planos', 'Proyecto', 'Contacto', 'Videos'].map(function (t) { return { titulo: t, icono: '' }; });
     var tourInfo = isObj(opts.tour) ? opts.tour : { nombre: 'Mi proyecto', subtitulo: 'Recorrido virtual 360', logo: '' };
     var undo = [], redo = [], sel = null, dev = 'desktop', ocultos = {}, inst = null, ultimoOk = null, dirty = false, drag = null;
     var st = document.createElement('style'); st.id = 'sdzCss'; st.textContent = CSS; document.head.appendChild(st);
@@ -173,6 +176,7 @@
         inst = SE().render(errs.length ? ultimoOk : skin, s, { device: dev, onAction: function () {}, fetch: function () { return Promise.reject(new Error('diseño')); } });
         if (inst.tour) inst.tour(tourInfo);
         if (inst.escenas) { inst.escenas(escenas); inst.escena({ id: escenas[0].id, titulo: escenas[0].titulo, indice: 1 }); }
+        if (inst.menuTour) inst.menuTour(menuTour);
       } catch (e) { msg('No se pudo dibujar: ' + e.message, 'err'); return; }
       Array.prototype.forEach.call(s.querySelectorAll('[data-se],[data-se-bd]'), function (el) {
         var id = el.getAttribute('data-se') || el.getAttribute('data-se-bd');
@@ -530,7 +534,7 @@
       if (n.tipo === 'ventana') h += row('Título', inp('titulo', n.titulo)) + row('Contenido', '<textarea data-f="contenido">' + esc(n.contenido || '') + '</textarea>') +
         row('Modal', '<input type="checkbox" data-fc="modal"' + (n.modal !== false ? ' checked' : '') + '>') + row('Abierta al inicio', '<input type="checkbox" data-fc="abierta"' + (n.abierta === true ? ' checked' : '') + '>');
       if (n.tipo === 'menu' || n.tipo === 'miniaturas') {
-        h += row('Origen', '<input value="Escenas del tour" disabled>') + row('Solo etiqueta', inp('filtroEtiqueta', n.filtroEtiqueta, 'todas')) +
+        h += row('Origen', n.tipo === 'menu' ? selc('origen', n.origen || 'escenas', [['escenas', 'Escenas del tour'], ['menuTour', 'Menú del tour (Planos, Proyecto, Contacto…)']]) : '<input value="Escenas del tour" disabled>') + row('Solo etiqueta', inp('filtroEtiqueta', n.filtroEtiqueta, 'todas')) +
           row('Ver título', '<input type="checkbox" data-fc="mostrarTitulo"' + (n.mostrarTitulo !== false ? ' checked' : '') + '>') +
           row('Ver miniatura', '<input type="checkbox" data-fc="mostrarMiniatura"' + ((n.mostrarMiniatura !== undefined ? n.mostrarMiniatura : n.tipo === 'miniaturas') ? ' checked' : '') + '>');
       }

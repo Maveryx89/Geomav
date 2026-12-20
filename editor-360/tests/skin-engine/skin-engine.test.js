@@ -145,8 +145,8 @@ test('fase 3: listas de escenas, comandos del visor, audio/video e interfazVisor
   assert.ok(m([], { variables: { dispositivo: { valor: 1 } } }).some(e => /reservado/.test(e)));
 });
 
-test('las 4 plantillas migradas son válidas y reemplazan la interfaz', () => {
+test('las 4 plantillas migradas y la GEOMAV son válidas y reemplazan la interfaz', () => {
   const PL = require('../../visor/skin-plantillas.js');
-  assert.deepEqual(PL.map(p => p.id), ['portfolio', 'miniaturas', 'revista', 'empresa']);
-  PL.forEach(p => { assert.deepEqual(SE.validate(p.skin), [], p.id); assert.equal(p.skin.interfazVisor, 'ocultar'); });
+  assert.deepEqual(PL.map(p => p.id), ['portfolio', 'miniaturas', 'revista', 'empresa', 'geomav']);
+  PL.forEach(p => { assert.deepEqual(SE.validate(p.skin), [], p.id); assert.equal(p.skin.interfazVisor, p.id === 'geomav' ? 'ocultarTodo' : 'ocultar'); });
 });

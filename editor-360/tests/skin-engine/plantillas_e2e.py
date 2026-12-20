@@ -15,6 +15,7 @@ def check(c, m):
 res = subprocess.run(['node', os.path.join(HERE, 'exportar_plantillas.js'), '--verificar'], capture_output=True, text=True)
 check(res.returncode == 0, 'editor-360/skins/*.skin.json al día con skin-plantillas.js ' + (res.stdout + res.stderr).strip()[:200])
 PL = json.loads(subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(require(process.argv[1])))', os.path.join(ED, 'visor', 'skin-plantillas.js')], capture_output=True, text=True).stdout)
+PL = [p for p in PL if p['id'] != 'geomav']  # la plantilla GEOMAV tiene su propia prueba: plantilla_geomav_test.py
 
 for f in ['visor.js', 'visor.css', 'icons.js', 'gyro.js', 'skin-engine.js']:
     shutil.copy(os.path.join(ED, 'visor', f), TMP)

@@ -17,9 +17,11 @@
   /* acciones que el motor resuelve solo, y las que delega al visor (onAction) */
   var ACC_PROPIAS = ['alternarVariable', 'fijarVariable', 'mostrar', 'ocultar', 'alternar', 'abrirVentana', 'cerrarVentana',
     'abrirURL', 'abrirWhatsApp', 'abrirCorreo', 'pantallaCompleta', 'esperar', 'si'];
-  var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4', 'comandoVisor'];
+  var ACC_VISOR = ['irAEscena', 'reproducirAudio', 'pausarAudio', 'controlVideo', 'eventoGA4', 'comandoVisor', 'menuTour'];
   /* comandos que el visor resuelve con sus propios botones (aunque la interfaz nativa esté oculta) */
-  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe'];
+  var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe',
+    /* modelo 3D y navegación (botonera tipo 3DVista: ▲ ▼ ◄ ► + − ● 3D 👁 📏) */
+    'modelo3d', 'vistas', 'medir', 'arriba', 'abajo', 'izquierda', 'derecha', 'acercar', 'alejar', 'centrar'];
   var MODOS_VIDEO = ['reproducir', 'pausar', 'alternar', 'silenciar', 'sonido'];
   var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar', 'alElegir'];
   var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];
@@ -236,7 +238,7 @@
     if (skin.skin && skin.skin.version !== undefined && skin.skin.version > VERSION)
       errs.push('Versión de skin ' + skin.skin.version + ' más nueva que el motor (' + VERSION + ')');
     if (!Array.isArray(skin.arbol)) { errs.push('Falta arbol (lista de componentes)'); return errs; }
-    if (skin.interfazVisor !== undefined && skin.interfazVisor !== 'mantener' && skin.interfazVisor !== 'ocultar') errs.push('interfazVisor debe ser "mantener" u "ocultar"');
+    if (skin.interfazVisor !== undefined && ['mantener', 'ocultar', 'ocultarTodo'].indexOf(skin.interfazVisor) < 0) errs.push('interfazVisor debe ser "mantener", "ocultar" u "ocultarTodo"');
     if (isObj(skin.variables)) Object.keys(skin.variables).forEach(function (k) {
       var vd = skin.variables[k];
       if (!DECL_RE.test(k)) errs.push('Nombre de variable inválido: ' + k);
@@ -260,6 +262,7 @@
         if (a.accion === 'comandoVisor' && COMANDOS.indexOf(a.comando) < 0) errs.push(q + ': comando de visor desconocido "' + a.comando + '"');
         if (a.accion === 'controlVideo' && a.modo !== undefined && MODOS_VIDEO.indexOf(a.modo) < 0) errs.push(q + ': modo de video desconocido "' + a.modo + '"');
         if (a.accion === 'reproducirAudio' && !safeSrc(a.audio)) errs.push(q + ': reproducirAudio necesita audio (https o ruta del tour)');
+        if (a.accion === 'menuTour' && !(typeof a.etiqueta === 'string' && a.etiqueta) && !(a.item >= 0)) errs.push(q + ': menuTour necesita etiqueta (texto del botón del menú del tour) o item');
       });
     }
     function checkEventos(ev, validos, p) {
@@ -293,7 +296,7 @@
           if (n.estados !== undefined && (!Array.isArray(n.estados) || n.estados.some(function (e) { return !isObj(e) || !/^[a-z][a-z0-9_]*$/.test(e.clave || ''); })))
             errs.push(p + ': estados debe ser lista de {clave, etiqueta, color}');
         }
-        if (LISTAS.indexOf(n.tipo) >= 0 && n.origen !== undefined && n.origen !== 'escenas') errs.push(p + ': origen de la lista debe ser "escenas"');
+        if (LISTAS.indexOf(n.tipo) >= 0 && n.origen !== undefined && n.origen !== 'escenas' && n.origen !== 'menuTour') errs.push(p + ': origen de la lista debe ser "escenas" o "menuTour"');
         if (n.tipo === 'icono' && n.nombre_icono !== undefined && !ICONOS[n.nombre_icono])
           errs.push(p + ': ícono desconocido "' + n.nombre_icono + '"');
         checkEventos(n.eventos, EVENTOS_NODO, p);
@@ -367,6 +370,10 @@
     if ((v = clamp(s.tamano, 8, 120)) !== null) r.push('font-size:' + v + 'px');
     if ((v = clamp(s.peso, 100, 900)) !== null) r.push('font-weight:' + Math.round(v / 100) * 100);
     if (/^(left|center|right)$/.test(s.alineacion)) r.push('text-align:' + s.alineacion);
+    if (s.cursiva === true) r.push('font-style:italic');
+    if (s.mayusculas === true) r.push('text-transform:uppercase');
+    if ((v = clamp(s.interlineado, 0.8, 3)) !== null) r.push('line-height:' + v);
+    if (s.bordeAbajo !== undefined && (v = safeBorde(s.bordeAbajo))) r.push('border-bottom:' + v);
     if (tipo === 'imagen' && /^(cover|contain)$/.test(s.ajuste)) r.push('object-fit:' + s.ajuste);
     return r;
   }
@@ -417,7 +424,7 @@
     var errs = validate(skin);
     if (errs.length) { var e = new Error('Skin inválido:\n' + errs.join('\n')); e.errores = errs; throw e; }
 
-    var listas = [], escenasLista = [], vars = {}, subs = [], byId = {}, device = 'desktop', forzado = {}, previo = {}, limpiar = [];
+    var listas = [], escenasLista = [], menuLista = [], vars = {}, subs = [], byId = {}, device = 'desktop', forzado = {}, previo = {}, limpiar = [];
     var presupuesto = 0, profEv = 0, vivo = true;
     var rootEl = document.createElement('div');
     rootEl.className = 'se-root';
@@ -716,6 +723,17 @@
       var n = L.n, el = L.el, etq = typeof n.filtroEtiqueta === 'string' ? n.filtroEtiqueta : '';
       var conTitulo = n.mostrarTitulo !== false, conMini = n.mostrarMiniatura !== undefined ? !!n.mostrarMiniatura : n.tipo === 'miniaturas';
       while (el.firstChild) el.removeChild(el.firstChild);
+      /* menú del tour (Planos, Proyecto, Contacto, Videos…): lo arma el editor y se ve igual que el resto del skin */
+      if (n.origen === 'menuTour') {
+        menuLista.forEach(function (m, i) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'se-it'; b.setAttribute('role', 'listitem'); b.setAttribute('data-item', String(i));
+          if (n.mostrarIcono === true && m.icono) { var ic = document.createElement('i'); ic.className = 'se-ic'; ic.textContent = m.icono; b.appendChild(ic); }
+          var t = document.createElement('span'); t.textContent = m.titulo; b.appendChild(t);
+          b.addEventListener('click', function () { lanzar([{ accion: 'menuTour', item: i, etiqueta: m.titulo }].concat(isObj(n.eventos) && Array.isArray(n.eventos.alElegir) ? n.eventos.alElegir : [])); });
+          el.appendChild(b);
+        });
+        return;
+      }
       escenasLista.forEach(function (e) {
         if (etq && e.etiquetas.indexOf(etq) < 0) return;
         var b = document.createElement('button'); b.type = 'button'; b.className = 'se-it'; b.setAttribute('role', 'listitem');
@@ -746,6 +764,13 @@
         escenasLista = (Array.isArray(lista) ? lista : []).slice(0, 500).filter(isObj).map(function (e) {
           return { id: String(e.id == null ? '' : e.id), titulo: String(e.titulo == null ? (e.id == null ? '' : e.id) : e.titulo).slice(0, 120),
             miniatura: safeSrc(e.miniatura) || '', etiquetas: Array.isArray(e.etiquetas) ? e.etiquetas.map(String) : [] };
+        });
+        listas.forEach(dibujarLista);
+      },
+      /* botones del menú del tour: [{titulo, icono}] (el visor ejecuta la acción de cada uno) */
+      menuTour: function (lista) {
+        menuLista = (Array.isArray(lista) ? lista : []).slice(0, 60).filter(isObj).map(function (m) {
+          return { titulo: String(m.titulo == null ? '' : m.titulo).slice(0, 80), icono: String(m.icono == null ? '' : m.icono).slice(0, 4) };
         });
         listas.forEach(dibujarLista);
       },
