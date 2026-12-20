@@ -101,6 +101,9 @@ var R=[
 {id:'modeloprincipal',t:'Que el tour parta en el modelo 3D (pantalla principal)',k:'modelo 3d principal inicio pantalla completa partir empezar portada volver cesfam obra camaras puntos',p:[
  {tab:'m3d',sub:'ajustes',sel:'h5:Pantalla principal || #secM3dEd',t:'Márcalo como principal',d:'En Ajustes del modelo marca «El tour parte en este modelo». Sus puntos llevan a las fotos y «◀ Modelo 3D» vuelve.'},
  {tab:'m3d',sub:'panos',sel:'#secM3dEd',t:'Ubica las cámaras',d:'Coloca cada foto o panorámica en el modelo. Al importar desde 3DVista ya vienen ubicadas.'}]},
+{id:'vistasmodelo',t:'Guardar vistas del modelo 3D (superior, frente…)',k:'vistas vista superior frente lateral posterior camara modelo 3d ojo guardar angulos',p:[
+ {tab:'m3d',sub:'camara',sel:'h5:Vistas del modelo || #secM3dEd',t:'Guarda las vistas',d:'Gira y acerca el modelo en la vista previa y pulsa «+ Guardar la vista actual». Ponle nombre: Superior, Frente…'},
+ {tab:'proy',sub:'guia',sel:'#secGuia || #guiaUI',t:'Úsalas en el recorrido guiado',d:'Con «+ Agregar paso en el modelo 3D» el recorrido lleva la cámara a cada vista. En el tour, el botón 👁 pasa de una a otra.'}]},
 {id:'lotes',t:'Marcar lotes de un loteo (precio y estado)',k:'lote lotes loteo parcela venta precio superficie estado disponible vendido reservado poligono terreno',p:[
  {sel:'[data-mode=lote]',menu:0,t:'Punto de lote',d:'Marca cada lote con número, superficie, precio y estado (disponible, reservado, vendido).'},
  {sel:'[data-mode=poligono]',menu:0,t:'Dibuja el contorno',d:'Con el polígono dibujas el área del lote sobre la panorama; toma el color según su estado.'}]},

@@ -1983,7 +1983,7 @@ function m3Dyn(v,h){var u=$('#m3Dyn');if(!u||M3H!==h)return;var sb=CUR.sub;
     u.innerHTML=V.length?'<label>Variante inicial</label><select id="m3Va"><option value="">Por defecto</option>'+V.map(function(n){return '<option'+(h.variant===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>':'<small>Este modelo no trae variantes (extensión KHR_materials_variants del GLB).</small>';
     if($('#m3Va'))$('#m3Va').onchange=function(e){h.variant=e.target.value;m3Upd()}}
 }
-function m3x(h){var o={};['noMedir','escala','animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc','principal'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
+function m3x(h){var o={};['noMedir','escala','animName','animOnce','animSpeed','animSeq','animLast','animBar','animClick','variant','varUI','vig','vigc','fog','fogc','principal','vistas'].forEach(function(k){if(h[k]!=null&&h[k]!==''&&h[k]!==false)o[k]=h[k]});
   if((h.hideMat||[]).length)o.hideMat=h.hideMat.slice();
   var AO={};Object.keys(h.actObj||{}).forEach(function(k){var a=h.actObj[k];if(a&&a.act)AO[k]=a});
   if(Object.keys(AO).length)o.actObj=AO;
@@ -2031,7 +2031,10 @@ function drawM3dEd(){
     '<h5>Límites de cámara</h5><small>Cuánto puede inclinar y acercar/alejar el visitante. Vacío = sin límite.</small>'+
     '<div class="row">'+num('minV','Inclinación mín. (°)',0,180,5)+num('maxV','Inclinación máx. (°)',0,180,5)+'</div>'+
     '<div class="row">'+num('minR','Acercar hasta (%)',5,100,5)+num('maxR','Alejar hasta (%)',100,1000,10)+'</div>'+
-    '<div class="row"><button type="button" id="m3Rst">Restablecer cámara</button></div>';
+    '<div class="row"><button type="button" id="m3Rst">Restablecer cámara</button></div>'+
+    '<h5>Vistas del modelo</h5><small>Gira, acerca o mueve el modelo en la vista previa y guarda la vista con un nombre (Superior, Frente…). En el tour, el botón 👁 pasa de una a otra y el recorrido guiado puede usarlas.</small>'+
+    '<div id="m3Vis">'+((h.vistas||[]).map(function(x,k){return '<div class="row m3vR" data-k="'+k+'"><input type="text" class="m3vN" maxlength="40" value="'+esc(x.n||'')+'" aria-label="Nombre de la vista"><button type="button" class="m3vV" title="Ver">👁</button><button type="button" class="m3vU" title="Subir"'+(k?'':' disabled')+'>↑</button><button type="button" class="danger m3vX" title="Quitar">✕</button></div>'}).join(''))+'</div>'+
+    '<button class="wide" type="button" id="m3vAdd">+ Guardar la vista actual</button>';
   else if(sb==='entorno')b='<h5>Ajustes del suelo</h5>'+chk('floor','Suelo (sombra de contacto bajo el modelo)',h.floor!==false)+
     '<h5>Ajustes del fondo</h5>'+sel('bg','Fondo',[['','Claro'],['oscuro','Oscuro'],['color','Color'],['transp','Transparente'],['escena','Panorama de esta escena']])+
     '<label>Color de fondo</label><input type="color" data-k="bgc" value="'+(/^#[0-9a-f]{6}$/i.test(h.bgc||'')?h.bgc:'#ffffff')+'"'+(h.bg==='color'?'':' disabled')+'>'+
@@ -2102,6 +2105,16 @@ function drawM3dEd(){
     var c=v.getCameraOrbit(),f=v.getFieldOfView?v.getFieldOfView():null;
     h.orbH=Math.round(c.theta*180/Math.PI);h.orbV=Math.round(c.phi*180/Math.PI);h.radM=+c.radius.toFixed(3);if(f)h.fov=Math.round(f);
     toast('Vista inicial del modelo guardada');drawM3dEd()};
+  if($('#m3vAdd'))$('#m3vAdd').onclick=function(){var v=document.querySelector('#m3Pv model-viewer');if(!v||!v.getCameraOrbit){toast('Espera a que cargue la vista previa',true);return}
+    var c=v.getCameraOrbit(),tg=v.getCameraTarget?v.getCameraTarget():null,f=v.getFieldOfView?v.getFieldOfView():null,L=h.vistas||(h.vistas=[]);
+    var r3=function(x){return Math.round(x*1000)/1000};
+    L.push({n:'Vista '+(L.length+1),h:r3(c.theta*180/Math.PI),v:r3(c.phi*180/Math.PI),r:r3(c.radius),t:tg?r3(tg.x)+'m '+r3(tg.y)+'m '+r3(tg.z)+'m':'',f:f?r3(f):undefined});
+    drawM3dEd();var ns=document.querySelectorAll('.m3vN');if(ns.length){ns[ns.length-1].focus();ns[ns.length-1].select()}toast('Vista guardada: ponle un nombre')};
+  Array.prototype.forEach.call(document.querySelectorAll('.m3vR'),function(el){var k=+el.dataset.k,L=h.vistas,x=L[k];
+    el.querySelector('.m3vN').oninput=function(e){var vj=x.n;x.n=e.target.value.trim()||('Vista '+(k+1));var g=guiaDatos();g.pasos.forEach(function(st){if(st.modelo===vj)st.modelo=x.n})};
+    el.querySelector('.m3vV').onclick=function(){var v=document.querySelector('#m3Pv model-viewer');if(!v)return;v.cameraTarget=x.t||'auto';v.cameraOrbit=x.h+'deg '+x.v+'deg '+x.r+'m';if(x.f)v.fieldOfView=x.f+'deg'};
+    el.querySelector('.m3vU').onclick=function(){if(k){L.splice(k-1,0,L.splice(k,1)[0]);drawM3dEd()}};
+    el.querySelector('.m3vX').onclick=function(){L.splice(k,1);if(!L.length)delete h.vistas;drawM3dEd()}});
   if($('#m3Add'))$('#m3Add').onclick=function(){M3ADD=!M3ADD;drawM3dEd()};
   if($('#m3PaX'))$('#m3PaX').onclick=function(){M3PA=null;drawM3dEd()};
   Array.prototype.forEach.call(u.querySelectorAll('[data-pa]'),function(bt){bt.onclick=function(){M3PA=bt.dataset.pa;drawM3dEd()}});
@@ -2932,7 +2945,9 @@ $('#fileEpoch').onchange=async function(e){
 /* ---------- recorrido guiado paso a paso (S.set.guia) ---------- */
 var GUIA_ACC=[['','Ninguna'],['comparar','Comparar dos fechas con la cortina'],['avance','▶ Ver avance (línea de tiempo)'],['comando','Abrir…']];
 var GUIA_CMD=[['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['escenas','Menú de escenas'],['medir','Medir'],['compartir','Compartir']];
-var GUIA_RES=[['','Nada'],['escenas','Menú de escenas'],['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['comparar','Comparar'],['medir','Medir'],['compartir','Compartir'],['pantalla','Pantalla completa']];
+var GUIA_RES=[['','Nada'],['escenas','Menú de escenas'],['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['comparar','Comparar'],['medir','Medir'],['compartir','Compartir'],['pantalla','Pantalla completa'],['navegacion','Botones de navegación'],['vistas','Vistas del modelo 👁'],['modelo3d','Botón «◀ Modelo 3D»']];
+/* modelo 3D principal (el tour parte en él): sus vistas guardadas sirven como pasos del recorrido guiado */
+function m3Principal(){var L=allHs('modelo');for(var i=0;i<L.length;i++)if(L[i].h.principal)return L[i].h;return null}
 function guiaDatos(){var g=S.set.guia;if(!g||typeof g!=='object'||!Array.isArray(g.pasos))g=S.set.guia={pasos:[],inicio:false};return g}
 function guiaVista(st){var sc=S.cur;if(!sc)return false;var p=sc.ms.view().parameters();st.escena=sc.id;st.vista={yaw:+p.yaw.toFixed(4),pitch:+p.pitch.toFixed(4),fov:+p.fov.toFixed(4)};return true}
 function guiaFechas(sc){if(!sc)return [];return [sc.epochBase||'Base'].concat((sc.epochs||[]).map(function(e,i){return e.label||('#'+(i+2))}))}
@@ -2943,12 +2958,14 @@ function drawGuia(){
   var h='<small>Un recorrido con texto que mueve la cámara paso a paso y puede abrir el comparador, reproducir el avance o resaltar un botón. Se inicia con el botón 🧭 del tour. Ubica la vista en el panorama y pulsa “Agregar paso”.</small>'+
     '<div class="chk"><input type="checkbox" id="guIni"'+(g.inicio?' checked':'')+'><label for="guIni" style="margin:0;color:inherit;font-size:13px">Iniciar solo al abrir el tour</label></div>';
   P.forEach(function(st,i){
-    var sc=byIdE(st.escena),F=guiaFechas(sc),fo=F.map(function(f){return [f,f]});
-    h+='<div class="guP" data-i="'+i+'"><div class="guH"><b>Paso '+(i+1)+'</b><span>'+esc(sc?sc.name:(st.escena?'Escena no encontrada':'Sin vista'))+'</span>'+
+    var sc=byIdE(st.escena),F=guiaFechas(sc),fo=F.map(function(f){return [f,f]}),enM=st.modelo!=null&&st.modelo!=='',MP=m3Principal();
+    var mvo=[['*','Vista inicial del modelo']].concat(((MP&&MP.vistas)||[]).map(function(x){return [x.n,'Vista: '+x.n]}));
+    h+='<div class="guP" data-i="'+i+'"><div class="guH"><b>Paso '+(i+1)+'</b><span>'+esc(enM?'Modelo 3D · '+(st.modelo==='*'?'vista inicial':st.modelo):(sc?sc.name:(st.escena?'Escena no encontrada':'Sin vista')))+'</span>'+
       '<button type="button" class="guVer" title="Ver esta vista">👁</button><button type="button" class="guCam" title="Usar la vista actual">📷</button><button type="button" class="guUp" title="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" class="guDn" title="Bajar"'+(i<P.length-1?'':' disabled')+'>↓</button><button type="button" class="danger guX" title="Quitar paso">✕</button></div>'+
       '<input type="text" class="guT" maxlength="80" placeholder="Título del paso" value="'+esc(st.titulo||'')+'">'+
       '<textarea class="guTx" rows="3" maxlength="600" placeholder="Texto que se muestra en este paso">'+esc(st.texto||'')+'</textarea>'+
       '<div class="row"><label>Segundos<input type="number" class="guS" min="2" max="300" value="'+(st.segundos||8)+'"></label><label>Resaltar<select class="guR">'+opt(GUIA_RES,st.resaltar)+'</select></label></div>'+
+      (enM?'<label>Vista del modelo 3D<select class="guM">'+opt(mvo,st.modelo)+'</select></label>'+(MP?'':'<small class="warn">No hay un modelo 3D principal: márcalo en 3D › Ajustes.</small>'):'')+
       '<label>Acción<select class="guA">'+opt(GUIA_ACC,st.accion)+'</select></label>'+
       (st.accion==='comparar'?(F.length>1?'<div class="row"><label>Izquierda<select class="guI">'+opt(fo,st.izq||F[0])+'</select></label><label>Derecha<select class="guD">'+opt(fo,st.der||F[F.length-1])+'</select></label></div>':'<small class="warn">Esta escena no tiene versiones por fecha: agrégalas en Panoramas › Mejorar.</small>'):'')+
       (st.accion==='avance'&&F.length<2?'<small class="warn">Esta escena no tiene versiones por fecha.</small>':'')+
@@ -2956,11 +2973,13 @@ function drawGuia(){
       '</div>';
   });
   h+='<button class="wide" id="guAdd" type="button">+ Agregar paso con la vista actual</button>';
+  if(m3Principal())h+='<button class="wide" id="guAddM" type="button">+ Agregar paso en el modelo 3D</button><small>Elige una de las vistas guardadas en 3D › Cámara › Vistas del modelo.</small>';
   if(P.length)h+='<button class="wide danger" id="guClr" type="button">Borrar el recorrido guiado</button><small>Pruébalo en Previsualizar con el botón 🧭.</small>';
   u.innerHTML=h;
   $('#guIni').onchange=function(e){g.inicio=e.target.checked};
   $('#guAdd').onclick=function(){if(!S.cur){toast('Primero agrega un panorama.',true);return}var st={titulo:'',texto:'',segundos:8,accion:'',resaltar:''};guiaVista(st);P.push(st);drawGuia();
     var ts=u.querySelectorAll('.guT');if(ts.length)ts[ts.length-1].focus()};
+  if($('#guAddM'))$('#guAddM').onclick=function(){var MP=m3Principal(),L=(MP&&MP.vistas)||[];P.push({titulo:'',texto:'',segundos:8,accion:'',resaltar:'',modelo:L.length?L[0].n:'*'});drawGuia()};
   if($('#guClr'))$('#guClr').onclick=function(){if(confirm('¿Borrar todos los pasos del recorrido guiado?')){g.pasos=[];drawGuia()}};
   Array.prototype.forEach.call(u.querySelectorAll('.guP'),function(el){
     var i=+el.dataset.i,st=P[i],q=function(c){return el.querySelector(c)};
@@ -2973,7 +2992,8 @@ function drawGuia(){
     if(q('.guI'))q('.guI').onchange=function(e){st.izq=e.target.value};
     if(q('.guD'))q('.guD').onchange=function(e){st.der=e.target.value};
     if(q('.guC'))q('.guC').onchange=function(e){st.comando=e.target.value};
-    q('.guCam').onclick=function(){if(guiaVista(st)){drawGuia();toast('Paso '+(i+1)+': vista actualizada.')}};
+    if(q('.guM'))q('.guM').onchange=function(e){st.modelo=e.target.value;drawGuia()};
+    q('.guCam').onclick=function(){if(guiaVista(st)){delete st.modelo;drawGuia();toast('Paso '+(i+1)+': vista actualizada.')}};
     q('.guVer').onclick=function(){var sc=byIdE(st.escena);if(!sc)return;if(S.cur!==sc)select(sc,{instant:true});if(st.vista)setTimeout(function(){sc.ms.lookTo(st.vista,{transitionDuration:600})},S.cur===sc?0:80)};
     q('.guUp').onclick=function(){if(i){P.splice(i-1,0,P.splice(i,1)[0]);drawGuia()}};
     q('.guDn').onclick=function(){if(i<P.length-1){P.splice(i+1,0,P.splice(i,1)[0]);drawGuia()}};
