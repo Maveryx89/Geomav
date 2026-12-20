@@ -718,3 +718,5 @@ body.guia.cmp #guia{bottom:96px}
 #m3dV.show{display:block}
 body.cmp #m3dV{top:56px}
 body.m3p #tl,body.m3p #capa,body.m3p #ssub{display:none!important}
+#m3d .m3vL{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;background:#0A1118cc;color:#fff;border:1px solid #fff3;border-radius:999px;padding:6px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#m3d .m3vL.on{opacity:1}
