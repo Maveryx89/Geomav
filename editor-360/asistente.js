@@ -16,7 +16,7 @@ var R=[
  {tab:'pano',sub:'lista',sel:'#btnImport',t:'Abre el ZIP',d:'Pulsa «Abrir tour (ZIP)» y elige el ZIP: del Editor 360, el publicado en Netlify o un tour exportado de 3DVista. Reemplaza el tour actual (te pide confirmar).'},
  {tab:'tours',sub:'lista',sel:'#secTours',t:'O ábrelo desde Mis Tours',d:'Los tours guardados en este navegador aparecen aquí. Un clic y sigues donde quedaste.'}]},
 {id:'vtp',t:'Importar un proyecto de 3DVista (.vtp)',k:'3dvista vtp importar migrar pasar proyecto traer convertir',p:[
- {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige el .vtp',d:'Pulsa «Importar proyecto 3DVista (.vtp)». Lee panoramas, nombres, vista inicial, fechas del comparador y el modelo 3D con sus puntos.'},
+ {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige el .vtp',d:'Pulsa «Importar proyecto 3DVista (.vtp)». Lee panoramas y fotos fijas, nombres, vista inicial, fechas del comparador, el modelo 3D con sus puntos, álbumes, videos de YouTube y contacto.'},
  {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige la carpeta de fotos',d:'Luego el editor te pide la carpeta con las fotos y el .glb del proyecto. Elige la carpeta del proyecto en tu PC.'},
  {tab:'pano',sub:'lista',sel:'#list',t:'Revisa lo importado',d:'Comprueba nombres y orden. El skin, álbumes, videos y plano de 3DVista todavía no se importan: agrégalos aquí.'}]},
 {id:'enlace',t:'Conectar escenas con flechas (enlaces)',k:'enlace flecha conectar unir navegar pasar saltar puerta escena hotspot link',p:[

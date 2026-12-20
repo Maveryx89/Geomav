@@ -21,6 +21,7 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/abrir_tour_test.py         abrir tours ya exportados: ZIP o carpeta, del Editor 360 (también ZIP web sin originales) y de 3DVista
   python3 editor-360/tests/skin-engine/plana_test.py              foto fija (no 360) sin deformar, encaje, zoom, fechas y cortina; modelo 3D como pantalla principal; .vtp y ZIP
   python3 editor-360/tests/skin-engine/modelo_vistas_test.py      vistas del modelo (👁), botones ▲▼◀▶ + − sobre el modelo principal, guía con pasos en el modelo, editor
+  python3 editor-360/tests/skin-engine/cesfam_import_test.py      .vtp con la forma del CESFAM: fotos fijas, modelo principal, álbumes, videos, contacto, menú y «▶ Vuelo NN»
   node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

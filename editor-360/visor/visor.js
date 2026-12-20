@@ -460,18 +460,27 @@ function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60
   tl.innerHTML='';tl.className=o.eps?'show':'';
   if(o.eps){
     var pb=document.createElement('button');pb.type='button';pb.id='tlPlay';pb.className='play';pb.textContent='▶';pb.title=tr('tlPlay');pb.setAttribute('aria-label',tr('tlPlay'));pb.onclick=function(){avance(o)};tl.appendChild(pb);
-    epLabels(o).forEach(function(lb,i){var b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=lb||('#'+(i+1));b.className=i===o.epi?'on':'';b.onclick=function(){avStop();setEpoch(o,i)};tl.appendChild(b)})}
+    epLabels(o).forEach(function(lb,i){var b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=lb||('#'+(i+1));b.className=i===o.epi?'on':'';
+      if(vidFecha(lb))b.classList.add('vid');b.onclick=function(){avStop();setEpoch(o,i)};tl.appendChild(b)});
+    if(MEDIA&&MEDIA.VD.length){var vb=document.createElement('button');vb.type='button';vb.id='tlVid';vb.className='vidB';tl.appendChild(vb);tlVid(o)}}
   $('pano').style.filter=G.fxFilter(o.data.adjust);
   scenes.forEach(function(x){if(x.vid&&x!==o)x.vid.pause()});
   if(o.vid)o.vid.play();if(window.__vidUI)window.__vidUI(o);
   if(window.__onGo)window.__onGo(o);
 }
 function setEpoch(o,i){
-  o.epi=i;G.ultVer=G.claveVersion(epLabels(o)[i]);
+  o.epi=i;G.ultVer=G.claveVersion(epLabels(o)[i]);tlVid(o);
   Array.prototype.forEach.call($('tl').querySelectorAll('[data-i]'),function(b){b.className=+b.dataset.i===i?'on':'';if(+b.dataset.i===i&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'})});
   var from=o.epv.slice(),to=o.eps.map(function(_,k){return k===i-1?1:0}),t0=performance.now();
   (function f(t){var p=Math.min(1,(t-t0)/450);o.eps.forEach(function(L,k){o.epv[k]=from[k]+(to[k]-from[k])*p;L.setEffects({opacity:o.epv[k]})});if(p<1)requestAnimationFrame(f)})(t0);
 }
+/* video del vuelo de la misma fecha (como «▶ Video» de las Fotos aéreas del CESFAM): un video cuyo título
+   lleva la fecha, p. ej. «Vuelo 19 · 13-08-2024». */
+function vidFecha(lb){if(!MEDIA||!MEDIA.VD.length)return null;var f=G.fechaDe(String(lb||''));if(!f)return null;
+  for(var i=0;i<MEDIA.VD.length;i++)if(G.fechaDe(MEDIA.VD[i].title||'')===f)return MEDIA.VD[i];return null}
+function tlVid(o){var b=$('tlVid');if(!b||!o||!o.eps)return;var v=vidFecha(epLabels(o)[o.epi]);
+  if(!v){b.style.display='none';return}b.style.display='';b.textContent='▶ '+String(v.title||'').split('·')[0].trim();b.title=v.title||'';
+  b.onclick=function(){avStop();if(GA)GA('event','flight_video',{title:v.title||''});openModal({url:v.url,title:v.title})}}
 function epLabels(o){return [(o.data.epochBase||tr('base'))].concat((o.data.epochs||[]).map(function(e){return e.label||''}))}
 /* ▶ Ver avance: recorre las fechas de la toma, una cada 2,2 s, y se detiene en la última. */
 function avStop(){if(AV.t){clearInterval(AV.t);AV.t=0}var p=$('tlPlay');if(p){p.textContent='▶';p.classList.remove('on')}var q=$('cmpP');if(q){q.textContent='▶ '+tr('tlPlay');q.classList.remove('on')}}

@@ -3641,7 +3641,7 @@ function vtpDlg(){
   var nv=r.escenas.reduce(function(a,e){return a+e.versiones.length},0),nArch=Object.keys(r.archivos).length,ok=nArch-VTP.faltan.length;
   var baseOk=r.escenas.filter(function(e){return VTP.hay&&VTP.hay[e.base.archivo.toLowerCase()]}).length;
   w.innerHTML='<div class="vtpB" role="dialog" aria-label="Importar proyecto 3DVista"><div class="vtpH"><b>Importar “'+esc(r.nombre)+'” desde 3DVista</b><button type="button" class="vtpX" aria-label="Cerrar">✕</button></div>'+
-    '<p><b>'+r.escenas.length+'</b> escenas ('+r.panoramas+' panorámicas'+(nv?', '+nv+' como versiones por fecha para el comparador':'')+')'+(r.modelos.length?' · <b>'+r.modelos.length+'</b> modelo(s) 3D con '+r.modelos.reduce(function(a,m){return a+m.spots.filter(function(s){return s.escena}).length},0)+' puntos hacia panorámicas':'')+'.</p>'+
+    '<p><b>'+r.escenas.length+'</b> escenas ('+r.panoramas+' panorámicas'+(nv?', '+nv+' como versiones por fecha para el comparador':'')+')'+(r.modelos.length?' · <b>'+r.modelos.length+'</b> modelo(s) 3D con '+r.modelos.reduce(function(a,m){return a+m.spots.filter(function(s){return s.escena}).length},0)+' puntos hacia panorámicas':'')+(r.albumes&&r.albumes.length?' · <b>'+r.albumes.length+'</b> álbum(es) de fotos':'')+(r.videos&&r.videos.length?' · <b>'+r.videos.length+'</b> videos de YouTube':'')+'.</p>'+
     '<ul class="vtpL">'+r.escenas.map(function(e){var y=VTP.hay&&VTP.hay[e.base.archivo.toLowerCase()];return '<li class="'+(y?'ok':'')+'">'+(y?'✓ ':'○ ')+esc(e.nombre)+(e.versiones.length?' <small>· '+(e.versiones.length+1)+' fechas</small>':'')+'</li>'}).join('')+
       r.modelos.map(function(m){var y=VTP.hay&&VTP.hay[m.archivo.toLowerCase()];return '<li class="'+(y?'ok':'')+'">'+(y?'✓ ':'○ ')+'Modelo 3D: '+esc(m.nombre)+'</li>'}).join('')+'</ul>'+
     '<small>3DVista no guarda las fotos dentro del .vtp: elige la carpeta del proyecto (o los archivos) y se emparejan por nombre. Solo se leen tus datos (panoramas, fechas, modelo y puntos); no se usa nada del reproductor de 3DVista.</small>'+
@@ -3675,10 +3675,33 @@ async function importarVtp(){
     primera.hs.push({id:uid(),type:'modelo',yaw:0,pitch:-0.35-0.12*j,title:m.nombre,spin:false,anim:false,exp:1,blob:mb,url:URL.createObjectURL(mb),fname:m.archivo,panos:panos,panoFly:true,principal:j===0&&!allHs('modelo').some(function(x){return x.h.principal})});nM++;
     if(fm.size>50e6)toast('El modelo “'+m.nombre+'” pesa '+fmtMB(fm.size)+': considera optimizarlo para la web.',true);
   }
+  /* álbumes (Planos, Ubicación, Proyecto…) con las fotos encontradas en la carpeta */
+  var nA=0,nF=0;
+  for(var ai=0;ai<(r.albumes||[]).length;ai++){var A=r.albumes[ai],ya=S.albums.filter(function(x){return x.name===A.nombre})[0];if(ya&&ya.images.length)continue;
+    var al=ya||{name:A.nombre,images:[]};
+    for(var fi=0;fi<A.fotos.length;fi++){var ff=f(A.fotos[fi].archivo);if(!ff)continue;paso('Álbum '+A.nombre+': foto '+(fi+1)+' de '+A.fotos.length+'…');al.images.push({blob:ff,url:URL.createObjectURL(ff),name:A.fotos[fi].nombre});nF++}
+    if(al.images.length){if(!ya)S.albums.push(al);nA++}}
+  /* videos de YouTube de la galería propia (el destacado primero, luego del más nuevo al más viejo) */
+  var nVd=0;(r.videos||[]).forEach(function(v){var u='https://www.youtube.com/watch?v='+v.id;if(S.videos.some(function(x){return x.url===u}))return;S.videos.push({title:v.titulo+(v.fecha?' · '+v.fecha:''),url:u});nVd++});
+  /* contacto y analítica escritos en los scripts del tour */
+  var C=r.contacto||{};if(C.ga&&!S.set.gaId)S.set.gaId=C.ga;
+  /* menú del tour como el del CESFAM: modelo, álbumes, videos y contacto (solo si el tour no tenía menú) */
+  if(!(S.tmenu||[]).length){var M=[],mp=null;
+    S.scenes.forEach(function(sc){var mods=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});mods.forEach(function(h,k){if(h.principal&&!mp)mp=sc.id+'|'+k})});
+    if(mp)M.push({label:'Modelo 3D',icon:'🏗',act:'modelo',val:mp});
+    var IC={planos:'📐','ubicación':'📍',ubicacion:'📍',proyecto:'🏗'};
+    S.albums.forEach(function(a){if(a.images.length)M.push({label:a.name,icon:IC[String(a.name).toLowerCase()]||'📁',act:'album',val:a.name})});
+    if(S.videos.length)M.push({label:'Videos',icon:'🎬',act:'videos',val:''});
+    if(C.whatsapp)M.push({label:'WhatsApp',icon:'📞',act:'whatsapp',val:C.whatsapp,text:C.mensaje||''});
+    if(C.correo)M.push({label:'Correo',icon:'📞',act:'correo',val:C.correo,title:r.nombre});
+    if(C.web)M.push({label:'Sitio web',icon:'🌐',act:'url',val:C.web});
+    if(M.length){S.tmenu=M;try{drawTMenu()}catch(e){}}}
+  try{drawMedia()}catch(e){}
   renderList();var p0=S.scenes[S.scenes.length-nE]||S.scenes[0];if(p0)select(p0,{instant:true});syncUI();
-  paso('Listo: '+nE+' escenas, '+nV+' versiones por fecha'+(nM?', '+nM+' modelo(s) 3D':'')+'.');
-  toast('Proyecto de 3DVista importado: '+nE+' escenas'+(nV?', '+nV+' versiones':'')+(nM?', '+nM+' modelo(s) 3D':'')+'.');
-  VTP.listo={escenas:nE,versiones:nV,modelos:nM};
+  var resumen=nE+' escenas'+(nV?', '+nV+' versiones por fecha':'')+(nM?', '+nM+' modelo(s) 3D':'')+(nA?', '+nA+' álbumes ('+nF+' fotos)':'')+(nVd?', '+nVd+' videos':'');
+  paso('Listo: '+resumen+'.');
+  toast('Proyecto de 3DVista importado: '+resumen+'.');
+  VTP.listo={escenas:nE,versiones:nV,modelos:nM,albumes:nA,fotos:nF,videos:nVd};
 }
 $('#fileZip').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)importZip(f)};
 var drop=$('#drop');
