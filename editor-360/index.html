@@ -2267,7 +2267,7 @@ function drawTMenu(){
     if(a==='pdf')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="https://… (o sube el PDF)">'+fileUI(m,'.pdf,application/pdf');
     if(a==='imagen')return fileUI(m,'image/jpeg,image/png,image/webp')+'<input type="text" class="tmT" value="'+esc(m.title||'')+'" placeholder="Título (opcional)" maxlength="60">';
     if(a==='descarga')return fileUI(m,'*/*')+'<small>Ficha técnica, brochure, plano en PDF, etc. (hasta 25 MB).</small>';
-    if(a==='ventana')return '<input type="text" class="tmT" value="'+esc(m.title||'')+'" placeholder="Título de la ventana" maxlength="60"><textarea class="tmX" rows="3" placeholder="Texto (ficha del proyecto, horarios, etc.)">'+esc(m.text||'')+'</textarea>';
+    if(a==='ventana')return '<input type="text" class="tmT" value="'+esc(m.title||'')+'" placeholder="Título de la ventana" maxlength="80"><input type="text" class="tmS" value="'+esc(m.sub||'')+'" placeholder="Subtítulo (opcional, va en azul)" maxlength="120"><textarea class="tmX" rows="3" placeholder="Texto (ficha del proyecto, horarios, etc.)">'+esc(m.text||'')+'</textarea>'+fileUI(m,'image/jpeg,image/png,image/webp')+'<small>Con foto o subtítulo se abre como los paneles Proyecto y Contacto de 3DVista: foto a la izquierda y ficha blanca a la derecha.</small>';
     if(a==='voz')return '<textarea class="tmX" rows="3" placeholder="Texto que se lee en voz alta">'+esc(m.text||'')+'</textarea>';
     if(a==='whatsapp')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="+56 9 1234 5678"><textarea class="tmX" rows="2" placeholder="Mensaje inicial (opcional)">'+esc(m.text||'')+'</textarea>';
     if(a==='llamar')return '<input type="text" class="tmV" value="'+esc(m.val||'')+'" placeholder="+56 9 1234 5678">';
@@ -2292,6 +2292,7 @@ function drawTMenu(){
     if(q('.tmV')){var fv=function(ev){var v=ev.target.value.trim();if(m.act==='hotspot'){m.hsk=v;var p=v.split('|'),sc=byId(p[0]),h=sc&&sc.hs[+p[1]];m.val=p[0];if(h){m.yaw=h.yaw;m.pitch=h.pitch}}else m.val=v};q('.tmV').onchange=fv;if(q('.tmV').tagName==='INPUT')q('.tmV').oninput=fv}
     if(q('.tmF'))q('.tmF').onclick=function(){var inp=document.createElement('input');inp.type='file';inp.accept=q('.tmF').dataset.acc;inp.onchange=function(){var f=inp.files[0];if(!f)return;if(f.size>25e6){toast(f.name+' pesa más de 25 MB',true);return}if(m.file)URL.revokeObjectURL(m.file.url);m.file={blob:f,url:URL.createObjectURL(f),name:f.name};drawTMenu()};inp.click()};
     if(q('.tmT'))q('.tmT').oninput=function(ev){m.title=ev.target.value};
+    if(q('.tmS'))q('.tmS').oninput=function(ev){m.sub=ev.target.value};
     if(q('.tmX'))q('.tmX').oninput=function(ev){m.text=ev.target.value};
     q('.tmU').onclick=function(){if(i>0){M.splice(i-1,0,M.splice(i,1)[0]);drawTMenu()}};
     q('.tmD').onclick=function(){if(i<M.length-1){M.splice(i+1,0,M.splice(i,1)[0]);drawTMenu()}};
@@ -3532,7 +3533,7 @@ function drawSkin(){
         S.set.skinEngine=o;pinta();toast('Skin con motor cargado: se usa al ver el tour');
       };r.readAsText(fl);
     };
-    $('#sk_seDesign').onclick=function(){if(!window.SkinDesigner){toast('El diseñador no está cargado',true);return}SkinDesigner.open(S.set.skinEngine||null,{escenas:S.scenes.map(function(s){return {id:s.id,titulo:s.name||s.id,miniatura:s.thumb||''}}),tour:{nombre:S.info&&S.info.title||S.name||'',subtitulo:S.info&&S.info.sub||'',logo:S.brand&&S.brand.logo&&(S.brand.logo.url||S.brand.logo.data)||''},onSave:function(k){S.set.skinEngine=k;pinta();toast('Skin guardado en el tour')}})};
+    $('#sk_seDesign').onclick=function(){if(!window.SkinDesigner){toast('El diseñador no está cargado',true);return}SkinDesigner.open(S.set.skinEngine||null,{menuTour:(S.tmenu||[]).map(function(m){return {titulo:m.label||'',icono:m.icon||''}}),escenas:S.scenes.map(function(s){return {id:s.id,titulo:s.name||s.id,miniatura:s.thumb||''}}),tour:{nombre:S.info&&S.info.title||S.name||'',subtitulo:S.info&&S.info.sub||'',logo:S.brand&&S.brand.logo&&(S.brand.logo.url||S.brand.logo.data)||''},onSave:function(k){S.set.skinEngine=k;pinta();toast('Skin guardado en el tour')}})};
     $('#sk_seClear').onclick=function(){delete S.set.skinEngine;pinta();toast('Skin con motor quitado')};
   })();
   $('#sk_orientOn').onchange=function(e){S.set.orient=e.target.checked?$('#sk_orient').value:'';$('#sk_orient').disabled=!e.target.checked};
@@ -3649,11 +3650,13 @@ function vtpDlg(){
     '<div class="row"><button type="button" id="vtpDir" class="primary">Elegir carpeta del proyecto…</button><button type="button" id="vtpFs">Elegir archivos…</button></div>'+
     (VTP.hay?'<p class="vtpE">Encontrados <b>'+ok+'</b> de '+nArch+' archivos.'+(VTP.faltan.length?' Faltan: '+VTP.faltan.slice(0,6).map(esc).join(', ')+(VTP.faltan.length>6?' y '+(VTP.faltan.length-6)+' más':'')+'.':'')+'</p>':'')+
     (r.avisos.length?'<small class="warn">'+r.avisos.map(esc).join('<br>')+'</small>':'')+
+    (r.skin?'<div class="chk"><input type="checkbox" id="vtpSk"'+(VTP.sinSkin?'':' checked')+'><label for="vtpSk" style="margin:0">Igualar el aspecto de 3DVista con la plantilla <b>GEOMAV</b>: título, menú lateral con '+r.skin.menu.length+' botones, botonera redonda y paneles'+(Object.keys(r.skin.archivos).length?' (fotos de los paneles: '+Object.keys(r.skin.archivos).filter(function(k){return VTP.files[k]}).length+' de '+Object.keys(r.skin.archivos).length+')':'')+'.</label></div>':'')+
     '<div class="row"><button type="button" id="vtpGo" class="primary"'+(baseOk?'':' disabled')+'>Importar '+(baseOk?baseOk+' escenas':'')+'</button></div><div id="vtpP"></div></div>';
   w.className='open';
   w.querySelector('.vtpX').onclick=function(){w.className=''};
   $('#vtpDir').onclick=function(){$('#fileVtpDir').click()};$('#vtpFs').onclick=function(){$('#fileVtpFs').click()};
   $('#vtpGo').onclick=function(){importarVtp()};
+  if($('#vtpSk'))$('#vtpSk').onchange=function(e){VTP.sinSkin=!e.target.checked};
 }
 async function importarVtp(){
   var r=VTP.r,H=VTP.hay||{},P=$('#vtpP'),f=function(n){return H[String(n||'').toLowerCase()]};
@@ -3686,6 +3689,8 @@ async function importarVtp(){
   var nVd=0;(r.videos||[]).forEach(function(v){var u='https://www.youtube.com/watch?v='+v.id;if(S.videos.some(function(x){return x.url===u}))return;S.videos.push({title:v.titulo+(v.fecha?' · '+v.fecha:''),url:u});nVd++});
   /* contacto y analítica escritos en los scripts del tour */
   var C=r.contacto||{};if(C.ga&&!S.set.gaId)S.set.gaId=C.ga;
+  /* aspecto de 3DVista: plantilla GEOMAV con los textos, el menú y los paneles del skin del proyecto */
+  var nSk=0;if(r.skin&&!VTP.sinSkin)nSk=vtpSkin(r,C);
   /* menú del tour como el del CESFAM: modelo, álbumes, videos y contacto (solo si el tour no tenía menú) */
   if(!(S.tmenu||[]).length){var M=[],mp=null;
     S.scenes.forEach(function(sc){var mods=sc.hs.filter(function(h){return h.type==='modelo'&&h.url});mods.forEach(function(h,k){if(h.principal&&!mp)mp=sc.id+'|'+k})});
@@ -3702,7 +3707,35 @@ async function importarVtp(){
   var resumen=nE+' escenas'+(nV?', '+nV+' versiones por fecha':'')+(nM?', '+nM+' modelo(s) 3D':'')+(nA?', '+nA+' álbumes ('+nF+' fotos)':'')+(nVd?', '+nVd+' videos':'');
   paso('Listo: '+resumen+'.');
   toast('Proyecto de 3DVista importado: '+resumen+'.');
-  VTP.listo={escenas:nE,versiones:nV,modelos:nM,albumes:nA,fotos:nF,videos:nVd};
+  VTP.listo={escenas:nE,versiones:nV,modelos:nM,albumes:nA,fotos:nF,videos:nVd,skin:nSk};
+}
+/* Plantilla «GEOMAV» (skin base de 3DVista) llenada con lo que el usuario escribió en su skin: título, botones
+   del menú lateral (en el Menú del tour, para editarlos ahí), paneles con foto + ficha, pie y contacto. */
+function vtpSkin(r,C){
+  var K=r.skin,PL=(window.SkinPlantillas||[]).filter(function(p){return p.id==='geomav'})[0];if(!PL)return 0;
+  if(K.titulo&&!S.info.title)S.info.title=K.titulo;if(K.subtitulo&&!S.info.sub)S.info.sub=K.subtitulo;
+  var mp=null;S.scenes.forEach(function(sc){sc.hs.forEach(function(h,k){if(h.type==='modelo'&&h.principal&&!mp)mp=sc.id+'|'+k})});
+  var fotos=S.scenes.filter(function(sc){return (sc.epochs||[]).length})[0]||S.scenes[0];
+  var IC={guia:'🧭',bienvenida:'👋',fotos:'📷',web:'📍',album:'📐',ficha:'🏗',videos:'🎬',modelo:'🏗'};
+  var M=[];
+  K.menu.forEach(function(it){var m={label:it.etiqueta,icon:IC[it.act]||'📁',act:it.act,val:it.val||''};
+    if(it.act==='guia'&&!(S.set.guia&&(S.set.guia.pasos||[]).length))return;   /* sin pasos todavía: se agrega al crear la guía */
+    if(it.act==='bienvenida')return;
+    if(it.act==='fotos'){if(!fotos)return;m.act='escena';m.val=fotos.id}
+    if(it.act==='modelo'){if(!mp)return;m.val=mp}
+    if(it.act==='album'&&!S.albums.some(function(a){return a.name===it.val&&a.images.length}))return;
+    if(it.act==='videos'&&!S.videos.length)return;
+    if(it.act==='ficha'){var F=it.ficha;m.act='ventana';m.title=F.titulo;m.sub=F.sub;m.text=F.texto;m.icon=/contact/i.test(it.etiqueta)?'📞':'🏗';
+      var fb=F.foto&&VTP.files[F.foto.toLowerCase()];if(fb)m.file={blob:fb,url:URL.createObjectURL(fb),name:fb.name}}
+    M.push(m)});
+  if(mp&&!M.some(function(m){return m.act==='modelo'}))M.unshift({label:'Modelo 3D',icon:'🏗',act:'modelo',val:mp});
+  if(M.length)S.tmenu=M.slice(0,10);
+  var sk=JSON.parse(JSON.stringify(PL.skin));
+  if(K.azul)sk.tema.colorPrimario=K.azul;
+  if(K.pie)sk.variables.pie.valor=K.pie;
+  if(C.whatsapp)sk.variables.whatsapp.valor=C.whatsapp;if(C.correo)sk.variables.correo.valor=C.correo;if(C.web&&G.https(C.web))sk.variables.web.valor=C.web;
+  S.set.skinEngine=sk;try{drawTMenu()}catch(e){}try{syncUI()}catch(e){}
+  return M.length||1;
 }
 $('#fileZip').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)importZip(f)};
 var drop=$('#drop');
@@ -3782,6 +3815,8 @@ function buildData(pv,cube){
     if(A==='pdf'&&!m.file){var u2=G.https(v);if(!u2)return null;o.val=u2}
     if(A==='ventana'||A==='imagen'||A==='correo')o.title=m.title||'';
     if(A==='ventana'||A==='voz'||A==='whatsapp')o.text=m.text||'';
+    if(A==='ventana'&&m.sub)o.sub=m.sub;
+    if(A==='ventana'&&m.file){var ex2=(/\.([a-z0-9]{1,5})$/i.exec(m.file.name||'')||[,'jpg'])[1].toLowerCase();o.file=pv?m.file.url:'docs/menu_'+k+'.'+ex2;if(!pv)TM_BLOBS.push([o.file,m.file.blob])}
     if(/^(imagen|pdf|descarga)$/.test(A)){if(m.file){var ex=(/\.([a-z0-9]{1,5})$/i.exec(m.file.name||'')||[,'bin'])[1].toLowerCase();o.file=pv?m.file.url:'docs/menu_'+k+'.'+ex;o.name=m.file.name||'';if(!pv)TM_BLOBS.push([o.file,m.file.blob])}else if(A!=='pdf')return null}
     return o}).filter(Boolean);
   if(tm.length)out.menu=tm;
@@ -3829,6 +3864,8 @@ async function buildTourZip(o){
     if(prev)zip.file('vista-previa.jpg',prev,{compression:'STORE'});
     zip.file('index.html',viewerHtml(data.name,null,{url:(S.set.siteUrl||'').trim(),desc:(S.set.ogDesc||'').trim(),icon:!!ico,prev:!!prev}),D);
     zip.file('marzipano.js',res[0],D);zip.file('visor.js',res[1],D);zip.file('visor.css',res[2],D);zip.file('icons.js',res[3],D);zip.file('gyro.js',res[4],D);if(useSE)zip.file('skin-engine.js',seJs,D);
+    /* tipografía Oswald (OFL) si el skin con motor la usa, como el skin base GEOMAV */
+    if(useSE&&/"fuente":\s*"Oswald"/.test(JSON.stringify(S.set.skinEngine))){zip.file('fuentes/oswald.woff2',await rdb('visor/fuentes/oswald.woff2'),{compression:'STORE'});zip.file('fuentes/OFL-Oswald.txt',await rd('visor/fuentes/OFL-Oswald.txt'),D)}
     zip.file('LEEME.txt',LEEME,D);
     TM_BLOBS.forEach(function(x){zip.file(x[0],x[1],{compression:'STORE'})});
     if(data.scenes.some(function(x){return x.modelHotspots})){
@@ -4020,7 +4057,7 @@ async function importGeomav(zip){
     for(var ai=0;ai<(data.albums||[]).length;ai++){var A=data.albums[ai],na={name:A.name||'Álbum',images:[],dur:A.dur||undefined};
       for(var aj=0;aj<(A.files||[]).length;aj++){var fz=zip.file(A.files[aj]);if(!fz)continue;var ab=await fz.async('blob'),fn=A.files[aj];ab=new Blob([ab],{type:/\.png$/i.test(fn)?'image/png':/\.webp$/i.test(fn)?'image/webp':'image/jpeg'});na.images.push({blob:ab,url:URL.createObjectURL(ab),name:fn.split('/').pop(),title:(A.caps||[])[aj]||'',desc:(A.descs||[])[aj]||''})}
       S.albums.push(na)}
-    S.tmenu=[];for(var mi=0;mi<(data.menu||[]).length;mi++){var mm=data.menu[mi],nm={label:mm.label||'',icon:mm.icon||'📍',act:mm.act||'escena',val:mm.val||'',title:mm.title||'',text:mm.text||'',auto:!!mm.auto,yaw:mm.yaw,pitch:mm.pitch,file:null};
+    S.tmenu=[];for(var mi=0;mi<(data.menu||[]).length;mi++){var mm=data.menu[mi],nm={label:mm.label||'',icon:mm.icon||'📍',act:mm.act||'escena',val:mm.val||'',title:mm.title||'',sub:mm.sub||'',text:mm.text||'',auto:!!mm.auto,yaw:mm.yaw,pitch:mm.pitch,file:null};
       if(mm.act==='hotspot'&&mm.val){var hsc=byId(mm.val);if(hsc)hsc.hs.forEach(function(h,k){if(Math.abs(h.yaw-(mm.yaw||0))<1e-3&&Math.abs(h.pitch-(mm.pitch||0))<1e-3)nm.hsk=mm.val+'|'+k})}
       if(mm.file){var mz=zip.file(mm.file);if(mz){var mb=await mz.async('blob');nm.file={blob:mb,url:URL.createObjectURL(mb),name:mm.name||mm.file.split('/').pop()}}}
       S.tmenu.push(nm)}drawTMenu();

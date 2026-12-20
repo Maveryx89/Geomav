@@ -18,7 +18,7 @@ var R=[
 {id:'vtp',t:'Importar un proyecto de 3DVista (.vtp)',k:'3dvista vtp importar migrar pasar proyecto traer convertir',p:[
  {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige el .vtp',d:'Pulsa «Importar proyecto 3DVista (.vtp)». Lee panoramas y fotos fijas, nombres, vista inicial, fechas del comparador, el modelo 3D con sus puntos, álbumes, videos de YouTube y contacto.'},
  {tab:'pano',sub:'lista',sel:'#btnVtp',t:'Elige la carpeta de fotos',d:'Luego el editor te pide la carpeta con las fotos y el .glb del proyecto. Elige la carpeta del proyecto en tu PC.'},
- {tab:'pano',sub:'lista',sel:'#list',t:'Revisa lo importado',d:'Comprueba nombres y orden. El skin, álbumes, videos y plano de 3DVista todavía no se importan: agrégalos aquí.'}]},
+ {tab:'pano',sub:'lista',sel:'#list',t:'Revisa lo importado',d:'Comprueba nombres y orden. Con «Igualar el aspecto de 3DVista» marcado, el skin queda con la plantilla GEOMAV: título, menú lateral, botonera y paneles Proyecto/Contacto.'}]},
 {id:'enlace',t:'Conectar escenas con flechas (enlaces)',k:'enlace flecha conectar unir navegar pasar saltar puerta escena hotspot link',p:[
  {sel:'[data-mode=link]',menu:0,t:'Activa «+ Enlace»',d:'Pulsa este botón sobre el visor.'},
  {sel:'#pano',menu:0,t:'Haz clic donde va la flecha',d:'Una puerta, un pasillo o un punto del terreno. Se abre un panel para elegir la escena de destino.'},
@@ -78,6 +78,10 @@ var R=[
  {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Elige un estilo',d:'Parte de una plantilla (Empresa, Miniaturas, Portfolio, Revista…).'},
  {tab:'skin',sub:'estilo',sel:'#skBar',t:'Agrega elementos',d:'Con esta barra sumas contenedores, botones, textos, imágenes, pestañas y miniaturas. Arrastra y redimensiona en el lienzo.'},
  {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Escritorio y celular',d:'El celular hereda el diseño de escritorio: solo cambia lo que deba verse distinto.'}]},
+{id:'geomav',t:'Dejar el tour con el aspecto del skin base de 3DVista (plantilla GEOMAV)',k:'geomav 3dvista skin base cesfam aspecto igual menu lateral botonera titulo caja azul oswald proyecto contacto ficha panel foto',p:[
+ {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Elige la plantilla GEOMAV',d:'En Plantillas elige «GEOMAV (skin base de 3DVista)»: menú lateral negro con ≡, título en caja blanca y azul, botonera redonda 🧹📏3D▲▼◄►●+− y letra Oswald.'},
+ {tab:'skin',sub:'estilo',sel:'#secTMenu || #secSkin',t:'Botones del menú lateral',d:'Salen del Menú del tour. Para un panel como Proyecto o Contacto usa «Ventana de texto» con subtítulo y foto: se abre con la foto a la izquierda y la ficha blanca a la derecha.'},
+ {tab:'pano',sub:'lista',sel:'#btnVtp',t:'O impórtalo desde 3DVista',d:'Al importar el .vtp con «Igualar el aspecto de 3DVista» marcado, la plantilla se llena sola con el título, el azul, el menú, los paneles y el contacto.'}]},
 {id:'audio',t:'Agregar música de fondo o narración',k:'audio musica sonido narracion voz locucion fondo mp3',p:[
  {tab:'audio',sub:'lista',sel:'h5:Música de fondo || #audioTools',t:'Música de fondo',d:'Sube un audio que suena en bucle durante todo el tour.'},
  {tab:'pano',sub:'audio',sel:'#audioTools',esc:1,t:'Narración por escena',d:'Elige la escena y sube su narración: suena al entrar.'}]},

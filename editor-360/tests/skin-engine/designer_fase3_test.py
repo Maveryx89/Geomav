@@ -147,11 +147,11 @@ with sync_playwright() as p:
 
     # --- 11. plantillas migradas: cargan, son válidas y se dibujan en escritorio y móvil ---
     nombres = pg.evaluate('SkinPlantillas.map(p=>p.id)')
-    check(nombres == ['portfolio', 'miniaturas', 'revista', 'empresa'], f'4 plantillas disponibles ({nombres})')
+    check(nombres == ['portfolio', 'miniaturas', 'revista', 'empresa', 'geomav'], f'5 plantillas disponibles ({nombres})')
     for i, nm in enumerate(nombres):
         pg.select_option('#sdTpl', str(i)); pg.wait_for_timeout(150)
         sk = get(pg)
-        ok = pg.evaluate('SkinEngine.validate(__D.get()).length') == 0 and sk['interfazVisor'] == 'ocultar'
+        ok = pg.evaluate('SkinEngine.validate(__D.get()).length') == 0 and sk['interfazVisor'] == ('ocultarTodo' if nm == 'geomav' else 'ocultar')
         items = pg.locator('#sdStage .se-it').count()
         check(ok and (items >= 5 or nm == 'revista'), f'plantilla {nm}: válida, reemplaza la interfaz, lista {items} ítems')
         pg.screenshot(path=f'{out}/plantilla_{nm}_escritorio.png')

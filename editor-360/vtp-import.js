@@ -137,7 +137,98 @@
     var lit = function (k) { var r = new RegExp('\\b' + k + "\\s*:\\s*'([^']*)'").exec(txt); return r ? r[1] : ''; };
     var contacto = { whatsapp: lit('WA'), correo: lit('MAIL'), web: lit('WEB'), mensaje: lit('MSG'), ga: /^G-[A-Z0-9]{4,14}$/i.test(lit('GA')) ? lit('GA') : '' };
     var nombre = sinExt(base(nombreArchivo || '')).replace(/_v\d+[a-z]?$/i, '').replace(/[_]+/g, ' ') || 'Tour importado';
-    return { nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, albumes: albumes, videos: videos, contacto: contacto, avisos: avisos, archivos: archivos, panoramas: P.length };
+    var skin = leerSkin(d, idx, etiquetas, albumes, videos);
+    return { skin: skin, nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, albumes: albumes, videos: videos, contacto: contacto, avisos: avisos, archivos: archivos, panoramas: P.length };
+  }
+  /* ---- skin del proyecto (solo para la plantilla «GEOMAV» del Editor 360): título, botones del menú lateral,
+     paneles con foto + ficha (Proyecto, Contacto), texto del pie y color azul. Lee únicamente los textos e
+     imágenes que el usuario escribió en su skin; no copia componentes ni código del reproductor. ---- */
+  function htmlParrafos(h) {
+    var out = [];
+    String(h || '').replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, function (_, x) {
+      var t = x.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, ' ').trim();
+      var col = /COLOR="#(?!000000)([0-9a-f]{6})"[^>]*>(?:\s*<[^>]+>)*\s*[^<\s]/i.test(x.replace(/^<FONT[^>]*>/i, ''));
+      out.push({ t: t, oswald: /FACE="Oswald/i.test(x), negrita: /<b>/i.test(x), cursiva: /<i>/i.test(x), color: col });
+      return '';
+    });
+    return out;
+  }
+  function leerSkin(d, idx, etiquetas, albumes, videos) {
+    var D = {}; (Array.isArray(d.locales) ? d.locales : []).forEach(function (L) { var X = L && L.data || {}; Object.keys(X).forEach(function (k) { if (!(k in D) && X[k] && typeof X[k].value === 'string') D[k] = X[k].value; }); });
+    function nodo(r) { return typeof r === 'string' ? idx[ref(r)] : r; }
+    function hijos(o) { return (o && Array.isArray(o.children) ? o.children : []).map(nodo).filter(Boolean); }
+    function todos(o, out) { out = out || []; hijos(o).forEach(function (h) { out.push(h); todos(h, out); }); return out; }
+    function texto(o) { return D[o.id + '.label'] || D[o.id + '.text'] || o.label || o.text || ''; }
+    function ruta(o) { var p = D[o.id + '.path'] || ''; try { p = decodeURIComponent(p.replace(/^file:\/\/\/?/i, '')); } catch (e) {} return p; }
+    function hex(n) { return isFinite(+n) ? '#' + ('000000' + (+n).toString(16)).slice(-6).toUpperCase() : ''; }
+    var R = { titulo: '', subtitulo: '', azul: '', menu: [], pie: '', archivos: {} };
+    /* título: contenedor con dos rótulos Oswald (caja blanca + caja azul) */
+    Object.keys(idx).forEach(function (k) {
+      var o = idx[k]; if (o['class'] !== 'Container' || /_mobile$/.test(o.id) || R.titulo) return;
+      var L = hijos(o).filter(function (h) { return h['class'] === 'Label' && /oswald/i.test(h.fontFamily || ''); });
+      var C = hijos(o).filter(function (h) { return h['class'] === 'Container' && Array.isArray(h.backgroundColor) && h.backgroundOpacity === 1; });
+      if (L.length >= 2 && C.length >= 2) { R.titulo = texto(L[0]).trim(); R.subtitulo = texto(L[1]).trim(); var az = C.map(function (c) { return hex(c.backgroundColor[0]); }).filter(function (x) { return x && x !== '#FFFFFF' && x !== '#000000'; })[0]; if (az) R.azul = az; }
+    });
+    /* menú lateral: el contenedor con más botones Oswald visibles (Bienvenida, Fotos aéreas, Planos, Proyecto…) */
+    var mejor = null;
+    Object.keys(idx).forEach(function (k) {
+      var o = idx[k]; if (o['class'] !== 'Container' || /_mobile$/.test(o.id)) return;
+      var B = hijos(o).filter(function (h) { return h['class'] === 'Button' && /oswald/i.test(h.fontFamily || '') && h.visible !== false; });
+      if (B.length >= 3 && (!mejor || B.length > mejor.B.length)) mejor = { o: o, B: B };
+    });
+    function panel(c) {
+      var T = todos(c), H = T.filter(function (x) { return x['class'] === 'HTMLText'; }), I = T.filter(function (x) { return x['class'] === 'Image'; });
+      var P = []; H.forEach(function (h) { P = P.concat(htmlParrafos(D[h.id + '.html'] || h.html || '')); });
+      P = P.filter(function (p) { return p.t && !/^_+$/.test(p.t); });
+      if (!P.length) return null;
+      var i = 0, tit = [], sub = '';
+      while (i < P.length && P[i].oswald && P[i].negrita && P[i].cursiva && !P[i].color) tit.push(P[i++].t);
+      if (!tit.length) tit.push(P[i++].t);
+      if (i < P.length && P[i].color) sub = P[i++].t;
+      var resto = P.slice(i).map(function (p) { return p.t; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      var foto = I.map(function (x) { return { o: x, r: ruta(x) }; }).filter(function (x) { return x.r; })
+        .sort(function (a, b) { return (a.o.scaleMode === 'fit_outside' ? 0 : 1) - (b.o.scaleMode === 'fit_outside' ? 0 : 1); })[0];
+      return { titulo: tit.join(' ').replace(/\s+/g, ' ').trim(), sub: sub, texto: resto, foto: foto ? base(foto.r) : '', fotoRuta: foto ? foto.r : '' };
+    }
+    if (mejor) {
+      var albN = albumes.map(function (a) { return a.nombre.toLowerCase(); });
+      mejor.B.forEach(function (b) {
+        var lab = texto(b).trim(); if (!lab) return;
+        var js = '', vis = [], album = '';
+        (b.behaviours || []).forEach(function (x) {
+          (x.sentences || []).forEach(function (t) { js += ' ' + t; });
+          if (x.action === 'showComponents') (x.componentsToApply || []).forEach(function (c) { var o = nodo(c); if (o) vis.push(o); });
+        });
+        var it = { etiqueta: lab };
+        if (/a[eé]reas/i.test(lab)) it.act = 'fotos';
+        else if (/__guiaIniciar|guia/i.test(js) && /guiad/i.test(lab)) it.act = 'guia';
+        else if (/__bvAbrir/.test(js) || /^bienvenida$/i.test(lab)) it.act = 'bienvenida';
+        else if (/__gvAbrir/.test(js) || /^videos?$/i.test(lab)) { if (videos.length) it.act = 'videos'; }
+        else if (/modelo\s*3d/i.test(lab)) it.act = 'modelo';
+        if (!it.act) vis.some(function (c) {
+          var T = todos(c), wf = T.filter(function (x) { return x['class'] === 'WebFrame'; })[0];
+          var u = wf && (D[wf.id + '.url'] || wf.url || '');
+          if (u && /^https:\/\//i.test(u)) { it.act = 'web'; it.val = u; return true; }
+          var p = T.some(function (x) { return x['class'] === 'HTMLText'; }) && panel(c);
+          if (p && !T.some(function (x) { return /ViewerArea/.test(x['class']); })) { it.act = 'ficha'; it.ficha = p; if (p.foto) R.archivos[p.foto.toLowerCase()] = p.fotoRuta; return true; }
+          return false;
+        });
+        if (!it.act && albN.indexOf(lab.toLowerCase()) >= 0) { it.act = 'album'; it.val = albumes[albN.indexOf(lab.toLowerCase())].nombre; }
+        if (it.act) R.menu.push(it);
+      });
+      /* pie del menú: texto de la empresa (GEOMAV SpA, web, correo, teléfono) */
+      Object.keys(idx).some(function (k) {
+        var o = idx[k]; if (o['class'] !== 'HTMLText' || /_mobile$/.test(o.id)) return false;
+        var P = htmlParrafos(D[o.id + '.html'] || ''); if (P.length < 2 || P.length > 6) return false;
+        var t = P.map(function (p) { return p.t; }).filter(Boolean);
+        if (t.some(function (x) { return /@|\.cl\b|\.me\b|\.com\b|tel/i.test(x); }) && t.every(function (x) { return x.length < 60; }) && P.every(function (p) { return !p.color || true; })) {
+          var pd = null; for (var q in idx) { var c = idx[q]; if (Array.isArray(c.children) && c.children.some(function (z) { return ref(z) === o.id; })) { pd = c; break; } }
+          if (pd && hijos(pd).some(function (z) { return z['class'] === 'IconButton'; })) { R.pie = t.join('\n'); return true; }
+        }
+        return false;
+      });
+    }
+    return R.titulo || R.menu.length ? R : null;
   }
   /* Empareja los archivos elegidos (File[] o nombres) con lo que pide el proyecto, sin importar mayúsculas. */
   function emparejar(r, files) {
