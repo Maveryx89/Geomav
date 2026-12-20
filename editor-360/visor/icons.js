@@ -361,6 +361,7 @@ G.mvApply=function(v,h){
   at('autoplay',!!h.anim);at('exposure',n(h.exp)?+h.exp:null);
   at('camera-orbit',(n(h.orbH)||n(h.orbV)||n(h.radM))?(n(h.orbH)?+h.orbH:0)+'deg '+(n(h.orbV)?+h.orbV:75)+'deg '+(n(h.radM)?(+h.radM).toFixed(3)+'m':'auto'):null);
   at('field-of-view',n(h.fov)?(+h.fov)+'deg':null);
+  at('camera-target',/^-?[\d.]+m -?[\d.]+m -?[\d.]+m$/.test(h.camT||'')?h.camT:null);   /* punto al que mira la vista inicial (p. ej. importada de 3DVista) */
   at('min-camera-orbit',(n(h.minV)||n(h.minR))?'auto '+(n(h.minV)?(+h.minV)+'deg':'auto')+' '+(n(h.minR)?(+h.minR)+'%':'auto'):null);
   at('max-camera-orbit',(n(h.maxV)||n(h.maxR))?'auto '+(n(h.maxV)?(+h.maxV)+'deg':'auto')+' '+(n(h.maxR)?(+h.maxR)+'%':'auto'):null);
   var sky=h.sky||'';at('skybox-image',h.bg==='escena'&&sky?sky:null);

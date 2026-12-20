@@ -301,6 +301,8 @@ var scenes=d.scenes.map(function(s){
   });
   (s.modelHotspots||[]).forEach(function(h){
     if(!h.file)return;
+    /* el modelo principal ya tiene su botón «◀ Modelo 3D»: sin punto repetido en la foto */
+    if(h.principal)return;
     var el=G.hotspot('modelo',h,h.title||tr('model'));
     el.addEventListener('click',function(){openModel(h)});put(el,h);
   });
@@ -352,7 +354,10 @@ function m3pBtn(){
   var b=$('m3dV');
   if(!b&&M3P.h){b=document.createElement('button');b.type='button';b.id='m3dV';b.textContent='\u25C0 '+tr('model');b.setAttribute('aria-label',tr('model'));b.onclick=function(){m3pAbrir()};document.body.appendChild(b);stop(b)}
   if(b)b.className=vis?'show':'';
-  document.body.classList.toggle('m3p',!!(M3P.h&&m&&m.classList.contains('principal')&&m.classList.contains('open')));
+  var on=!!(M3P.h&&m&&m.classList.contains('principal')&&m.classList.contains('open'));
+  document.body.classList.toggle('m3p',on);
+  /* en el modelo principal el título no nombra la última cámara visitada */
+  var t=$('ttl');if(t&&M3P.h){if(on){if(t.dataset.esc==null&&t.textContent){t.dataset.esc=t.textContent;t.textContent=d.name+' · '+(M3P.h.title||tr('model'))}}else if(t.dataset.esc!=null){t.textContent=t.dataset.esc;delete t.dataset.esc}}
 }
 function m3pAbrir(){if(!M3P.h)return;if(cmp.on)cmpOff();openModel(M3P.h,true)}
 window.__m3p=m3pAbrir;
@@ -360,7 +365,7 @@ window.__m3p=m3pAbrir;
 function m3dVista(v,h,x,rotulo){
   if(!v)return;var n=function(a){return a!=null&&a!==''&&isFinite(+a)};
   try{
-    if(!x||x==='*'){v.cameraTarget='auto';v.cameraOrbit=(n(h.orbH)||n(h.orbV)||n(h.radM))?(n(h.orbH)?+h.orbH:0)+'deg '+(n(h.orbV)?+h.orbV:75)+'deg '+(n(h.radM)?(+h.radM)+'m':'auto'):'auto auto auto';v.fieldOfView=n(h.fov)?(+h.fov)+'deg':'auto'}
+    if(!x||x==='*'){v.cameraTarget=h.camT||'auto';v.cameraOrbit=(n(h.orbH)||n(h.orbV)||n(h.radM))?(n(h.orbH)?+h.orbH:0)+'deg '+(n(h.orbV)?+h.orbV:75)+'deg '+(n(h.radM)?(+h.radM)+'m':'auto'):'auto auto auto';v.fieldOfView=n(h.fov)?(+h.fov)+'deg':'auto'}
     else{v.removeAttribute('min-camera-orbit');v.removeAttribute('max-camera-orbit');v.cameraTarget=x.t||'auto';v.cameraOrbit=(n(x.h)?+x.h:0)+'deg '+(n(x.v)?+x.v:75)+'deg '+(n(x.r)?(+x.r)+'m':'auto');if(n(x.f))v.fieldOfView=(+x.f)+'deg'}
   }catch(e){}
   if(GA&&x&&x!=='*')GA('event','model_view',{view:String(x.n||'').slice(0,60)});
@@ -449,7 +454,7 @@ function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60
     ns.hotspotContainer().domElement().style.opacity=v}});
   var prevCur=cur;cur=o;if(prevCur&&prevCur!==o&&!window.__goBack){HIST.push(prevCur.data.id);if(HIST.length>50)HIST.shift()}window.__goBack=false;
   scenes.forEach(function(x){x.a.className=x===o?'on':''});
-  $('ttl').textContent=d.name+(d.scenes.length>1?' · '+nmD(o.data):'');
+  $('ttl').textContent=d.name+(d.scenes.length>1?' · '+nmD(o.data):'');delete $('ttl').dataset.esc;
   var ss=$('ssub');if(!ss){ss=document.createElement('div');ss.id='ssub';document.body.appendChild(ss)}ss.textContent=subD(o.data);
   if(GA&&prevCur!==o)GA('event','scene_view',{scene_id:o.data.id,scene_name:o.data.name});
   var cp=$('capa');
@@ -462,7 +467,7 @@ function goReal(id,instant){if(window.__skinLate)setTimeout(window.__skinLate,60
     var pb=document.createElement('button');pb.type='button';pb.id='tlPlay';pb.className='play';pb.textContent='▶';pb.title=tr('tlPlay');pb.setAttribute('aria-label',tr('tlPlay'));pb.onclick=function(){avance(o)};tl.appendChild(pb);
     epLabels(o).forEach(function(lb,i){var b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=lb||('#'+(i+1));b.className=i===o.epi?'on':'';
       if(vidFecha(lb))b.classList.add('vid');b.onclick=function(){avStop();setEpoch(o,i)};tl.appendChild(b)});
-    if(MEDIA&&MEDIA.VD.length){var vb=document.createElement('button');vb.type='button';vb.id='tlVid';vb.className='vidB';tl.appendChild(vb);tlVid(o)}}
+    if(MEDIA&&MEDIA.VD.length){var vb=document.createElement('button');vb.type='button';vb.id='tlVid';vb.className='vidB';var pp=$('tlPlay');tl.insertBefore(vb,pp?pp.nextSibling:tl.firstChild);tlVid(o)}}   /* junto a ▶: siempre a la vista aunque haya muchas fechas */
   $('pano').style.filter=G.fxFilter(o.data.adjust);
   scenes.forEach(function(x){if(x.vid&&x!==o)x.vid.pause()});
   if(o.vid)o.vid.play();if(window.__vidUI)window.__vidUI(o);

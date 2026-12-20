@@ -723,3 +723,6 @@ body.m3p #tl,body.m3p #capa,body.m3p #ssub{display:none!important}
 /* fecha con video del vuelo y botón para verlo */
 #tl button.vid::after{content:' \25B8';font-size:10px;opacity:.75}
 #tl .vidB{background:#C0392B;color:#fff;border-color:transparent;white-space:nowrap}
+
+/* La línea de fechas no tapa los botones de navegación (▲▼◀▶ ocupan ~150 px a la derecha) */
+@media (min-width:701px){#tl{max-width:calc(100% - 340px)}}

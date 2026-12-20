@@ -86,6 +86,21 @@
       });
       return t;
     }
+    /* Vista inicial del modelo en 3DVista (cámara de vuelo: posición, yaw, pitch, fov) → órbita de model-viewer
+       (objetivo en el suelo donde mira la cámara, ángulo, inclinación y distancia). */
+    function camaraModelo(c, spots, info) {
+      if (!c) return null;
+      var x = +c.initialX, y = +c.initialY, z = +c.initialZ, yaw = +c.initialYaw, pit = +c.initialPitch;
+      if (![x, y, z, yaw, pit].every(isFinite) || pit > -5) return null;
+      var suelo = spots.length ? spots.reduce(function (a, s) { return a + s.pos[1]; }, 0) / spots.length : (info && isFinite(+info.centerY) ? +info.centerY : y - 20);
+      var R = Math.PI / 180, alto = y - suelo; if (!(alto > 0)) return null;
+      var d = alto / Math.sin(-pit * R), hz = d * Math.cos(pit * R);
+      var tx = x + hz * Math.sin(yaw * R), tz = z - hz * Math.cos(yaw * R), r3 = function (n) { return Math.round(n * 1000) / 1000; };
+      var th = Math.atan2(x - tx, z - tz) / R; if (th < 0) th += 360;
+      var hf = isFinite(+c.initialFov) ? +c.initialFov : 75;
+      return { orbH: Math.round(th), orbV: Math.round(90 + pit), radM: r3(d), camT: r3(tx) + 'm ' + r3(suelo) + 'm ' + r3(tz) + 'm',
+        fov: Math.round(2 * Math.atan(Math.tan(hf / 2 * R) * 9 / 16) / R) };
+    }
     var modelos = Object.keys(idx).map(function (k) { return idx[k]; }).filter(function (o) { return o['class'] === 'Model3D' && o.path; }).map(function (o) {
       var spots = [];
       (o.objects || []).forEach(function (r) {
@@ -94,7 +109,7 @@
         var t = destino(s), e = t && escenaDe[t];
         spots.push({ etiqueta: s.label || '', pos: [x, y, z], pano: t || '', escena: e ? e.clave : '' });
       });
-      return { id: o.id, nombre: etiquetas[o.id] || sinExt(base(o.path)), ruta: o.path, archivo: base(o.path), spots: spots };
+      return { id: o.id, nombre: etiquetas[o.id] || sinExt(base(o.path)), ruta: o.path, archivo: base(o.path), spots: spots, camara: camaraModelo(idx[ref(o.camera)], spots, o.info) };
     });
     modelos.forEach(function (m) { var sin = m.spots.filter(function (s) { return !s.escena; }).length; if (sin) avisos.push('Modelo "' + m.nombre + '": ' + sin + ' puntos no llevan a una panorámica y no se importan.'); });
     var archivos = {};
