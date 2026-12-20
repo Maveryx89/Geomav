@@ -88,6 +88,9 @@ var R=[
 {id:'autoplay',t:'Hacer un recorrido automático',k:'automatico autorrotacion girar solo piloto presentacion pase recorrido automatico segundos',p:[
  {tab:'pano',sub:'piloto',sel:'#wpBox',esc:1,t:'Piloto automático',d:'Define cuántos segundos dura cada escena en el recorrido automático, o sáltala.'},
  {tab:'proy',sub:'ajustes',sel:'#setTools',t:'Actívalo en los ajustes',d:'Activa la autorrotación y el recorrido automático del tour.'}]},
+{id:'bienvenida',t:'Poner una bienvenida con la versión y las novedades',k:'bienvenida bienvenidos version novedades cambios inicio portada saludo ventana al abrir patito',p:[
+ {tab:'proy',sub:'bienvenida',sel:'#secBv',t:'Crea la bienvenida',d:'Escribe encabezado, título, texto y firma. Se abre al entrar al tour y con el botón «Bienvenida» del menú.'},
+ {tab:'proy',sub:'bienvenida',sel:'#bvUI',t:'Versión y novedades',d:'Cada versión nueva va arriba («V. 0.38 · fecha» y una línea por novedad con «-»), sin borrar las anteriores. Desde 3DVista se importa sola.'}]},
 {id:'guia',t:'Crear un recorrido guiado paso a paso',k:'recorrido guiado guia narrado historia pasos presentar cliente visita 🧭',p:[
  {tab:'proy',sub:'guia',sel:'#secGuia',t:'Agrega pasos',d:'Cada paso guarda la escena y la vista actual, con título, texto y segundos. Puede abrir la cortina, el avance o resaltar un botón.'},
  {sel:'#pano',menu:0,t:'Atajo con clic derecho',d:'Clic derecho sobre la panorama › «Paso del recorrido guiado mirando aquí».'},

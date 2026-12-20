@@ -578,6 +578,10 @@ body:has(#menu[data-tab="skin"]) #skBar{display:flex}
       <button class="sh" type="button">E-Learning<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="learnTools"></div>
     </section>
+    <section class="sec t-proy" id="secBv">
+      <button class="sh" type="button">Bienvenida<span class="sp2"></span><i>▾</i></button>
+      <div class="sb" id="bvUI"></div>
+    </section>
     <section class="sec t-proy" id="secGuia">
       <button class="sh" type="button">Recorrido guiado<span class="sp2"></span><i>▾</i></button>
       <div class="sb" id="guiaUI"></div>
@@ -1714,7 +1718,7 @@ var TABS=[
  {id:'m3d',n:'3D',subs:[['lista','Lista',[['secM3d']],function(){drawM3d()}],['ajustes','Ajustes',[['secM3dEd']],function(){drawM3dEd()}],['camara','Cámara',[['secM3dEd']],function(){drawM3dEd()}],['hotspots','Hotspots',[['secM3dEd']],function(){drawM3dEd()}],['panos','Panoramas',[['secM3dEd']],function(){drawM3dEd()}],['entorno','Entorno',[['secM3dEd']],function(){drawM3dEd()}],['luces','Luces',[['secM3dEd']],function(){drawM3dEd()}],['animaciones','Animaciones',[['secM3dEd']],function(){drawM3dEd()}],['objetos','Objetos',[['secM3dEd']],function(){drawM3dEd()}],['variantes','Variantes',[['secM3dEd']],function(){drawM3dEd()}],['fx','FX',[['secM3dEd']],function(){drawM3dEd()}]]},
  {id:'plan',n:'Planos',subs:[['lista','Lista',[['secPlan',['!','Conectar automáticamente','Radar']]]],['hotspots','Hotspots',[['secPlan',['Conectar automáticamente']]],null,'Primero sube el plano y ubica las escenas en Planos › Lista.'],['radar','Radar',[['secPlan',['Radar']]],null,'Primero sube el plano en Planos › Lista.']]},
  {id:'audio',n:'Audios',subs:[['lista','Lista',[['secAudio',['Música de fondo']]]],['ajustes','Ajustes',[['secAudio',['Esta escena']]]]]},
- {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['guia','Recorrido guiado',[['secGuia']],function(){drawGuia()}],['informe','Informe',[['secInforme']],function(){drawInforme()}],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
+ {id:'proy',n:'Proyecto',subs:[['media','Lista de media',[['secMList']],function(){drawMList()}],['precarga','Precarga',[['secSet',['Pantalla de carga']]]],['idioma','Idioma',[['secSet',['Idioma','Traducción']]]],['bienvenida','Bienvenida',[['secBv']],function(){drawBv()}],['guia','Recorrido guiado',[['secGuia']],function(){drawGuia()}],['informe','Informe',[['secInforme']],function(){drawInforme()}],['elearning','E-Learning',[['secLearn']],function(){drawLearn()}],['ajustes','Ajustes',[['secSet',['!','Pantalla de carga','Idioma','Traducción']]]]]},
  {id:'notas',n:'Notas',gx:1,subs:[['lista','Lista',[['secNotes']]]]}
 ];
 var CUR={tab:'pano',sub:'lista'},LASTSUB={};
@@ -2211,7 +2215,7 @@ var TM_ACT=[
  ['atras','Historial (volver)','hist','a'],['compartir','Compartir en redes sociales','share','a'],['multimedia','Control multimedia','play','a'],['lista','Control lista','list','a'],['idioma','Cambiar lenguaje','lang','a'],
  ['captura','Guardar captura','cam','a'],['voz','Texto a voz','tts','a'],['elearning','E-Learning','quiz','a'],
  ['contacto','Info y contacto','card','g'],['whatsapp','WhatsApp','wa','g'],['llamar','Llamar','tel','g'],['correo','Correo','mail','g'],['mapa','Cómo llegar','map','g'],['recorrido','Recorrido automático','pilot','g'],
- ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['guia','Recorrido guiado','play','g'],['informe','Informe de avance (PDF)','down','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g'],
+ ['medir','Medir','ruler','g'],['comparar','Comparar versiones','cmp','g'],['guia','Recorrido guiado','play','g'],['bienvenida','Bienvenida (versión y novedades)','info','g'],['informe','Informe de avance (PDF)','down','g'],['full','Pantalla completa','full','g'],['autorrot','Autorrotación','rot','g'],
  ['obj3d','Modelo 3D: mostrar/ocultar una parte','cube','g'],['var3d','Modelo 3D: cambiar variante','cube','g']
 ];
 var TM_SVG={pano:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14c3-3 9-3 12 0"/>',album:'<rect x="6" y="4" width="15" height="12" rx="1.5"/><path d="M3 8v12h14M9 13l3-3 3 3 2-2 2 2"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',v360:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3zM3 9c6-3 12-3 18 0"/>',audio:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
@@ -2944,10 +2948,39 @@ $('#fileEpoch').onchange=async function(e){
   if(mal)toast(mal+(mal>1?' versiones no son':' versión no es')+' 2:1; se verá deformada.',true);
   else toast((n>1?n+' versiones agregadas':'Versión agregada')+(fechas?' y ordenadas por fecha':'')+'. Míralas en Previsualizar.');
 };
+/* ---------- bienvenida (S.set.bienvenida): ventana al abrir el tour con versión y novedades, como la del CESFAM ----------
+   {k: encabezado, t: título, p: [párrafos], f: firma, b: texto del botón, v: versión, N: [{v,fecha,items:[]}], inicio, guia} */
+function bvTxtN(N){return (N||[]).map(function(n){return [n.v,n.fecha].filter(Boolean).join(' · ')+'\n'+(n.items||[]).map(function(x){return '- '+x}).join('\n')}).join('\n\n')}
+function bvLeerN(t){var N=[],c=null;String(t||'').split('\n').forEach(function(l){l=l.trim();if(!l)return;
+  if(/^[-•*]\s*/.test(l)){if(!c){c={v:'',fecha:'',items:[]};N.push(c)}c.items.push(l.replace(/^[-•*]\s*/,''))}
+  else{var p=l.split(/\s+·\s+|\s+\|\s+/);c={v:p[0]||'',fecha:p[1]||'',items:[]};N.push(c)}});return N}
+function drawBv(){
+  var u=$('#bvUI');if(!u)return;var B=S.set.bienvenida;
+  if(!B){u.innerHTML='<small>Ventana que se abre al entrar al tour: título, texto, firma, la versión del tour y las novedades de cada versión (la nueva arriba, sin borrar las anteriores). Se vuelve a abrir con el botón «Bienvenida» del menú.</small><button class="wide" id="bvNew" type="button">+ Crear bienvenida</button>';
+    $('#bvNew').onclick=function(){var hoy=new Date().toISOString().slice(0,10).split('-').reverse().join('-');S.set.bienvenida={k:'Bienvenidos',t:S.info.title||S.name||'',p:['Texto de bienvenida.'],f:'',b:'Comenzar recorrido',v:'V. 0.01',N:[{v:'V. 0.01',fecha:hoy,items:['Primera versión publicada del recorrido.']}],inicio:true,guia:true};drawBv()};return}
+  var h='<small>Se abre al entrar al tour y con el botón «Bienvenida» del menú. En el texto puedes usar &lt;b&gt;negrita&lt;/b&gt;; deja una línea en blanco entre párrafos.</small>'+
+    '<label>Encabezado<input type="text" id="bvK" maxlength="80" value="'+esc(B.k||'')+'"></label>'+
+    '<label>Título<input type="text" id="bvT" maxlength="120" value="'+esc(B.t||'')+'"></label>'+
+    '<label>Texto<textarea id="bvP" rows="6">'+esc((B.p||[]).join('\n\n'))+'</textarea></label>'+
+    '<label>Firma<input type="text" id="bvF" maxlength="160" value="'+esc(B.f||'')+'"></label>'+
+    '<div class="row"><label>Botón<input type="text" id="bvB" maxlength="60" value="'+esc(B.b||'')+'"></label><label>Versión<input type="text" id="bvV" maxlength="30" value="'+esc(B.v||'')+'"></label></div>'+
+    '<label>Novedades por versión<textarea id="bvN" rows="8" placeholder="V. 0.02 · 21-12-2026&#10;- Qué cambió">'+esc(bvTxtN(B.N))+'</textarea></label>'+
+    '<small>Una versión por bloque: primera línea «V. 0.37 · 15-12-2026», luego una línea por novedad empezando con «-». La versión nueva va arriba.</small>'+
+    '<div class="chk"><input type="checkbox" id="bvI"'+(B.inicio!==false?' checked':'')+'><label for="bvI" style="margin:0;color:inherit;font-size:13px">Abrir al entrar al tour</label></div>'+
+    '<div class="chk"><input type="checkbox" id="bvG"'+(B.guia!==false?' checked':'')+'><label for="bvG" style="margin:0;color:inherit;font-size:13px">Botón «▶ Recorrido guiado» (si hay pasos)</label></div>'+
+    '<button class="wide danger" id="bvDel" type="button">Quitar la bienvenida</button>';
+  u.innerHTML=h;
+  var on=function(id,k,f){$('#'+id).oninput=function(e){B[k]=f?f(e.target.value):e.target.value}};
+  on('bvK','k');on('bvT','t');on('bvF','f');on('bvB','b');on('bvV','v');
+  on('bvP','p',function(v){return v.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean)});
+  $('#bvN').oninput=function(e){B.N=bvLeerN(e.target.value);if(B.N[0]&&B.N[0].v){B.v=B.N[0].v;$('#bvV').value=B.v}};   /* la versión mostrada es la de arriba */
+  $('#bvI').onchange=function(e){B.inicio=e.target.checked};$('#bvG').onchange=function(e){B.guia=e.target.checked};
+  $('#bvDel').onclick=function(){if(confirm('¿Quitar la ventana de bienvenida?')){delete S.set.bienvenida;drawBv()}};
+}
 /* ---------- recorrido guiado paso a paso (S.set.guia) ---------- */
-var GUIA_ACC=[['','Ninguna'],['comparar','Comparar dos fechas con la cortina'],['avance','▶ Ver avance (línea de tiempo)'],['comando','Abrir…']];
+var GUIA_ACC=[['','Ninguna'],['comparar','Comparar dos fechas con la cortina'],['avance','▶ Ver avance (línea de tiempo)'],['comando','Abrir…'],['video','Reproducir un video de YouTube']];
 var GUIA_CMD=[['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['escenas','Menú de escenas'],['medir','Medir'],['compartir','Compartir']];
-var GUIA_RES=[['','Nada'],['escenas','Menú de escenas'],['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['comparar','Comparar'],['medir','Medir'],['compartir','Compartir'],['pantalla','Pantalla completa'],['navegacion','Botones de navegación'],['vistas','Vistas del modelo 👁'],['modelo3d','Botón «◀ Modelo 3D»']];
+var GUIA_RES=[['','Nada'],['escenas','Menú de escenas'],['info','Información'],['plano','Plano'],['medios','Fotos y videos'],['comparar','Comparar'],['medir','Medir'],['compartir','Compartir'],['pantalla','Pantalla completa'],['navegacion','Botones de navegación'],['vistas','Vistas del modelo 👁'],['modelo3d','Botón «◀ Modelo 3D»'],['menuLateral','Menú lateral (plantilla GEOMAV)']];
 /* modelo 3D principal (el tour parte en él): sus vistas guardadas sirven como pasos del recorrido guiado */
 function m3Principal(){var L=allHs('modelo');for(var i=0;i<L.length;i++)if(L[i].h.principal)return L[i].h;return null}
 function guiaDatos(){var g=S.set.guia;if(!g||typeof g!=='object'||!Array.isArray(g.pasos))g=S.set.guia={pasos:[],inicio:false};return g}
@@ -2972,6 +3005,7 @@ function drawGuia(){
       (st.accion==='comparar'?(F.length>1?'<div class="row"><label>Izquierda<select class="guI">'+opt(fo,st.izq||F[0])+'</select></label><label>Derecha<select class="guD">'+opt(fo,st.der||F[F.length-1])+'</select></label></div>':'<small class="warn">Esta escena no tiene versiones por fecha: agrégalas en Panoramas › Mejorar.</small>'):'')+
       (st.accion==='avance'&&F.length<2?'<small class="warn">Esta escena no tiene versiones por fecha.</small>':'')+
       (st.accion==='comando'?'<label>Abrir<select class="guC">'+opt(GUIA_CMD,st.comando||'info')+'</select></label>':'')+
+      (st.accion==='video'?'<label>Video (enlace o código de YouTube)<input type="text" class="guV" maxlength="120" placeholder="https://youtu.be/… o k45lIe5YZj4" value="'+esc(st.video||'')+'"></label>':'')+
       '</div>';
   });
   h+='<button class="wide" id="guAdd" type="button">+ Agregar paso con la vista actual</button>';
@@ -2994,6 +3028,7 @@ function drawGuia(){
     if(q('.guI'))q('.guI').onchange=function(e){st.izq=e.target.value};
     if(q('.guD'))q('.guD').onchange=function(e){st.der=e.target.value};
     if(q('.guC'))q('.guC').onchange=function(e){st.comando=e.target.value};
+    if(q('.guV'))q('.guV').oninput=function(e){var v=e.target.value.trim(),m=/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(v);st.video=m?m[1]:v};
     if(q('.guM'))q('.guM').onchange=function(e){st.modelo=e.target.value;drawGuia()};
     q('.guCam').onclick=function(){if(guiaVista(st)){delete st.modelo;drawGuia();toast('Paso '+(i+1)+': vista actualizada.')}};
     q('.guVer').onclick=function(){var sc=byIdE(st.escena);if(!sc)return;if(S.cur!==sc)select(sc,{instant:true});if(st.vista)setTimeout(function(){sc.ms.lookTo(st.vista,{transitionDuration:600})},S.cur===sc?0:80)};
@@ -3690,6 +3725,8 @@ async function importarVtp(){
   /* contacto y analítica escritos en los scripts del tour */
   var C=r.contacto||{};if(C.ga&&!S.set.gaId)S.set.gaId=C.ga;
   /* aspecto de 3DVista: plantilla GEOMAV con los textos, el menú y los paneles del skin del proyecto */
+  /* bienvenida (versión y novedades) y recorrido guiado escritos en los scripts del tour */
+  var nBv=vtpExtras(r,mapa);
   var nSk=0;if(r.skin&&!VTP.sinSkin)nSk=vtpSkin(r,C);
   /* menú del tour como el del CESFAM: modelo, álbumes, videos y contacto (solo si el tour no tenía menú) */
   if(!(S.tmenu||[]).length){var M=[],mp=null;
@@ -3704,10 +3741,35 @@ async function importarVtp(){
     if(M.length){S.tmenu=M;try{drawTMenu()}catch(e){}}}
   try{drawMedia()}catch(e){}
   renderList();var p0=S.scenes[S.scenes.length-nE]||S.scenes[0];if(p0)select(p0,{instant:true});syncUI();
-  var resumen=nE+' escenas'+(nV?', '+nV+' versiones por fecha':'')+(nM?', '+nM+' modelo(s) 3D':'')+(nA?', '+nA+' álbumes ('+nF+' fotos)':'')+(nVd?', '+nVd+' videos':'');
+  var resumen=nE+' escenas'+(nV?', '+nV+' versiones por fecha':'')+(nM?', '+nM+' modelo(s) 3D':'')+(nA?', '+nA+' álbumes ('+nF+' fotos)':'')+(nVd?', '+nVd+' videos':'')+(nBv.bv?', bienvenida':'')+(nBv.pasos?', recorrido guiado de '+nBv.pasos+' pasos':'');
   paso('Listo: '+resumen+'.');
   toast('Proyecto de 3DVista importado: '+resumen+'.');
-  VTP.listo={escenas:nE,versiones:nV,modelos:nM,albumes:nA,fotos:nF,videos:nVd,skin:nSk};
+  VTP.listo={escenas:nE,versiones:nV,modelos:nM,albumes:nA,fotos:nF,videos:nVd,skin:nSk,bienvenida:nBv.bv,guia:nBv.pasos};
+}
+/* Bienvenida y recorrido guiado del tour de 3DVista. Los movimientos del modelo pasan a vistas guardadas
+   del modelo principal (3D › Cámara › Vistas del modelo), para que se vean y editen en el editor. */
+function vtpExtras(r,mapa){
+  var out={bv:0,pasos:0};
+  if(r.bienvenida&&!S.set.bienvenida){S.set.bienvenida=Object.assign({inicio:true,guia:true},JSON.parse(JSON.stringify(r.bienvenida)));out.bv=1}
+  var g=guiaDatos();
+  if(r.guia&&r.guia.length&&!g.pasos.length){
+    var MP=m3Principal();
+    r.guia.forEach(function(p){
+      var st={titulo:p.titulo||'',texto:p.texto||'',segundos:p.segundos||8,accion:'',resaltar:p.resaltar||''};
+      if(p.modelo!=null&&MP){
+        if(p.vistaModelo){var L=MP.vistas||(MP.vistas=[]),n=p.vistaModelo.n||'Vista',b=n,k=2;
+          while(L.some(function(x){return x.n===n})&&!L.some(function(x){return x.n===n&&x.t===p.vistaModelo.t&&x.h===p.vistaModelo.h}))n=b+' '+(k++);
+          if(!L.some(function(x){return x.n===n}))L.push(Object.assign({},p.vistaModelo,{n:n}));st.modelo=n}
+        else st.modelo='*'}
+      if(p.accion==='comparar'){var sc=mapa[p.escena]||S.scenes.filter(function(x){return (x.epochs||[]).length})[0];
+        if(sc){var F=guiaFechas(sc);st.accion='comparar';st.escena=sc.id;st.vista={yaw:+sc.init.yaw.toFixed(4),pitch:+sc.init.pitch.toFixed(4),fov:+sc.init.fov.toFixed(4)};
+          st.izq=F[Math.max(0,Math.min(F.length-1,(p.izq||1)-1))];st.der=F[p.der>=1&&p.der<=F.length?p.der-1:F.length-1];delete st.modelo}}
+      if(p.accion==='video'&&p.video){st.accion='video';st.video=p.video}
+      if(st.modelo==null&&!st.escena&&MP&&!st.accion)st.modelo='*';
+      g.pasos.push(st)});
+    out.pasos=g.pasos.length;try{drawGuia()}catch(e){}
+  }
+  return out;
 }
 /* Plantilla «GEOMAV» (skin base de 3DVista) llenada con lo que el usuario escribió en su skin: título, botones
    del menú lateral (en el Menú del tour, para editarlos ahí), paneles con foto + ficha, pie y contacto. */
@@ -3720,7 +3782,7 @@ function vtpSkin(r,C){
   var M=[];
   K.menu.forEach(function(it){var m={label:it.etiqueta,icon:IC[it.act]||'📁',act:it.act,val:it.val||''};
     if(it.act==='guia'&&!(S.set.guia&&(S.set.guia.pasos||[]).length))return;   /* sin pasos todavía: se agrega al crear la guía */
-    if(it.act==='bienvenida')return;
+    if(it.act==='bienvenida'&&!S.set.bienvenida)return;
     if(it.act==='fotos'){if(!fotos)return;m.act='escena';m.val=fotos.id}
     if(it.act==='modelo'){if(!mp)return;m.val=mp}
     if(it.act==='album'&&!S.albums.some(function(a){return a.name===it.val&&a.images.length}))return;
@@ -3728,7 +3790,7 @@ function vtpSkin(r,C){
     if(it.act==='ficha'){var F=it.ficha;m.act='ventana';m.title=F.titulo;m.sub=F.sub;m.text=F.texto;m.icon=/contact/i.test(it.etiqueta)?'📞':'🏗';
       var fb=F.foto&&VTP.files[F.foto.toLowerCase()];if(fb)m.file={blob:fb,url:URL.createObjectURL(fb),name:fb.name}}
     M.push(m)});
-  if(mp&&!M.some(function(m){return m.act==='modelo'}))M.unshift({label:'Modelo 3D',icon:'🏗',act:'modelo',val:mp});
+  /* el modelo 3D no va en el menú lateral: lo abre el botón «3D» de la botonera, como en el skin base */
   if(M.length)S.tmenu=M.slice(0,10);
   var sk=JSON.parse(JSON.stringify(PL.skin));
   if(K.azul)sk.tema.colorPrimario=K.azul;

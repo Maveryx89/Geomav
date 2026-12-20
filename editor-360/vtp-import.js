@@ -109,7 +109,10 @@
         var t = destino(s), e = t && escenaDe[t];
         spots.push({ etiqueta: s.label || '', pos: [x, y, z], pano: t || '', escena: e ? e.clave : '' });
       });
-      return { id: o.id, nombre: etiquetas[o.id] || sinExt(base(o.path)), ruta: o.path, archivo: base(o.path), spots: spots, camara: camaraModelo(idx[ref(o.camera)], spots, o.info) };
+      var mo = { id: o.id, nombre: etiquetas[o.id] || sinExt(base(o.path)), ruta: o.path, archivo: base(o.path), spots: spots, camara: camaraModelo(idx[ref(o.camera)], spots, o.info) };
+      /* cámara original y datos del modelo, para pasar a vistas los pasos del recorrido guiado (no se exportan) */
+      Object.defineProperty(mo, 'camara0', { value: idx[ref(o.camera)] || null }); Object.defineProperty(mo, 'info', { value: o.info || null });
+      return mo;
     });
     modelos.forEach(function (m) { var sin = m.spots.filter(function (s) { return !s.escena; }).length; if (sin) avisos.push('Modelo "' + m.nombre + '": ' + sin + ' puntos no llevan a una panorámica y no se importan.'); });
     var archivos = {};
@@ -138,7 +141,63 @@
     var contacto = { whatsapp: lit('WA'), correo: lit('MAIL'), web: lit('WEB'), mensaje: lit('MSG'), ga: /^G-[A-Z0-9]{4,14}$/i.test(lit('GA')) ? lit('GA') : '' };
     var nombre = sinExt(base(nombreArchivo || '')).replace(/_v\d+[a-z]?$/i, '').replace(/[_]+/g, ' ') || 'Tour importado';
     var skin = leerSkin(d, idx, etiquetas, albumes, videos);
-    return { skin: skin, nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, albumes: albumes, videos: videos, contacto: contacto, avisos: avisos, archivos: archivos, panoramas: P.length };
+    var js = leerJs(idx, escenaDe, destino, modelos, camaraModelo);
+    return { bienvenida: js.bienvenida, guia: js.guia, skin: skin, nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, albumes: albumes, videos: videos, contacto: contacto, avisos: avisos, archivos: archivos, panoramas: P.length };
+  }
+  /* ---- bienvenida y recorrido guiado escritos por el usuario en sus propios scripts del tour (JS del skin):
+     var W={k,t,p:[…],f,b,v,N:[[versión,fecha,[novedades]]]} y var P=[{t,x,v,d,a,s,fa,fb,hl,lat,id,fin}].
+     Se leen como datos (literales), sin ejecutar nada; los movimientos de la cámara de vuelo del modelo
+     se pasan a vistas de la órbita del Editor 360. ---- */
+  function lectorJs() {
+    var t = root.GEOMAV && root.GEOMAV.tdv;
+    if (!t && typeof require === 'function') { try { t = require('./tdv-import.js'); } catch (e) {} }
+    return t && t.Lector;
+  }
+  function literal(code, re, L) {
+    var m = re.exec(code); if (!m) return null;
+    try { var r = new L(code); r.i = m.index + m[0].length - 1; return r.valor(); } catch (e) { return null; }
+  }
+  function leerJs(idx, escenaDe, destino, modelos, camaraModelo) {
+    var R = { bienvenida: null, guia: null }, L = lectorJs(); if (!L) return R;
+    var str = function (v, n) { return typeof v === 'string' ? v.slice(0, n || 400) : ''; };
+    Object.keys(idx).forEach(function (k) {
+      (idx[k].behaviours || []).forEach(function (b) {
+        var code = typeof b.code === 'string' ? b.code : ''; if (!code) return;
+        if (!R.bienvenida && /\bvar\s+W\s*=\s*\{/.test(code)) {
+          var W = literal(code, /\bvar\s+W\s*=\s*\{/, L);
+          if (W && typeof W === 'object' && (W.t || Array.isArray(W.p))) R.bienvenida = {
+            k: str(W.k, 80), t: str(W.t, 120), p: (Array.isArray(W.p) ? W.p : []).map(function (x) { return str(x, 1200); }).filter(Boolean).slice(0, 12),
+            f: str(W.f, 160), b: str(W.b, 60), v: str(W.v, 30),
+            N: (Array.isArray(W.N) ? W.N : []).filter(Array.isArray).slice(0, 80).map(function (n) {
+              return { v: str(n[0], 30), fecha: str(n[1], 30), items: (Array.isArray(n[2]) ? n[2] : []).map(function (x) { return str(x, 400); }).filter(Boolean).slice(0, 20) };
+            })
+          };
+        }
+        if (!R.guia && /__guiaIniciar/.test(code) && /\bvar\s+P\s*=\s*\[/.test(code)) {
+          var P = literal(code, /\bvar\s+P\s*=\s*\[/, L);
+          if (Array.isArray(P) && P.length) R.guia = P.filter(function (p) { return p && typeof p === 'object'; }).slice(0, 60).map(function (p) { return pasoGuia(p, idx, escenaDe, destino, modelos, camaraModelo); });
+        }
+      });
+    });
+    return R;
+  }
+  function pasoGuia(p, idx, escenaDe, destino, modelos, camaraModelo) {
+    var o = { titulo: typeof p.t === 'string' ? p.t.slice(0, 80) : '', texto: typeof p.x === 'string' ? p.x.slice(0, 600) : '',
+      segundos: Math.max(2, Math.min(300, Math.round((+p.d || 8000) / 1000))) };
+    var M = modelos[0];
+    if (p.v === 'ini') o.modelo = '*';
+    else if (Array.isArray(p.v) && p.v.length >= 5 && M) {
+      var c = M.camara0 || {}, cam = camaraModelo({ initialX: p.v[0], initialY: p.v[1], initialZ: p.v[2], initialYaw: p.v[3], initialPitch: p.v[4], initialFov: c.initialFov }, M.spots, M.info);
+      if (cam) o.vistaModelo = { n: o.titulo || 'Vista', h: cam.orbH, v: cam.orbV, r: cam.radM, t: cam.camT, f: cam.fov };
+      o.modelo = cam ? (o.titulo || 'Vista') : '*';
+    }
+    if (p.a === 'cmp') {
+      var pano = p.s && idx[p.s] ? destino(idx[p.s]) : '', e = pano && escenaDe[pano];
+      o.accion = 'comparar'; o.escena = e ? e.clave : ''; o.izq = parseInt(p.fa, 10) || 1; o.der = parseInt(p.fb, 10) || 0;
+    } else if (p.a === 'tl' && /^[\w-]{11}$/.test(p.id || '')) { o.accion = 'video'; o.video = p.id; }
+    if (p.hl === 'nav') o.resaltar = 'navegacion';
+    else if (p.lat) o.resaltar = 'menuLateral';
+    return o;
   }
   /* ---- skin del proyecto (solo para la plantilla «GEOMAV» del Editor 360): título, botones del menú lateral,
      paneles con foto + ficha (Proyecto, Contacto), texto del pie y color azul. Lee únicamente los textos e
