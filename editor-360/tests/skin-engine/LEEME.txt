@@ -24,6 +24,7 @@ Desde la raíz del repo:
   python3 editor-360/tests/skin-engine/cesfam_import_test.py      .vtp con la forma del CESFAM: fotos fijas, modelo principal (con la vista inicial de 3DVista), álbumes, videos, contacto, menú y «▶ Vuelo NN»
   python3 editor-360/tests/skin-engine/plantilla_geomav_test.py   plantilla GEOMAV (skin base de 3DVista): lector del skin del .vtp, editor, tour con menú lateral,
                                                                     paneles foto + ficha, botonera, cortina con fechas en columnas, Oswald, celular
+  python3 editor-360/tests/skin-engine/bienvenida_guia_test.py      bienvenida (versión y novedades) y recorrido guiado desde el .vtp: lector, editor y tour
   node editor-360/tests/skin-engine/exportar_plantillas.js          regenera editor-360/skins/*.skin.json desde visor/skin-plantillas.js
 
 Requieren Python con Playwright (chromium) y Pillow. demo.html abre el skin de ejemplo (servir editor-360 con un servidor local).

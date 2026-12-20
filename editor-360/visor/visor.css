@@ -754,3 +754,29 @@ body.se-todo #cmpX{display:none!important}
 body.se-todo #cmpP{bottom:18px;border-radius:0;background:rgba(0,0,0,.65);border:0;font-family:Oswald,system-ui,sans-serif;font-size:15px}
 @media (max-width:600px){body.se-todo .cmpS{top:50%;bottom:auto;transform:translateY(-50%);max-height:56vh}body.se-todo #cmpL{left:8px}body.se-todo #cmpR{right:8px}body.se-todo .cmpS button{width:92px;height:32px;font-size:13px}}
 body.m3p .cmpS,body.m3p #cmpH,body.m3p #cmpP,body.m3p #pano2{display:none!important}
+/* bienvenida con versión y novedades (como la del skin base de 3DVista) */
+#bvW{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+#bvW.open{display:flex}
+#bvW .bvP{position:relative;width:min(760px,90vw);max-height:90vh;overflow-y:auto;background:rgba(105,105,105,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:70px 64px 44px;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff}
+#bvW .bvK{font:400 16px Arial,sans-serif;color:#cfe6f8;letter-spacing:3px;text-transform:uppercase}
+#bvW .bvT{font:400 40px/1.15 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.6);border-bottom:2px solid var(--v-acc,#5CA1DE);padding:4px 0 10px;margin:0 0 22px}
+#bvW .bvX{font:400 18px/1.55 Arial,sans-serif;margin:0 0 14px}
+#bvW .bvF{font:italic 15px Arial,sans-serif;color:#ddd;margin-top:22px;border-left:4px solid var(--v-acc,#5CA1DE);padding-left:12px}
+#bvW .bvBs{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+#bvW .bvB{background:var(--v-acc,#5CA1DE);color:#fff;border:2px solid var(--v-acc,#5CA1DE);font:400 20px Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:1px;padding:10px 28px;cursor:pointer;border-radius:0}
+#bvW .bvB.bvG{background:transparent}#bvW .bvB:hover{filter:brightness(1.12)}#bvW .bvB.bvG:hover{background:var(--v-acc,#5CA1DE)}
+#bvW .bvC{position:absolute;top:0;right:0;width:60px;height:60px;background:var(--v-acc,#5CA1DE);color:#fff;border:0;font:400 42px/60px Arial,sans-serif;cursor:pointer;padding:0}
+#bvW .bvV{display:inline-block;margin:-6px 0 18px;font:400 15px Arial,sans-serif;color:#cfe6f8;cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.35);padding:4px 10px}
+#bvW .bvV:hover{background:rgba(0,0,0,.3)}
+#bvW .bvN{display:none;background:rgba(0,0,0,.35);padding:12px 18px;margin:0 0 18px;max-height:38vh;overflow-y:auto}#bvW .bvN.open{display:block}
+#bvW .bvN div{font:400 17px Oswald,'Arial Narrow',sans-serif;color:var(--v-acc,#5CA1DE);margin:10px 0 3px}#bvW .bvN div:first-child{margin-top:0}
+#bvW .bvN div span{font:400 13px Arial,sans-serif;color:#ccc;margin-left:8px}#bvW .bvN ul{margin:0;padding:0}#bvW .bvN li{font:400 14px/1.45 Arial,sans-serif;margin-left:18px}
+@media (max-width:700px),(max-height:500px){#bvW .bvP{padding:54px 22px 26px}#bvW .bvT{font-size:26px;margin-bottom:14px}#bvW .bvX{font-size:14px;margin-bottom:10px}#bvW .bvK{font-size:12px}#bvW .bvF{font-size:12px;margin-top:14px}#bvW .bvB{font-size:16px;padding:8px 18px}#bvW .bvBs{margin-top:18px}#bvW .bvC{width:44px;height:44px;font-size:32px;line-height:44px}}
+/* recorrido guiado con la plantilla GEOMAV: barra como la del CESFAM */
+body.se-todo #guia{bottom:3.5vh;width:min(760px,92vw);background:rgba(0,0,0,.62);border:0;border-left:4px solid var(--v-acc);border-radius:0;padding:14px 18px 12px;z-index:45}
+body.se-todo #guia b{font:400 24px/1.15 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+body.se-todo #guia p{font-size:15px;color:#e8e8e8}
+body.se-todo #guia .gCt button{border-radius:0}
+@media (max-width:700px){body.se-todo #guia{bottom:1.5vh;padding:9px 11px 8px}body.se-todo #guia b{font-size:16px}body.se-todo #guia p{font-size:12px}}
+body.se-todo #guia.gTop{top:2vh;bottom:auto;width:min(560px,70vw)}
+@media (max-width:700px){body.se-todo #guia.gTopM{top:2vh;bottom:auto}body.se-todo #guia.gTop{width:92vw}}
