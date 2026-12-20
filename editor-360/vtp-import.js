@@ -100,8 +100,29 @@
     var archivos = {};
     escenas.forEach(function (e) { archivos[e.base.archivo.toLowerCase()] = e.base.ruta; e.versiones.forEach(function (v) { archivos[v.pano.archivo.toLowerCase()] = v.pano.ruta; }); });
     modelos.forEach(function (m) { archivos[m.archivo.toLowerCase()] = m.ruta; });
+    /* álbumes de fotos (Planos, Ubicación, Proyecto…): PhotoAlbumEditable → su lista → fotos con ruta en el PC */
+    var albumes = Object.keys(idx).map(function (k) { return idx[k]; }).filter(function (o) { return o['class'] === 'PhotoAlbumEditable'; }).map(function (a) {
+      var pl = idx[ref(a.playList)], it = pl && Array.isArray(pl.items) ? pl.items : [], fotos = [], vistos = {};
+      it.forEach(function (x) {
+        x = typeof x === 'string' ? idx[ref(x)] : x; var m = x && idx[ref(x.media)]; var ruta = m && (m.path || (m.paths || [])[0]);
+        if (!ruta || vistos[ruta]) return; vistos[ruta] = 1;
+        fotos.push({ ruta: ruta, archivo: base(ruta), nombre: etiquetas[m.id] || sinExt(base(ruta)).replace(/[_]+/g, ' ') });
+      });
+      return { nombre: etiquetas[a.id] || 'Álbum', fotos: fotos };
+    }).filter(function (a) { return a.fotos.length; });
+    albumes.forEach(function (a) { a.fotos.forEach(function (f) { archivos[f.archivo.toLowerCase()] = f.ruta; }); });
+    /* datos escritos en nuestros propios scripts del tour (no es código del reproductor): videos de YouTube
+       {id:'…',t:'Vuelo NN',d:'dd-mm-aaaa'}, el destacado E={id,t} y el contacto WA/MAIL/WEB/MSG y GA. */
+    var txt = ''; try { txt = JSON.stringify(d); } catch (e) {}
+    txt = txt.replace(/\\"/g, '"');
+    var videos = [], vv = {}, rx = /\{\s*id\s*:\s*'([\w-]{11})'\s*,\s*t\s*:\s*'([^']*)'(?:\s*,\s*d\s*:\s*'([^']*)')?\s*\}/g, mm;
+    var ve = /\bE\s*=\s*\{\s*id\s*:\s*'([\w-]{11})'\s*,\s*t\s*:\s*'([^']*)'/.exec(txt);
+    if (ve) { vv[ve[1]] = 1; videos.push({ id: ve[1], titulo: ve[2], fecha: '', destacado: true }); }
+    while ((mm = rx.exec(txt))) { if (vv[mm[1]]) continue; vv[mm[1]] = 1; videos.push({ id: mm[1], titulo: mm[2], fecha: mm[3] || '' }); }
+    var lit = function (k) { var r = new RegExp('\\b' + k + "\\s*:\\s*'([^']*)'").exec(txt); return r ? r[1] : ''; };
+    var contacto = { whatsapp: lit('WA'), correo: lit('MAIL'), web: lit('WEB'), mensaje: lit('MSG'), ga: /^G-[A-Z0-9]{4,14}$/i.test(lit('GA')) ? lit('GA') : '' };
     var nombre = sinExt(base(nombreArchivo || '')).replace(/_v\d+[a-z]?$/i, '').replace(/[_]+/g, ' ') || 'Tour importado';
-    return { nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, avisos: avisos, archivos: archivos, panoramas: P.length };
+    return { nombre: nombre, version: d.version || '', escenas: escenas, modelos: modelos, albumes: albumes, videos: videos, contacto: contacto, avisos: avisos, archivos: archivos, panoramas: P.length };
   }
   /* Empareja los archivos elegidos (File[] o nombres) con lo que pide el proyecto, sin importar mayúsculas. */
   function emparejar(r, files) {
