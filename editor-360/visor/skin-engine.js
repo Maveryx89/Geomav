@@ -21,7 +21,7 @@
   /* comandos que el visor resuelve con sus propios botones (aunque la interfaz nativa esté oculta) */
   var COMANDOS = ['info', 'plano', 'recorrido', 'compartir', 'giroscopio', 'autorrotar', 'pantallaCompleta', 'sonido', 'comparar', 'medios', 'escenas', 'anterior', 'siguiente', 'avance', 'guia', 'informe',
     /* modelo 3D y navegación (botonera tipo 3DVista: ▲ ▼ ◄ ► + − ● 3D 👁 📏) */
-    'modelo3d', 'vistas', 'medir', 'arriba', 'abajo', 'izquierda', 'derecha', 'acercar', 'alejar', 'centrar'];
+    'modelo3d', 'vistas', 'medir', 'arriba', 'abajo', 'izquierda', 'derecha', 'acercar', 'alejar', 'centrar', 'ocultarPuntos', 'ayuda'];
   var MODOS_VIDEO = ['reproducir', 'pausar', 'alternar', 'silenciar', 'sonido'];
   var EVENTOS_NODO = ['alClic', 'alPasarMouse', 'alSalirMouse', 'alMostrar', 'alOcultar', 'alElegir'];
   var EVENTOS_GLOBALES = ['alCargarTour', 'alEntrarEscena', 'alSalirEscena', 'alCambiarVariable', 'alInactividad'];

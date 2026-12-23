@@ -18,6 +18,10 @@
       "tipo": "booleano",
       "valor": false
     },
+    "ajustesAbiertos": {
+      "tipo": "booleano",
+      "valor": false
+    },
     "pie": {
       "tipo": "texto",
       "valor": "GEOMAV SpA\ngeomav.me"
@@ -44,17 +48,17 @@
       "layout": {
         "desktop": {
           "ancla": "izq-arriba",
-          "x": 70,
-          "y": 34,
+          "x": 82,
+          "y": 42,
           "ancho": 402,
           "modo": "columna",
           "espacio": 6,
           "alinear": "estirar"
         },
         "mobile": {
-          "x": 14,
+          "x": 40,
           "y": 14,
-          "ancho": 230,
+          "ancho": 220,
           "espacio": 3
         }
       },
@@ -133,33 +137,55 @@
       ]
     },
     {
-      "id": "abrirMenu",
-      "tipo": "icono",
-      "icono": "menu",
-      "nombre": "Botón ≡ (abre el menú)",
+      "id": "franja",
+      "tipo": "contenedor",
+      "nombre": "Franja del menú plegado",
       "visible": "{{!menuAbierto}}",
       "layout": {
         "desktop": {
-          "ancla": "der-arriba",
-          "x": 25,
-          "y": 25,
-          "ancho": 60,
-          "alto": 60,
-          "relleno": 15
+          "ancla": "izq-arriba",
+          "x": 0,
+          "y": 0,
+          "ancho": 42,
+          "alto": "100%",
+          "z": 30
         },
         "mobile": {
-          "x": 10,
-          "y": 10,
-          "ancho": 42,
-          "alto": 42,
-          "relleno": 10
+          "ancho": 30
+        }
+      },
+      "estilo": {
+        "fondo": "rgba(0,0,0,.6)"
+      }
+    },
+    {
+      "id": "abrirMenu",
+      "tipo": "icono",
+      "icono": "flecha-der",
+      "nombre": "Flecha › (abre el menú de botones)",
+      "visible": "{{!menuAbierto}}",
+      "layout": {
+        "desktop": {
+          "ancla": "izq-centro",
+          "x": 16,
+          "y": 0,
+          "ancho": 52,
+          "alto": 52,
+          "relleno": 12,
+          "z": 31
+        },
+        "mobile": {
+          "x": 6,
+          "ancho": 38,
+          "alto": 38,
+          "relleno": 8
         }
       },
       "estilo": {
         "color": "#ffffff",
-        "fondo": "rgba(0,0,0,.25)",
+        "fondo": "#000000",
         "radio": 999,
-        "borde": "2px solid rgba(255,255,255,.85)"
+        "borde": "2px solid rgba(255,255,255,.9)"
       },
       "estados": {
         "hover": {
@@ -177,16 +203,368 @@
       }
     },
     {
+      "id": "abrirAjustes",
+      "tipo": "icono",
+      "icono": "menu",
+      "nombre": "Botón ≡ (abre sonido, pantalla completa, ayuda…)",
+      "visible": "{{!ajustesAbiertos}}",
+      "layout": {
+        "desktop": {
+          "ancla": "der-arriba",
+          "x": 24,
+          "y": 24,
+          "ancho": 44,
+          "alto": 44,
+          "relleno": 10,
+          "z": 35
+        },
+        "mobile": {
+          "x": 10,
+          "y": 10,
+          "ancho": 38,
+          "alto": 38,
+          "relleno": 8
+        }
+      },
+      "estilo": {
+        "color": "#ffffff",
+        "fondo": "rgba(0,0,0,.25)",
+        "radio": 999,
+        "borde": "2px solid rgba(255,255,255,.85)"
+      },
+      "estados": {
+        "hover": {
+          "fondo": "var(--primario)"
+        }
+      },
+      "eventos": {
+        "alClic": [
+          {
+            "accion": "fijarVariable",
+            "variable": "ajustesAbiertos",
+            "valor": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ajustes",
+      "tipo": "contenedor",
+      "nombre": "Columna del ≡ (botones redondos)",
+      "visible": "{{ajustesAbiertos}}",
+      "layout": {
+        "desktop": {
+          "ancla": "der-arriba",
+          "x": 24,
+          "y": 24,
+          "modo": "columna",
+          "espacio": 14,
+          "z": 35
+        },
+        "mobile": {
+          "x": 10,
+          "y": 10,
+          "espacio": 10
+        }
+      },
+      "hijos": [
+        {
+          "id": "ajCerrar",
+          "tipo": "icono",
+          "icono": "cerrar",
+          "nombre": "Cerrar",
+          "layout": {
+            "desktop": {
+              "ancho": 44,
+              "alto": 44,
+              "relleno": 12
+            },
+            "mobile": {
+              "ancho": 38,
+              "alto": 38,
+              "relleno": 10
+            }
+          },
+          "estilo": {
+            "color": "#ffffff",
+            "fondo": "rgba(0,0,0,.55)",
+            "radio": 999,
+            "borde": "2px solid rgba(255,255,255,.85)"
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "fijarVariable",
+                "variable": "ajustesAbiertos",
+                "valor": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajSonido",
+          "tipo": "boton",
+          "nombre": "Sonido: silenciar o activar",
+          "texto": "🔊",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "sonido"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajPuntos",
+          "tipo": "boton",
+          "nombre": "Ocultar o mostrar los puntos",
+          "texto": "◎",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "ocultarPuntos"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajPantalla",
+          "tipo": "boton",
+          "nombre": "Pantalla completa",
+          "texto": "⛶",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "pantallaCompleta"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajCompartir",
+          "tipo": "boton",
+          "nombre": "Compartir el recorrido",
+          "texto": "⤴",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "compartir"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajAyuda",
+          "tipo": "boton",
+          "nombre": "Ayuda: qué hace cada botón",
+          "texto": "?",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "ayuda"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ajInforme",
+          "tipo": "boton",
+          "nombre": "Informe de avance por fecha",
+          "texto": "📄",
+          "layout": {
+            "desktop": {
+              "ancho": 42,
+              "alto": 42
+            },
+            "mobile": {
+              "ancho": 36,
+              "alto": 36
+            }
+          },
+          "estilo": {
+            "fondo": "rgba(0,0,0,.55)",
+            "color": "#ffffff",
+            "radio": 999,
+            "tamano": 18,
+            "alineacion": "center",
+            "fuente": "Arial",
+            "borde": "2px solid rgba(255,255,255,.7)",
+            "mobile": {
+              "tamano": 15
+            }
+          },
+          "estados": {
+            "hover": {
+              "fondo": "#5CA1DE"
+            }
+          },
+          "eventos": {
+            "alClic": [
+              {
+                "accion": "comandoVisor",
+                "comando": "informe"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "lateral",
       "tipo": "contenedor",
-      "nombre": "Menú lateral",
+      "nombre": "Menú de botones (izquierda)",
       "visible": "{{menuAbierto}}",
       "etiquetas": [
         "menu"
       ],
       "layout": {
         "desktop": {
-          "ancla": "der-arriba",
+          "ancla": "izq-arriba",
           "x": 0,
           "y": 0,
           "ancho": 300,
@@ -322,7 +700,7 @@
                   "id": "cerrarMenu",
                   "tipo": "icono",
                   "icono": "flecha-izq",
-                  "nombre": "Cerrar menú",
+                  "nombre": "Cerrar el menú (‹)",
                   "layout": {
                     "desktop": {
                       "ancho": 36,

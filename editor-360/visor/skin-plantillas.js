@@ -156,13 +156,20 @@
 
 
   /* ---- GEOMAV: igual al skin base de 3DVista (CESFAM Paillaco v36/v37) ----
-     Menú lateral negro a la derecha con ≡, título en caja blanca + caja azul (Oswald cursiva),
-     botonera redonda 🧹 📏 3D ▲ ▼ ◄ ► ● + − abajo a la derecha. Los botones del menú salen del
-     «Menú» del tour (Planos, Proyecto, Contacto…), así se editan en un solo lugar. */
+     Menú de botones negro a la IZQUIERDA (plegado queda una franja con ›), ≡ arriba a la derecha con su columna de
+     botones redondos (sonido, ocultar puntos, pantalla completa, compartir, ayuda, informe), título en caja blanca +
+     caja azul (Oswald cursiva) y botonera redonda abajo a la derecha. Los botones del menú salen del «Menú» del tour. */
   var AZUL = '#5CA1DE', NEGRO55 = 'rgba(0,0,0,.55)';
   function bNav(id, texto, comando, nombre, tam) {
     return { id: id, tipo: 'boton', nombre: nombre, texto: texto, layout: { desktop: { ancho: 56, alto: 56 }, mobile: { ancho: 40, alto: 40 } },
       estilo: { fondo: NEGRO55, color: '#ffffff', radio: 999, tamano: tam || 22, alineacion: 'center', fuente: 'Arial', mobile: { tamano: (tam || 22) - 6 } },
+      estados: { hover: { fondo: AZUL } },
+      eventos: { alClic: [{ accion: 'comandoVisor', comando: comando }] } };
+  }
+  /* botón redondo de la columna del ≡ (arriba a la derecha) */
+  function bAj(id, texto, comando, nombre) {
+    return { id: id, tipo: 'boton', nombre: nombre, texto: texto, layout: { desktop: { ancho: 42, alto: 42 }, mobile: { ancho: 36, alto: 36 } },
+      estilo: { fondo: NEGRO55, color: '#ffffff', radio: 999, tamano: 18, alineacion: 'center', fuente: 'Arial', borde: '2px solid rgba(255,255,255,.7)', mobile: { tamano: 15 } },
       estados: { hover: { fondo: AZUL } },
       eventos: { alClic: [{ accion: 'comandoVisor', comando: comando }] } };
   }
@@ -178,6 +185,7 @@
     interfazVisor: 'ocultarTodo',
     variables: {
       menuAbierto: { tipo: 'booleano', valor: false },
+      ajustesAbiertos: { tipo: 'booleano', valor: false },
       pie: { tipo: 'texto', valor: 'GEOMAV SpA\ngeomav.me' },
       whatsapp: { tipo: 'texto', valor: '' },
       correo: { tipo: 'texto', valor: '' },
@@ -185,8 +193,8 @@
     },
     arbol: [
       { id: 'titulo', tipo: 'contenedor', nombre: 'Título (caja blanca y caja azul)', visible: "{{tour.nombre != ''}}",
-        layout: { desktop: { ancla: 'izq-arriba', x: 70, y: 34, ancho: 402, modo: 'columna', espacio: 6, alinear: 'estirar' },
-          mobile: { x: 14, y: 14, ancho: 230, espacio: 3 } },
+        layout: { desktop: { ancla: 'izq-arriba', x: 82, y: 42, ancho: 402, modo: 'columna', espacio: 6, alinear: 'estirar' },
+          mobile: { x: 40, y: 14, ancho: 220, espacio: 3 } },
         hijos: [
           { id: 'tituloCaja', tipo: 'contenedor', layout: { desktop: { modo: 'columna', relleno: 6 }, mobile: { relleno: 3 } }, estilo: { fondo: '#ffffff' },
             hijos: [{ id: 'tituloTexto', tipo: 'texto', nombre: 'Nombre del tour', contenido: '{{tour.nombre}}',
@@ -195,13 +203,34 @@
             hijos: [{ id: 'subtituloTexto', tipo: 'texto', nombre: 'Subtítulo', contenido: '{{tour.subtitulo}}',
               estilo: { color: '#ffffff', tamano: 26, peso: 400, cursiva: true, mayusculas: true, interlineado: 1.15, mobile: { tamano: 15 } } }] }
         ] },
-      { id: 'abrirMenu', tipo: 'icono', icono: 'menu', nombre: 'Botón ≡ (abre el menú)', visible: '{{!menuAbierto}}',
-        layout: { desktop: { ancla: 'der-arriba', x: 25, y: 25, ancho: 60, alto: 60, relleno: 15 }, mobile: { x: 10, y: 10, ancho: 42, alto: 42, relleno: 10 } },
-        estilo: { color: '#ffffff', fondo: 'rgba(0,0,0,.25)', radio: 999, borde: '2px solid rgba(255,255,255,.85)' },
+      { id: 'franja', tipo: 'contenedor', nombre: 'Franja del menú plegado', visible: '{{!menuAbierto}}',
+        layout: { desktop: { ancla: 'izq-arriba', x: 0, y: 0, ancho: 42, alto: '100%', z: 30 }, mobile: { ancho: 30 } },
+        estilo: { fondo: 'rgba(0,0,0,.6)' } },
+      { id: 'abrirMenu', tipo: 'icono', icono: 'flecha-der', nombre: 'Flecha › (abre el menú de botones)', visible: '{{!menuAbierto}}',
+        layout: { desktop: { ancla: 'izq-centro', x: 16, y: 0, ancho: 52, alto: 52, relleno: 12, z: 31 }, mobile: { x: 6, ancho: 38, alto: 38, relleno: 8 } },
+        estilo: { color: '#ffffff', fondo: '#000000', radio: 999, borde: '2px solid rgba(255,255,255,.9)' },
         estados: { hover: { fondo: 'var(--primario)' } },
         eventos: { alClic: [{ accion: 'fijarVariable', variable: 'menuAbierto', valor: true }] } },
-      { id: 'lateral', tipo: 'contenedor', nombre: 'Menú lateral', visible: '{{menuAbierto}}', etiquetas: ['menu'],
-        layout: { desktop: { ancla: 'der-arriba', x: 0, y: 0, ancho: 300, alto: '100%', modo: 'columna', espacio: 28, relleno: 24, alinear: 'estirar', distribuir: 'centro', z: 40, scroll: true },
+      { id: 'abrirAjustes', tipo: 'icono', icono: 'menu', nombre: 'Botón ≡ (abre sonido, pantalla completa, ayuda…)', visible: '{{!ajustesAbiertos}}',
+        layout: { desktop: { ancla: 'der-arriba', x: 24, y: 24, ancho: 44, alto: 44, relleno: 10, z: 35 }, mobile: { x: 10, y: 10, ancho: 38, alto: 38, relleno: 8 } },
+        estilo: { color: '#ffffff', fondo: 'rgba(0,0,0,.25)', radio: 999, borde: '2px solid rgba(255,255,255,.85)' },
+        estados: { hover: { fondo: 'var(--primario)' } },
+        eventos: { alClic: [{ accion: 'fijarVariable', variable: 'ajustesAbiertos', valor: true }] } },
+      { id: 'ajustes', tipo: 'contenedor', nombre: 'Columna del ≡ (botones redondos)', visible: '{{ajustesAbiertos}}',
+        layout: { desktop: { ancla: 'der-arriba', x: 24, y: 24, modo: 'columna', espacio: 14, z: 35 }, mobile: { x: 10, y: 10, espacio: 10 } },
+        hijos: [
+          { id: 'ajCerrar', tipo: 'icono', icono: 'cerrar', nombre: 'Cerrar', layout: { desktop: { ancho: 44, alto: 44, relleno: 12 }, mobile: { ancho: 38, alto: 38, relleno: 10 } },
+            estilo: { color: '#ffffff', fondo: NEGRO55, radio: 999, borde: '2px solid rgba(255,255,255,.85)' }, estados: { hover: { fondo: AZUL } },
+            eventos: { alClic: [{ accion: 'fijarVariable', variable: 'ajustesAbiertos', valor: false }] } },
+          bAj('ajSonido', '🔊', 'sonido', 'Sonido: silenciar o activar'),
+          bAj('ajPuntos', '◎', 'ocultarPuntos', 'Ocultar o mostrar los puntos'),
+          bAj('ajPantalla', '⛶', 'pantallaCompleta', 'Pantalla completa'),
+          bAj('ajCompartir', '⤴', 'compartir', 'Compartir el recorrido'),
+          bAj('ajAyuda', '?', 'ayuda', 'Ayuda: qué hace cada botón'),
+          bAj('ajInforme', '📄', 'informe', 'Informe de avance por fecha')
+        ] },
+      { id: 'lateral', tipo: 'contenedor', nombre: 'Menú de botones (izquierda)', visible: '{{menuAbierto}}', etiquetas: ['menu'],
+        layout: { desktop: { ancla: 'izq-arriba', x: 0, y: 0, ancho: 300, alto: '100%', modo: 'columna', espacio: 28, relleno: 24, alinear: 'estirar', distribuir: 'centro', z: 40, scroll: true },
           mobile: { ancho: '78%', espacio: 16, relleno: 16 } },
         estilo: { fondo: 'rgba(0,0,0,.7)' },
         hijos: [
@@ -217,7 +246,7 @@
               { id: 'pieRaya', tipo: 'contenedor', layout: { desktop: { ancho: 40, alto: 2 } }, estilo: { fondo: 'var(--primario)' } },
               { id: 'pieTexto', tipo: 'texto', nombre: 'Empresa y datos', contenido: '{{pie}}', estilo: { tamano: 16, cursiva: true, interlineado: 1.25, mobile: { tamano: 13 } } },
               { id: 'pieBotones', tipo: 'contenedor', layout: { desktop: { modo: 'fila', espacio: 10, alinear: 'centro' } }, hijos: [
-                { id: 'cerrarMenu', tipo: 'icono', icono: 'flecha-izq', nombre: 'Cerrar menú', layout: { desktop: { ancho: 36, alto: 36 } },
+                { id: 'cerrarMenu', tipo: 'icono', icono: 'flecha-izq', nombre: 'Cerrar el menú (‹)', layout: { desktop: { ancho: 36, alto: 36 } },
                   estilo: { color: '#ffffff', radio: 999, borde: '2px solid rgba(255,255,255,.85)' },
                   eventos: { alClic: [{ accion: 'fijarVariable', variable: 'menuAbierto', valor: false }] } },
                 bCto('ctoWa', '✆', '#25D366', [{ accion: 'abrirWhatsApp', numero: '{{whatsapp}}', mensaje: 'Hola, vi el recorrido {{tour.nombre}}' }], "{{whatsapp != ''}}"),
