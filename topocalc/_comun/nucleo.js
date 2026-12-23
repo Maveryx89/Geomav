@@ -1001,7 +1001,34 @@ function fieldRow(label, id, value, opts){
   return `<div class="field-row"><label for="${id}">${label}</label>
     <input type="${type}" id="${id}" ${type==='number'?`step="${step}"`:''} value="${value!==undefined?value:''}" ${opts.placeholder?`placeholder="${opts.placeholder}"`:''}></div>`;
 }
-function val(id){ return parseFloat(document.getElementById(id).value); }
+/* Números con coma o punto. Los <input type="number"> descartan la coma en algunos navegadores («12,5» quedaba 125),
+   así que se muestran como texto con teclado decimal, la coma se cambia por punto al escribir y lo que no sea un número
+   se marca en rojo y no se calcula. En iPhone/iPad no se tocan: su teclado decimal no trae el signo menos. */
+const NUM_VALIDO = /^[+\-]?(\d+\.?\d*|\.\d+)([eE][+\-]?\d+)?$/;
+function leerNumero(texto){
+  const t = String(texto == null ? '' : texto).trim().replace(/\u2212/g, '-').replace(',', '.');
+  return NUM_VALIDO.test(t) ? parseFloat(t) : NaN;
+}
+function val(id){ return leerNumero(document.getElementById(id).value); }
+(function camposNumericos(){
+  if(typeof document === 'undefined' || /iP(hone|ad|od)/.test(navigator.userAgent)) return;
+  const preparar = el => { el.type = 'text'; el.inputMode = 'decimal'; el.autocomplete = 'off'; el.dataset.num = '1'; };
+  const revisar = raiz => {
+    if(raiz.matches && raiz.matches('input[type="number"]')) preparar(raiz);
+    if(raiz.querySelectorAll) raiz.querySelectorAll('input[type="number"]').forEach(preparar);
+  };
+  new MutationObserver(cambios => cambios.forEach(c => c.addedNodes.forEach(revisar))).observe(document.documentElement, {childList:true, subtree:true});
+  revisar(document);
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(!el.dataset || !el.dataset.num) return;
+    if(el.value.includes(',')){ const i = el.selectionStart; el.value = el.value.replace(/,/g, '.'); el.setSelectionRange(i, i); }
+    const mal = el.value.trim() !== '' && isNaN(leerNumero(el.value)) && el.value.trim() !== '-';
+    el.setAttribute('aria-invalid', mal ? 'true' : 'false');
+    el.title = mal ? 'No es un número válido (no uses separador de miles)' : '';
+    el.style.borderColor = mal ? 'var(--danger)' : '';
+  }, true);
+})();
 function valInt(id){ return parseInt(document.getElementById(id).value,10); }
 function elipsoidFieldHTML(id, label){
   label = label || 'Elipsoide de referencia';

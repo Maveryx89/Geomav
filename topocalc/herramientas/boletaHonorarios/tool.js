@@ -1,6 +1,8 @@
 "use strict";
 /* Herramienta «Boleta de Honorarios e IVA»: formulario, cálculo y diagrama.
    Generado a partir del index.html monolítico de topocalc. */
+// Retención de boletas de honorarios según el año de emisión (Ley 21.133)
+function tasaRetencion(anio){ return anio>=2028 ? 17 : anio===2027 ? 16 : anio===2026 ? 15.25 : 14.5; }
 function calcBoletaBrutoALiquido(bruto, tasaPct){
   const retencion = bruto*(tasaPct/100);
   return {retencion, liquido: bruto-retencion};
@@ -31,13 +33,14 @@ function svgBoletaBarra(liquido, retencion){
   </svg>`;
 }
 function renderBoletaHonorarios(){
+  const anio = new Date().getFullYear(), tasaAnio = tasaRetencion(anio);
   const body = `
   <div class="bh-grid">
   <div class="field-card">
     <h3>Bruto → Líquido a recibir</h3>
     <div class="field-inline2">
       ${fieldRow('Monto bruto de la boleta ($)','bh_bruto',500000)}
-      ${fieldRow('Tasa de retención (%)','bh_tasa1',15.25,{step:'0.01'})}
+      ${fieldRow('Tasa de retención (%)','bh_tasa1',tasaAnio,{step:'0.01'})}
     </div>
     <button class="btn" id="btnBH1" type="button">Calcular</button>
     <div id="resBH1"></div>
@@ -46,7 +49,7 @@ function renderBoletaHonorarios(){
     <h3>Líquido deseado → Bruto a emitir</h3>
     <div class="field-inline2">
       ${fieldRow('Líquido que quieres recibir ($)','bh_liquido',500000)}
-      ${fieldRow('Tasa de retención (%)','bh_tasa2',15.25,{step:'0.01'})}
+      ${fieldRow('Tasa de retención (%)','bh_tasa2',tasaAnio,{step:'0.01'})}
     </div>
     <button class="btn" id="btnBH2" type="button">Calcular</button>
     <div id="resBH2"></div>
@@ -68,7 +71,7 @@ function renderBoletaHonorarios(){
     </div>
   </div>
   </div>`;
-  toolShell('boletaHonorarios','Retención de Boleta de Honorarios electrónica en Chile, más cálculo de IVA (19%) para facturas. Retención vigente 2026: 15,25% (sube gradualmente hasta 17% en 2028 según ley) — ajústala si emites en otro año o si eliges retener un % mayor de forma voluntaria.', body);
+  toolShell('boletaHonorarios','Retención de Boleta de Honorarios electrónica en Chile, más cálculo de IVA (19%) para facturas. Retención ' + anio + ': ' + fmtNumTrim(tasaAnio,2) + '% (2026: 15,25%; 2027: 16%; desde 2028: 17%) — ajústala si emites en otro año o si eliges retener un % mayor de forma voluntaria.', body);
   document.querySelector('.tool-view').classList.add('tool-2col');
   document.getElementById('btnBH1').addEventListener('click', ()=>{
     const bruto=val('bh_bruto'), tasa=val('bh_tasa1'); const box=document.getElementById('resBH1');

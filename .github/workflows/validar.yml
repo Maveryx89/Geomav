@@ -13,3 +13,5 @@ jobs:
           node-version: 20
       - name: Validar sintaxis, registro de herramientas y versiones
         run: node scripts/validar.js
+      - name: Probar cálculos con resultados conocidos
+        run: node scripts/probar-calculos.js

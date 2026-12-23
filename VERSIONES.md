@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.11.1 · v62 | `topocalc/service-worker.js` → `topocalc-v62` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.12.0 · v64 | `topocalc/service-worker.js` → `topocalc-v64` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.12.0 · v64** — Corrección de Transformación de Datum (faltaba la excentricidad de los elipsoides), tasa de retención según el año, desbordes en Alinear Fotos y Mapa Interactivo, números con coma o punto, pruebas de cálculo (`scripts/probar-calculos.js`) y ficha de pedido en el generador.
 - **1.11.1 · v62** — Perfil de Calle: el botón de alturas suma ×3 y ×4.
 - **1.11.0 · v61** — Perfil de Calle: medidas sueltas con nombre (`sueltas.js`), que se asignan después a un tramo o se exportan. El dibujo y el DXF muestran cada tramo con su espesor (`e` en `PC_TIPOS`, editable) sobre el terreno, y la solera tipo A. Tramos nuevos: zarpa y badén. Tramos y paneles en botones por fila (`.pleg-grupo` en `estilo.css`, reutilizable), medidor en la barra superior y alturas con un botón.
 - **1.10.0 · v60** — Herramienta nueva «Croquis en Planta»: figura cerrada a partir de lados y diagonales por mínimos cuadrados (`calculo.js`), con superficie ±, control y DXF. El láser Bosch pasa a `_comun/modulo-laser.js`, con la tarjeta reutilizable `LaserPanel`. Perfil de Calle: los tramos se reordenan manteniéndolos presionados.
@@ -37,6 +38,9 @@ El historial completo, el que ve el usuario en el ⓘ, está en `topocalc/_comun
 - **1.1.0 · v49** — La versión aparece en ⓘ en todas las apps.
 - **1.1.0 · v46–v48** — Efectos de foto (rack focus, bokeh, niebla, wiggle, zoom 3D, cielo; botón de IA de profundidad); Dolly Zoom (metrónomo, nivel, encuadre fantasma); nuevas herramientas Efectos de video y Fotos a video.
 - **1.0.0 · v45** — Efectos de foto y Dolly Zoom en cámara registrados en el menú.
+
+## Pruebas de cálculo
+`node scripts/probar-calculos.js` compara las calculadoras con resultados conocidos (también corre en GitHub Actions). El esperado siempre viene de fuera de la app.
 
 ## Cómo crear una herramienta nueva (sin olvidar nada)
 ```
