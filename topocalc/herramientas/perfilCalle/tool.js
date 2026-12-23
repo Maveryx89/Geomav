@@ -171,7 +171,7 @@ function pcUbicar(){
 function pcRefrescar(){
   const p = pcP(), r = pcResolver(p);
   r.tr.forEach(q => { const f = document.querySelector(`.pc-tr[data-id="${q.t.id}"]`); if(!f) return; f.querySelector('.pc-fila span').innerHTML = pcResumenTramo(q); if(pcAbierto === q.t.id){ const d = pcEl('pcDet'); if(d) d.textContent = pcDetalle(q); } });
-  const g = pcSVG(r, {ev:pcEV}); pcEVv = g.ev; pcEl('pcEv').textContent = `Alturas ×${g.ev}`;
+  const g = pcSVG(r, {ev:pcEV}); pcEVv = g.ev; pcEl('pcEv').textContent = `×${g.ev}`; pcEl('pcEv').setAttribute('aria-label', `Alturas ×${g.ev}, tocar para cambiar`);
   pcEl('pcDibujo').innerHTML = g.svg; pcEl('pcCajaDib').hidden = !g.svg;       // el dibujo aparece con la primera medida
   pcTitulos(r);
   pcEl('pcRes').innerHTML = pcResultados(r) + pcTabla(r);
@@ -282,15 +282,15 @@ function renderPerfilCalle(){
     #pcCon{width:auto;gap:5px;padding:0 9px;font:600 12px var(--font-body);color:var(--blueprint);white-space:nowrap}#pcCon.con{color:var(--success);border-color:currentColor}#pcCon:disabled{opacity:.6}@media (max-width:359px){#pcConT{display:none}}
     .pc-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}.pc-gs{margin:8px 0 0}
     .pc-tr{border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;min-width:0;background:var(--paper)}.pc-tr.ab{border-color:var(--blueprint);background:var(--blueprint-soft)}
-    .pc-fila{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:100%;min-height:56px;padding:7px 4px 7px 14px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+    .pc-fila{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;height:100%;min-height:44px;padding:3px 4px 3px 14px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
     .pc-fila{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pc-ord .pc-cuerpo{display:none}.pc-ord .pc-tr{order:0!important}.pc-tr.pc-mov{position:relative;z-index:3;background:var(--paper-raised);border-color:var(--blueprint);box-shadow:0 6px 18px rgba(0,0,0,.25)}
-    .pc-fila i{position:absolute;left:0;top:0;bottom:0;width:7px}.pc-fila span{font-family:var(--font-mono);font-size:12.5px;line-height:1.3;color:var(--ink-soft)}
+    .pc-fila i{position:absolute;left:0;top:0;bottom:0;width:7px}.pc-fila span{font-family:var(--font-mono);font-size:12.5px;line-height:1.25;color:var(--ink-soft)}.pc-fila b{line-height:1.25}
     .pc-fila .pc-falta{color:var(--accent-text)}.pc-cuerpo{grid-column:1/-1;padding:9px 10px 10px;border:1px solid var(--blueprint);border-radius:var(--radius-sm);background:var(--paper)}.pc-tit{display:block;margin-bottom:6px;font-size:14px}.pc-cuerpo .field-inline2{align-items:end}.pc-cuerpo .field-inline2 .field-row{margin-bottom:10px}
     .pc-in{display:flex;gap:6px}.pc-in input{min-width:0}.pc-sg{flex:none;width:42px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper-raised);color:var(--ink);font-size:17px;cursor:pointer}
     #main input.pc-esp{border-color:var(--blueprint);box-shadow:0 0 0 3px var(--blueprint-soft)}
     .pc-lz{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pc-lz .btn-sm{min-height:40px}.pc-val{font-family:var(--font-mono);font-weight:600;font-size:26px;line-height:1.2;margin:10px 0 2px}
     .pc-log{max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11px/1.5 var(--font-mono);background:var(--paper-sunken);border-radius:var(--radius-sm);padding:8px;margin:8px 0}
-    .pc-dib svg{width:100%;height:auto;display:block}.pc-vacio{padding:22px 0;text-align:center}.pc-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.pc-cab h3{margin:0}.pc-cab .btn-sm{min-height:36px}
+    .pc-dib svg{width:100%;height:auto;display:block}.pc-vacio{padding:22px 0;text-align:center}.pc-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.pc-cab h3{margin:0}.pc-cab .btn-sm{min-height:34px;min-width:46px;font-size:13px}
     .pc-r{margin:12px 0;padding:6px 14px}.pc-arch{position:relative;display:inline-flex;align-items:center;cursor:pointer}.pc-arch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pc-arch:focus-within{outline:2px solid var(--blueprint);outline-offset:2px}
     .pc-ft-e{position:relative;max-width:560px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pc-ft-e img{display:block;width:100%;border-radius:var(--radius-sm)}.pc-ft-e svg{position:absolute;inset:0;width:100%;height:100%}.pc-ft-e.dib{touch-action:none;cursor:crosshair;outline:3px solid var(--blueprint);border-radius:var(--radius-sm)}
     #pcFtA i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;cursor:move}#pcFtA i::after{content:'';position:absolute;inset:11px;border-radius:50%;border:3px solid #1565C0;background:rgba(255,255,255,.35);box-shadow:0 0 0 1.5px #fff}
@@ -417,7 +417,7 @@ const RECORRIDO = () => {
     vacio ? {el:pcEl('pcChips'), t:'4 · Mide', d:'Con estos botones agregas tramos sueltos. Al medir con el botón rojo del Bosch, cada medida cae en el campo marcado y pasa al siguiente.'}
           : {el:q('input.pc-esp') || q('.pc-fila'), t:'4 · Mide', d:'La medida del Bosch cae en el campo marcado en azul y pasa sola al siguiente. Toca otro campo si quieres medir ese.'},
     pcEl('pcCajaDib').hidden ? {el:q('#pgRes summary'), t:'5 · Revisa el resultado', d:'Con la primera medida aparece el dibujo acotado, sin botón de calcular. Aquí se despliegan los anchos, pendientes y cotas.'}
-      : {el:q('.pc-cab'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. Cada toque en «Alturas» cambia su exageración: ×1, ×2, ×5 o ×10.'},
+      : {el:q('.pc-cab'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. El botón «×» cambia la exageración de las alturas: ×1, ×2, ×5 o ×10.'},
     {el:fila('pc_control'), t:'6 · Controla el cierre', d:'Mide el ancho total de una vez y anótalo aquí: la app avisa si la suma de los tramos no coincide.'},
     {el:q('#pgFoto summary'), t:'7 · Mide sobre la foto', d:'Toma una foto y dibuja flechas encima: cada medida del Bosch, o digitada, queda escrita en la imagen y sale en el informe.'},
     {el:pcEl('pcPdf').parentNode, t:'8 · Exporta', d:'Descarga el informe PDF, el Excel o el DXF para CAD, de este perfil o de todos.'}
