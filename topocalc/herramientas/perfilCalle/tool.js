@@ -42,6 +42,7 @@ function pcSiguiente(p){          // primer campo obligatorio vacío, a partir d
 function pcActivoInfo(){
   if(!pcActivo) return null; const p = pcP(), a = pcActivo.split(':');
   if(a[0] === 'p') return {obj:p, campo:a[1], med:'len', txt:{control:'Ancho total de control', hi:'Altura del equipo', ht:'Altura del punto apuntado'}[a[1]]};
+  if(a[0] === 'f'){ const m = p.marcas.find(x => x.id === a[1]); return m ? {obj:m, m, campo:'v', med:'len', txt:`Foto, medida ${p.marcas.indexOf(m) + 1}${m.n ? ' (' + m.n + ')' : ''}`} : null; }
   const t = p.tramos.find(x => x.id === a[1]); if(!t) return null; const c = pcCampos(p, t).find(x => x[0] === a[2]); if(!c) return null;
   return {obj:t, t, campo:a[2], med:c[2], txt:`${p.tramos.indexOf(t) + 1}. ${PC_TIPOS[t.tipo].n}: ${c[1].replace(/ \(.*\)$/, '').toLowerCase()}`};
 }
@@ -59,9 +60,10 @@ function pcRecibir(m){
   const ref = m.L !== null && m.modo === 1 && m.ref !== 2 ? ` Ojo: el equipo mide desde su referencia ${LASER_REF[m.ref]}.` : '';
   if(!pcActivo) pcActivo = pcSiguiente(pcP());
   const a = pcActivoInfo();
-  if(!a){ pcEstadoLectura('Medida recibida, pero no hay un campo esperando. Agrega un tramo o toca un campo y mide de nuevo.' + ref); return; }
+  if(!a){ const f = String(pcActivo).startsWith('f:'), x = 'Medida recibida, pero no hay un campo esperando. ' + (f ? 'Agrega otra medida a la foto, o toca un tramo, y mide de nuevo.' : 'Agrega un tramo o toca un campo y mide de nuevo.'); pcEstadoLectura(x + ref); if(f && pcEl('pcFtMsg')) pcEl('pcFtMsg').textContent = x; return; }
   const antes = {}, poner = (k, v, d) => { antes[k] = a.obj[k]; a.obj[k] = pcFmt(v, d).replace('−', '-'); }, t = a.t;
-  if(m.v !== null && t && !PC_TIPOS[t.tipo].escalon && ['a', 'd', 'L', 'ang', 'p'].includes(a.campo)){          // medición indirecta: trae todo de una vez
+  if(a.m && m.L !== null) poner('v', m.modo === 10 ? Math.abs(m.v) : m.v !== null ? m.h : m.L, 3);          // foto: el mismo valor principal que muestra el equipo
+  else if(m.v !== null && t && !PC_TIPOS[t.tipo].escalon && ['a', 'd', 'L', 'ang', 'p'].includes(a.campo)){          // medición indirecta: trae todo de una vez
     if(pcInclinado(pcP(), t)){ poner('L', m.L, 3); poner('ang', m.ang, 2); }
     else { poner('a', m.h, 3); if(t.modo === 'p') poner('p', m.v / m.h * 100, 2); else poner('d', m.v, 3); }
   } else if(a.med === 'len' && m.L !== null){
@@ -72,8 +74,10 @@ function pcRecibir(m){
   pcDeshacer = {obj:a.obj, antes, activo:pcActivo, perfil:pcP().id};
   pcEstadoLectura(`✔ ${val} → ${a.txt}.${ref}`);
   if(navigator.vibrate) navigator.vibrate(60);
-  if(a.t || pcSiguiente(pcP())){ const s = pcSiguiente(pcP()); pcActivo = s; if(s && pcAbierto !== s.split(':')[1]){ pcAbierto = s.split(':')[1]; pcMas = false; } }
-  if(!a.t) pcEl('pc_' + a.campo).value = a.obj[a.campo];      // aunque el cursor esté en ese campo
+  if(a.m){ const s = pcP().marcas.find(x => isNaN(pcNum(x.v))); pcActivo = s ? 'f:' + s.id + ':v' : 'f:'; }
+  else if(a.t || pcSiguiente(pcP())){ const s = pcSiguiente(pcP()); pcActivo = s; if(s && pcAbierto !== s.split(':')[1]){ pcAbierto = s.split(':')[1]; pcMas = false; } }
+  if(a.m) pcEl(`f:${a.m.id}:v`).value = a.m.v;
+  else if(!a.t) pcEl('pc_' + a.campo).value = a.obj[a.campo];      // aunque el cursor esté en ese campo
   pcGuardar(); pcPintarTramos(); pcCamposPerfil(); pcRefrescar();
 }
 function pcEstadoLectura(t){ const e = pcEl('pcMsg'); if(e) e.textContent = t; }
@@ -81,8 +85,9 @@ function pcPintarActivo(){
   const a = pcActivoInfo();
   document.querySelectorAll('#main .pc-esp').forEach(e => e.classList.remove('pc-esp'));
   if(a){ const e = document.querySelector(`#main [data-k="${pcActivo}"]`); if(e) e.classList.add('pc-esp'); }
-  const s = pcEl('pcSig'); if(s) s.textContent = a ? a.txt : (pcP().tramos.length ? 'perfil completo' : 'agrega un tramo');
+  const s = pcEl('pcSig'); if(s) s.textContent = a ? a.txt : String(pcActivo).startsWith('f:') ? 'agrega otra medida a la foto o toca un tramo' : (pcP().tramos.length ? 'perfil completo' : 'agrega un tramo');
   const u = pcEl('pcUndo'); if(u) u.hidden = !pcDeshacer || pcDeshacer.perfil !== pcP().id;
+  pcPintarMarcas();
 }
 
 /* ---------- Lista de tramos ---------- */
@@ -157,7 +162,7 @@ function pcTitulos(r){
   const p = pcP(), n = pcDatos.perfiles.length, c = r.control;
   pcEl('pgPerfilR').textContent = pcTitulo(p) + (n > 1 ? ` (${pcDatos.perfiles.indexOf(p) + 1} de ${n})` : '');
   pcEl('pgOpcR').textContent = p.metodo === 'fijo' ? 'equipo fijo' : 'tramo por tramo';
-  pcEl('pgRegR').innerHTML = [c ? `<b class="${c.ok ? 'ok' : 'bad'}">${c.ok ? 'cierra' : 'no cierra'} ${pcSigno(c.dif * 1000, 0)} mm</b>` : 'sin control', p.gps ? 'GPS' : '', p.foto ? 'foto' : ''].filter(Boolean).join(' · ');
+  pcEl('pgRegR').innerHTML = [c ? `<b class="${c.ok ? 'ok' : 'bad'}">${c.ok ? 'cierra' : 'no cierra'} ${pcSigno(c.dif * 1000, 0)} mm</b>` : 'sin control', p.gps ? 'GPS' : ''].filter(Boolean).join(' · ');
   pcEl('pgResR').innerHTML = r.total > 0 ? `${r.calzada !== null ? 'calzada ' + pcFmt(r.calzada, 2) + ' · ' : ''}total ${pcFmt(r.total, 2)} m${r.faltan ? ` · <b class="bad">${r.faltan === 1 ? 'falta 1' : 'faltan ' + r.faltan}</b>` : ''}` : 'sin medidas';
 }
 
@@ -170,7 +175,6 @@ function pcCamposPerfil(){
   pcEl('pcGpsTxt').textContent = p.gps ? `${p.gps.lat.toFixed(6)}, ${p.gps.lon.toFixed(6)} (±${Math.round(p.gps.prec)} m)` : 'Sin posición.';
   pcEl('pcLib').hidden = !p.gps; pcTitulos(pcResolver(p));
 }
-async function pcPintarFoto(){ const p = pcP(), c = pcEl('pcFoto'), u = p.foto ? await pcFotoLeer(p.id) : null; if(pcP() !== p) return; c.innerHTML = u ? `<img src="${u}" alt="Foto del perfil"><button type="button" class="btn-sm pc-rojo" id="pcFotoX">Quitar foto</button>` : ''; }
 function pcTodo(){ pcCamposPerfil(); pcPintarTramos(); pcRefrescar(); pcPintarFoto(); }
 function pcIr(id){ pcDatos.actual = id; pcMas = false; pcAbierto = null; pcActivo = null; pcDeshacer = null; pcActivo = pcSiguiente(pcP()); if(pcActivo) pcAbierto = pcActivo.split(':')[1]; pcGuardar(); pcTodo(); }
 function pcConfirmar(b, fn){ if(b.dataset.ok){ delete b.dataset.ok; b.textContent = b.dataset.tx; fn(); return; } b.dataset.tx = b.textContent; b.dataset.ok = 1; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if(b.dataset.ok){ delete b.dataset.ok; b.textContent = b.dataset.tx; } }, 3000); }
@@ -188,8 +192,8 @@ async function pcInforme(){
   for(let i = 0; i < l.length; i++){ const p = l[i], r = pcResolver(p), foto = p.foto ? await pcFotoLeer(p.id) : null;
     h += `<section class="pc-hoja"><div class="pr-header"><div class="pr-header-left"><img src="${logo.src}" alt=""><div class="pr-brand">Topo de Bolsillo<small>PERFIL TRANSVERSAL DE CALLE</small></div></div><div class="pr-meta">Fecha de medición: ${p.fecha.split('-').reverse().join('-')}<br>Perfil ${i + 1} de ${l.length}</div></div>
       <h1>${pcEsc(pcTitulo(p))}</h1>${pcSVG(r, {ev:pcEV, ancho:620, tinta:'#0A2240', suave:'#606F83', rojo:'#B23B3B'}).svg}
-      <div class="pr-section-label">Resultados</div><div class="pc-dos"><table class="pr-fields">${pcFilas(r).map(f => fila(f[0], f[1] + (f[3] === undefined ? '' : f[3] ? ' (cierra)' : ' (revisar)'))).join('')}${fila('Posición GPS del celular', p.gps ? `${p.gps.lat.toFixed(6)}, ${p.gps.lon.toFixed(6)} (±${Math.round(p.gps.prec)} m)` : '')}${fila('Observaciones', p.obs)}</table>${foto ? `<img class="pc-ft" src="${foto}" alt="">` : ''}</div>
-      ${r.faltan ? `<p class="pr-desc">Perfil incompleto: ${r.faltan} tramo(s) sin medir.</p>` : ''}<div class="pr-section-label">Detalle por tramo (m)</div>${pcTabla(r)}
+      <div class="pr-section-label">Resultados</div><div class="pc-dos"><table class="pr-fields">${pcFilas(r).map(f => fila(f[0], f[1] + (f[3] === undefined ? '' : f[3] ? ' (cierra)' : ' (revisar)'))).join('')}${fila('Posición GPS del celular', p.gps ? `${p.gps.lat.toFixed(6)}, ${p.gps.lon.toFixed(6)} (±${Math.round(p.gps.prec)} m)` : '')}${fila('Observaciones', p.obs)}</table>${foto && !p.marcas.length ? `<img class="pc-ft" src="${foto}" alt="">` : ''}</div>
+      ${r.faltan ? `<p class="pr-desc">Perfil incompleto: ${r.faltan} tramo(s) sin medir.</p>` : ''}<div class="pr-section-label">Detalle por tramo (m)</div>${pcTabla(r)}${foto && p.marcas.length ? `<div class="pc-fig"><div class="pr-section-label">Medidas sobre la foto</div>${await pcFotoInforme(foto, p.marcas)}</div>` : ''}
       <p class="pr-desc" style="margin-top:8px;">Medidas referenciales de terreno tomadas con distanciómetro láser. Los deslindes se dibujan donde se observaron: este perfil no los fija ni reemplaza un levantamiento con GNSS o estación total.</p></section>`; }
   let pa = pcEl('printArea'); if(!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
   pa.className = 'pc-print'; pa.innerHTML = h;
@@ -213,6 +217,7 @@ function pcEstadoLaser(e, t){
   pcEl('pcEst').innerHTML = c ? `<span class="pill ok"><span class="dot"></span> ${pcEsc(t)}</span>` : `<span class="hint">${pcEsc(e === 'reconectando' ? 'Reconectando, ' + t : t)}</span>`;
   pcEl('pcVivo').hidden = !c; if(c) pcEstadoLectura('Mide con el botón rojo del equipo: la medida cae en el campo marcado.');
   if(c && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { pcPantalla = w; }).catch(() => {}); else if(pcPantalla && e === 'desconectado'){ pcPantalla.release().catch(() => {}); pcPantalla = null; }
+  pcPintarMarcas();
 }
 function pcNuevoLaser(){ return new LaserBosch({onEstado:pcEstadoLaser, onLectura:pcRecibir, onLog:t => { pcLog.push(new Date().toLocaleTimeString('es-CL') + '  ' + t); if(pcLog.length > 200) pcLog.shift(); const e = pcEl('pcLog'); if(e){ e.textContent = pcLog.join('\n'); e.scrollTop = e.scrollHeight; } }}); }
 async function pcConectar(todos){
@@ -237,11 +242,15 @@ function renderPerfilCalle(){
     .pc-lz{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pc-lz .btn-sm{min-height:40px}.pc-val{font-family:var(--font-mono);font-weight:600;font-size:26px;line-height:1.2;margin:10px 0 2px}
     .pc-log{max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11px/1.5 var(--font-mono);background:var(--paper-sunken);border-radius:var(--radius-sm);padding:8px;margin:8px 0}
     .pc-dib svg{width:100%;height:auto;display:block}.pc-vacio{padding:22px 0;text-align:center}.pc-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.pc-cab h3{margin:0}.pc-cab select{font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)}
-    .pc-r{margin:12px 0;padding:6px 14px}#pcFoto img{display:block;max-width:100%;max-height:260px;border-radius:var(--radius-sm);margin:8px 0}.pc-diag>summary{cursor:pointer;font-size:12.5px;color:var(--ink-soft);padding:6px 0 0}#pcDet:empty{display:none}#pcDet{margin:0 0 6px}#main .pc-cuerpo>.field-inline2 .field-row{margin-bottom:6px}
+    .pc-r{margin:12px 0;padding:6px 14px}.pc-arch{position:relative;display:inline-flex;align-items:center;cursor:pointer}.pc-arch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pc-arch:focus-within{outline:2px solid var(--blueprint);outline-offset:2px}
+    .pc-ft-e{position:relative;max-width:560px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pc-ft-e img{display:block;width:100%;border-radius:var(--radius-sm)}.pc-ft-e svg{position:absolute;inset:0;width:100%;height:100%}.pc-ft-e.dib{touch-action:none;cursor:crosshair;outline:3px solid var(--blueprint);border-radius:var(--radius-sm)}
+    #pcFtA i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;cursor:move}#pcFtA i::after{content:'';position:absolute;inset:11px;border-radius:50%;border:3px solid #1565C0;background:rgba(255,255,255,.35);box-shadow:0 0 0 1.5px #fff}
+    .pc-lupa{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);background-repeat:no-repeat;background-color:#000;box-sizing:content-box;pointer-events:none}.pc-lupa::before,.pc-lupa::after{content:'';position:absolute;background:#D7263D}.pc-lupa::before{left:54px;top:35px;width:2px;height:40px}.pc-lupa::after{top:54px;left:35px;height:2px;width:40px}
+    #pcFtMsg{margin:8px 0}.pc-mk{display:flex;align-items:center;gap:6px;margin-top:8px}.pc-mk b{flex:none;width:20px;text-align:center;font-size:13px}.pc-mk input{min-width:0;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font-size:15px;flex:1}.pc-mk input[data-k]{flex:0 0 92px;font-family:var(--font-mono)}.pc-mk .btn-sm{flex:none;min-width:42px;min-height:42px}.pc-diag>summary{cursor:pointer;font-size:12.5px;color:var(--ink-soft);padding:6px 0 0}#pcDet:empty{display:none}#pcDet{margin:0 0 6px}#main .pc-cuerpo>.field-inline2 .field-row{margin-bottom:6px}
     .field-row textarea{padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font:15px var(--font-body);width:100%}
     #main [hidden]{display:none!important}.pc-esp2{margin-top:12px}#main .tool-view .pc-cuerpo details .field-row{display:flex;flex-direction:column;align-items:stretch;margin-bottom:10px}
     #pcRes table.data-table{font-size:11.5px}#pcRes table.data-table th{font-size:9.5px;letter-spacing:0}#pcRes table.data-table th,#pcRes table.data-table td{padding-left:4px;padding-right:4px}
-    @media print{.pc-print .pc-hoja{break-after:page}.pc-print .pc-hoja:last-child{break-after:auto}.pc-print svg{width:100%;height:auto}.pc-print .pc-dos{display:flex;gap:14px;align-items:flex-start}.pc-print .pc-dos table{flex:1}.pc-print .pc-ft{max-width:75mm;max-height:62mm;display:block}.pc-print tr,.pc-print .pc-dos{break-inside:avoid}.pc-print table.data-table{font-size:10.5px}.pc-print table.data-table th,.pc-print table.data-table td{padding:3px 6px;border-bottom:1px solid #E2E4E8;color:#0A2240}.pc-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    @media print{.pc-print .pc-hoja{break-after:page}.pc-print .pc-hoja:last-child{break-after:auto}.pc-print svg{width:100%;height:auto}.pc-print .pc-dos{display:flex;gap:14px;align-items:flex-start}.pc-print .pc-dos table{flex:1}.pc-print .pc-ft{max-width:75mm;max-height:62mm;display:block}.pc-print .pc-ftm{display:block;width:auto!important;height:auto;max-width:100%;max-height:150mm;margin:0 auto}.pc-print .pc-fig{break-inside:avoid;margin-top:8px}.pc-print tr,.pc-print .pc-dos{break-inside:avoid}.pc-print table.data-table{font-size:10.5px}.pc-print table.data-table th,.pc-print table.data-table td{padding:3px 6px;border-bottom:1px solid #E2E4E8;color:#0A2240}.pc-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style>
   <details class="field-card pleg" id="pgPerfil"${pcP().calle || pcP().tramos.length ? '' : ' open'}><summary>Perfil<span id="pgPerfilR"></span></summary><div>
     <div class="field-row"><label for="pcSel">Perfil en pantalla</label><select id="pcSel"></select></div>
@@ -264,11 +273,14 @@ function renderPerfilCalle(){
     <div class="pc-fijo" hidden><div class="field-inline2">${med('hi', 'Altura del equipo (m)')}${med('ht', 'Altura del punto apuntado (m)')}</div><p class="hint" style="margin:8px 0 10px;">Mide distancia y ángulo al final de cada tramo. Soleras y vados se miden aparte, con su ancho y altura directos.</p></div>
     </div></details>
   </div>
+  <details class="field-card pleg" id="pgFoto"><summary>Foto con medidas<span id="pgFotoR"></span></summary><div>
+    <div class="pc-chips" id="pcFtNueva"><label class="btn-sm pc-arch">📷 Tomar foto<input type="file" id="pcCam" accept="image/*" capture="environment"></label><label class="btn-sm pc-arch">Elegir de la galería<input type="file" id="pcGal" accept="image/*"></label></div>
+    <div id="pcFoto"></div>
+  </div></details>
   <details class="field-card pleg" id="pgReg"><summary>Control y registro<span id="pgRegR"></span></summary><div>
     <div class="field-inline2">${med('control', 'Ancho total medido directo (m)')}${med('tol', 'Diferencia aceptada (m)')}</div>
     <div class="field-inline2">${med('cota0', 'Cota del inicio (m, opcional)')}${p('fecha', 'Fecha', 'date')}</div>
     <div class="field-row"><label>Posición del celular</label><div class="pc-lz"><button type="button" class="btn-sm" id="pcGps">📍 Tomar GPS</button><span class="hint" id="pcGpsTxt"></span><button type="button" class="btn-sm" id="pcLib">Guardar en Libreta</button></div></div>
-    <div class="field-row"><label for="pcCam">Foto</label><input type="file" id="pcCam" accept="image/*" capture="environment"><div id="pcFoto"></div></div>
     <div class="field-row"><label for="pc_obs">Observaciones</label><textarea id="pc_obs" data-p="obs" rows="2"></textarea></div>
   </div></details>
   <details class="field-card pleg" id="pgRes"><summary>Resultados<span id="pgResR"></span></summary><div><div id="pcRes"></div>
@@ -284,7 +296,8 @@ function renderPerfilCalle(){
   main.querySelector('.tool-view').addEventListener('input', e => {
     const el = e.target, p = pcP();
     if(el.dataset.p){ if(el.tagName === 'SELECT') return; p[el.dataset.p] = el.value; if(['calle', 'km'].includes(el.dataset.p)){ const o = pcEl('pcSel').selectedOptions[0]; if(o) o.textContent = (pcDatos.perfiles.indexOf(p) + 1) + '. ' + pcTitulo(p); } }
-    else if(el.dataset.k){ const a = el.dataset.k.split(':'), t = p.tramos.find(x => x.id === a[1]); if(t) t[a[2]] = el.value; }
+    else if(el.dataset.mn){ const m = p.marcas.find(x => x.id === el.dataset.mn); if(m) m.n = el.value; }
+    else if(el.dataset.k){ const a = el.dataset.k.split(':'), t = (a[0] === 'f' ? p.marcas : p.tramos).find(x => x.id === a[1]); if(t) t[a[2]] = el.value; }
     else if(el.dataset.t === 'nota'){ const t = p.tramos.find(x => x.id === pcAbierto); if(t) t.nota = el.value; }
     else return;
     pcGuardar(); pcRefrescar();
@@ -322,7 +335,7 @@ function renderPerfilCalle(){
   en('pcEv', 'change', e => { pcEV = e.target.value; pcRefrescar(); });
   en('pcCon', 'click', () => pcConectar(false)); en('pcTodosBt', 'click', () => pcConectar(true));
   en('pcMed', 'click', () => pcLaser.medir().catch(e => pcEstadoLectura('No se pudo pedir la medida: ' + e.message)));
-  en('pcUndo', 'click', () => { const d = pcDeshacer; if(!d) return; Object.assign(d.obj, d.antes); pcActivo = d.activo; if(d.activo.startsWith('t:')) pcAbierto = d.activo.split(':')[1]; pcDeshacer = null; pcEstadoLectura('Medida deshecha: vuelve a medir.'); pcGuardar(); pcCamposPerfil(); pcPintarTramos(); pcRefrescar(); });
+  en('pcUndo', 'click', () => { const d = pcDeshacer; if(!d) return; Object.assign(d.obj, d.antes); pcActivo = d.activo; if(d.activo.startsWith('t:')) pcAbierto = d.activo.split(':')[1]; pcDeshacer = null; pcEstadoLectura('Medida deshecha: vuelve a medir.'); pcGuardar(); pcCamposPerfil(); pcPintarTramos(); pcRefrescar(); pcPintarMarcas(true); });
   en('pcCopiar', 'click', () => { const b = pcEl('pcCopiar'); navigator.clipboard.writeText(navigator.userAgent + '\n' + pcLog.join('\n')).then(() => { b.textContent = 'Copiado ✔'; }, () => { b.textContent = 'No se pudo copiar'; }).then(() => setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000)); });
   en('pcGps', 'click', () => {
     const p = pcP(), txt = pcEl('pcGpsTxt'); let mejor = null, fin = false; txt.textContent = 'Buscando señal…'; pcEl('pcGps').disabled = true;
@@ -331,8 +344,7 @@ function renderPerfilCalle(){
     const tm = setTimeout(() => cerrar('No se obtuvo posición.'), 10000);                 // se queda con la mejor lectura de 10 segundos
   });
   en('pcLib', 'click', e => { const p = pcP(), u = latLonToUTM(p.gps.lat, p.gps.lon); agregarPunto(p.km || 'Perfil', +u.este.toFixed(3), +u.norte.toFixed(3), null, 'Perfil de calle ' + p.calle + ' (GPS celular ±' + Math.round(p.gps.prec) + ' m)', {huso:u.zona, hemi:u.hemisferio, datum:'WGS84', sistema:'UTM'}); e.target.textContent = 'Guardado ✔'; setTimeout(() => { e.target.textContent = 'Guardar en Libreta'; }, 2000); });
-  en('pcCam', 'change', async e => { const f = e.target.files[0], p = pcP(); e.target.value = ''; if(!f) return; try{ const u = await pcFotoAchicar(f); await pcFotos('readwrite', s => s.put(u, p.id)); p.foto = true; pcGuardar(); pcPintarFoto(); pcRefrescar(); }catch(x){ pcEl('pcFoto').innerHTML = '<p class="err-msg">No se pudo guardar la foto.</p>'; } });
-  pcEl('pcFoto').addEventListener('click', e => { if(e.target.id === 'pcFotoX'){ const p = pcP(); p.foto = false; pcFotos('readwrite', s => s.delete(p.id)).catch(() => {}); pcGuardar(); pcPintarFoto(); pcRefrescar(); } });
+  pcFotoEventos();
   en('pcPdf', 'click', pcInforme); en('pcXls', 'click', pcExcel); en('pcDxf', 'click', pcDescargarDXF);
   if(pcLaser && pcLaser.conectado) pcEstadoLaser('conectado', pcLaser.dev.name || 'Medidor Bosch');
   pcActivo = pcSiguiente(pcP()); pcAbierto = pcActivo ? pcActivo.split(':')[1] : null; pcTodo();
@@ -349,7 +361,8 @@ const RECORRIDO = () => {
     pcEl('pcCajaDib').hidden ? {el:q('#pgRes summary'), t:'5 · Revisa el resultado', d:'Con la primera medida aparece el dibujo acotado, sin botón de calcular. Aquí se despliegan los anchos, pendientes y cotas.'}
       : {el:q('.pc-cab'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. Aquí cambias la exageración de las alturas.'},
     {el:fila('pc_control'), t:'6 · Controla el cierre', d:'Mide el ancho total de una vez y anótalo aquí: la app avisa si la suma de los tramos no coincide.'},
-    {el:pcEl('pcPdf').parentNode, t:'7 · Exporta', d:'Descarga el informe PDF, el Excel o el DXF para CAD, de este perfil o de todos.'}
+    {el:q('#pgFoto summary'), t:'7 · Mide sobre la foto', d:'Toma una foto y dibuja flechas encima: cada medida del Bosch, o digitada, queda escrita en la imagen y sale en el informe.'},
+    {el:pcEl('pcPdf').parentNode, t:'8 · Exporta', d:'Descarga el informe PDF, el Excel o el DXF para CAD, de este perfil o de todos.'}
   ];
 };
 const RENDERERS = { perfilCalle: renderPerfilCalle };

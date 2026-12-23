@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.8.0 · v58 | `topocalc/service-worker.js` → `topocalc-v58` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.9.0 · v59 | `topocalc/service-worker.js` → `topocalc-v59` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.9.0 · v59** — Perfil de Calle: medidas sobre la foto (`foto.js`): flechas con valor del láser o digitado, nombre opcional, lupa al ajustar, foto descargable; salen en el PDF y el Excel.
 - **1.8.0 · v58** — Paneles plegables reutilizables (`details.pleg` en `estilo.css`; `ayuda.js` recuerda si quedaron abiertos y el recorrido los abre mientras muestra el paso), estrenados en Perfil de Calle. Recorrido guiado de Perfil de Calle corregido: una herramienta puede declarar sus pasos en `RECORRIDO`.
 - **1.7.0 · v57** — «Perfil de Calle» visible en el grupo Herramientas; conexión comprobada con un Bosch GLM 100-25 C real.
 - **1.6.0 · v56** — Herramienta nueva «Perfil de Calle», publicada oculta para prueba: perfil transversal en terreno con medidor láser Bosch por Web Bluetooth (`laser.js`) o medidas digitadas; dibujo, control de cierre, PDF, Excel y DXF (`calculo.js`).

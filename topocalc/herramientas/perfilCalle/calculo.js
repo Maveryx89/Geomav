@@ -33,7 +33,7 @@ function pcTramo(tipo, previos){
 }
 function pcPlantilla(k){ const o = []; PC_PLANTILLAS[k].t.forEach(x => o.push(pcTramo(x, o))); return o; }
 function pcHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // fecha local, no UTC
-function pcPerfil(){ return {id:pcId(), calle:'', km:'', fecha:pcHoy(), metodo:'tramo', hi:'', ht:'', cota0:'', control:'', tol:'0,02', obs:'', gps:null, foto:false, tramos:[]}; }
+function pcPerfil(){ return {id:pcId(), calle:'', km:'', fecha:pcHoy(), metodo:'tramo', hi:'', ht:'', cota0:'', control:'', tol:'0,02', obs:'', gps:null, foto:false, marcas:[], tramos:[]}; }
 /* ¿El tramo se mide con distancia inclinada + ángulo? Con equipo fijo, todo menos soleras y vados (su altura se mide directa: el ángulo no alcanza esa precisión). */
 function pcInclinado(perfil, t){ const T = PC_TIPOS[t.tipo]; return !T.punto && !T.escalon && (perfil.metodo === 'fijo' || t.modo === 'i'); }
 
@@ -186,7 +186,7 @@ function pcHojas(perfiles){
     let nom = ((i + 1) + ' ' + (p.km || p.calle || 'Perfil')).replace(/[\[\]:*?\/\\]/g, '-').slice(0, 28); while(usados.has(nom)) nom += '_'; usados.add(nom);
     hojas.push([nom, [[pcTitulo(p)], ['Fecha', p.fecha], [], ['N°', 'Tramo', 'Ancho (m)', 'Desnivel (m)', 'Pendiente (%)', 'Profundidad (m)', 'Dist. inicio (m)', 'Dist. fin (m)', r.conCota ? 'Cota inicio (m)' : 'Cota rel. inicio (m)', r.conCota ? 'Cota fin (m)' : 'Cota rel. fin (m)', 'Nota'],
       ...r.tr.map(q => [q.i + 1, q.T.n, q.ok ? (q.T.punto ? '' : v(q.a)) : 'falta', q.ok && !q.T.punto ? v(q.d) : '', q.T.escalon ? '' : v(q.pend, 2), v(q.prof), v(q.x0), v(q.x1), v(r.z00 + q.z0), v(r.z00 + q.z1), q.t.nota]),
-      [], ['', 'Ancho total', v(r.total), v(r.desnivel)], ['', 'Medidas referenciales de terreno: no fijan deslinde.']]]);
+      [], ['', 'Ancho total', v(r.total), v(r.desnivel)], ...(p.marcas.length ? [[], ['Medidas sobre la foto'], ['N°', 'Nombre', 'Medida (m)'], ...p.marcas.map((m, k) => [k + 1, m.n, isNaN(pcNum(m.v)) ? 'falta' : v(pcNum(m.v))]), []] : []), ['', 'Medidas referenciales de terreno: no fijan deslinde.']]]);
   });
   return [['Resumen', res], ...hojas];
 }
