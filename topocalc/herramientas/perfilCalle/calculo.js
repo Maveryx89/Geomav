@@ -1,21 +1,22 @@
 "use strict";
 /* Perfil de calle: tipos de tramo, cálculo, dibujo y archivos (DXF, Excel). Sin acceso a la pantalla: se puede probar con Node.
    El perfil avanza de izquierda a derecha; x = distancia horizontal acumulada, z = cota. */
+/* e = espesor con que se dibuja (m); sin e (talud, foso) la superficie es el terreno. No interviene en ningún cálculo. */
 const PC_TIPOS = {
   deslinde:  {n:'Deslinde',    c:'#B23B3B', aci:1,   punto:true},
-  antejardin:{n:'Antejardín',  c:'#7FA36B', aci:92},
-  vereda:    {n:'Vereda',      c:'#B9AE9C', aci:9},
-  verde:     {n:'Área verde',  c:'#5E9A5A', aci:3},
-  ciclovia:  {n:'Ciclovía',    c:'#C97B4A', aci:30},
+  antejardin:{n:'Antejardín',  c:'#7FA36B', aci:92, e:0.10},
+  vereda:    {n:'Vereda',      c:'#B9AE9C', aci:9, e:0.07},
+  verde:     {n:'Área verde',  c:'#5E9A5A', aci:3, e:0.10},
+  ciclovia:  {n:'Ciclovía',    c:'#C97B4A', aci:30, e:0.12},
   solera:    {n:'Solera',      c:'#5F6B7A', aci:8,   escalon:true},
-  vado:      {n:'Vado',        c:'#D9A441', aci:40,  escalon:true, rampa:true},
-  cuneta:    {n:'Cuneta',      c:'#3F8FB0', aci:5,   canal:true},
-  calzada:   {n:'Calzada',     c:'#4A4F57', aci:7},
-  berma:     {n:'Berma',       c:'#A58A63', aci:32},
-  mediana:   {n:'Mediana',     c:'#86A97A', aci:94},
+  vado:      {n:'Vado',        c:'#D9A441', aci:40, e:0.12,  escalon:true, rampa:true},
+  cuneta:    {n:'Cuneta',      c:'#3F8FB0', aci:5, e:0.10,   canal:true},
+  calzada:   {n:'Calzada',     c:'#4A4F57', aci:7, e:0.20},
+  berma:     {n:'Berma',       c:'#A58A63', aci:32, e:0.20},
+  mediana:   {n:'Mediana',     c:'#86A97A', aci:94, e:0.10},
   talud:     {n:'Talud',       c:'#8C6F4A', aci:34},
   foso:      {n:'Foso / canal',c:'#2C6B7E', aci:150, canal:true},
-  otro:      {n:'Otro',        c:'#8E8E9A', aci:6}
+  otro:      {n:'Otro',        c:'#8E8E9A', aci:6, e:0.10}
 };
 const PC_PLANTILLAS = {
   urbana: {n:'Calle urbana', t:['deslinde','vereda','solera','calzada','calzada','solera','vereda','deslinde']},
@@ -27,7 +28,7 @@ let _pcId = 0;
 function pcId(){ return Date.now().toString(36) + (_pcId++).toString(36) + Math.random().toString(36).slice(2, 5); }
 function pcNum(s){ if(typeof s === 'number') return s; s = String(s == null ? '' : s).trim().replace(',', '.'); return /^[+\-]?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; }
 function pcTramo(tipo, previos){
-  const t = {id:pcId(), tipo, modo:'h', a:'', d:'', p:'', L:'', ang:'', alt:'', sent:'baja', prof:'', forma:'V', fondo:'', nota:''};
+  const t = {id:pcId(), tipo, modo:'h', a:'', d:'', p:'', L:'', ang:'', alt:'', sent:'baja', prof:'', forma:'V', fondo:'', esp:'', nota:''};
   if(PC_TIPOS[tipo].escalon) t.sent = (previos || []).some(x => ['calzada','berma','cuneta'].includes(x.tipo)) ? 'sube' : 'baja';   // la primera solera baja a la calzada, la segunda sube
   return t;
 }
@@ -107,6 +108,23 @@ function pcSeparar(c, s, lo, hi){
 }
 function pcRelieve(r){ let a = Infinity, b = -Infinity; r.tr.forEach(q => q.pts.forEach(p => { a = Math.min(a, p[1]); b = Math.max(b, p[1]); })); return isFinite(a) ? [a, b] : [0, 0]; }
 
+/* Cuerpo del tramo bajo la superficie, como polígono cerrado [x, z]; null si es solo terreno.
+   Solera tipo A: 30 cm de alto, 16 cm en la base y hasta media altura, y ahí la cara hacia la calzada se inclina hasta el ancho superior (12 cm). */
+function pcCuerpo(q, r){
+  if(!q.ok || q.T.punto) return null;
+  if(q.T.escalon && !q.T.rampa){
+    if(!(q.a > 0)) return null; const h = Math.abs(q.d), H = Math.max(.30, h + .12), zs = Math.max(q.z0, q.z1), k = q.t.sent === 'sube' ? -1 : 1, cara = k > 0 ? q.x1 : q.x0, atras = k > 0 ? q.x0 : q.x1;
+    return [[atras, zs], [cara, zs], [cara + k * .04, zs - H / 2], [cara + k * .04, zs - H], [atras, zs - H]];
+  }
+  const n = pcNum(q.t.esp), e = isNaN(n) ? q.T.e || 0 : Math.abs(n), p = q.pts.filter((v, i, l) => !i || Math.hypot(v[0] - l[i - 1][0], v[1] - l[i - 1][1]) > 1e-9); if(!(e > 0) || p.length < 2) return null;
+  const an = r && r.tr[q.i - 1], de = r && r.tr[q.i + 1], pie = (v, sent) => v && v.ok && v.a > 0 && v.T.escalon && !v.T.rampa && v.t.sent === sent;          // la calzada llega hasta el pie de la solera (4 cm)
+  if(!q.prof && q.a > .1){ const m = q.d / q.a; if(pie(an, 'baja')) p[0] = [q.x0 + .04, q.z0 + .04 * m]; if(pie(de, 'sube')) p[p.length - 1] = [q.x1 - .04, q.z1 - .04 * m]; }
+  if(!q.prof) return p.concat(p.slice().reverse().map(v => [v[0], v[1] - e]));
+  const nor = p.slice(1).map((v, i) => { const a = p[i], L = Math.hypot(v[0] - a[0], v[1] - a[1]); return [(v[1] - a[1]) / L, -(v[0] - a[0]) / L]; });          // cunetas: el espesor sigue la forma de las paredes
+  return p.concat(p.map((v, i) => { const a = nor[Math.max(i - 1, 0)], b = nor[Math.min(i, nor.length - 1)], k = e / Math.max(.3, 1 + a[0] * b[0] + a[1] * b[1]); return i && i < p.length - 1 ? [v[0] + (a[0] + b[0]) * k, v[1] + (a[1] + b[1]) * k] : Math.abs(a[1]) < .05 ? [v[0] + a[0] * e, v[1]] : [v[0], v[1] - e / Math.abs(a[1])]; }).reverse());
+}
+function pcFondo(r){ return Math.min(pcRelieve(r)[0], ...r.tr.flatMap(q => (pcCuerpo(q, r) || []).map(v => v[1]))); }
+
 function pcSVG(r, op){
   op = op || {}; const W = op.ancho || 360, mx = 13, INK = op.tinta || 'var(--ink)', SOFT = op.suave || 'var(--ink-soft)', RED = op.rojo || 'var(--danger)', F = 'font-family="Inter,system-ui,sans-serif"';
   if(!(r.total > 0)) return {svg:'', ev:1};
@@ -114,11 +132,16 @@ function pcSVG(r, op){
   let ev = pcNum(op.ev); if(isNaN(ev)){ ev = 1; for(const e of [1, 2, 5, 10]){ ev = e; if(rel * sx * e >= 24) break; } if(rel * sx * ev > 90 && ev > 1) ev = [1, 2, 5, 10].filter(e => rel * sx * e <= 90).pop() || 1; }
   const fs = 9, filas = r.tr.filter(q => q.ok);
   const nom = q => q.T.punto ? q.T.n : `${q.T.n} ${pcFmt(q.a, 2)}${q.T.escalon ? ' h ' + pcFmt(Math.abs(q.d), 2) : q.prof ? ' prof. ' + pcFmt(q.prof, 2) : ''}`;
-  const alto = Math.max(...filas.map(q => nom(q).length)) * fs * 0.56 + 6, yTop = alto + 16, Y = z => yTop + (zM - z) * sx * ev, yB = Y(zm) + 16;
+  const alto = Math.max(...filas.map(q => nom(q).length)) * fs * 0.56 + 6, yTop = alto + 16, Y = z => yTop + (zM - z) * sx * ev, yB = Y(pcFondo(r)) + 12;
   let s = '';
   const pos = pcSeparar(filas.map(q => X((q.x0 + q.x1) / 2)), fs + 2.5, 7, W - 7);
-  filas.forEach(q => { if(q.T.punto) return; s += `<path d="M${q.pts.map(p => X(p[0]).toFixed(2) + ' ' + Y(p[1]).toFixed(2)).join('L')}L${X(q.x1).toFixed(2)} ${yB.toFixed(2)}L${X(q.x0).toFixed(2)} ${yB.toFixed(2)}Z" fill="${q.T.c}" fill-opacity="${op.tinta ? .55 : .62}"/>`; });
-  s += `<path d="M${filas.map(q => q.pts.map(p => X(p[0]).toFixed(2) + ' ' + Y(p[1]).toFixed(2)).join('L')).join('L')}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const via = l => l.map(p => X(p[0]).toFixed(2) + ' ' + Y(p[1]).toFixed(2)).join('L'), sup = filas.flatMap(q => q.pts), sol = q => q.T.escalon && !q.T.rampa;
+  s += `<defs><pattern id="pcTierra" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#C9B08E"/><path d="M1.5 3.2l1.6-1.6M6 7.6l1.6-1.6" stroke="#8A6B45" stroke-width=".7"/><circle cx="6.4" cy="2.6" r=".55" fill="#8A6B45"/><circle cx="2.4" cy="6.8" r=".45" fill="#8A6B45"/></pattern></defs>`;
+  s += `<path d="M${via(sup)}L${X(sup[sup.length - 1][0]).toFixed(2)} ${yB.toFixed(2)}L${X(sup[0][0]).toFixed(2)} ${yB.toFixed(2)}Z" fill="url(#pcTierra)"/>`;
+  const cuerpo = q => { const c = pcCuerpo(q, r); if(c) s += `<path d="M${via(c)}Z" fill="${sol(q) ? '#C3C8CF' : q.T.c}" stroke="${sol(q) ? '#2B3440' : '#3A3F47'}" stroke-width="${sol(q) ? .9 : .5}" stroke-linejoin="round"/>`; };
+  filas.filter(q => q.prof).forEach(cuerpo); filas.filter(q => !q.prof && !sol(q)).forEach(cuerpo);          // las paredes de una cuneta quedan detrás de lo vecino
+  s += `<path d="M${filas.map(q => via(q.pts)).join('L')}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  filas.filter(sol).forEach(cuerpo);
   filas.forEach((q, k) => {
     const xc = X((q.x0 + q.x1) / 2), yc = Y((q.pts.length === 3 && q.T.escalon ? Math.max(q.z0, q.z1) : (q.z0 + q.z1) / 2)), col = q.T.punto ? RED : INK;
     s += `<path d="M${pos[k].toFixed(2)} ${alto + 1}V${alto + 5}L${xc.toFixed(2)} ${alto + 12}V${(yc - 1.5).toFixed(2)}" fill="none" stroke="${q.T.punto ? RED : SOFT}" stroke-width=".5"/>`;
@@ -133,7 +156,7 @@ function pcSVG(r, op){
   if(gc.length){ let b = false; gc.forEach(g => { b = cota(g.x0, g.x1, `Calzada ${pcFmt(g.x1 - g.x0, 2)}`, INK) || b; }); y += b ? 24 : 16; }
   if(r.entreDeslindes !== null && r.entreDeslindes > 0){ y += cota(r.dl0, r.dl1, `Entre deslindes ${pcFmt(r.entreDeslindes, 2)}`, RED) ? 24 : 16; }
   if(r.entreDeslindes === null || Math.abs(r.entreDeslindes - r.total) > 5e-4) y += cota(0, r.total, `Total ${pcFmt(r.total, 2)}`, INK) ? 24 : 16;
-  s += `<text x="${W - 4}" y="${y + 1}" text-anchor="end" font-size="7" fill="${SOFT}" ${F}>Medidas en m · ${ev === 1 ? 'sin exageración vertical' : 'alturas exageradas ' + String(ev).replace('.', ',') + '×'}</text>`;
+  s += `<text x="${W - 4}" y="${y + 1}" text-anchor="end" font-size="7" fill="${SOFT}" ${F}>Medidas en m · ${ev === 1 ? 'sin exageración vertical' : 'alturas exageradas ' + String(ev).replace('.', ',') + '×'} · espesores de referencia, no medidos</text>`;
   return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${(y + 6).toFixed(1)}" role="img" aria-label="Perfil transversal de la calle">${s}</svg>`, ev};
 }
 
@@ -142,15 +165,16 @@ function pcAscii(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/
 function pcTitulo(p){ return [p.calle || 'Calle sin nombre', p.km ? (/^\d/.test(p.km) ? 'Km ' : '') + p.km : ''].filter(Boolean).join(' · '); }
 function pcDXF(perfiles){
   const e = [], n = v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(4);
-  const capas = [['PERFIL', 7], ['GUITARRA', 8], ['TEXTOS', 7], ['COTAS', 2]].concat(Object.keys(PC_TIPOS).map(k => [k.toUpperCase(), PC_TIPOS[k].aci]));
+  const capas = [['PERFIL', 7], ['GUITARRA', 8], ['ESPESORES', 8], ['TEXTOS', 7], ['COTAS', 2]].concat(Object.keys(PC_TIPOS).map(k => [k.toUpperCase(), PC_TIPOS[k].aci]));
   const linea = (c, a, b) => e.push('0', 'LINE', '8', c, '10', n(a[0]), '20', n(a[1]), '30', '0', '11', n(b[0]), '21', n(b[1]), '31', '0');
   const poli = (c, pts) => { e.push('0', 'POLYLINE', '8', c, '66', '1', '10', '0', '20', '0', '30', '0', '70', '0'); pts.forEach(p => e.push('0', 'VERTEX', '8', c, '10', n(p[0]), '20', n(p[1]), '30', '0')); e.push('0', 'SEQEND', '8', c); };
   const texto = (c, x, y, h, t, rot, centro) => { e.push('0', 'TEXT', '8', c, '10', n(x), '20', n(y), '30', '0', '40', n(h), '1', pcAscii(t), '50', String(rot || 0)); if(centro) e.push('72', '1', '11', n(x), '21', n(y), '31', '0'); };
   let y0 = 0;
   perfiles.forEach(p => {
     const r = pcResolver(p); if(!(r.total > 0)) return;
-    const [zm, zM] = pcRelieve(r), S = (x, z) => [x, y0 + z - zM], H = 0.09, tr = r.tr.filter(q => q.ok), base = y0 - (zM - zm) - 0.5;
+    const [zm, zM] = pcRelieve(r), S = (x, z) => [x, y0 + z - zM], H = 0.09, tr = r.tr.filter(q => q.ok), base = y0 - (zM - Math.min(zm, pcFondo(r) + 0.35)) - 0.5;
     texto('TEXTOS', 0, y0 + 2.2, 0.2, pcTitulo(p) + (p.fecha ? '  -  ' + p.fecha : ''));
+    tr.forEach(q => { const c = pcCuerpo(q, r); if(c) poli('ESPESORES', c.concat([c[0]]).map(v => S(v[0], v[1]))); });
     tr.forEach(q => { const c = q.t.tipo.toUpperCase();
       if(q.T.punto){ linea(c, [q.x0, y0 + 0.2], S(q.x0, zm - 0.5)); }
       else poli(c, q.pts.map(v => S(v[0], v[1]))); });

@@ -125,6 +125,7 @@ function pcPintarTramos(){
       if(T.escalon) mas += `<div class="field-row"><label for="pcSent">Hacia la derecha</label><select id="pcSent" data-t="sent">${op([['baja', '↓ Baja a la calzada'], ['sube', '↑ Sube desde la calzada']], t.sent)}</select></div>`;
       else if(!T.punto && p.metodo !== 'fijo') mas += `<div class="field-row"><label for="pcModo">Cómo se mide</label><select id="pcModo" data-t="modo">${op([['h', 'Ancho + desnivel'], ['p', 'Ancho + pendiente %'], ['i', 'Inclinada + ángulo']], t.modo)}</select></div>`;
       if(T.canal) mas += `<div class="field-row"><label for="pcForma">Forma</label><select id="pcForma" data-t="forma">${op([['V', 'Triangular (V)'], ['T', 'Trapecial'], ['R', 'Rectangular']], t.forma)}</select></div>`;
+      if(!T.punto && !(T.escalon && !T.rampa)) mas += `<div class="field-row"><label for="pcEsp">Espesor en el dibujo (m)</label><input type="text" inputmode="decimal" id="pcEsp" data-t="esp" value="${pcEsc(t.esp)}" placeholder="${T.e ? pcFmt(T.e, 2) : 'solo tierra'}"></div>`;
       mas += `</div><div class="field-row"><label for="pcNota">Nota</label><input type="text" id="pcNota" data-t="nota" value="${pcEsc(t.nota)}" placeholder="${T.punto ? 'ej. cierro, reja, muro' : 'ej. hormigón, en mal estado'}"></div>
         <div class="pc-chips"><button type="button" class="btn-sm" data-ac="sub" aria-label="Mover antes">↑</button><button type="button" class="btn-sm" data-ac="baj" aria-label="Mover después">↓</button>${t.tipo === 'calzada' ? '<button type="button" class="btn-sm" data-ac="eje">Dividir en el eje</button>' : ''}<button type="button" class="btn-sm" data-ac="dup">Duplicar</button><button type="button" class="btn-sm pc-rojo" data-ac="del">Quitar</button></div>`;
       const campos = pcCampos(p, t), det = pcDetalle(q);
@@ -218,7 +219,7 @@ async function pcInforme(){
       <h1>${pcEsc(pcTitulo(p))}</h1>${pcSVG(r, {ev:pcEV, ancho:620, tinta:'#0A2240', suave:'#606F83', rojo:'#B23B3B'}).svg}
       <div class="pr-section-label">Resultados</div><div class="pc-dos"><table class="pr-fields">${pcFilas(r).map(f => fila(f[0], f[1] + (f[3] === undefined ? '' : f[3] ? ' (cierra)' : ' (revisar)'))).join('')}${fila('Posición GPS del celular', p.gps ? `${p.gps.lat.toFixed(6)}, ${p.gps.lon.toFixed(6)} (±${Math.round(p.gps.prec)} m)` : '')}${fila('Observaciones', p.obs)}</table>${foto && !p.marcas.length ? `<img class="pc-ft" src="${foto}" alt="">` : ''}</div>
       ${r.faltan ? `<p class="pr-desc">Perfil incompleto: ${r.faltan} tramo(s) sin medir.</p>` : ''}<div class="pr-section-label">Detalle por tramo (m)</div>${pcTabla(r)}${p.sueltas.length ? `<div class="pr-section-label">Medidas sueltas</div><table class="pr-fields">${p.sueltas.map((s, k) => fila(`${k + 1}. ${pcEsc(s.n) || 'Sin nombre'}`, isNaN(pcSueltaVal(s)) ? 'sin medir' : s.v + (s.m.L === null ? '°' : ' m') + (pcSueltaTxt(s) && s.m.L !== null ? ' (' + pcSueltaTxt(s) + ')' : ''))).join('')}</table>` : ''}${foto && p.marcas.length ? `<div class="pc-fig"><div class="pr-section-label">Medidas sobre la foto</div>${await pcFotoInforme(foto, p.marcas)}</div>` : ''}
-      <p class="pr-desc" style="margin-top:8px;">Medidas referenciales de terreno tomadas con distanciómetro láser. Los deslindes se dibujan donde se observaron: este perfil no los fija ni reemplaza un levantamiento con GNSS o estación total.</p></section>`; }
+      <p class="pr-desc" style="margin-top:8px;">Los espesores bajo la superficie son de referencia, no medidos. Medidas referenciales de terreno tomadas con distanciómetro láser. Los deslindes se dibujan donde se observaron: este perfil no los fija ni reemplaza un levantamiento con GNSS o estación total.</p></section>`; }
   let pa = pcEl('printArea'); if(!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
   pa.className = 'pc-print'; pa.innerHTML = h;
   await Promise.all([...pa.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
@@ -332,7 +333,7 @@ function renderPerfilCalle(){
     if(el.dataset.p){ if(el.tagName === 'SELECT') return; p[el.dataset.p] = el.value; if(['calle', 'km'].includes(el.dataset.p)){ const o = pcEl('pcSel').selectedOptions[0]; if(o) o.textContent = (pcDatos.perfiles.indexOf(p) + 1) + '. ' + pcTitulo(p); } }
     else if(el.dataset.mn){ const m = p.marcas.find(x => x.id === el.dataset.mn); if(m) m.n = el.value; }
     else if(el.dataset.k){ const a = el.dataset.k.split(':'), t = (a[0] === 'f' ? p.marcas : p.tramos).find(x => x.id === a[1]); if(t) t[a[2]] = el.value; }
-    else if(el.dataset.t === 'nota'){ const t = p.tramos.find(x => x.id === pcAbierto); if(t) t.nota = el.value; }
+    else if(['nota', 'esp'].includes(el.dataset.t)){ const t = p.tramos.find(x => x.id === pcAbierto); if(t) t[el.dataset.t] = el.value; }
     else return;
     pcGuardar(); pcRefrescar();
   });
@@ -365,7 +366,7 @@ function renderPerfilCalle(){
   pcEl('pcTramos').addEventListener('toggle', e => { if(e.target.id === 'pcMasOp' && !document.querySelector('.tour-capa') && !e.target.closest('.pc-tr').querySelector('.pc-fila i[data-punto]')) pcMas = e.target.open; }, true);
   en('pcSel', 'change', e => pcIr(e.target.value));
   en('pcNvo', 'click', () => { const n = pcPerfil(); n.calle = pcP().calle; pcDatos.perfiles.push(n); pcIr(n.id); pcEl('pgPerfil').open = true; });
-  en('pcRep', 'click', () => { const o = pcP(), n = pcPerfil(); ['calle', 'metodo', 'tol'].forEach(k => n[k] = o[k]); n.tramos = o.tramos.map(t => Object.assign(pcTramo(t.tipo), {modo:t.modo, sent:t.sent, forma:t.forma})); pcDatos.perfiles.push(n); pcIr(n.id); pcEl('pgPerfil').open = true; pcEl('pc_km').focus(); });
+  en('pcRep', 'click', () => { const o = pcP(), n = pcPerfil(); ['calle', 'metodo', 'tol'].forEach(k => n[k] = o[k]); n.tramos = o.tramos.map(t => Object.assign(pcTramo(t.tipo), {modo:t.modo, sent:t.sent, forma:t.forma, esp:t.esp})); pcDatos.perfiles.push(n); pcIr(n.id); pcEl('pgPerfil').open = true; pcEl('pc_km').focus(); });
   en('pcBor', 'click', e => pcConfirmar(e.target, () => { const o = pcP(); pcFotos('readwrite', s => s.delete(o.id)).catch(() => {}); pcDatos.perfiles = pcDatos.perfiles.filter(x => x !== o); if(!pcDatos.perfiles.length) pcDatos.perfiles.push(pcPerfil()); pcIr(pcDatos.perfiles[pcDatos.perfiles.length - 1].id); }));
   en('pcEv', 'change', e => { pcEV = e.target.value; pcRefrescar(); });
   en('pcCon', 'click', () => pcConectar(false)); en('pcTodosBt', 'click', () => pcConectar(true));
