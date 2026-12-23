@@ -756,3 +756,13 @@ main{padding-top:12px;}
 .pleg-sub{border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:var(--paper-raised); margin-top:6px;}
 .pleg-sub > summary{min-height:40px; padding:6px 10px; font-size:13px;}
 .pleg-sub > div{padding:4px 10px 10px;}
+/* Varios desplegables por fila:  <div class="pleg-grupo"> … </div>. El resumen va bajo el título; el que se abre ocupa todo el ancho. */
+.pleg-grupo{display:flex; flex-wrap:wrap; gap:8px; margin-top:-4px;}
+.pleg-grupo > details{flex:1 1 calc(50% - 4px); min-width:0; margin:0 !important;}
+.pleg-grupo > details[open]{flex-basis:100%;}
+.pleg-grupo > details > summary{display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; gap:3px 6px; min-height:62px;}
+.pleg-grupo > details:not([open]) > summary{height:100%;}
+.pleg-grupo > details > summary > span{grid-area:2 / 1 / 3 / 3; text-align:left;}
+.pleg-grupo > details > summary::after{grid-area:1 / 2;}
+.pleg-grupo > .pleg-sub > summary{min-height:56px;}
+@media (min-width:600px){.pleg-grupo > .pleg{flex-basis:30%;}}
