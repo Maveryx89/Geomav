@@ -209,7 +209,7 @@ const GRUPOS = [
  {
   "id": "herramientas",
   "nombre": "Herramientas",
-  "desc": "Utilidades de apoyo: visores de video y 360°, editor de tours, alineación de fotos, efectos de foto, Dolly Zoom en cámara, efectos de video y fotos a video",
+  "desc": "Utilidades de apoyo: perfil de calle con láser Bluetooth, visores de video y 360°, editor de tours, alineación de fotos, efectos de foto, Dolly Zoom en cámara, efectos de video y fotos a video",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"14\" width=\"30\" height=\"20\" rx=\"2\"/><path d=\"M15 14v-4h10v4M5 23h30\"/><rect x=\"17\" y=\"20\" width=\"6\" height=\"6\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".15\"/></svg>",
   "tools": [
    "visorVideo",
@@ -218,7 +218,8 @@ const GRUPOS = [
    "efectosFoto",
    "dollyZoomVivo",
    "efectosVideo",
-   "fotosSecuencia"
+   "fotosSecuencia",
+   "perfilCalle"
   ]
  }
 ];
@@ -228,7 +229,7 @@ const CATALOGO = {
   "desc": "Perfil transversal en terreno: calzada, solera, cuneta, berma, vereda, vado y deslinde, con láser Bluetooth",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 18h7v5l9-1.5 9 1.5v-5h7\"/><path d=\"M4 18v13h32V18\" stroke-dasharray=\"2 2.4\" stroke-width=\"1.1\"/><path d=\"M11 12h18M11 9.5v5M29 9.5v5\" stroke-width=\"1.2\"/></svg>",
   "grupo": "herramientas",
-  "oculta": true,
+  "oculta": false,
   "migrada": true
  },
  "cierreGNSS": {
