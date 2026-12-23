@@ -390,7 +390,7 @@ function renderPerfilCalle(){
   en('pcNvo', 'click', () => { const n = pcPerfil(); n.calle = pcP().calle; pcDatos.perfiles.push(n); pcIr(n.id); pcEl('pgPerfil').open = true; });
   en('pcRep', 'click', () => { const o = pcP(), n = pcPerfil(); ['calle', 'metodo', 'tol'].forEach(k => n[k] = o[k]); n.tramos = o.tramos.map(t => Object.assign(pcTramo(t.tipo), {modo:t.modo, sent:t.sent, forma:t.forma, esp:t.esp})); pcDatos.perfiles.push(n); pcIr(n.id); pcEl('pgPerfil').open = true; pcEl('pc_km').focus(); });
   en('pcBor', 'click', e => pcConfirmar(e.target, () => { const o = pcP(); pcFotos('readwrite', s => s.delete(o.id)).catch(() => {}); pcDatos.perfiles = pcDatos.perfiles.filter(x => x !== o); if(!pcDatos.perfiles.length) pcDatos.perfiles.push(pcPerfil()); pcIr(pcDatos.perfiles[pcDatos.perfiles.length - 1].id); }));
-  en('pcEv', 'click', () => { const l = [1, 2, 5, 10]; pcEV = l[(l.indexOf(pcEVv) + 1) % l.length]; pcRefrescar(); });
+  en('pcEv', 'click', () => { const l = [1, 2, 3, 4, 5, 10]; pcEV = l[(l.indexOf(pcEVv) + 1) % l.length]; pcRefrescar(); });
   en('pcCon', 'click', () => pcConectar(false)); en('pcTodosBt', 'click', () => pcConectar(true));
   en('pcMed', 'click', () => pcLaser.medir().catch(e => pcEstadoLectura('No se pudo pedir la medida: ' + e.message)));
   en('pcUndo', 'click', () => { const d = pcDeshacer; if(!d) return; Object.assign(d.obj, d.antes); pcActivo = d.activo; if(d.activo.startsWith('t:')) pcAbierto = d.activo.split(':')[1]; pcDeshacer = null; pcEstadoLectura('Medida deshecha: vuelve a medir.'); pcGuardar(); pcCamposPerfil(); pcPintarTramos(); pcRefrescar(); pcPintarMarcas(true); });
@@ -417,7 +417,7 @@ const RECORRIDO = () => {
     vacio ? {el:pcEl('pcChips'), t:'4 · Mide', d:'Con estos botones agregas tramos sueltos. Al medir con el botón rojo del Bosch, cada medida cae en el campo marcado y pasa al siguiente.'}
           : {el:q('input.pc-esp') || q('.pc-fila'), t:'4 · Mide', d:'La medida del Bosch cae en el campo marcado en azul y pasa sola al siguiente. Toca otro campo si quieres medir ese.'},
     pcEl('pcCajaDib').hidden ? {el:q('#pgRes summary'), t:'5 · Revisa el resultado', d:'Con la primera medida aparece el dibujo acotado, sin botón de calcular. Aquí se despliegan los anchos, pendientes y cotas.'}
-      : {el:q('.pc-cab'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. El botón «×» cambia la exageración de las alturas: ×1, ×2, ×5 o ×10.'},
+      : {el:q('.pc-cab'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. El botón «×» cambia la exageración de las alturas: de ×1 a ×5, y ×10.'},
     {el:fila('pc_control'), t:'6 · Controla el cierre', d:'Mide el ancho total de una vez y anótalo aquí: la app avisa si la suma de los tramos no coincide.'},
     {el:q('#pgFoto summary'), t:'7 · Mide sobre la foto', d:'Toma una foto y dibuja flechas encima: cada medida del Bosch, o digitada, queda escrita en la imagen y sale en el informe.'},
     {el:pcEl('pcPdf').parentNode, t:'8 · Exporta', d:'Descarga el informe PDF, el Excel o el DXF para CAD, de este perfil o de todos.'}

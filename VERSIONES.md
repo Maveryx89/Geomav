@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.11.0 · v61 | `topocalc/service-worker.js` → `topocalc-v61` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.11.1 · v62 | `topocalc/service-worker.js` → `topocalc-v62` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.11.1 · v62** — Perfil de Calle: el botón de alturas suma ×3 y ×4.
 - **1.11.0 · v61** — Perfil de Calle: medidas sueltas con nombre (`sueltas.js`), que se asignan después a un tramo o se exportan. El dibujo y el DXF muestran cada tramo con su espesor (`e` en `PC_TIPOS`, editable) sobre el terreno, y la solera tipo A. Tramos nuevos: zarpa y badén. Tramos y paneles en botones por fila (`.pleg-grupo` en `estilo.css`, reutilizable), medidor en la barra superior y alturas con un botón.
 - **1.10.0 · v60** — Herramienta nueva «Croquis en Planta»: figura cerrada a partir de lados y diagonales por mínimos cuadrados (`calculo.js`), con superficie ±, control y DXF. El láser Bosch pasa a `_comun/modulo-laser.js`, con la tarjeta reutilizable `LaserPanel`. Perfil de Calle: los tramos se reordenan manteniéndolos presionados.
 - **1.9.0 · v59** — Perfil de Calle: medidas sobre la foto (`foto.js`): flechas con valor del láser o digitado, nombre opcional, lupa al ajustar, foto descargable; salen en el PDF y el Excel.
