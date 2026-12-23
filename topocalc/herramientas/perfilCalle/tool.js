@@ -124,7 +124,7 @@ function pcPintarTramos(){
       let mas = `<div class="field-inline2"><div class="field-row"><label for="pcTipo">Tipo</label><select id="pcTipo" data-t="tipo">${op(Object.keys(PC_TIPOS).map(k => [k, PC_TIPOS[k].n]), t.tipo)}</select></div>`;
       if(T.escalon) mas += `<div class="field-row"><label for="pcSent">Hacia la derecha</label><select id="pcSent" data-t="sent">${op([['baja', '↓ Baja a la calzada'], ['sube', '↑ Sube desde la calzada']], t.sent)}</select></div>`;
       else if(!T.punto && p.metodo !== 'fijo') mas += `<div class="field-row"><label for="pcModo">Cómo se mide</label><select id="pcModo" data-t="modo">${op([['h', 'Ancho + desnivel'], ['p', 'Ancho + pendiente %'], ['i', 'Inclinada + ángulo']], t.modo)}</select></div>`;
-      if(T.canal) mas += `<div class="field-row"><label for="pcForma">Forma</label><select id="pcForma" data-t="forma">${op([['V', 'Triangular (V)'], ['T', 'Trapecial'], ['R', 'Rectangular']], t.forma)}</select></div>`;
+      if(T.canal) mas += `<div class="field-row"><label for="pcForma">Forma</label><select id="pcForma" data-t="forma">${op([['V', 'Triangular (V)'], ['T', 'Trapecial'], ['R', 'Rectangular'], ['C', 'Curva']], t.forma)}</select></div>`;
       if(!T.punto && !(T.escalon && !T.rampa)) mas += `<div class="field-row"><label for="pcEsp">Espesor en el dibujo (m)</label><input type="text" inputmode="decimal" id="pcEsp" data-t="esp" value="${pcEsc(t.esp)}" placeholder="${T.e ? pcFmt(T.e, 2) : 'solo tierra'}"></div>`;
       mas += `</div><div class="field-row"><label for="pcNota">Nota</label><input type="text" id="pcNota" data-t="nota" value="${pcEsc(t.nota)}" placeholder="${T.punto ? 'ej. cierro, reja, muro' : 'ej. hormigón, en mal estado'}"></div>
         <div class="pc-chips"><button type="button" class="btn-sm" data-ac="sub" aria-label="Mover antes">↑</button><button type="button" class="btn-sm" data-ac="baj" aria-label="Mover después">↓</button>${t.tipo === 'calzada' ? '<button type="button" class="btn-sm" data-ac="eje">Dividir en el eje</button>' : ''}<button type="button" class="btn-sm" data-ac="dup">Duplicar</button><button type="button" class="btn-sm pc-rojo" data-ac="del">Quitar</button></div>`;
@@ -167,6 +167,7 @@ function pcRefrescar(){
 function pcFilas(r){
   const f = [];
   if(r.calzada !== null) f.push(['Ancho de calzada', pcFmt(r.calzada, 3) + ' m', 1]);
+  if(r.entreSoleras !== null) f.push(['Entre soleras', pcFmt(r.entreSoleras, 3) + ' m', 1]);
   if(r.plataforma !== null) f.push(['Calzada + bermas', pcFmt(r.plataforma, 3) + ' m']);
   if(r.entreDeslindes !== null) f.push(['Entre deslindes (referencial)', pcFmt(r.entreDeslindes, 3) + ' m', 1]);
   f.push(['Ancho total', pcFmt(r.total, 3) + ' m'], ['Desnivel entre extremos', pcSigno(r.desnivel, 3) + ' m']);

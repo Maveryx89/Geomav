@@ -10,7 +10,9 @@ const PC_TIPOS = {
   ciclovia:  {n:'Ciclovía',    c:'#C97B4A', aci:30, e:0.12},
   solera:    {n:'Solera',      c:'#5F6B7A', aci:8,   escalon:true},
   vado:      {n:'Vado',        c:'#D9A441', aci:40, e:0.12,  escalon:true, rampa:true},
+  zarpa:     {n:'Zarpa',       c:'#A3ABB5', aci:253, e:0.15},
   cuneta:    {n:'Cuneta',      c:'#3F8FB0', aci:5, e:0.10,   canal:true},
+  baden:     {n:'Badén',       c:'#7D93A6', aci:140, e:0.20, canal:true, forma:'C'},
   calzada:   {n:'Calzada',     c:'#4A4F57', aci:7, e:0.20},
   berma:     {n:'Berma',       c:'#A58A63', aci:32, e:0.20},
   mediana:   {n:'Mediana',     c:'#86A97A', aci:94, e:0.10},
@@ -20,16 +22,18 @@ const PC_TIPOS = {
 };
 const PC_PLANTILLAS = {
   urbana: {n:'Calle urbana', t:['deslinde','vereda','solera','calzada','calzada','solera','vereda','deslinde']},
+  zarpa:  {n:'Calle con solera y zarpa', t:['deslinde','vereda','solera','zarpa','calzada','calzada','zarpa','solera','vereda','deslinde']},
   rural:  {n:'Camino con bermas y cunetas', t:['deslinde','cuneta','berma','calzada','calzada','berma','cuneta','deslinde']},
-  pasaje: {n:'Pasaje sin veredas', t:['deslinde','calzada','deslinde']}
+  pasaje: {n:'Pasaje sin veredas', t:['deslinde','calzada','deslinde']},
+  baden:  {n:'Pasaje con badén central', t:['deslinde','calzada','baden','calzada','deslinde']}
 };
 const PC_ERR_ANG = 0.2;      // exactitud del sensor de inclinación (°)
 let _pcId = 0;
 function pcId(){ return Date.now().toString(36) + (_pcId++).toString(36) + Math.random().toString(36).slice(2, 5); }
 function pcNum(s){ if(typeof s === 'number') return s; s = String(s == null ? '' : s).trim().replace(',', '.'); return /^[+\-]?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; }
 function pcTramo(tipo, previos){
-  const t = {id:pcId(), tipo, modo:'h', a:'', d:'', p:'', L:'', ang:'', alt:'', sent:'baja', prof:'', forma:'V', fondo:'', esp:'', nota:''};
-  if(PC_TIPOS[tipo].escalon) t.sent = (previos || []).some(x => ['calzada','berma','cuneta'].includes(x.tipo)) ? 'sube' : 'baja';   // la primera solera baja a la calzada, la segunda sube
+  const t = {id:pcId(), tipo, modo:'h', a:'', d:'', p:'', L:'', ang:'', alt:'', sent:'baja', prof:'', forma:PC_TIPOS[tipo].forma || 'V', fondo:'', esp:'', nota:''};
+  if(PC_TIPOS[tipo].escalon) t.sent = (previos || []).some(x => ['calzada','berma','cuneta','zarpa','baden'].includes(x.tipo)) ? 'sube' : 'baja';   // la primera solera baja a la calzada, la segunda sube
   return t;
 }
 function pcPlantilla(k){ const o = []; PC_PLANTILLAS[k].t.forEach(x => o.push(pcTramo(x, o))); return o; }
@@ -75,6 +79,7 @@ function pcResolver(perfil){
       if(r.prof){
         const zf = r.z0 - r.prof;
         if(t.forma === 'V') r.pts.push([r.x0 + r.a / 2, zf]);
+        else if(t.forma === 'C'){ for(let k = 1; k < 16; k++){ const u = k / 16; r.pts.push([r.x0 + r.a * u, r.z0 + r.d * u - (r.prof + r.d / 2) * 4 * u * (1 - u)]); } r.quiebres = [[r.x0, r.z0], [r.x0 + r.a / 2, zf], [r.x1, r.z1]]; }          // curva: pasa por los bordes y el fondo al centro
         else { const b = t.forma === 'R' ? r.a : Math.min(isNaN(f) ? r.a / 2 : Math.max(f, 0), r.a); r.pts.push([r.x0 + (r.a - b) / 2, zf], [r.x0 + (r.a + b) / 2, zf]); }
       }
     }
@@ -87,6 +92,7 @@ function pcResolver(perfil){
   return {tr:out, z00, conCota:!isNaN(cota), total:x, desnivel:z, completos, faltan:medibles.filter(r => !r.ok).length,
     calzada: hay('calzada') ? suma(['calzada']) : null,
     plataforma: hay('calzada') && hay('berma') ? suma(['calzada', 'berma']) : null,
+    entreSoleras: (() => { const a = out.find(r => r.T.escalon && r.ok && r.t.sent === 'baja'), b = out.filter(r => r.T.escalon && r.ok && r.t.sent === 'sube').pop(); return a && b && b.x0 > a.x1 && (hay('zarpa') || hay('baden')) ? b.x0 - a.x1 : null; })(),          // con zarpa o badén, la calzada no llega de solera a solera
     entreDeslindes: dl.length >= 2 ? dl[dl.length - 1].x0 - dl[0].x0 : null, dl0: dl.length >= 2 ? dl[0].x0 : null, dl1: dl.length >= 2 ? dl[dl.length - 1].x0 : null,
     control: isNaN(ctl) || !completos ? null : {medido:ctl, dif:x - ctl, tol:isNaN(tol) ? 0.02 : tol, ok:Math.abs(x - ctl) <= (isNaN(tol) ? 0.02 : tol) + 1e-9}};
 }
@@ -182,7 +188,7 @@ function pcDXF(perfiles){
     const cx = pcSeparar(tr.map(q => (q.x0 + q.x1) / 2), 0.16, -1e6, 1e6);
     tr.forEach((q, k) => { linea('GUITARRA', [cx[k], y0 + 0.35], S((q.x0 + q.x1) / 2, Math.max(q.z0, q.z1))); texto('TEXTOS', cx[k] + H / 2, y0 + 0.4, H, q.T.punto ? q.T.n : `${q.T.n} ${q.a.toFixed(3)}${q.T.escalon ? ' h=' + Math.abs(q.d).toFixed(3) : q.prof ? ' prof=' + q.prof.toFixed(3) : (Math.abs(q.d) > 5e-5 ? ' ' + q.pend.toFixed(1) + '%' : '')}`, 90); });
     /* guitarra: distancia acumulada y cota en cada quiebre */
-    const V = []; tr.forEach(q => q.pts.forEach(v => { const u = V[V.length - 1]; if(!u || Math.abs(u[0] - v[0]) > 1e-6 || Math.abs(u[1] - v[1]) > 1e-6) V.push(v); }));
+    const V = []; tr.forEach(q => (q.quiebres || q.pts).forEach(v => { const u = V[V.length - 1]; if(!u || Math.abs(u[0] - v[0]) > 1e-6 || Math.abs(u[1] - v[1]) > 1e-6) V.push(v); }));
     const px = pcSeparar(V.map(v => v[0]), 0.13, -1e6, 1e6), b1 = base - 0.75, b2 = b1 - 0.75, iz = Math.min(-0.05, px[0] - 0.1), de = Math.max(r.total + 0.05, px[px.length - 1] + 0.1);
     [base, b1, b2].forEach(y => linea('GUITARRA', [iz - 1.3, y], [de, y]));
     texto('TEXTOS', iz - 1.25, base - 0.42, H, 'DISTANCIA'); texto('TEXTOS', iz - 1.25, b1 - 0.42, H, r.conCota ? 'COTA' : 'COTA RELATIVA');
