@@ -129,12 +129,16 @@ const SIGLAS_HERR = {
   }
 
   /* ---- Recorrido guiado ---- */
-  function visible(el){ return el && el.getClientRects().length > 0; }
+  function visible(el){ const d = el && el.closest('details:not([open])'); return !!el && el.getClientRects().length > 0 && (!d || !!el.closest('summary')); }   // lo que está dentro de un desplegable cerrado no se ve
   function pasosDe(id){
     const tv = document.querySelector('.tool-view');
     const out = [];
     const blurb = tv.querySelector('.tool-blurb');
     out.push({el: blurb, t:'Qué hace', d: 'Resumen de la herramienta. Léelo para confirmar que es la que necesitas.'});
+    /* Recorrido propio: la herramienta declara RECORRIDO = () => [{el, t, d}, …] y reemplaza los pasos genéricos de ingresar, calcular y revisar */
+    const propio = typeof RECORRIDO === 'function';
+    if(propio) out.push(...RECORRIDO().filter(p => visible(p.el)));
+    else {
     const campo = [...tv.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea')].find(visible);
     if(campo) out.push({el: campo.closest('.field-card, .field-row, .station-block, label') || campo, t:'1 · Ingresa los datos', d:'Completa los campos con tus mediciones. Las unidades van indicadas en cada título (m, gon, °, etc.).'});
     const calc = [...tv.querySelectorAll('button')].find(b => !b.closest('.action-bar, .ayuda-bar') && visible(b) && /calcular|generar|buscar|convertir|trazar|resolver|estimar|obtener/i.test(b.textContent));
@@ -142,6 +146,7 @@ const SIGLAS_HERR = {
     const res = [...tv.querySelectorAll('.results, .plot-wrap, .data-table')].find(visible);
     out.push({el: res || null, t:'3 · Revisa los resultados', d: res ? 'Aquí quedan los valores calculados y, cuando corresponde, el diagrama con su listado de magnitudes.' : 'Los resultados y el diagrama aparecen debajo del botón de cálculo, apenas calculas.'});
     out.push({el: tv.querySelector('.action-bar'), t:'4 · Guarda o comparte', d:'Exporta un informe con tus datos y resultados, o comparte una captura de la pantalla.'});
+    }
     const g = tv.querySelector('.glosario');
     if(g) out.push({el: g, t:'Siglas', d:'Toca para ver qué significa cada sigla o letra usada en esta herramienta.'});
     const m = tv.querySelector('#lnkManual');

@@ -322,4 +322,18 @@ function renderPerfilCalle(){
   if(pcLaser && pcLaser.conectado) pcEstadoLaser('conectado', pcLaser.dev.name || 'Medidor Bosch');
   pcActivo = pcSiguiente(pcP()); pcAbierto = pcActivo ? pcActivo.split(':')[1] : null; pcTodo();
 }
+/* Pasos del recorrido guiado (los muestra _comun/ayuda.js) */
+const RECORRIDO = () => {
+  const q = s => document.querySelector('#main ' + s), fila = id => pcEl(id).closest('.field-row'), vacio = !pcP().tramos.length;
+  return [
+    {el:fila('pc_calle').parentNode, t:'1 · Identifica el perfil', d:'Anota la calle y el kilometraje. Cada punto que mides es un perfil: con «Siguiente con los mismos tramos» repites la estructura más adelante.'},
+    {el:pcEl('pcCon'), t:'2 · Conecta el medidor', d:'Enciende el Bosch, activa su Bluetooth, cierra MeasureOn y toca este botón. Si no lo tienes a mano, digita las medidas.'},
+    {el:q('#pcTramos .pc-chips') && vacio ? q('#pcTramos .pc-chips') : q('.pc-fila'), t:'3 · Arma los tramos', d:vacio ? 'Elige una plantilla parecida a tu calle. Después puedes agregar, quitar o mover tramos.' : 'Van de izquierda a derecha. Toca un tramo para ver sus medidas, cambiar el tipo, moverlo o quitarlo.'},
+    vacio ? {el:pcEl('pcChips'), t:'4 · Mide', d:'Con estos botones agregas tramos sueltos. Al medir con el botón rojo del Bosch, cada medida cae en el campo marcado y pasa al siguiente.'}
+          : {el:q('input.pc-esp') || q('.pc-fila'), t:'4 · Mide', d:'La medida del Bosch cae en el campo marcado en azul y pasa sola al siguiente. Toca otro campo si quieres medir ese.'},
+    {el:pcEl('pcDibujo'), t:'5 · Revisa el dibujo', d:'Se actualiza con cada medida, sin botón de calcular. Arriba a la derecha cambias la exageración de las alturas.'},
+    {el:fila('pc_control'), t:'6 · Controla el cierre', d:'Mide el ancho total de una vez y anótalo aquí: la app avisa si la suma de los tramos no coincide.'},
+    {el:pcEl('pcPdf').parentNode, t:'7 · Exporta', d:'Descarga el informe PDF, el Excel o el DXF para CAD, de este perfil o de todos.'}
+  ];
+};
 const RENDERERS = { perfilCalle: renderPerfilCalle };

@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.7.0 · v57 | `topocalc/service-worker.js` → `topocalc-v57` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.7.1 · v58 | `topocalc/service-worker.js` → `topocalc-v58` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.7.1 · v58** — Recorrido guiado de Perfil de Calle corregido: una herramienta puede declarar sus pasos en `RECORRIDO`; los botones dentro de un desplegable cerrado ya no se toman como paso.
 - **1.7.0 · v57** — «Perfil de Calle» visible en el grupo Herramientas; conexión comprobada con un Bosch GLM 100-25 C real.
 - **1.6.0 · v56** — Herramienta nueva «Perfil de Calle», publicada oculta para prueba: perfil transversal en terreno con medidor láser Bosch por Web Bluetooth (`laser.js`) o medidas digitadas; dibujo, control de cierre, PDF, Excel y DXF (`calculo.js`).
 El historial completo, el que ve el usuario en el ⓘ, está en `topocalc/_comun/novedades-topo.js` (Pórticos: `topocalc/Porticos/novedades.js`; Last Planner: `novedades.js` de su carpeta). **Regla:** en cada subida, agregar arriba la novedad; `scripts/validar.js` lo comprueba.

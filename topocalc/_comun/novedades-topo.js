@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.7.1 · v58', f: '2026-12-22', t: ['Perfil de Calle: recorrido guiado corregido, con pasos propios de la herramienta.'] },
   { v: '1.7.0 · v57', f: '2026-12-22', t: ['Nueva herramienta Perfil de Calle (grupo Herramientas): perfil transversal con calzada, solera, cuneta, berma, vereda, vado y deslindes; recibe las medidas de un medidor láser Bosch por Bluetooth o digitadas; dibujo acotado, pendientes, control de cierre, foto, GPS e informe PDF, Excel y DXF.'] },
   { v: '1.6.0 · v56', f: '2026-12-22', t: ['Mejoras internas.'] },
   { v: '1.5.0 · v55', f: '2026-12-16', t: ['Mejoras con mínimos cuadrados y precisión: Nivelación Diferencial (chequeo ΣBS−ΣFS, cierre contra BM, tolerancia m√K y cotas compensadas), Poligonal Cerrada (método MMC con σ y elipses, semáforo de precisión), Nivelación Trigonométrica (σ del desnivel), Chequeo de Estación Total (calibración del distanciómetro por MMC), Cuadriláteros (residuos y S₀; ajuste MMC de los 6 lados) y Radiación (σ de cada punto).'] },
