@@ -111,7 +111,7 @@ function pcPintarTramos(){
   const p = pcP(), r = pcResolver(p), caja = pcEl('pcTramos');
   if(!p.tramos.length){
     caja.innerHTML = `<p class="hint" style="margin:0 0 8px;">Parte con una plantilla y ajústala, o agrega los tramos uno a uno, de izquierda a derecha.</p><div class="pc-chips">${Object.keys(PC_PLANTILLAS).map(k => `<button type="button" class="btn-sm" data-pl="${k}">${PC_PLANTILLAS[k].n}</button>`).join('')}</div>`;
-    pcPintarActivo(); return;
+    pcEl('pcOrdH').hidden = true; pcPintarActivo(); return;
   }
   caja.innerHTML = r.tr.map(q => { const t = q.t, T = q.T, ab = pcAbierto === t.id; let h = '';
     if(ab){
@@ -127,7 +127,26 @@ function pcPintarTramos(){
         <details class="pleg-sub" id="pcMasOp"${pcMas || T.punto ? ' open' : ''}><summary>Más opciones</summary><div>${mas}</div></details></div>`;
     }
     return `<div class="pc-tr${ab ? ' ab' : ''}" data-id="${t.id}"><button type="button" class="pc-fila" aria-expanded="${ab}"><i${T.punto ? ' data-punto' : ''} style="background:${T.c}"></i><b>${q.i + 1}. ${T.n}</b><span>${pcResumenTramo(q)}</span></button>${h}</div>`; }).join('');
-  pcPintarActivo();
+  pcEl('pcOrdH').hidden = p.tramos.length < 2; pcPintarActivo();
+}
+/* Mantener presionado un tramo (o arrastrarlo con el mouse) para cambiarlo de lugar */
+function pcOrdenar(caja){
+  let d = null;          // {el, id, x, y, puesto, reloj, cuadro}
+  const mover = () => { if(!d.el.isConnected){ fin(false); return; }
+    const alto = d.el.offsetHeight, base = () => { const t = d.el.style.transform; d.el.style.transform = ''; const y = d.el.getBoundingClientRect().top + alto / 2; d.el.style.transform = t; return y; };
+    for(let a; (a = d.el.previousElementSibling) && d.y < a.getBoundingClientRect().top + a.offsetHeight * .65;) caja.insertBefore(d.el, a);
+    for(let s; (s = d.el.nextElementSibling) && d.y > s.getBoundingClientRect().top + s.offsetHeight * .35;) caja.insertBefore(s, d.el);
+    d.el.style.transform = `translateY(${d.y - base()}px) scale(1.02)`; };
+  const borde = () => { if(!d || !d.puesto) return; const v = d.y < 110 ? -8 : d.y > innerHeight - 70 ? 8 : 0; if(v){ scrollBy(0, v); mover(); } if(d) d.cuadro = requestAnimationFrame(borde); };          // cerca del borde, la página avanza sola
+  const tomar = () => { if(!d || !d.el.isConnected) return; d.puesto = true; caja.classList.add('pc-ord'); d.el.classList.add('pc-mov'); if(navigator.vibrate) navigator.vibrate(30); mover(); borde(); };
+  const fin = ok => { if(!d) return; const {el, puesto} = d; clearTimeout(d.reloj); cancelAnimationFrame(d.cuadro); d = null; if(!puesto) return;
+    caja.classList.remove('pc-ord'); el.classList.remove('pc-mov'); el.style.transform = '';
+    if(ok && el.isConnected){ const p = pcP(), orden = [...caja.querySelectorAll('.pc-tr')].map(e => e.dataset.id); p.tramos.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id)); pcGuardar(); }
+    pcPintarTramos(); pcRefrescar(); caja.dataset.mov = 1; setTimeout(() => { delete caja.dataset.mov; }, 50); };          // el clic que sigue al soltar no abre el tramo
+  caja.addEventListener('pointerdown', e => { const f = e.target.closest('.pc-fila'); if(d || !f || e.button || pcP().tramos.length < 2) return; d = {el:f.parentNode, x:e.clientX, y:e.clientY, y0:e.clientY, pid:e.pointerId, mouse:e.pointerType === 'mouse'}; d.reloj = setTimeout(tomar, 380); });
+  window.addEventListener('pointermove', e => { if(!d || e.pointerId !== d.pid) return; const lejos = Math.hypot(e.clientX - d.x, e.clientY - d.y0) > 8; if(d.puesto){ d.y = e.clientY; mover(); } else if(lejos){ if(d.mouse){ clearTimeout(d.reloj); d.y = e.clientY; tomar(); } else fin(false); } });
+  window.addEventListener('pointerup', e => { if(d && e.pointerId === d.pid) fin(true); }); window.addEventListener('pointercancel', e => { if(d && e.pointerId === d.pid) fin(false); });
+  caja.addEventListener('touchmove', e => { if(d && d.puesto) e.preventDefault(); }, {passive:false}); caja.addEventListener('contextmenu', e => { if(e.target.closest('.pc-fila') && (d || caja.dataset.mov)) e.preventDefault(); });
 }
 /* Actualiza resultados sin redibujar los campos (no se pierde el cursor al escribir) */
 function pcRefrescar(){
@@ -235,6 +254,7 @@ function renderPerfilCalle(){
     .pc-chips{display:flex;flex-wrap:wrap;gap:6px}.pc-chips .btn-sm{min-height:36px}.pc-rojo{color:var(--danger)}
     .pc-tr{border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:4px;background:var(--paper)}.pc-tr.ab{border-color:var(--blueprint)}
     .pc-fila{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:5px 10px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+    .pc-fila{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pc-ord .pc-cuerpo{display:none}.pc-tr.pc-mov{position:relative;z-index:3;background:var(--paper-raised);border-color:var(--blueprint);box-shadow:0 6px 18px rgba(0,0,0,.25)}
     .pc-fila i{width:12px;height:22px;border-radius:3px;flex:none}.pc-fila span{margin-left:auto;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);text-align:right}
     .pc-fila .pc-falta{color:var(--accent-text)}.pc-cuerpo{padding:4px 10px 10px}.pc-cuerpo .field-inline2{align-items:end}.pc-cuerpo .field-inline2 .field-row{margin-bottom:10px}
     .pc-in{display:flex;gap:6px}.pc-in input{min-width:0}.pc-sg{flex:none;width:42px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper-raised);color:var(--ink);font-size:17px;cursor:pointer}
@@ -266,6 +286,7 @@ function renderPerfilCalle(){
   </div>
   <div class="field-card" id="pcCajaDib"><div class="pc-cab"><h3>Dibujo</h3><select id="pcEv" aria-label="Exageración vertical"><option value="auto">Alturas: automático</option><option value="1">Alturas: reales</option><option value="2">Alturas: 2×</option><option value="5">Alturas: 5×</option><option value="10">Alturas: 10×</option></select></div><div class="pc-dib" id="pcDibujo"></div></div>
   <div class="field-card"><h3>Tramos, de izquierda a derecha</h3>
+    <p class="hint" id="pcOrdH" style="margin:-4px 0 8px;" hidden>Mantén presionado un tramo para cambiarlo de lugar.</p>
     <div id="pcTramos"></div>
     <details class="pleg-sub" id="pgAgregar"><summary>＋ Agregar tramo</summary><div><div class="pc-chips" id="pcChips">${Object.keys(PC_TIPOS).map(k => `<button type="button" class="btn-sm" data-add="${k}">${PC_TIPOS[k].n}</button>`).join('')}</div></div></details>
     <details class="pleg-sub" id="pgOpc"><summary>Forma de medir<span id="pgOpcR"></span></summary><div>
@@ -312,8 +333,9 @@ function renderPerfilCalle(){
     if(e.key !== 'Enter' || !e.target.dataset.k || !e.target.dataset.k.startsWith('t:')) return; e.preventDefault();
     const s = pcSiguiente(pcP()); if(!s){ e.target.blur(); return; } pcActivo = s; pcAbierto = s.split(':')[1]; pcPintarTramos(); const n = document.querySelector(`[data-k="${s}"]`); if(n) n.focus();
   });
+  pcOrdenar(pcEl('pcTramos'));
   pcEl('pcTramos').addEventListener('click', e => {
-    const p = pcP(), b = e.target.closest('button'); if(!b) return;
+    const p = pcP(), b = e.target.closest('button'); if(!b || pcEl('pcTramos').dataset.mov) return;
     if(b.dataset.pl){ p.tramos = pcPlantilla(b.dataset.pl); pcActivo = null; pcActivo = pcSiguiente(p); pcAbierto = pcActivo ? pcActivo.split(':')[1] : null; }
     else if(b.dataset.sg){ const a = b.dataset.sg.split(':'), t = p.tramos.find(x => x.id === a[1]), v = String(t[a[2]]).trim(); t[a[2]] = v.startsWith('-') ? v.slice(1) : '-' + v.replace(/^\+/, ''); pcEl(b.dataset.sg).value = t[a[2]]; pcGuardar(); pcRefrescar(); return; }
     else if(b.classList.contains('pc-fila')){ pcMas = false; const id = b.parentNode.dataset.id, t = p.tramos.find(x => x.id === id); pcAbierto = pcAbierto === id ? null : id; if(pcAbierto){ const c = pcCampos(p, t), v = c.find(x => x[3] && isNaN(pcNum(t[x[0]]))) || c[0]; if(v) pcActivo = 't:' + id + ':' + v[0]; } }
@@ -355,7 +377,7 @@ const RECORRIDO = () => {
   return [
     {el:fila('pc_calle').parentNode, t:'1 · Identifica el perfil', d:'Anota la calle y el kilometraje. Cada punto que mides es un perfil: con «Siguiente con los mismos tramos» repites la estructura más adelante.'},
     {el:pcEl('pcCon'), t:'2 · Conecta el medidor', d:'Enciende el Bosch, activa su Bluetooth, cierra MeasureOn y toca este botón. Si no lo tienes a mano, digita las medidas.'},
-    {el:q('#pcTramos .pc-chips') && vacio ? q('#pcTramos .pc-chips') : q('.pc-fila'), t:'3 · Arma los tramos', d:vacio ? 'Elige una plantilla parecida a tu calle. Después puedes agregar, quitar o mover tramos.' : 'Van de izquierda a derecha. Toca un tramo para ver sus medidas, cambiar el tipo, moverlo o quitarlo.'},
+    {el:q('#pcTramos .pc-chips') && vacio ? q('#pcTramos .pc-chips') : q('.pc-fila'), t:'3 · Arma los tramos', d:vacio ? 'Elige una plantilla parecida a tu calle. Después puedes agregar, quitar o mover tramos.' : 'Van de izquierda a derecha. Toca un tramo para ver sus medidas, cambiar el tipo o quitarlo, y mantenlo presionado para cambiarlo de lugar.'},
     vacio ? {el:pcEl('pcChips'), t:'4 · Mide', d:'Con estos botones agregas tramos sueltos. Al medir con el botón rojo del Bosch, cada medida cae en el campo marcado y pasa al siguiente.'}
           : {el:q('input.pc-esp') || q('.pc-fila'), t:'4 · Mide', d:'La medida del Bosch cae en el campo marcado en azul y pasa sola al siguiente. Toca otro campo si quieres medir ese.'},
     pcEl('pcCajaDib').hidden ? {el:q('#pgRes summary'), t:'5 · Revisa el resultado', d:'Con la primera medida aparece el dibujo acotado, sin botón de calcular. Aquí se despliegan los anchos, pendientes y cotas.'}

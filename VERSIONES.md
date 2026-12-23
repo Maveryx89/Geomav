@@ -20,7 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
-- **1.10.0 · v60** — Herramienta nueva «Croquis en Planta»: figura cerrada a partir de lados y diagonales por mínimos cuadrados (`calculo.js`), con superficie ±, control y DXF. El láser Bosch pasa a `_comun/modulo-laser.js`, con la tarjeta reutilizable `LaserPanel`.
+- **1.10.0 · v60** — Herramienta nueva «Croquis en Planta»: figura cerrada a partir de lados y diagonales por mínimos cuadrados (`calculo.js`), con superficie ±, control y DXF. El láser Bosch pasa a `_comun/modulo-laser.js`, con la tarjeta reutilizable `LaserPanel`. Perfil de Calle: los tramos se reordenan manteniéndolos presionados.
 - **1.9.0 · v59** — Perfil de Calle: medidas sobre la foto (`foto.js`): flechas con valor del láser o digitado, nombre opcional, lupa al ajustar, foto descargable; salen en el PDF y el Excel.
 - **1.8.0 · v58** — Paneles plegables reutilizables (`details.pleg` en `estilo.css`; `ayuda.js` recuerda si quedaron abiertos y el recorrido los abre mientras muestra el paso), estrenados en Perfil de Calle. Recorrido guiado de Perfil de Calle corregido: una herramienta puede declarar sus pasos en `RECORRIDO`.
 - **1.7.0 · v57** — «Perfil de Calle» visible en el grupo Herramientas; conexión comprobada con un Bosch GLM 100-25 C real.
