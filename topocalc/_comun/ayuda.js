@@ -137,7 +137,7 @@ const SIGLAS_HERR = {
     out.push({el: blurb, t:'Qué hace', d: 'Resumen de la herramienta. Léelo para confirmar que es la que necesitas.'});
     /* Recorrido propio: la herramienta declara RECORRIDO = () => [{el, t, d}, …] y reemplaza los pasos genéricos de ingresar, calcular y revisar */
     const propio = typeof RECORRIDO === 'function';
-    if(propio) out.push(...RECORRIDO().filter(p => visible(p.el)));
+    if(propio) out.push(...RECORRIDO().filter(p => p.el && p.el.isConnected));
     else {
     const campo = [...tv.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea')].find(visible);
     if(campo) out.push({el: campo.closest('.field-card, .field-row, .station-block, label') || campo, t:'1 · Ingresa los datos', d:'Completa los campos con tus mediciones. Las unidades van indicadas en cada título (m, gon, °, etc.).'});
@@ -156,18 +156,20 @@ const SIGLAS_HERR = {
 
   function iniciarTour(id){
     const pasos = pasosDe(id);
-    let i = 0;
+    let i = 0, abiertos = [];
+    const cerrarPlegados = () => { abiertos.forEach(d => { d.open = false; }); abiertos = []; };
+    const mostrar = () => { cerrarPlegados(); const p = pasos[i]; for(let d = p.el && p.el.parentElement.closest('details:not([open])'); d; d = d.parentElement.closest('details:not([open])')){ if(p.el.closest('summary') && p.el.closest('summary').parentElement === d) continue; d.open = true; abiertos.push(d); } pintar(); };   // si el paso está en un panel plegado, lo abre mientras dura
     const capa = document.createElement('div'); capa.className = 'tour-capa';
     capa.innerHTML = '<div class="tour-velo"></div><div class="tour-hl"></div><div class="tour-card" role="dialog" aria-live="polite"></div>';
     document.body.appendChild(capa);
     const hl = capa.querySelector('.tour-hl'), card = capa.querySelector('.tour-card');
-    function cerrar(){ capa.remove(); window.removeEventListener('resize', pintar); document.removeEventListener('keydown', tecla); }
+    function cerrar(){ cerrarPlegados(); capa.remove(); window.removeEventListener('resize', pintar); document.removeEventListener('keydown', tecla); }
     function tecla(e){ if(e.key==='Escape') cerrar(); }
     function pintar(){
       const p = pasos[i];
       card.innerHTML = `<h4>${p.t}</h4><p>${p.d}</p><div class="tour-pie"><span class="tour-n">${i+1} de ${pasos.length}</span><button type="button" class="tour-saltar">Saltar</button><button type="button" class="tour-sig">${i===pasos.length-1?'Terminar':'Siguiente'}</button></div>`;
       card.querySelector('.tour-saltar').onclick = cerrar;
-      card.querySelector('.tour-sig').onclick = () => { if(i>=pasos.length-1) cerrar(); else { i++; pintar(); } };
+      card.querySelector('.tour-sig').onclick = () => { if(i>=pasos.length-1) cerrar(); else { i++; mostrar(); } };
       if(p.el){
         p.el.scrollIntoView({block:'center'});
         const r = p.el.getBoundingClientRect(), pad = 6;
@@ -182,7 +184,7 @@ const SIGLAS_HERR = {
     }
     window.addEventListener('resize', pintar);
     document.addEventListener('keydown', tecla);
-    pintar();
+    mostrar();
   }
   window.iniciarTourHerramienta = iniciarTour;
 
@@ -207,6 +209,13 @@ const SIGLAS_HERR = {
     /* Acceso al recorrido junto a «ver más»: los botones de ayuda quedan al final de la herramienta */
     b.insertAdjacentHTML('afterend', '<div class="blurb-links"><button type="button" class="blurb-mas" id="lnkTour">¿Primera vez? Ver recorrido</button></div>');
     tv.querySelector('#lnkTour').addEventListener('click', () => iniciarTour(id));
+    /* Paneles plegables con id: se recuerda en este equipo si quedaron abiertos o cerrados */
+    const plegados = [...tv.querySelectorAll('details.pleg[id]')];
+    if(plegados.length){
+      const clave = 'tb_pleg_' + id; let m = {}; try{ m = JSON.parse(localStorage.getItem(clave)) || {}; }catch(e){}
+      plegados.forEach(d => { if(d.id in m) d.open = m[d.id];
+        d.querySelector('summary').addEventListener('click', () => { m[d.id] = !d.open; try{ localStorage.setItem(clave, JSON.stringify(m)); }catch(e){} }); });
+    }
     /* Ayuda y siglas van al final, bajo el formulario y la barra de exportar: el primer campo queda arriba */
     tv.append(tv.querySelector('.glosario'), tv.querySelector('.ayuda-bar'));
   };

@@ -737,3 +737,22 @@ main{padding-top:12px;}
 .tool-view > [id^="res"] > .results:first-child{margin-top:0 !important;}
 .data-sheet{padding:8px 10px 2px;}
 .data-sheet table.data-table th, .data-sheet table.data-table td{padding:4px 6px;}
+
+/* ===================== PANELES PLEGABLES =====================
+   Para acortar herramientas largas:  <details class="field-card pleg" id="…"><summary>Título<span>resumen</span></summary><div>…</div></details>
+   El <span> muestra lo esencial aunque esté cerrado. Con id, ayuda.js recuerda si quedó abierto. .pleg-sub: lo mismo, dentro de una tarjeta. */
+.pleg.field-card{padding:0;}
+.tool-view > .field-card + .pleg.field-card, .tool-view > .pleg.field-card + .field-card{margin-top:-4px;}   /* paneles más juntos: 8 px */
+.pleg > summary, .pleg-sub > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; font-weight:600; font-size:14px; color:var(--ink); border-radius:var(--radius-md);}
+.pleg > summary::-webkit-details-marker, .pleg-sub > summary::-webkit-details-marker{display:none;}
+.pleg > summary::after, .pleg-sub > summary::after{content:''; flex:none; width:7px; height:7px; margin:-4px 3px 0 2px; border:solid var(--blueprint); border-width:0 2px 2px 0; transform:rotate(45deg);}
+.pleg[open] > summary::after, .pleg-sub[open] > summary::after{transform:rotate(-135deg); margin-top:4px;}
+.pleg > summary > span, .pleg-sub > summary > span{flex:1; min-width:0; text-align:right; font-weight:400; font-size:12.5px; line-height:1.3; color:var(--ink-soft);}
+.pleg > summary:not(:has(> span)), .pleg-sub > summary:not(:has(> span)){justify-content:space-between;}
+.pleg > summary b.ok, .pleg-sub > summary b.ok{color:var(--success); font-weight:600;}
+.pleg > summary b.bad, .pleg-sub > summary b.bad{color:var(--danger); font-weight:600;}
+.pleg > summary:focus-visible, .pleg-sub > summary:focus-visible{outline:2px solid var(--blueprint); outline-offset:-2px;}
+.pleg > div{padding:4px 12px 12px;}
+.pleg-sub{border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:var(--paper-raised); margin-top:6px;}
+.pleg-sub > summary{min-height:40px; padding:6px 10px; font-size:13px;}
+.pleg-sub > div{padding:4px 10px 10px;}
