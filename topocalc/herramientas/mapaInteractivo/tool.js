@@ -49,7 +49,7 @@ function renderMapa(){
     </div>
     <button class="btn-sm" id="btnMPZona" type="button">Aplicar y actualizar mapa</button>
   </div>
-  <div class="field-inline2" style="margin-bottom:10px;">
+  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
     <button class="btn-sm" id="btnMPGps" type="button">📍 Centrar en mi ubicación GPS</button>
     <button class="btn-sm" id="btnMPGpsLive" type="button">🛰 Activar posición en vivo</button>
   </div>

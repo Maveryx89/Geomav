@@ -2,7 +2,9 @@
 /* Herramienta «Transformación de Datum»: formulario, cálculo y diagrama.
    Generado a partir del index.html monolítico de topocalc. */
 const ELIP_PSAD56 = {a:6378388, f:1/297};
+ELIP_PSAD56.e2 = ELIP_PSAD56.f*(2-ELIP_PSAD56.f);
 const ELIP_SIRGAS = {a:6378137, f:1/298.257223563};
+ELIP_SIRGAS.e2 = ELIP_SIRGAS.f*(2-ELIP_SIRGAS.f);
 function calcDatumTransform(latDeg, lonDeg, h, dX, dY, dZ, direction){
   if(direction==='toSirgas'){
     const geo = geodeticToGeocentric(latDeg,lonDeg,h,ELIP_PSAD56.a,ELIP_PSAD56.e2);

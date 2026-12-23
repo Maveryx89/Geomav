@@ -26,6 +26,14 @@ wr(dir + '/index.html', plantilla.split('dollyZoomVivo').join(id).split('Dolly Z
 wr(dir + '/meta.js', '"use strict";\n/* Metadatos de la herramienta «' + nombre + '» (grupo: ' + grupo + '). */\nconst TOOLS = { ' + JSON.stringify(id) + ': ' + JSON.stringify({name: nombre, desc: desc, icon: icon}) + ' };\n');
 wr(dir + '/tool.js', '"use strict";\n/* Herramienta «' + nombre + '» (grupo: ' + grupo + '). */\nfunction render' + id[0].toUpperCase() + id.slice(1) + '(){\n  const body = `<div class="card"><p>Contenido de la herramienta.</p></div>`;\n  toolShell(' + JSON.stringify(id) + ', ' + JSON.stringify(desc) + ', body);\n}\nconst RENDERERS = { ' + id + ': render' + id[0].toUpperCase() + id.slice(1) + ' };\n');
 
+/* ficha del pedido: se completa ANTES de programar (una pantalla por pedido) */
+wr(dir + '/PEDIDO.md', ['# Pedido: ' + nombre, '', desc, '',
+  'Una pantalla por pedido. Adjunta un boceto o el vector (Illustrator) si hay dibujo.', '',
+  '- **Para qué y quién la usa:** ', '- **Datos de entrada** (nombre, unidad, rango, de dónde salen): ', '- **Cómo se ve en el teléfono** (orden de arriba a abajo): ',
+  '- **Qué hace cada botón** y fórmulas (con su fuente): ', '- **Errores** (campo vacío, coma decimal, valor imposible, sin señal): ',
+  '- **Comprobación** (ejemplo con resultado conocido, obtenido fuera de la app): ', '',
+  'El ejemplo de comprobación se agrega como caso en `scripts/probar-calculos.js`.', ''].join('\n'));
+
 /* registro: rutas.js (MIGRADAS) */
 let ru = rd('topocalc/_comun/rutas.js'); const mi = ru.indexOf('MIGRADAS'), ar = ru.indexOf('[', mi);
 if(mi < 0 || ar < 0) fail('No se encontró MIGRADAS en rutas.js');
@@ -50,4 +58,4 @@ sw = sw.replace(/'topocalc-v\d+'/, "'topocalc-v" + (+mv[4] + 1) + "'");
 let vm = fs.existsSync('VERSIONES.md') ? rd('VERSIONES.md') : null;
 if(vm){ vm = vm.replace(/\| 1\.\d+\.\d+ · v\d+ \| `topocalc\/service-worker\.js` → `topocalc-v\d+` \|/, '| ' + nueva + ' | `topocalc/service-worker.js` → `topocalc-v' + (+mv[4] + 1) + '` |').replace('## Historial de Topo de Bolsillo\n', '## Historial de Topo de Bolsillo\n- **' + nueva + '** — Herramienta nueva «' + nombre + '».\n'); wr('VERSIONES.md', vm); }
 wr('topocalc/_comun/rutas.js', ru); wr('topocalc/catalogo.js', cat); wr('topocalc/precache.js', pc); wr('topocalc/service-worker.js', sw);
-console.log('✔ Herramienta «' + nombre + '» creada en ' + dir + '\n  Versión de la app: ' + nueva + '\n  Siguiente: editar ' + dir + '/tool.js y ejecutar  node scripts/validar.js');
+console.log('✔ Herramienta «' + nombre + '» creada en ' + dir + '\n  Versión de la app: ' + nueva + '\n  Siguiente: editar ' + dir + '/tool.js y ejecutar  node scripts/validar.js\n  Antes: completar ' + dir + '/PEDIDO.md; después agregar su caso y ejecutar  node scripts/probar-calculos.js\n  Falta: agregar arriba la novedad de esta versión en topocalc/_comun/novedades-topo.js');

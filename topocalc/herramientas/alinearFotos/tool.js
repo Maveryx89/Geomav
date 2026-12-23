@@ -498,7 +498,7 @@ const AF_CSS = `
 .af-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .af-g{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .af-g.drop{outline:2px dashed var(--accent);outline-offset:2px}
-.af-gh{display:flex;gap:6px;align-items:center}
+.af-gh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .af-gn{flex:1;min-width:0;font-weight:700;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)}
 .af-gh select{font-size:12px;padding:6px 4px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);flex:none}
 .af-gh button,.af-ib button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--radius-sm);cursor:pointer;padding:5px 8px;font-size:13px}
@@ -523,12 +523,12 @@ const AF_CSS = `
 .af-seg button.af-sv{border-style:dashed}
 .af-seg button{min-width:0;padding:6px 4px;line-height:1.2;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--radius-sm);font-size:12.5px;cursor:pointer}
 .af-seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.af-orr{display:flex;align-items:center;gap:6px}.af-orr input[type=range]{flex:1}.af-orr input[type=number]{width:92px;padding:4px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)}
+.af-orr{display:flex;align-items:center;gap:6px}.af-orr input[type=range]{flex:1}.af-orr input[type=number],.af-orr input[data-num]{width:92px;padding:4px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)}
 .af-chk{display:flex;align-items:center;gap:8px;margin-top:8px}.af-chk label{margin:0}
 .af-msg{display:block;min-height:1.2em;margin-top:6px;font-size:12.5px;color:var(--ink-soft)} .af-msg.err{color:var(--danger)}
 .af-help{font-size:13px;color:var(--ink-soft);margin:8px 0 0}
 .af-ctrl small{display:block;font-size:12px;color:var(--ink-soft);margin:3px 0}
-@media (max-width:860px){.af-wrap{grid-template-columns:1fr}.af-right{position:static;order:-1}.af-left{max-height:none;overflow:visible}.af-vis{aspect-ratio:4/3}}`;
+@media (max-width:860px){.af-wrap{grid-template-columns:minmax(0,1fr)}.af-right{position:static;order:-1}.af-left{max-height:none;overflow:visible}.af-vis{aspect-ratio:4/3}}`;
 function renderAlinearFotos(){
   const body = `<style>${AF_CSS}</style>
   <div class="af-wrap" id="afRoot">
