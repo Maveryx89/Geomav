@@ -2022,11 +2022,19 @@ function aplicarLotes(t){
     }});
   }catch(e){if(window.console)console.error('Skin con motor no cargado:',e&&e.message||e);if(host&&host.parentNode)host.parentNode.removeChild(host);return}
   /* comandos del visor: reutilizan sus botones aunque la interfaz nativa esté oculta */
+  /* «?»: lista cada botón del skin con su nombre (el que se le puso en el diseñador) */
+  function seAyuda(){
+    var L=[];(function rec(N){(N||[]).forEach(function(n){
+      if((n.tipo==='boton'||n.tipo==='icono')&&n.nombre&&n.visible!==false&&n.eventos&&n.eventos.alClic&&n.eventos.alClic.length&&!/^(Cerrar|Espacio)/.test(n.nombre))L.push((n.texto&&n.tipo==='boton'?n.texto+'  ':'')+n.nombre);rec(n.hijos)})})(SK.arbol);
+    var w=txtWin();w.querySelector('h3').textContent='¿Qué hace cada botón?';w.querySelector('p').textContent=L.join('\n');w.querySelector('p').style.whiteSpace='pre-line';w.className='open';
+  }
   function seComando(c){
     var ids={info:'bInfo',plano:'bPlan',recorrido:'bPilot',compartir:'bShare',giroscopio:'bGyro',autorrotar:'bAuto',pantallaCompleta:'bFull',sonido:'bSnd',comparar:'bCmp',medios:'bMedia',escenas:'bList'};
     if(c==='guia'){if(window.__guia)window.__guia.iniciar(0);return}
     if(c==='informe'){if(window.__informe)window.__informe.abrir();return}
     if(c==='modelo3d'){if(window.__m3p)window.__m3p();return}
+    if(c==='ocultarPuntos'){document.body.classList.toggle('sinPuntos');return}
+    if(c==='ayuda'){seAyuda();return}
     /* botonera tipo 3DVista: sobre el modelo principal mueve su cámara; sobre una foto o panorámica, la vista */
     var NAV={arriba:['vUp',0,-1,1],abajo:['vDown',0,1,1],izquierda:['vLeft',-1,0,1],derecha:['vRight',1,0,1],acercar:['vIn',0,0,0.85],alejar:['vOut',0,0,1.18]};
     var m3=document.body.classList.contains('m3p');

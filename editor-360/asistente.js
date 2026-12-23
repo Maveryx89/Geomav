@@ -79,7 +79,7 @@ var R=[
  {tab:'skin',sub:'estilo',sel:'#skBar',t:'Agrega elementos',d:'Con esta barra sumas contenedores, botones, textos, imágenes, pestañas y miniaturas. Arrastra y redimensiona en el lienzo.'},
  {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Escritorio y celular',d:'El celular hereda el diseño de escritorio: solo cambia lo que deba verse distinto.'}]},
 {id:'geomav',t:'Dejar el tour con el aspecto del skin base de 3DVista (plantilla GEOMAV)',k:'geomav 3dvista skin base cesfam aspecto igual menu lateral botonera titulo caja azul oswald proyecto contacto ficha panel foto',p:[
- {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Elige la plantilla GEOMAV',d:'En Plantillas elige «GEOMAV (skin base de 3DVista)»: menú lateral negro con ≡, título en caja blanca y azul, botonera redonda 🧹📏3D▲▼◄►●+− y letra Oswald.'},
+ {tab:'skin',sub:'estilo',sel:'#secSkin',t:'Elige la plantilla GEOMAV',d:'En Plantillas elige «GEOMAV (skin base de 3DVista)»: menú negro a la izquierda (franja ›) y ≡ arriba a la derecha con sonido, ocultar puntos, pantalla completa, compartir, ayuda e informe, título en caja blanca y azul, botonera redonda 🧹📏3D▲▼◄►●+− y letra Oswald.'},
  {tab:'skin',sub:'estilo',sel:'#secTMenu || #secSkin',t:'Botones del menú lateral',d:'Salen del Menú del tour. Para un panel como Proyecto o Contacto usa «Ventana de texto» con subtítulo y foto: se abre con la foto a la izquierda y la ficha blanca a la derecha.'},
  {tab:'pano',sub:'lista',sel:'#btnVtp',t:'O impórtalo desde 3DVista',d:'Al importar el .vtp con «Igualar el aspecto de 3DVista» marcado, la plantilla se llena sola con el título, el azul, el menú, los paneles y el contacto.'}]},
 {id:'audio',t:'Agregar música de fondo o narración',k:'audio musica sonido narracion voz locucion fondo mp3',p:[

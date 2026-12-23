@@ -745,8 +745,9 @@ body.m3p #tl,body.m3p #capa,body.m3p #ssub{display:none!important}
 #fichaW .fcX{position:absolute;top:14px;right:14px;width:46px;height:46px;border:0;background:var(--v-acc,#5CA1DE);color:#fff;font-size:30px;line-height:1;cursor:pointer}
 @media (max-width:700px){#fichaW .fcBox{left:4%;right:4%;top:5%;bottom:5%;flex-direction:column}#fichaW .fcImg{flex:0 0 38%;border-right:0;border-bottom:6px solid #bdbdbd}#fichaW .fcTx{padding:22px 20px}#fichaW .fcX{width:38px;height:38px;font-size:24px}}
 /* Plantilla GEOMAV (skin base de 3DVista): fechas del comparador en columnas, «antes» a la izquierda y «después» a la derecha */
-body.se-todo .cmpS{background:transparent;border:0;padding:0;gap:6px;max-height:72vh;top:50%;bottom:auto;transform:translateY(-50%);max-width:none}
-body.se-todo #cmpL{left:16px}body.se-todo #cmpR{right:16px}
+body.se-todo .cmpS{background:transparent;border:0;padding:0;gap:6px;max-height:138px;top:150px;bottom:auto;transform:none;max-width:none}
+body.se-todo #cmpL{left:60px}body.se-todo #cmpR{right:92px}
+@media (max-width:600px){body.se-todo .cmpS{top:auto;bottom:58px;max-height:112px}body.se-todo #cmpL{left:40px}body.se-todo #cmpR{right:60px}}
 body.se-todo .cmpS button{width:130px;height:40px;flex:none;border-radius:0;background:rgba(0,0,0,.65);color:#fff;font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:16px;text-align:center;padding:0 8px}
 body.se-todo .cmpS button:hover{background:rgba(0,0,0,.85)}
 body.se-todo .cmpS button.on{background:var(--v-acc);color:#fff}
@@ -780,3 +781,6 @@ body.se-todo #guia .gCt button{border-radius:0}
 @media (max-width:700px){body.se-todo #guia{bottom:1.5vh;padding:9px 11px 8px}body.se-todo #guia b{font-size:16px}body.se-todo #guia p{font-size:12px}}
 body.se-todo #guia.gTop{top:2vh;bottom:auto;width:min(560px,70vw)}
 @media (max-width:700px){body.se-todo #guia.gTopM{top:2vh;bottom:auto}body.se-todo #guia.gTop{width:92vw}}
+
+/* «ocultarPuntos» del skin: esconde puntos de panorámicas y del modelo */
+body.sinPuntos .hs,body.sinPuntos #m3d [slot^=hotspot],body.sinPuntos #m3d .mvm{display:none!important}
