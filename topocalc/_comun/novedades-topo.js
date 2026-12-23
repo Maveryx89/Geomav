@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.10.0 · v60', f: '2026-12-22', t: ['Nueva herramienta Croquis en Planta (grupo Herramientas): dibuja la forma, mide lados y diagonales con el láser Bosch o huincha, y obtén superficie, perímetro, ángulos y plano a escala en PDF, Excel y DXF.'] },
   { v: '1.9.0 · v59', f: '2026-12-22', t: ['Perfil de Calle: medidas sobre la foto. Dibuja flechas y el láser Bosch llena cada valor; salen en el informe PDF, el Excel y la foto descargada.'] },
   { v: '1.8.0 · v58', f: '2026-12-22', t: ['Perfil de Calle más corta: perfil, control, resultados y exportación en paneles que se despliegan, con lo esencial a la vista en cada título.', 'Perfil de Calle: recorrido guiado corregido, con pasos propios de la herramienta.'] },
   { v: '1.7.0 · v57', f: '2026-12-22', t: ['Nueva herramienta Perfil de Calle (grupo Herramientas): perfil transversal con calzada, solera, cuneta, berma, vereda, vado y deslindes; recibe las medidas de un medidor láser Bosch por Bluetooth o digitadas; dibujo acotado, pendientes, control de cierre, foto, GPS e informe PDF, Excel y DXF.'] },

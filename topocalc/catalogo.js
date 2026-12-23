@@ -219,11 +219,20 @@ const GRUPOS = [
    "dollyZoomVivo",
    "efectosVideo",
    "fotosSecuencia",
-   "perfilCalle"
+   "perfilCalle",
+   "croquisPlanta"
   ]
  }
 ];
 const CATALOGO = {
+ "croquisPlanta": {
+  "name": "Croquis en Planta",
+  "desc": "Superficie, perímetro y plano de un terreno o recinto con lados y diagonales medidos con láser o huincha",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 30L11 9l19 4 4 17z\"/><path d=\"M7 30L30 13\" stroke-dasharray=\"3 2.6\" stroke-width=\"1.2\"/><circle cx=\"7\" cy=\"30\" r=\"2\"/><circle cx=\"11\" cy=\"9\" r=\"2\"/><circle cx=\"30\" cy=\"13\" r=\"2\"/><circle cx=\"34\" cy=\"30\" r=\"2\"/></svg>",
+  "grupo": "herramientas",
+  "oculta": false,
+  "migrada": true
+ },
  "perfilCalle": {
   "name": "Perfil de Calle",
   "desc": "Perfil transversal en terreno: calzada, solera, cuneta, berma, vereda, vado y deslinde, con láser Bluetooth",

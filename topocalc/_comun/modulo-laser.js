@@ -115,4 +115,43 @@ class LaserBosch {
     if(m.tipo !== 'ok' && this.cb.onLectura) this.cb.onLectura(m);
   }
 }
+
+/* Tarjeta «Medidor láser Bosch» lista para usar en una herramienta.
+   o = {onMedida(m, texto) → mensaje que se muestra, siguiente() → texto del campo que espera, deshacer() (opcional), alCambiar(conectado)}
+   Uso:  const lz = LaserPanel(o);  … ${lz.html()} …  lz.iniciar();  lz.refrescar(puedeDeshacer) cuando cambia el campo activo. */
+function LaserPanel(o){
+  const el = id => document.getElementById(id), log = []; let laser = null, pantalla = null;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), num = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
+  const decir = t => { const e = el('lzMsg'); if(e) e.textContent = t; };
+  const estado = (e, t) => { const c = e === 'conectado', b = el('lzCon'); if(!b) return; const esp = e === 'conectando' || e === 'reconectando';
+    b.textContent = c ? 'Desconectar' : esp ? 'Conectando…' : 'Conectar medidor'; b.disabled = esp;
+    el('lzEst').innerHTML = c ? `<span class="pill ok"><span class="dot"></span> ${esc(t)}</span>` : `<span class="hint">${esc(e === 'reconectando' ? 'Reconectando, ' + t : t)}</span>`;
+    el('lzVivo').hidden = !c; if(c) decir('Mide con el botón rojo del equipo: la medida cae en el campo marcado.');
+    if(c && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { pantalla = w; }).catch(() => {}); else if(pantalla && e === 'desconectado'){ pantalla.release().catch(() => {}); pantalla = null; }
+    if(o.alCambiar) o.alCambiar(c); };
+  const lectura = m => { if(!el('lzMsg')) return;
+    if(m.tipo === 'error'){ decir('⚠ ' + m.txt); return; }
+    el('lzBat').textContent = m.bateriaBaja ? '🔋 Pilas bajas en el medidor' : '';
+    if(m.tipo === 'aviso' && m.modo > 2) decir(`El equipo envió «${m.nombre}», que aquí no se usa. Cambia a distancia o a medición indirecta.`);
+    if(m.tipo !== 'medida') return;
+    const val = m.L !== null ? num(m.L, 3) + ' m' + (m.ang !== null ? ' · ' + num(m.ang, 1) + '°' : '') : num(m.ang, 1) + '°'; el('lzVal').textContent = val; if(m.continua) return;
+    decir(o.onMedida(m, val) + (m.modo === 1 && m.ref !== 2 ? ` Ojo: el equipo mide desde su referencia ${LASER_REF[m.ref]}.` : '')); if(navigator.vibrate) navigator.vibrate(60); };
+  const conectar = async todos => { if(laser && laser.conectado){ laser.desconectar(); return; }
+    if(!laser) laser = new LaserBosch({onEstado:estado, onLectura:lectura, onLog:t => { log.push(new Date().toLocaleTimeString('es-CL') + '  ' + t); if(log.length > 200) log.shift(); const e = el('lzLog'); if(e){ e.textContent = log.join('\n'); e.scrollTop = e.scrollHeight; } }});
+    try{ await laser.conectar(todos); }
+    catch(e){ laser._log('Error: ' + e.name + ' ' + e.message); estado('desconectado', e.name === 'NotFoundError' ? 'No se eligió ningún equipo. Si no aparece: enciéndelo, activa su Bluetooth, cierra MeasureOn y prueba «Buscar todos».' : e.name === 'SecurityError' ? 'Esta página no tiene permiso para usar Bluetooth.' : 'No se pudo conectar: ' + e.message); } };
+  const yo = {decir, get conectado(){ return !!(laser && laser.conectado); }, medir:() => laser.medir().catch(e => decir('No se pudo pedir la medida: ' + e.message)),
+    html:() => `<div class="field-card" id="lzCaja"><style>.lz-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lz-f .btn-sm{min-height:40px}.lz-val{font-family:var(--font-mono);font-weight:600;font-size:26px;line-height:1.2;margin:10px 0 2px}.lz-log{max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11px/1.5 var(--font-mono);background:var(--paper-sunken);border-radius:var(--radius-sm);padding:8px;margin:8px 0}.lz-diag>summary{cursor:pointer;font-size:12.5px;color:var(--ink-soft);padding:6px 0 0}#lzCaja [hidden]{display:none!important}</style><h3>Medidor láser Bosch</h3>${LaserBosch.disponible() ? `
+      <div class="lz-f"><button type="button" class="btn-sm" id="lzCon">Conectar medidor</button><span id="lzEst"><span class="hint">Enciende su Bluetooth.</span></span></div>
+      <div id="lzVivo" hidden><div class="lz-val" id="lzVal">—</div><p class="hint">Siguiente: <b id="lzSig"></b></p><p class="hint" id="lzMsg" aria-live="polite"></p><p class="hint" id="lzBat"></p>
+        <div class="lz-f" style="margin-top:8px;"><button type="button" class="btn-sm" id="lzMed">Medir desde el celular</button><button type="button" class="btn-sm" id="lzUndo" hidden>↶ Deshacer medida</button></div></div>
+      <details class="lz-diag"><summary>¿No conecta? Diagnóstico</summary><p class="hint">Cierra MeasureOn: el equipo acepta una sola conexión. Si sigue sin aparecer, búscalo entre todos los Bluetooth y copia el registro.</p><pre class="lz-log" id="lzLog"></pre><div class="lz-f"><button type="button" class="btn-sm" id="lzTodos">Buscar todos</button><button type="button" class="btn-sm" id="lzCopiar">Copiar registro</button></div></details>`
+      : '<p class="hint">Este navegador no permite conectar por Bluetooth. En Android usa Chrome. Mientras tanto, digita las medidas: todo lo demás funciona igual.</p>'}</div>`,
+    refrescar(deshacer){ const s = el('lzSig'); if(s) s.textContent = o.siguiente(); const u = el('lzUndo'); if(u) u.hidden = !deshacer; },
+    iniciar(){ const en = (id, fn) => { const e = el(id); if(e) e.addEventListener('click', fn); };
+      en('lzCon', () => conectar(false)); en('lzTodos', () => conectar(true)); en('lzMed', yo.medir); en('lzUndo', () => { o.deshacer(); decir('Medida deshecha: vuelve a medir.'); });
+      en('lzCopiar', () => { const b = el('lzCopiar'); navigator.clipboard.writeText(navigator.userAgent + '\n' + log.join('\n')).then(() => { b.textContent = 'Copiado ✔'; }, () => { b.textContent = 'No se pudo copiar'; }).then(() => setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000)); });
+      if(yo.conectado) estado('conectado', laser.dev.name || 'Medidor Bosch'); }};
+  return yo;
+}
 if(typeof module !== 'undefined') module.exports = {laserCRC8, laserTrama, laserLeer, laserHex, LaserBosch};

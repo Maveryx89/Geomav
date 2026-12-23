@@ -1,5 +1,5 @@
 "use strict";
-/* Herramienta «Perfil de Calle» (grupo: herramientas). Pantalla y guardado; el cálculo y los archivos están en calculo.js y el láser Bosch en laser.js. */
+/* Herramienta «Perfil de Calle» (grupo: herramientas). Pantalla y guardado; el cálculo y los archivos están en calculo.js, las medidas sobre la foto en foto.js y el láser Bosch en _comun/modulo-laser.js. */
 const PC_CLAVE = 'tb_perfilCalle';
 let pcDatos = pcCargar(), pcAbierto = null, pcActivo = null, pcLaser = null, pcUltima = null, pcDeshacer = null, pcLog = [], pcEV = 'auto', pcPantalla = null, pcMas = false;
 
