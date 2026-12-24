@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.13.0 · v65', f: '2026-12-24', t: ['Nuevo grupo Diversión, con Videosaludo de Santa: el Viejito Pascuero saluda por su nombre y genera un video para enviar.'] },
   { v: '1.12.0 · v64', f: '2026-12-23', t: ['Corregida la Transformación de Datum (PSAD56 / SIRGAS), que no mostraba resultados.', 'Boleta de Honorarios: la tasa de retención se ajusta sola según el año.', 'Alinear Fotos y Mapa Interactivo ya no se salen de la pantalla en teléfonos angostos.', 'Los campos numéricos aceptan coma o punto, y marcan en rojo lo que no es un número.'] },
   { v: '1.11.1 · v62', f: '2026-12-22', t: ['Perfil de Calle: el botón de alturas del dibujo pasa por ×1, ×2, ×3, ×4, ×5 y ×10.'] },
   { v: '1.11.0 · v61', f: '2026-12-22', t: ['Perfil de Calle: medidas sueltas. Mide sin orden con el láser, ponle nombre a cada medida y asígnala después a un tramo, o exporta la lista a Excel.', 'Perfil de Calle: el dibujo muestra el corte con el espesor de calzada, berma, vereda y ciclovía sobre el terreno, y la solera con su forma real. También en el DXF.', 'Perfil de Calle: nuevos tramos Zarpa y Badén, con sus plantillas.', 'Perfil de Calle más compacta: tramos y paneles en varios botones por fila, el medidor se conecta desde la barra de arriba y un botón cambia la exageración de las alturas.'] },
