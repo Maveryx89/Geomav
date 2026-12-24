@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.12.0 · v64 | `topocalc/service-worker.js` → `topocalc-v64` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.13.0 · v65 | `topocalc/service-worker.js` → `topocalc-v65` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.13.0 · v65** — Herramienta nueva «Videosaludo de Santa».
 - **1.12.0 · v64** — Corrección de Transformación de Datum (faltaba la excentricidad de los elipsoides), tasa de retención según el año, desbordes en Alinear Fotos y Mapa Interactivo, números con coma o punto, pruebas de cálculo (`scripts/probar-calculos.js`) y ficha de pedido en el generador.
 - **1.11.1 · v62** — Perfil de Calle: el botón de alturas suma ×3 y ×4.
 - **1.11.0 · v61** — Perfil de Calle: medidas sueltas con nombre (`sueltas.js`), que se asignan después a un tramo o se exportan. El dibujo y el DXF muestran cada tramo con su espesor (`e` en `PC_TIPOS`, editable) sobre el terreno, y la solera tipo A. Tramos nuevos: zarpa y badén. Tramos y paneles en botones por fila (`.pleg-grupo` en `estilo.css`, reutilizable), medidor en la barra superior y alturas con un botón.
