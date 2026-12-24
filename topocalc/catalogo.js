@@ -222,9 +222,26 @@ const GRUPOS = [
    "perfilCalle",
    "croquisPlanta"
   ]
+ },
+ {
+  "id": "diversion",
+  "nombre": "Diversión",
+  "desc": "Para pasarlo bien fuera del trabajo",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"16\" width=\"26\" height=\"18\" rx=\"2\"/><path d=\"M5 16h30M20 16v18M20 16c-9 0-9-10-4-9 3 1 4 5 4 9Zm0 0c9 0 9-10 4-9-3 1-4 5-4 9Z\"/></svg>",
+  "tools": [
+   "videoSanta"
+  ]
  }
 ];
 const CATALOGO = {
+ "videoSanta": {
+  "name": "Videosaludo de Santa",
+  "desc": "El Viejito Pascuero saluda por su nombre y genera un video para enviar",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M9 26c2-12 9-18 16-16 4 1 6 5 6 11\"/><circle cx=\"31\" cy=\"24\" r=\"3.5\"/><rect x=\"7\" y=\"26\" width=\"22\" height=\"7\" rx=\"3.5\"/></svg>",
+  "grupo": "diversion",
+  "oculta": false,
+  "migrada": true
+ },
  "croquisPlanta": {
   "name": "Croquis en Planta",
   "desc": "Superficie, perímetro y plano de un terreno o recinto con lados y diagonales medidos con láser o huincha",
