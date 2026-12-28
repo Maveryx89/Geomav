@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.14.1 · v67 | `topocalc/service-worker.js` → `topocalc-v67` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.15.0 · v68 | `topocalc/service-worker.js` → `topocalc-v68` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.15.0 · v68** — Conversor de Coordenadas: botón «Copiar» por formato con el par completo (`data-copiar` en `utm/tool.js`); decimal y GMS se pegan directo en Google Maps.
 - **1.14.1 · v67** — Área táctil de 44 px en botones y campos con pantalla táctil (`pointer:coarse` en `estilo.css`), íconos de línea en los botones compartidos y contraste del botón activo en modo oscuro (Efectos de foto, Efectos de video, Fotos a video).
 - **1.14.0 · v66** — Efectos de foto: efecto «Acercar fondo» (`acercar.js`): recorte con un toque (MediaPipe, desde jsdelivr y storage.googleapis.com), cámara en vivo (`vivo.js`), relleno del hueco con PatchMatch y ampliación del fondo con geometría de Dolly Zoom.
 - **1.13.0 · v65** — Herramienta nueva «Videosaludo de Santa».

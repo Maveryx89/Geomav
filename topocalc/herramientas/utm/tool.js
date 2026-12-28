@@ -111,22 +111,31 @@ function startUtmGps(){
     {enableHighAccuracy:true, maximumAge:2000, timeout:15000}
   );
 }
+/* Título de cada fila con su botón para copiar el par completo */
+const UTM_ICO_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>';
+function utmFilaTitulo(titulo, formato, etiqueta){
+  return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 6px;">
+      <h3 style="margin:0;">${titulo}</h3>
+      <button class="btn-sm" type="button" data-copiar="${formato}" aria-label="${etiqueta}" style="margin:0; flex:none; display:inline-flex; align-items:center; gap:7px;">${UTM_ICO_COPIAR}<span aria-live="polite">Copiar</span></button>
+    </div>`;
+}
 function renderUTM(){
   const body = `
   <div class="field-card">
     <h3>Escribe en cualquiera de las 3 filas — las otras se actualizan solas</h3>
-    <h3 style="margin-top:12px;">1 · Grados decimales</h3>
+    ${utmFilaTitulo('1 · Grados decimales','dec','Copiar latitud y longitud en grados decimales')}
     <div class="field-inline2">
       ${fieldRow('Latitud (°, sur negativo)','u_lat',-35.420410)}
       ${fieldRow('Longitud (°, oeste negativo)','u_lon',-71.673116)}
     </div>
-    <h3 style="margin-top:12px;">2 · Grados, minutos y segundos (GMS)</h3>
+    ${utmFilaTitulo('2 · Grados, minutos y segundos (GMS)','dms','Copiar latitud y longitud en GMS')}
     <div class="field-inline2">
       ${fieldRow('Latitud','u_dlat','',{type:'text',placeholder:'35°26\'07.22&quot;S'})}
       ${fieldRow('Longitud','u_dlon','',{type:'text',placeholder:'71°40\'35.14&quot;W'})}
     </div>
     <p class="tool-blurb" style="margin:0 0 4px;">Puedes pegar la coordenada completa (ej. 35°26'07.22"S 71°40'35.14"W) en cualquiera de los dos campos.</p>
-    <h3 style="margin-top:12px;">3 · UTM</h3>
+    <p class="tool-blurb" style="margin:0 0 4px;">«Copiar» lleva latitud y longitud juntas: las filas 1 y 2 se pegan directo en el buscador de Google Maps. Maps no lee UTM.</p>
+    ${utmFilaTitulo('3 · UTM','utm','Copiar huso, Este y Norte')}
     <div class="field-inline2">
       ${fieldRow('Este (m)','u_e','')}
       ${fieldRow('Norte (m)','u_n','')}
@@ -295,6 +304,33 @@ function renderUTM(){
   ['u_e','u_n','u_zona'].forEach(id=> $(id).addEventListener('input', ()=>{ last='utm'; fromUtm(); }));
   $('u_hemi').addEventListener('change', ()=>{ last='utm'; fromUtm(); });
   fromDec();   // completa GMS y UTM a partir de los valores iniciales
+
+  /* Copiar: siempre el par completo, porque Maps no ubica un punto con la latitud o la longitud sola */
+  const textoCopia = (formato)=>{
+    const ll = sync(last);
+    if(!ll) return '';
+    if(formato==='dec') return `${ll.lat.toFixed(7)}, ${ll.lon.toFixed(7)}`;
+    if(formato==='dms') return `${dmsText(ll.lat,'N','S')} ${dmsText(ll.lon,'E','W')}`;
+    const e=val('u_e'), n=val('u_n'), z=valInt('u_zona');
+    if(isNaN(e)||isNaN(n)||isNaN(z)) return '';
+    return `${z}${latLonToUTM(ll.lat,ll.lon).banda} ${e.toFixed(3)} ${n.toFixed(3)}`;
+  };
+  const copiarTexto = async (t)=>{
+    try{ await navigator.clipboard.writeText(t); return true; }catch(err){}
+    const ta = document.createElement('textarea');              // respaldo para navegadores sin permiso de portapapeles
+    ta.value = t; ta.readOnly = true; ta.style.cssText = 'position:fixed; top:0; opacity:0;';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(err){}
+    ta.remove(); return ok;
+  };
+  document.querySelectorAll('[data-copiar]').forEach(b=> b.addEventListener('click', async ()=>{
+    const t = textoCopia(b.dataset.copiar), rotulo = b.querySelector('span');
+    if(!t){ if(!$('u_msg').textContent) msg('Completa una de las 3 filas con datos válidos para copiar.'); }
+    const ok = !!t && await copiarTexto(t);
+    if(t && !ok) msg(`No se pudo copiar. Cópialo a mano: ${t}`);
+    rotulo.textContent = ok ? 'Copiado ✓' : 'Sin copiar';
+    clearTimeout(b._t); b._t = setTimeout(()=>{ rotulo.textContent = 'Copiar'; }, 1800);
+  }));
 
   $('btnU1').addEventListener('click', ()=>{
     const box=$('resU1');
