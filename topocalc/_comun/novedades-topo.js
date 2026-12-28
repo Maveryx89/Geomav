@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.14.0 · v66', f: '2026-12-27', t: ['Efectos de foto: nuevo efecto Acercar fondo. Toca el sujeto y el fondo crece detrás de él sin que cambie de tamaño, con desenfoque opcional; se guarda como foto o video.', 'Acercar fondo también con la cámara en vivo, para una persona o para el objeto que toques.'] },
   { v: '1.13.0 · v65', f: '2026-12-24', t: ['Nuevo grupo Diversión, con Videosaludo de Santa: el Viejito Pascuero saluda por su nombre y genera un video para enviar.'] },
   { v: '1.12.0 · v64', f: '2026-12-23', t: ['Corregida la Transformación de Datum (PSAD56 / SIRGAS), que no mostraba resultados.', 'Boleta de Honorarios: la tasa de retención se ajusta sola según el año.', 'Alinear Fotos y Mapa Interactivo ya no se salen de la pantalla en teléfonos angostos.', 'Los campos numéricos aceptan coma o punto, y marcan en rojo lo que no es un número.'] },
   { v: '1.11.1 · v62', f: '2026-12-22', t: ['Perfil de Calle: el botón de alturas del dibujo pasa por ×1, ×2, ×3, ×4, ×5 y ×10.'] },

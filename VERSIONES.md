@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.13.0 · v65 | `topocalc/service-worker.js` → `topocalc-v65` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.14.0 · v66 | `topocalc/service-worker.js` → `topocalc-v66` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.14.0 · v66** — Efectos de foto: efecto «Acercar fondo» (`acercar.js`): recorte con un toque (MediaPipe, desde jsdelivr y storage.googleapis.com), cámara en vivo (`vivo.js`), relleno del hueco con PatchMatch y ampliación del fondo con geometría de Dolly Zoom.
 - **1.13.0 · v65** — Herramienta nueva «Videosaludo de Santa».
 - **1.12.0 · v64** — Corrección de Transformación de Datum (faltaba la excentricidad de los elipsoides), tasa de retención según el año, desbordes en Alinear Fotos y Mapa Interactivo, números con coma o punto, pruebas de cálculo (`scripts/probar-calculos.js`) y ficha de pedido en el generador.
 - **1.11.1 · v62** — Perfil de Calle: el botón de alturas suma ×3 y ×4.

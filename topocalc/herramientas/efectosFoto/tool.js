@@ -22,11 +22,11 @@ function efCargar(file){
     EF.W -= EF.W%2; EF.H -= EF.H%2;
     const c = document.createElement('canvas'); c.width = EF.W; c.height = EF.H;
     c.getContext('2d').drawImage(img,0,0,EF.W,EF.H);
-    EF.src = c; EF.img = img; EF.mask = new Uint8Array(EF.W*EF.H); EF.maskC = new Uint8Array(EF.W*EF.H); EF.hasMask = false; EF.hasSky = false; EF.skyTex = {}; EF.iaNear = null; EF.p = 0; EF.play = false;
+    EF.src = c; EF.img = img; EF.mask = new Uint8Array(EF.W*EF.H); EF.maskC = new Uint8Array(EF.W*EF.H); EF.hasMask = false; EF.hasSky = false; EF.skyTex = {}; EF.iaNear = null; EF.p = 0; EF.play = false; afReset();
     const cv = efEl('efCv'); cv.width = EF.W; cv.height = EF.H;
     efEl('efVacio').style.display = 'none'; efEl('efCtl').style.display = '';
     efMsg('Foto cargada. Marca el sujeto con «✏️ Marcar sujeto» para un mejor resultado (o usa la IA).');
-    efConstruir(); efDibujar();
+    efConstruir(); efDibujar(); afUI();
   };
   img.onerror = ()=>{ URL.revokeObjectURL(url); efMsg('No se pudo leer la imagen.', true); };
   img.src = url;
@@ -191,6 +191,7 @@ function efDibujar(){
       for(let i=0;i<m.length;i++) if(m[i]){ const j=i*4; d[j]=d[j]*0.45+212*0.55; d[j+1]=d[j+1]*0.45+154*0.55; d[j+2]=d[j+2]*0.45+106*0.55; }
       ctx.putImageData(o,0,0); }
     return; }
+  if(EF.efecto === 'acercar'){ afDibujar(cv, EF.p); return; }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const p = EF.p, cx = EF.cx, cy = EF.cy;
   if(EF.efecto === 'cielo'){ efDibujaCielo(ctx, p); return; }
@@ -290,9 +291,10 @@ function efBajar(blob, nombre){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-function efFoto(){ efEl('efCv').toBlob(b=>{ if(b) efEntregar(b, 'efecto-' + EF.efecto + '.png'); }, 'image/png'); }
+function efFoto(){ if(EF.efecto === 'acercar'){ afFoto(); return; } efEl('efCv').toBlob(b=>{ if(b) efEntregar(b, 'efecto-' + EF.efecto + '.png'); }, 'image/png'); }
 async function efVideo(){
   if(!EF.src || EF.rec) return;
+  if(EF.efecto === 'acercar'){ if(!AF.limpio){ efMsg('Primero toca el sujeto en la foto.', true); return; } AF.orig = false; }
   const tipo = efTipoVideo(); if(!tipo){ efMsg('Este navegador no puede grabar video. Usa «Guardar foto» o graba la pantalla.', true); return; }
   efPlay(false); EF.edit = false; efEditUI(); EF.rec = true;
   const cv = efEl('efCv'), st = cv.captureStream(30), chunks = [];
@@ -303,7 +305,7 @@ async function efVideo(){
   await new Promise(res=>{ const paso = ts=>{ const ph = (ts-t0)/(EF.dur*1000); EF.p = ph<1 ? ph : Math.max(0,2-ph);
       efEl('efP').value = Math.round(EF.p*100); efDibujar(); efMsg('Grabando… ' + Math.min(100,Math.round((ts-t0)/D*100)) + '%');
       if(ts-t0 < D) requestAnimationFrame(paso); else res(); }; requestAnimationFrame(paso); });
-  mr.stop(); await fin; EF.rec = false; EF.p = 0; efEl('efP').value = 0; efDibujar();
+  mr.stop(); await fin; EF.rec = false; EF.p = EF.efecto === 'acercar' ? 1 : 0; efEl('efP').value = EF.p*100; efDibujar();
   const blob = new Blob(chunks, {type:tipo.split(';')[0]});
   efMsg('Video listo (' + (blob.size/1048576).toFixed(1) + ' MB).');
   efEntregar(blob, 'efecto-' + EF.efecto + (tipo.indexOf('mp4')>=0 ? '.mp4' : '.webm'));
@@ -311,6 +313,7 @@ async function efVideo(){
 
 /* ---------- interfaz ---------- */
 const EF_INFO = {
+  acercar:'<strong>Acercar fondo:</strong> toca el sujeto. Se queda nítido y del mismo tamaño, y el fondo crece detrás de él, como con un teleobjetivo.',
   vertigo:'<strong>Vértigo (Dolly Zoom):</strong> la cámara se aleja mientras el zoom se acerca. El sujeto mantiene su tamaño y el fondo se estira hacia él.',
   avance:'<strong>Avance de cámara:</strong> la cámara se acerca al sujeto con perspectiva real; lo cercano crece más rápido que el fondo.',
   parallax:'<strong>Parallax 3D:</strong> la cámara gira suavemente alrededor del sujeto y las capas cercanas se mueven más que las lejanas.',
@@ -338,7 +341,7 @@ const EF_CSS = `
 .ef-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}
 `;
 function efSel(id){ EF.efecto = id; document.querySelectorAll('#efTabs .btn-sm').forEach(b=>b.classList.toggle('on', b.dataset.e===id));
-  efEl('efInfo').innerHTML = EF_INFO[id]; efEl('efDirBox').style.display = (id==='vertigo' || id==='avance') ? '' : 'none'; efEl('efSkyBox').style.display = id==='cielo' ? '' : 'none'; efEditUI(); if(EF.src && !EF.edit) efDibujar(); }
+  efEl('efInfo').innerHTML = EF_INFO[id]; efEl('efDirBox').style.display = (id==='vertigo' || id==='avance') ? '' : 'none'; efEl('efSkyBox').style.display = id==='cielo' ? '' : 'none'; efEditUI(); if(EF.src && !EF.edit) efDibujar(); afUI(); }
 function efInit(){
   const f = efEl('efFile'), cv = efEl('efCv');
   efEl('efPick').addEventListener('click', ()=>f.click());
@@ -351,10 +354,10 @@ function efInit(){
   efEl('efDir').addEventListener('change', e=>{ EF.dir = +e.target.value; efDibujar(); });
   efEl('efSky').addEventListener('change', e=>{ EF.skyStyle = e.target.value; efDibujar(); });
   efEl('efPlay').addEventListener('click', ()=>{ if(EF.src) efPlay(!EF.play); });
-  efEl('efEdit').addEventListener('click', ()=>{ if(!EF.src) return; if(EF.edit){ EF.edit = false; efEditUI(); efConstruir(); EF.p = 0; efEl('efP').value = 0; efDibujar(); efMsg('Sujeto actualizado.'); } else { efPlay(false); EF.edit = true; efEditUI(); efDibujar(); efMsg('Pinta con el dedo sobre el sujeto. Luego pulsa «Listo».'); } });
+  efEl('efEdit').addEventListener('click', ()=>{ if(!EF.src) return; if(EF.edit){ EF.edit = false; efEditUI(); efConstruir(); EF.p = 0; efEl('efP').value = 0; efDibujar(); efMsg('Sujeto actualizado.'); AF.sucio = true; afUI(); } else { efPlay(false); EF.edit = true; efEditUI(); efDibujar(); efMsg('Pinta con el dedo sobre el sujeto. Luego pulsa «Listo».'); } });
   efEl('efBrush').addEventListener('input', e=>{ EF.brush = +e.target.value; });
   efEl('efErase').addEventListener('click', e=>{ EF.erase = !EF.erase; e.target.classList.toggle('on', EF.erase); e.target.textContent = EF.erase ? '🧽 Borrando' : '🧽 Borrar'; });
-  efEl('efClear').addEventListener('click', ()=>{ if(EF.mask){ efMk().fill(0); if(EF.efecto === 'cielo') EF.hasSky = false; else EF.hasMask = false; EF.skyCv = null; efDibujar(); } });
+  efEl('efClear').addEventListener('click', ()=>{ if(EF.mask){ efMk().fill(0); if(EF.efecto === 'cielo') EF.hasSky = false; else { EF.hasMask = false; AF.sucio = true; AF.limpio = null; } EF.skyCv = null; efDibujar(); } });
   efEl('efIAbtn').addEventListener('click', ()=>{ if(EF.iaNear && EF.depthSrc === 'ia') EF.iaNear = null; efIA(); });
   efEl('efDS').addEventListener('change', e=>{ if(e.target.value==='ia'){ if(EF.iaNear){ EF.depthSrc='ia'; efConstruir(); efDibujar(); } else efIA(); } else { EF.depthSrc='manual'; efConstruir(); efDibujar(); } });
   efEl('efFoto').addEventListener('click', ()=>{ if(EF.src) efFoto(); });
@@ -363,13 +366,14 @@ function efInit(){
   cv.addEventListener('pointerdown', e=>{ if(!EF.edit) return; down = true; cv.setPointerCapture(e.pointerId); efPincel(e); });
   cv.addEventListener('pointermove', e=>{ if(EF.edit && down) efPincel(e); });
   const up = ()=>{ down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  efSel('vertigo'); efEditUI();
+  afInit(); efSel('vertigo'); efEditUI();
 }
 function renderEfectosFoto(){
   const body = `<style>${EF_CSS}</style>
   <div class="ef-wrap" id="efRoot">
     <div class="ef-tabs" id="efTabs">
       <button type="button" class="btn-sm on" data-e="vertigo">🌀 Vértigo (Dolly Zoom)</button>
+      <button type="button" class="btn-sm" data-e="acercar">🏔 Acercar fondo</button>
       <button type="button" class="btn-sm" data-e="avance">🎥 Avance</button>
       <button type="button" class="btn-sm" data-e="parallax">🧊 Parallax</button>
       <button type="button" class="btn-sm" data-e="wiggle">↔ Wiggle</button>
@@ -380,11 +384,12 @@ function renderEfectosFoto(){
       <button type="button" class="btn-sm" data-e="cielo">🌅 Cielo</button>
     </div>
     <div class="ef-info" id="efInfo"></div>
-    <div class="ef-vis"><canvas id="efCv" width="640" height="480" aria-label="Vista previa del efecto"></canvas>
+    ${AV_HTML}
+    <div class="ef-vis" id="efVis"><canvas id="efCv" width="640" height="480" aria-label="Vista previa del efecto"></canvas>
       <div class="ef-vacio" id="efVacio"><span>Elige una foto (mejor si el sujeto está bien separado del fondo).</span><button type="button" class="btn-sm ef-pri" id="efPick">📷 Elegir foto o tomar una</button></div></div>
     <input type="file" id="efFile" accept="image/*" hidden>
     <small id="efMsg" class="ef-msg" aria-live="polite"></small>
-    <div id="efCtl" style="display:none;">
+    <div id="efCtl" style="display:none;">${AF_CTL}
       <div class="ef-row"><label>Progreso del efecto<input type="range" id="efP" min="0" max="100" value="0"></label>
         <label>Intensidad<input type="range" id="efInt" min="10" max="150" value="80"></label>
         <label>Duración (s)<input type="range" id="efDur" min="1" max="8" step="0.5" value="3"></label></div>
@@ -401,7 +406,7 @@ function renderEfectosFoto(){
         <button type="button" class="btn-sm" id="efPick2">↺ Otra foto</button></div>
     </div>
   </div>`;
-  toolShell('efectosFoto', 'Convierte <strong>una foto</strong> en un video con <strong>Vértigo (Dolly Zoom)</strong>, avance, parallax y wiggle 3D, zoom 3D, enfoque animado, bokeh, niebla o cambio de cielo. Marca el sujeto con el dedo (o usa la IA para estimar la profundidad), ajusta la intensidad y guarda el video. Todo se procesa en tu equipo. Para un Dolly Zoom real con cámara en movimiento, graba un video acercando el zoom mientras caminas hacia atrás.', body);
+  toolShell('efectosFoto', 'Convierte <strong>una foto</strong> en un video con <strong>Vértigo (Dolly Zoom)</strong>, fondo más cerca del sujeto, avance, parallax y wiggle 3D, zoom 3D, enfoque animado, bokeh, niebla o cambio de cielo. Marca el sujeto con el dedo (o usa la IA para estimar la profundidad), ajusta la intensidad y guarda el video. Todo se procesa en tu equipo. Para un Dolly Zoom real con cámara en movimiento, graba un video acercando el zoom mientras caminas hacia atrás.', body);
   const ab = document.querySelector('.tool-view .action-bar'); if(ab) ab.style.display = 'none';
   efInit();
 }
