@@ -1,7 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
-  { v: '1.16.0 · v69', f: '2026-12-28', t: ['Conversor de Coordenadas: botón Compartir coordenadas, que envía los tres formatos y un enlace que abre el punto en Google Maps.'] },
+  { v: '1.16.0 · v69', f: '2026-12-28', t: ['Conversor de Coordenadas: botón Compartir coordenadas, que envía los tres formatos y un enlace que abre el punto en Google Maps.', 'Conversor de Coordenadas: botón Pegar en cada formato. Reconoce decimales, GMS, UTM o un enlace largo de Google Maps y completa los tres formatos.'] },
   { v: '1.15.0 · v68', f: '2026-12-28', t: ['Conversor de Coordenadas: botón Copiar en cada formato, con latitud y longitud juntas. Grados decimales y GMS se pegan directo en Google Maps.'] },
   { v: '1.14.1 · v67', f: '2026-12-28', t: ['Botones y campos más grandes en el teléfono, para usarlos con el dedo en terreno.', 'Íconos de línea en Exportar informe, Compartir captura, Recorrido guiado y Manual de uso.', 'Corregido el botón seleccionado que no se leía en modo oscuro en Efectos de foto, Efectos de video y Fotos a video.'] },
   { v: '1.14.0 · v66', f: '2026-12-27', t: ['Efectos de foto: nuevo efecto Acercar fondo. Toca el sujeto y el fondo crece detrás de él sin que cambie de tamaño, con desenfoque opcional; se guarda como foto o video.', 'Acercar fondo también con la cámara en vivo, para una persona o para el objeto que toques.'] },

@@ -111,12 +111,16 @@ function startUtmGps(){
     {enableHighAccuracy:true, maximumAge:2000, timeout:15000}
   );
 }
-/* Título de cada fila con su botón para copiar el par completo */
+/* Título de cada fila con sus botones para pegar y copiar el par completo */
 const UTM_ICO_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>';
+const UTM_ICO_PEGAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v15h12V5h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 10.500v6M9.500 14l2.500 2.500 2.500-2.500"/></svg>';
 function utmFilaTitulo(titulo, formato, etiqueta){
   return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 6px;">
       <h3 style="margin:0;">${titulo}</h3>
-      <button class="btn-sm" type="button" data-copiar="${formato}" aria-label="${etiqueta}" style="margin:0; flex:none; display:inline-flex; align-items:center; gap:7px;">${UTM_ICO_COPIAR}<span aria-live="polite">Copiar</span></button>
+      <div style="display:flex; gap:6px; flex:none;">
+        <button class="btn-sm" type="button" data-pegar="${formato}" aria-label="${etiqueta.replace('Copiar','Pegar')}" style="margin:0; display:inline-flex; align-items:center; gap:5px;">${UTM_ICO_PEGAR}<span aria-live="polite">Pegar</span></button>
+        <button class="btn-sm" type="button" data-copiar="${formato}" aria-label="${etiqueta}" style="margin:0; display:inline-flex; align-items:center; gap:5px;">${UTM_ICO_COPIAR}<span aria-live="polite">Copiar</span></button>
+      </div>
     </div>`;
 }
 function renderUTM(){
@@ -133,8 +137,7 @@ function renderUTM(){
       ${fieldRow('Latitud','u_dlat','',{type:'text',placeholder:'35°26\'07.22&quot;S'})}
       ${fieldRow('Longitud','u_dlon','',{type:'text',placeholder:'71°40\'35.14&quot;W'})}
     </div>
-    <p class="tool-blurb" style="margin:0 0 4px;">Puedes pegar la coordenada completa (ej. 35°26'07.22"S 71°40'35.14"W) en cualquiera de los dos campos.</p>
-    <p class="tool-blurb" style="margin:0 0 4px;">«Copiar» lleva latitud y longitud juntas: las filas 1 y 2 se pegan directo en el buscador de Google Maps. Maps no lee UTM.</p>
+    <p class="tool-blurb" style="margin:0 0 4px;">«Pegar» reconoce el formato y completa las 3 filas. «Copiar» lleva el par completo: Google Maps lee las filas 1 y 2, no UTM.</p>
     ${utmFilaTitulo('3 · UTM','utm','Copiar huso, Este y Norte')}
     <div class="field-inline2">
       ${fieldRow('Este (m)','u_e','')}
@@ -257,6 +260,60 @@ function renderUTM(){
     if(m.length===2 && /\d/.test(m[0]) && /\d/.test(m[1])) return m;
     return null;
   };
+  /* Reconoce una coordenada completa pegada desde otra app: decimal, GMS, UTM o enlace largo de Google Maps.
+     Devuelve {f:'dec'|'dms', lat, lon} o {f:'utm', e, n, z, h} (z y h quedan vacíos si el texto no los trae), o null. */
+  const leerCoordenada = (texto)=>{
+    let t = String(texto||'').replace(/[−–]/g,'-').replace(/\u00a0/g,' ');
+    try{ t = decodeURIComponent(t); }catch(err){}
+    const par = (lat,lon,f)=> (isFinite(lat) && isFinite(lon) && Math.abs(lat)<=90 && Math.abs(lon)<=180) ? {f, lat, lon} : null;
+    const enlace = (s)=>{
+      const m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)
+        || s.match(/[?&](?:q|query|ll|destination|daddr)=(?:loc:)?(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/)
+        || s.match(/(?:@|geo:|\/(?:place|search)\/)(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/);
+      return m ? par(parseFloat(m[1]), parseFloat(m[2]), 'dec') : null;
+    };
+    const utm = (s)=>{
+      s = s.replace(/(\d{6}(?:\.\d+)?),(?=\d{6,7}(?!\d))/g,'$1 ');
+      const tok = s.match(/\d[\d.,]*\d|\d/g) || [];
+      const miles = tok.some(x=> /^\d{1,3}([.,])\d{3}\1\d{3}/.test(x));      // 6.165.693,663
+      const num = (x)=>{
+        const p = x.lastIndexOf('.'), c = x.lastIndexOf(',');
+        if(p>=0 && c>=0) return parseFloat(p>c ? x.replace(/,/g,'') : x.replace(/\./g,'').replace(',','.'));
+        if((x.match(/[.,]/g)||[]).length>1 || (miles && /^\d{3}[.,]\d{3}$/.test(x))) return parseFloat(x.replace(/[.,]/g,''));
+        return parseFloat(x.replace(',','.'));
+      };
+      const g = tok.map(num).filter(v=> v>=100000 && v<=10000000);
+      if(g.length!==2) return null;
+      const alReves = g[0]>=1000000 && g[1]<1000000;                         // Norte primero
+      const e = alReves ? g[1] : g[0], n = alReves ? g[0] : g[1];
+      if(e>=1000000) return null;
+      const m = s.match(/(?:^|[^\w.,])(\d{1,2})\s*°?\s*([A-Za-z])?(?![\w.,])/);
+      const z = m && +m[1]>=1 && +m[1]<=60 ? +m[1] : null;
+      const b = z && m[2] ? m[2].toUpperCase() : '';
+      const h = /sur\b/i.test(s) || /^[SCDFGHJKLM]$/.test(b) ? 'S' : (/^[NPQRTUVWX]$/.test(b) ? 'N' : '');   // «19S» se lee como Sur
+      return {f:'utm', e, n, z, h};
+    };
+    const geo = (s)=>{
+      s = s.replace(/lat(?:itude?)?\b\.?\s*[:=]?/gi,'').replace(/lo?ng?(?:itude?)?\b\.?\s*[:=]?/gi,' ').replace(/[()\[\]]/g,' ').trim();
+      const pre = s.match(/^([NS])\s*(\d.*?)[\s,;]*([EWO])\s*(\d.*)$/i);
+      const p = pre ? [pre[2]+pre[1], pre[4]+pre[3]] : splitPair(s);
+      if(p){
+        const r = par(parseDMS(p[0],'lat'), parseDMS(p[1],'lon'), /['"′″’”]|\d\s*°\s*\d|\d\s+\d/.test(p[0]) ? 'dms' : 'dec');
+        if(r) return r;
+      }
+      if(/['"′″’”]/.test(s)) return null;
+      const m = s.match(/(?:^|[^\d.,-])(-?\d{1,2}\.\d+)[\s,;]+(-?\d{1,3}(?:\.\d+)?)(?![\d.])/)
+        || s.match(/(?:^|[^\d.,-])(-?\d{1,2},\d+)[\s,;]+(-?\d{1,3},\d+)(?!\d)/);
+      return m ? par(parseFloat(m[1].replace(',','.')), parseFloat(m[2].replace(',','.')), 'dec') : null;
+    };
+    const lineas = t.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean);
+    if(lineas.length>1) lineas.push(lineas.filter(x=> !/https?:/i.test(x)).join(', '));   // latitud y longitud en líneas distintas
+    for(const l of lineas){
+      const r = /https?:|geo:/i.test(l) ? enlace(l) : (utm(l) || geo(l));
+      if(r) return r;
+    }
+    return null;
+  };
   const setDec = (lat,lon)=>{ $('u_lat').value = roundNum(lat,7); $('u_lon').value = roundNum(lon,7); };
   const setDms = (lat,lon)=>{ $('u_dlat').value = dmsText(lat,'N','S'); $('u_dlon').value = dmsText(lon,'E','W'); };
   const setUtm = (lat,lon)=>{
@@ -305,6 +362,49 @@ function renderUTM(){
   ['u_e','u_n','u_zona'].forEach(id=> $(id).addEventListener('input', ()=>{ last='utm'; fromUtm(); }));
   $('u_hemi').addEventListener('change', ()=>{ last='utm'; fromUtm(); });
   fromDec();   // completa GMS y UTM a partir de los valores iniciales
+
+  /* Pegar: completa la fila del formato detectado y recalcula las otras dos */
+  const NOMBRE_FORMATO = {dec:'grados decimales', dms:'GMS', utm:'UTM'};
+  const aviso = (t)=>{ $('u_msg').innerHTML = `<p class="proj-msg" style="margin:8px 0 0;">${t}</p>`; };
+  const verMsg = ()=>{ if($('u_msg').textContent) $('u_msg').scrollIntoView({block:'nearest'}); };
+  const aplicarCoordenada = (c, fila)=>{
+    const notas = [];
+    if(c.f==='utm'){
+      if(!c.z || !c.h) notas.push(`El texto no traía ${!c.z && !c.h ? 'huso ni hemisferio' : (!c.z ? 'huso' : 'hemisferio')}: se usó ${c.z || valInt('u_zona') || 19} ${(c.h || $('u_hemi').value)==='S'?'Sur':'Norte'}. Revísalo.`);
+      $('u_zona').value = c.z || valInt('u_zona') || 19;
+      if(c.h) $('u_hemi').value = c.h;
+      $('u_e').value = roundNum(c.e,3); $('u_n').value = roundNum(c.n,3);
+    } else if(c.f==='dms') setDms(c.lat,c.lon);
+    else setDec(c.lat,c.lon);
+    last = c.f;
+    const ll = sync(last);
+    if($('resU1').innerHTML) $('btnU1').click();                // si el resultado estaba a la vista, que no quede el anterior
+    if(ll && c.f!==fila) notas.unshift(`Se reconoció como ${NOMBRE_FORMATO[c.f]}.`);
+    if(ll && notas.length && !$('u_msg').textContent) aviso(notas.join(' '));
+    verMsg();
+    return !!ll;
+  };
+  const noReconocida = (t)=> msg(/goo\.gl/i.test(t)
+    ? 'Los enlaces cortos de Google Maps no traen la coordenada. En Maps, mantén presionado el punto y copia los números que aparecen.'
+    : 'No se reconoció una coordenada completa en lo copiado. Ejemplos: -34.6282046, -71.3412800 · 34°37\'41.54"S 71°20\'28.61"W · 19H 285371.142 6165693.663');
+  document.querySelectorAll('[data-pegar]').forEach(b=> b.addEventListener('click', async ()=>{
+    const fila = b.dataset.pegar, rotulo = b.querySelector('span');
+    let t;
+    try{ t = await navigator.clipboard.readText(); }
+    catch(err){
+      $({dec:'u_lat', dms:'u_dlat', utm:'u_e'}[fila]).focus();
+      aviso('El navegador no dio permiso para leer lo copiado. Mantén presionado el campo marcado y elige Pegar: funciona igual.'); verMsg();
+      return;
+    }
+    const c = leerCoordenada(t), ok = !!c && aplicarCoordenada(c, fila);
+    if(!c){ noReconocida(t); verMsg(); }
+    rotulo.textContent = ok ? 'Listo ✓' : 'Revisar';
+    clearTimeout(b._t); b._t = setTimeout(()=>{ rotulo.textContent = 'Pegar'; }, 1800);
+  }));
+  ['u_lat','u_lon','u_dlat','u_dlon','u_e','u_n'].forEach(id=> $(id).addEventListener('paste', (ev)=>{
+    const c = leerCoordenada(ev.clipboardData && ev.clipboardData.getData('text'));
+    if(c){ ev.preventDefault(); aplicarCoordenada(c, id[2]==='d'?'dms':(id==='u_e'||id==='u_n'?'utm':'dec')); }
+  }));
 
   /* Copiar: siempre el par completo, porque Maps no ubica un punto con la latitud o la longitud sola */
   const textoCopia = (formato)=>{
