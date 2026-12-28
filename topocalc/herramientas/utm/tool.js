@@ -147,6 +147,7 @@ function renderUTM(){
     </div>
     <div id="u_msg"></div>
     <button class="btn" id="btnU1" type="button">Calcular</button>
+    <button class="btn-sm" id="btnCompartirU" type="button" style="width:100%; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:7px;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.300 10.700l7.400-4.400M8.300 13.300l7.400 4.400"/></svg><span aria-live="polite">Compartir coordenadas</span></button>
     <div id="resU1"></div>
     <div id="miniMapaU1" class="plot-wrap" style="padding:0; overflow:hidden;"></div>
   </div>
@@ -331,6 +332,20 @@ function renderUTM(){
     rotulo.textContent = ok ? 'Copiado ✓' : 'Sin copiar';
     clearTimeout(b._t); b._t = setTimeout(()=>{ rotulo.textContent = 'Copiar'; }, 1800);
   }));
+
+  /* Compartir: los tres formatos y un enlace que abre el punto en Google Maps */
+  $('btnCompartirU').addEventListener('click', async ()=>{
+    const rotulo = $('btnCompartirU').querySelector('span'), dec = textoCopia('dec'), utm = textoCopia('utm');
+    if(!dec){ if(!$('u_msg').textContent) msg('Completa una de las 3 filas con datos válidos para compartir.'); return; }
+    const texto = [`Coordenadas (WGS84)`, dec, textoCopia('dms'), utm && `UTM ${utm}`, `https://www.google.com/maps/search/?api=1&query=${dec.replace(', ','%2C')}`].filter(Boolean).join('\n');
+    if(navigator.share){
+      try{ await navigator.share({text:texto}); return; }catch(err){ if(err && err.name==='AbortError') return; }
+    }
+    const ok = await copiarTexto(texto);                        // sin menú de compartir (computador): queda copiado
+    if(!ok) msg('No se pudo compartir. Usa los botones Copiar.');
+    rotulo.textContent = ok ? 'Copiado para compartir ✓' : 'Sin compartir';
+    setTimeout(()=>{ rotulo.textContent = 'Compartir coordenadas'; }, 2200);
+  });
 
   $('btnU1').addEventListener('click', ()=>{
     const box=$('resU1');
