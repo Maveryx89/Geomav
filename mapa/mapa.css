@@ -90,7 +90,7 @@
 .plg>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 3px 2px;border-right:2.5px solid var(--color-acento);border-bottom:2.5px solid var(--color-acento);transform:rotate(45deg);transition:transform .2s}
 .plg[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 .plg>summary:focus-visible,.capa-op:focus-visible,.ley-btn:focus-visible,.aviso-btn:focus-visible{outline:2px solid var(--color-secundario);outline-offset:2px;border-radius:5px}
-.plg-t{margin-right:auto;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-acento)}
+.plg-t{margin-right:auto;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cobre-texto)}
 .plg-n{flex:none;font-size:.7rem;font-weight:600;color:var(--color-dim);white-space:nowrap}
 #regResumen{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .plg-n.act{background:var(--color-secundario);color:#fff;border-radius:10px;padding:1px 8px}

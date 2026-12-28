@@ -124,8 +124,8 @@ const SIGLAS_HERR = {
   function filaAyuda(id){
     const raiz = document.body.getAttribute('data-raiz') || './';
     return `<div class="ayuda-bar">
-      <button type="button" class="btn-sm" id="btnTour">▶ Recorrido guiado</button>
-      <a class="btn-sm" id="lnkManual" href="${raiz}manual.html#${id}">📘 Manual de uso</a>
+      <button type="button" class="btn-sm" id="btnTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.500-6.500z"/></svg>Recorrido guiado</button>
+      <a class="btn-sm" id="lnkManual" href="${raiz}manual.html#${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Manual de uso</a>
     </div>`;
   }
 

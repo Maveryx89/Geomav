@@ -1537,3 +1537,151 @@ body.menu-abierto .gbot-panel { display: none; }
   .porta-estado { margin: 4px 0 0; }
   .porta-cta { padding: 24px; }
 }
+
+/* ═════════════════════════════════════════════
+   ESTILO v2 (diciembre 2026) — todo el sitio
+   Reglas de espaciado (4-8-12-16-24-36-48-64), contraste AA, área táctil
+   de 44 px o más, estados de botones e íconos de línea, con referencia en el
+   UI Kit v3.0.1 de Gobierno Digital de Chile (CC BY 4.0).
+   Colores, logo y fuente son los de GEOMAV.
+   Al cambiar este archivo, subir ?v=N en los <link> de las páginas.
+   ═════════════════════════════════════════════ */
+:root { --cobre-texto: #8F5A2C; --color-muted: rgba(10,34,64,0.72); --color-dim: rgba(10,34,64,0.68); }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.titulo-seccion { font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.beneficios .texto-acento { color: var(--cobre-texto); }
+
+/* Botones */
+.boton { min-height: 48px; padding: 12px 24px; transition: background-color .15s, color .15s, border-color .15s; }
+.boton:hover { transform: none; }
+.boton-primario, .boton-acento { box-shadow: none; }
+.boton-acento { color: var(--color-primario); }
+.boton-acento:hover { background-color: #E3B083; box-shadow: none; }
+.boton-acento:active { background-color: #C2895A; }
+.boton-primario:active { background-color: #061529; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--color-acento); outline-offset: 3px; }
+.menu-enlace { opacity: 1; padding: 12px 0; }
+.menu-movil-toggle { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+.submenu-enlace-icono { color: var(--color-secundario); }
+
+/* Hero */
+.hero { min-height: 0; padding: 136px 0 64px; background: var(--color-primario); }
+.hero-cuadricula { grid-template-columns: 1.05fr .95fr; gap: 48px; }
+.hero-title { font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.5rem); text-wrap: balance; }
+.hero-descripcion { margin-bottom: 36px; font-size: 1.125rem; }
+.hero-botones { margin-bottom: 0; gap: 16px; }
+.plano { width: 100%; max-width: 560px; height: auto; display: block; overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.plano .cn { fill: none; stroke: #7FD4E8; stroke-opacity: .28; stroke-width: 1; }
+.plano .cm { fill: none; stroke: #7FD4E8; stroke-opacity: .6; stroke-width: 1.6; }
+.plano .deslinde { fill: rgba(212,154,106,.14); stroke: var(--color-acento); stroke-width: 2.5; stroke-linejoin: round; }
+.plano .vert { fill: var(--color-primario); stroke: var(--color-acento); stroke-width: 2.5; }
+.plano text { fill: #fff; font: 700 15px var(--fuente-principal); }
+
+/* Credencial */
+.credencial-franja { background: var(--color-blanco); border-bottom: 1px solid var(--color-borde); }
+.credencial-franja .contenedor { display: flex; align-items: center; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
+.credencial-franja .ic { width: 36px; height: 36px; color: var(--cobre-texto); }
+.credencial-franja p { font-size: 1rem; line-height: 1.5; color: var(--color-muted); }
+.credencial-franja strong { color: var(--color-primario); }
+
+/* Servicios */
+.servicios, .beneficios, .portafolio, .contacto { padding: 88px 0; }
+.srv-cab { max-width: 720px; margin-bottom: 48px; }
+.srv-cab .servicio-descripcion { font-size: 1.0625rem; }
+.srv-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+.srv { display: grid; grid-template-columns: 56px 1fr; column-gap: 24px; align-content: start; padding: 36px; background: var(--color-blanco); border: 1px solid rgba(10,34,64,.14); border-radius: 8px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.srv > * { grid-column: 2; }
+.srv .srv-ic { grid-column: 1; grid-row: 1 / span 4; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 8px; background: rgba(44,107,126,.1); color: var(--color-secundario); }
+.srv-ic .ic { width: 32px; height: 32px; }
+.srv h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+.srv p { color: var(--color-muted); font-size: 1rem; }
+.srv ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+.srv li { font-size: .8125rem; font-weight: 600; padding: 4px 12px; border: 1px solid rgba(44,107,126,.4); border-radius: 999px; color: #1F5464; }
+.srv-ir { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--color-secundario); }
+.srv-ir .ic { width: 20px; height: 20px; }
+.srv:hover { border-color: var(--color-secundario); box-shadow: 0 8px 24px rgba(10,34,64,.08); }
+.srv:hover .srv-ir { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Beneficios */
+.beneficios-cuadricula { margin-top: 36px; gap: 36px; }
+.beneficio-item { padding: 24px 0 0; border-top: 1px solid rgba(10,34,64,.2); }
+.ben-ic { display: block; color: var(--cobre-texto); margin-bottom: 12px; }
+.ben-ic .ic { width: 32px; height: 32px; }
+.beneficio-titulo { font-weight: 700; margin-bottom: 8px; }
+.beneficio-texto { font-size: 1rem; }
+
+/* Portafolio */
+.portafolio-cabecera { margin-bottom: 24px; gap: 24px; }
+.portafolio-cabecera .titulo-seccion { margin-bottom: 0; }
+.pestanas-control { border: 0; gap: 8px; flex-wrap: wrap; padding: 0; }
+.pestana-boton { min-height: 44px; padding: 8px 16px; font-size: .9375rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-primario); border: 1px solid rgba(10,34,64,.3); border-radius: 999px; background: var(--color-blanco); }
+.pestana-boton:hover { border-color: var(--color-secundario); }
+.pestana-boton.activa { background: var(--color-primario); border-color: var(--color-primario); color: #fff; }
+.visor-contenedor { border-radius: 8px; box-shadow: 0 8px 24px rgba(10,34,64,.08); }
+.play-icono:hover { transform: none; }
+.tour-card { border-width: 1px; border-color: rgba(10,34,64,.14); border-radius: 8px; }
+.tour-card:hover { transform: none; }
+.tour-card.activa { border-color: var(--cobre-texto); box-shadow: inset 0 0 0 1px var(--cobre-texto); }
+.tour-card-icono { color: var(--color-secundario); border-radius: 8px; }
+.tour-card-titulo { font-weight: 700; }
+
+/* Contacto */
+.contacto-cuadricula { gap: 64px; align-items: start; }
+
+@media (max-width: 1024px) {
+  .hero-cuadricula { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .plano { max-width: 440px; margin: 0 auto; }
+}
+@media (max-width: 768px) {
+  .hero { padding: 112px 0 24px; }
+  .servicios, .beneficios, .portafolio, .contacto { padding: 64px 0; }
+  .hero-botones .boton { flex: 1 1 100%; }
+  .plano { max-width: 320px; }
+  .srv-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .srv { padding: 24px; column-gap: 16px; grid-template-columns: 48px 1fr; }
+  .srv .srv-ic { width: 48px; height: 48px; }
+  .beneficios-cuadricula { gap: 24px; }
+}
+.cabecera { background-color: var(--color-fondo); }
+.pestana-boton { font-family: inherit; }
+.visor-portada p { text-align: center; padding: 0 16px; }
+
+/* Páginas interiores */
+.ic-t { width: 1.2em; height: 1.2em; vertical-align: -.22em; margin-right: .25em; color: var(--cobre-texto); }
+.pie-enlace .ic-t { color: inherit; }
+.etiqueta-seccion, .articulo-card-etiqueta { color: var(--cobre-texto); }
+.contacto .etiqueta-seccion { color: var(--color-acento); }
+.enlace-volver { display: flex; width: fit-content; min-height: 44px; margin-bottom: 8px; }
+.porta-bloque-cab h2 .ic { vertical-align: -5px; margin-right: 4px; color: var(--cobre-texto); }
+.enlace-volver:hover, .porta-ver-todo:hover { color: var(--cobre-texto); }
+.pagina-hero { padding: 120px 0 36px; }
+.pagina-galeria { padding-bottom: 88px; }
+.articulo-card { border-color: rgba(10,34,64,.14); border-radius: 8px; padding: 24px; transition: border-color .15s, box-shadow .15s; }
+.articulo-card[hidden] { display: none; }
+.articulo-card:hover { transform: none; box-shadow: 0 8px 24px rgba(10,34,64,.08); }
+.articulo-card-etiqueta { font-size: .75rem; margin-bottom: 12px; }
+.articulo-card-titulo { font-weight: 700; line-height: 1.3; }
+.articulo-card-resumen { font-size: 1rem; }
+.articulo-card-leer { font-size: .9375rem; }
+.articulo-card:hover .articulo-card-leer { text-decoration: underline; text-underline-offset: 4px; }
+.porta-mini { margin: -24px -24px 16px; border-radius: 7px 7px 0 0; }
+.porta-cta, .articulo-cta { border-radius: 8px; }
+.articulo-contenido { padding-bottom: 64px; }
+.articulo-contenido h2 { font-weight: 700; margin: 48px 0 12px; }
+.articulo-contenido p, .articulo-contenido ul { font-size: 1.0625rem; line-height: 1.7; }
+.articulo-contenido .articulo-aviso-legal, .articulo-aviso-legal { font-size: .9375rem; background-color: var(--color-blanco); border-left: 0; border: 1px solid rgba(10,34,64,.14); border-radius: 8px; padding: 16px 24px; }
+.colaborador-card-avatar, .perfil-colaborador-avatar { color: var(--color-secundario); background-color: rgba(44,107,126,.1); }
+.colaborador-card-avatar .ic { width: 28px; height: 28px; }
+.perfil-colaborador-avatar .ic { width: 36px; height: 36px; }
+.perfil-contacto-boton { min-height: 44px; }
+.perfil-contacto-boton:hover { transform: none; }
+.porta-estado.obra { color: #7A4A20; }
+@media (max-width: 768px) {
+  .pagina-hero { padding: 104px 0 24px; }
+  .pagina-galeria { padding-bottom: 64px; }
+}
+@media (max-width: 600px) {
+  .porta-bloque .articulo-card { padding: 16px; }
+  .porta-mini { margin: -16px -16px 12px; }
+}

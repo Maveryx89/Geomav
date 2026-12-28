@@ -434,8 +434,8 @@ function toolShell(id, blurb, bodyHtml, glosKeys){
     ${glosarioHtml(glosKeys)}
     ${bodyHtml}
     <div class="action-bar">
-      <button type="button" id="btnExportInforme" class="btn-sm">📄 Exportar informe</button>
-      <button type="button" id="btnShareCapture" class="btn-sm">📷 Compartir captura</button>
+      <button type="button" id="btnExportInforme" class="btn-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Exportar informe</button>
+      <button type="button" id="btnShareCapture" class="btn-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Compartir captura</button>
       <span id="actionMsg" class="proj-msg"></span>
     </div>
   </div>`;

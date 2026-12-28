@@ -11,11 +11,11 @@
   const obraDe = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^levantamiento\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
   const servicios = [
-    { id: 'tours', nombre: 'Recorridos 360°', icono: '🏠', pagina: 'recorridos-360.html', desc: 'Tours virtuales para seguimiento de obra, venta de parcelas y levantamientos.' },
-    { id: 'timelapse', nombre: 'Time-Lapse de Obra', icono: '🎥', pagina: 'timelapse-obra.html', desc: 'El avance completo de una obra en un video corto.' },
-    { id: 'drones', nombre: 'Drones / Mapeo', icono: '🚁', pagina: 'drones-mapeo.html', desc: 'Ortomosaicos, modelos 3D y planos de vuelo.' },
-    { id: 'topografia', nombre: 'Topografía', icono: '📐', pagina: 'topografia.html', desc: 'Planos topográficos y de subdivisión.' },
-    { id: 'imagenes', nombre: 'Imágenes 360°', icono: '🌐', pagina: 'imagenes-360.html', desc: 'Fotos 360° sueltas de terrenos y propiedades.' }
+    { id: 'tours', nombre: 'Recorridos 360°', icono: iconosPorTipo.tours, pagina: 'recorridos-360.html', desc: 'Tours virtuales para seguimiento de obra, venta de parcelas y levantamientos.' },
+    { id: 'timelapse', nombre: 'Time-Lapse de Obra', icono: iconosPorTipo.timelapse, pagina: 'timelapse-obra.html', desc: 'El avance completo de una obra en un video corto.' },
+    { id: 'drones', nombre: 'Drones / Mapeo', icono: iconosPorTipo.drones, pagina: 'drones-mapeo.html', desc: 'Ortomosaicos, modelos 3D y planos de vuelo.' },
+    { id: 'topografia', nombre: 'Topografía', icono: iconosPorTipo.topografia, pagina: 'topografia.html', desc: 'Planos topográficos y de subdivisión.' },
+    { id: 'imagenes', nombre: 'Imágenes 360°', icono: iconosPorTipo.imagenes360, pagina: 'imagenes-360.html', desc: 'Fotos 360° sueltas de terrenos y propiedades.' }
   ];
   const estados = { publicado: 'Publicado', obra: 'En preparación', pronto: 'Próximamente' };
 

@@ -766,3 +766,16 @@ main{padding-top:12px;}
 .pleg-grupo > details > summary::after{grid-area:1 / 2;}
 .pleg-grupo > .pleg-sub > summary{min-height:44px; padding-top:3px; padding-bottom:3px;}
 @media (min-width:600px){.pleg-grupo > .pleg{flex-basis:30%;}}
+
+/* ===================== ÍCONOS Y ÁREA TÁCTIL =====================
+   Botones compartidos (exportar, captura, recorrido, manual) con íconos de línea. En pantallas táctiles, botones y campos
+   de 44 px para usarlos en terreno; con mouse se mantiene la densidad compacta. */
+.action-bar .btn-sm, .ayuda-bar .btn-sm.btn-sm{display:inline-flex; align-items:center; justify-content:center; gap:7px;}
+.btn-sm > svg{width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+@media (pointer:coarse){
+  .btn-sm{min-height:44px;}
+  .field-row input:not([type=checkbox]):not([type=radio]):not([type=range]), .field-row select{min-height:44px;}
+  .n-stepper button{width:44px; height:44px;}
+  .blurb-mas{min-height:36px;}
+  .blurb-links{margin-top:-18px;}
+}

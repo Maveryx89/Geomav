@@ -335,7 +335,7 @@ const EF_CSS = `
 .ef-row select{padding:6px 8px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:var(--paper-raised); color:var(--ink); font:inherit; font-size:13px;}
 .ef-tabs{display:flex; gap:6px; flex-wrap:wrap;}
 .ef-tabs .btn-sm{flex:1 1 auto;}
-.ef-tabs .on{background:var(--ink); color:#fff; border-color:var(--ink);}
+.ef-tabs .on{background:var(--ink); color:var(--paper); border-color:var(--ink);}
 .ef-pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
 .ef-msg{font-size:12.5px; color:var(--ink-soft); min-height:1.2em;} .ef-msg.err{color:var(--danger);}
 .ef-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}

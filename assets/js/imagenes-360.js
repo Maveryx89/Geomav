@@ -43,7 +43,7 @@
     const p = await r.json();
     if (!p || p.publico || !Array.isArray(p.imagenes) || !p.imagenes.length) return null;
     return {
-      id: 'privado', titulo: esc(p.titulo), icono: '🔒',
+      id: 'privado', titulo: esc(p.titulo), icono: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
       ubicacion: 'Acceso privado' + (p.vence ? ' · disponible hasta el ' + fecha(p.vence) : ''),
       url: urlVisor(clavePrivada), real: true, vertical: p.vertical === true
     };
@@ -64,7 +64,6 @@
     }
     if (!lista.length) { mensaje('Pronto publicaremos imágenes 360° de nuestros proyectos.'); return; }
     proyectosPortafolio.imagenes360 = lista;
-    iconosPorTipo.imagenes360 = '🌐';
     const s = document.createElement('script');
     s.src = '../assets/js/pagina-categoria.js';
     document.body.appendChild(s);

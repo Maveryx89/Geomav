@@ -162,7 +162,7 @@ const EV_CSS = `
 .ev-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
 .ev-row label{font-size:12px; color:var(--ink-soft); display:flex; flex-direction:column; gap:3px; flex:1 1 140px; min-width:120px;}
 .ev-row input[type=range]{width:100%;}
-.ev-tabs{display:flex; gap:6px; flex-wrap:wrap;} .ev-tabs .btn-sm{flex:1 1 auto;} .ev-tabs .on{background:var(--ink); color:#fff; border-color:var(--ink);}
+.ev-tabs{display:flex; gap:6px; flex-wrap:wrap;} .ev-tabs .btn-sm{flex:1 1 auto;} .ev-tabs .on{background:var(--ink); color:var(--paper); border-color:var(--ink);}
 .ev-pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
 .ev-msg{font-size:12.5px; color:var(--ink-soft); min-height:1.2em;} .ev-msg.err{color:var(--danger);}
 .ev-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}

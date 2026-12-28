@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.14.0 · v66 | `topocalc/service-worker.js` → `topocalc-v66` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.14.1 · v67 | `topocalc/service-worker.js` → `topocalc-v67` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -13,13 +13,14 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 | Pizarra Last Planner (y copia `lastplanner-obra2`) | `data-version` en `topocalc/lastplanner/index.html` y `topocalc/lastplanner-obra2/index.html` (novedades en `novedades.js` de cada carpeta) | 1.1.0 | (caché de Topo de Bolsillo) |
 | Compras del súper | `data-version` en `compras/index.html` | 1.0.0 | — |
 | Visor 360° | `data-version` en `360/index.html` | 1.0.0 | — |
-| Generador de Firma de Correo | `data-version` en `firma/index.html` | 1.0.0 | — |
+| Generador de Firma de Correo | `data-version` en `firma/index.html` | 1.0.1 | — |
 
 ## Criterio de numeración
 - **Primer número (1.x):** cambio grande o herramienta nueva. **Segundo (x.1):** mejora de una herramienta. **Tercero (x.x.1):** corrección.
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.14.1 · v67** — Área táctil de 44 px en botones y campos con pantalla táctil (`pointer:coarse` en `estilo.css`), íconos de línea en los botones compartidos y contraste del botón activo en modo oscuro (Efectos de foto, Efectos de video, Fotos a video).
 - **1.14.0 · v66** — Efectos de foto: efecto «Acercar fondo» (`acercar.js`): recorte con un toque (MediaPipe, desde jsdelivr y storage.googleapis.com), cámara en vivo (`vivo.js`), relleno del hueco con PatchMatch y ampliación del fondo con geometría de Dolly Zoom.
 - **1.13.0 · v65** — Herramienta nueva «Videosaludo de Santa».
 - **1.12.0 · v64** — Corrección de Transformación de Datum (faltaba la excentricidad de los elipsoides), tasa de retención según el año, desbordes en Alinear Fotos y Mapa Interactivo, números con coma o punto, pruebas de cálculo (`scripts/probar-calculos.js`) y ficha de pedido en el generador.

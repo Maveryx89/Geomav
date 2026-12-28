@@ -14,7 +14,7 @@
 //   ubicacion (ciudad/región o referencia)
 //   url       (enlace embebible del mapa/PDF/tour/video, O ruta a un archivo .glb)
 //   real      (true si ya es un proyecto real, false si es ejemplo/placeholder)
-//   icono     (opcional, un emoji; si se omite usa el ícono por defecto de la categoría)
+//   icono     (opcional, un SVG con class="ic"; si se omite usa el ícono de la categoría)
 //   modelo3d  (opcional, true si "url" es un archivo .glb de fotogrametría —
 //              en ese caso se muestra en el visor 3D interactivo en vez del
 //              iframe normal. Ejemplo de url: 'assets/models/mi-proyecto.glb')
@@ -33,7 +33,6 @@ const proyectosPortafolio = {
       // embeberlo (incluye zoom nativo del visor de Google).
       url: 'https://drive.google.com/file/d/1nS63Jp2wjZUknOJXReWGOUaiTkc49moz/preview',
       real: true,
-      icono: '📄',
       vertical: true
     },
     {
@@ -41,8 +40,7 @@ const proyectosPortafolio = {
       titulo: 'Plano de Subdivisión',
       ubicacion: 'Documento PDF',
       url: 'https://drive.google.com/file/d/1stbt6yNY7TZmAFCiekQeuoQi3d0lbVTq/preview',
-      real: true,
-      icono: '📄'
+      real: true
     }
   ],
   drones: [
@@ -52,7 +50,6 @@ const proyectosPortafolio = {
       ubicacion: 'Barrancas',
       url: 'https://drive.google.com/uc?export=download&id=1YPpTtGdQD1CePvTrqfb2e5G4H3KzBwI2',
       real: true,
-      icono: '🚁',
       modelo3d: true,
       vertical: true
     },
@@ -61,48 +58,42 @@ const proyectosPortafolio = {
       titulo: 'Cesfam Paillaco',
       ubicacion: 'Paillaco',
       url: 'https://drive.google.com/file/d/1d89oq7ygNcAdV29CrGD4zA0l2c0_kMEz/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     },
     {
       id: 'cesfam-rauco-drones',
       titulo: 'Cesfam Rauco',
       ubicacion: 'Rauco',
       url: 'https://drive.google.com/file/d/1wQrI2CczIqyBROf7AwM1-y9OaNwOK5VJ/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     },
     {
       id: 'cesfam-chillan-viejo-drones',
       titulo: 'Cesfam Chillán Viejo',
       ubicacion: 'Chillán Viejo',
       url: 'https://drive.google.com/file/d/1bWoZGXhCGtn76Ye0PgCgNhTLCaxR_gqW/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     },
     {
       id: 'cesfam-maule-norte',
       titulo: 'Cesfam Maule Norte',
       ubicacion: 'Maule Norte',
       url: 'https://drive.google.com/file/d/1ERYcGSG3-O-HL5g_yvaskoDbqdr5N0FN/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     },
     {
       id: 'cesfam-curanipe-drones',
       titulo: 'Cesfam Curanipe',
       ubicacion: 'Curanipe',
       url: 'https://drive.google.com/file/d/1NPuS2xaB60QBmSGf934GVEYMSYQVbj_-/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     },
     {
       id: 'cesfam-vichuquen-drones',
       titulo: 'Cesfam Vichuquén',
       ubicacion: 'Vichuquén',
       url: 'https://drive.google.com/file/d/1LM3KkpcDyt8clpyY1xhQUIQCAZwVRV9M/preview',
-      real: true,
-      icono: '🚁'
+      real: true
     }
   ],
   tours: [
@@ -111,8 +102,7 @@ const proyectosPortafolio = {
       titulo: 'Pórticos',
       ubicacion: "Región de O'Higgins",
       url: 'https://porticos-region-ohhiggins.netlify.app/',
-      real: true,
-      icono: '🏠'
+      real: true
     },
     {
       id: 'parcela-n6',
@@ -120,7 +110,6 @@ const proyectosPortafolio = {
       ubicacion: 'Talca, Región del Maule',
       url: 'https://parcela-n-6.netlify.app/',
       real: true,
-      icono: '🌳',
       vertical: true
     }
   ],
@@ -135,30 +124,34 @@ const proyectosPortafolio = {
       titulo: 'Cesfam Chillán Viejo',
       ubicacion: 'Chillán Viejo',
       url: 'https://www.youtube.com/embed/6lobJwTEWnQ',
-      real: true,
-      icono: '🎥'
+      real: true
     },
     {
       id: 'cesfam-curanipe',
       titulo: 'Cesfam Curanipe',
       ubicacion: 'Curanipe',
       url: 'https://www.youtube.com/embed/-BHIaDkDM04',
-      real: true,
-      icono: '🎥'
+      real: true
     },
     {
       id: 'cesfam-rauco',
       titulo: 'Cesfam Rauco',
       ubicacion: 'Rauco',
       url: 'https://www.youtube.com/embed/hLjBnSkuS3M',
-      real: true,
-      icono: '🎥'
+      real: true
     }
   ]
 };
 
 // Íconos por defecto según la pestaña, usados si el proyecto no define uno propio
-const iconosPorTipo = { topografia: '📐', drones: '🚁', tours: '🏠', timelapse: '🎥' };
+// Íconos de línea (SVG) por categoría; heredan el color del texto.
+const iconosPorTipo = {
+  topografia: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>',
+  drones: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 10.5h5v4h-5zM9.5 11 6 8M14.5 11 18 8M9.5 14 6 17M14.5 14l3.5 3"/><circle cx="5" cy="7" r="2.2"/><circle cx="19" cy="7" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/></svg>',
+  tours: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>',
+  timelapse: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  imagenes360: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="9" r="1.3"/></svg>'
+};
 
 // ─────────────────────────────────────────────
 // RECORRIDOS 360° POR OBRA (página /portafolio/, sección Recorridos 360°)

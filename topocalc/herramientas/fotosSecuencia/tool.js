@@ -118,7 +118,7 @@ const FS_CSS = `
 .fs-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
 .fs-row label{font-size:12px; color:var(--ink-soft); display:flex; flex-direction:column; gap:3px; flex:1 1 140px; min-width:120px;}
 .fs-row input[type=range]{width:100%;} .fs-row input[type=text], .fs-row select{padding:6px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); font-size:13px; width:100%; box-sizing:border-box;}
-.fs-tabs{display:flex; gap:6px;} .fs-tabs .btn-sm{flex:1 1 auto;} .fs-tabs .on{background:var(--ink); color:#fff; border-color:var(--ink);}
+.fs-tabs{display:flex; gap:6px;} .fs-tabs .btn-sm{flex:1 1 auto;} .fs-tabs .on{background:var(--ink); color:var(--paper); border-color:var(--ink);}
 .fs-pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
 .fs-msg{font-size:12.5px; color:var(--ink-soft); min-height:1.2em;} .fs-msg.err{color:var(--danger);}
 .fs-info{font-size:12.5px; color:var(--ink-soft); background:var(--blueprint-soft); border-radius:var(--radius-sm); padding:8px 10px;}
