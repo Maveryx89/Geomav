@@ -2,7 +2,7 @@
 // v2: además de la app, guarda para uso SIN INTERNET las librerías externas (mapa, Excel, capturas), las tipografías
 //     y los mosaicos del mapa que ya se hayan visto (hasta MAX_TILES, para no llenar el teléfono).
 importScripts('precache.js');   // PRECACHE_NUEVO: menú por grupos, _comun/ y las carpetas de herramientas (generado)
-const CACHE_VERSION = 'topocalc-v75';
+const CACHE_VERSION = 'topocalc-v76';
 const SHARE_CACHE = 'topocalc-compartido';   // imágenes recibidas desde «Compartir» de la galería (se borran al abrirse en el visor 360°)
 const TILES_CACHE = 'topocalc-tiles-v1';
 const MAX_TILES = 300;
@@ -35,6 +35,7 @@ const APP_SHELL = [
   SCOPE + 'terreno/js/ar.js',
   SCOPE + 'terreno/vendor/jspdf.umd.min.js',
   SCOPE + 'terreno/vendor/qrcode.js',
+  SCOPE + 'terreno/js/acerca.js',
   SCOPE + 'terreno/js/app.js',
   SCOPE + 'terreno/js/crs.js',
   SCOPE + 'terreno/js/db.js',
