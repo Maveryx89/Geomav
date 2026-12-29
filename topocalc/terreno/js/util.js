@@ -16,3 +16,10 @@ export async function leerTexto(archivo) {
   const buf = await archivo.arrayBuffer();
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
 }
+
+/* Grados decimales → GMS, p. ej. 35°25'13.48"S (mismo formato del Conversor de Coordenadas). */
+export function gms(v, positivo, negativo) {
+  const t = Math.round(Math.abs(v) * 360000);   // centésimas de segundo: evita mostrar 60.00"
+  const g = Math.floor(t / 360000), m = Math.floor(t / 6000) % 60, s = (t % 6000) / 100;
+  return `${g}°${String(m).padStart(2, '0')}'${s.toFixed(2).padStart(5, '0')}"${v < 0 ? negativo : positivo}`;
+}

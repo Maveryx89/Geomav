@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.22.0 · v77', f: '2026-12-29', t: ['Terreno: bajo las coordenadas UTM se muestran también grados decimales y grados, minutos y segundos.'] },
   { v: '1.21.2 · v76', f: '2026-12-29', t: ['Terreno: botón ⓘ «Acerca de» en la barra superior, con la versión y las novedades.'] },
   { v: '1.21.1 · v75', f: '2026-12-29', t: ['Terreno: ahora usa los colores de Topo de Bolsillo.'] },
   { v: '1.21.0 · v74', f: '2026-12-29', t: ['Terreno: ficha PDF del predio con plano, cuadro de coordenadas, escala, norte y QR.', 'Terreno: vista de cámara (AR) que muestra los vértices sobre el terreno, solo como referencia.'] },

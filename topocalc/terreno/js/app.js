@@ -1,6 +1,6 @@
 /* Terreno: interfaz, barra superior, pestañas y herramientas de dibujo. */
 import { CRS, desdeLonLat, aLonLat, esGeografico, opcionesCRS } from './crs.js';
-import { $, esc, num, ajuste, avisar } from './util.js';
+import { $, esc, num, ajuste, avisar, gms } from './util.js';
 import { db, crearProyecto, borrarCapa, capaPorNombre, tocar, guardarImportacion } from './db.js';
 import { mapa, ponerBase, dibujar, refrescarEtiquetas, alTocarElemento, verticesVisibles } from './mapa.js';
 import * as gps from './gps.js';
@@ -26,6 +26,11 @@ function mostrarCoords() {
   $('cE').textContent = geo ? `Lat ${lectura.lat.toFixed(7)}` : `E ${num(x)}`;
   $('cN').textContent = geo ? `Lon ${lectura.lon.toFixed(7)}` : `N ${num(y)}`;
   $('cZ').textContent = `Z ${num(lectura.z, 2)}`;
+  $('filaDec').hidden = geo;   // con «Lat/Lon» elegido, la primera fila ya muestra los decimales
+  $('cLat').textContent = `Lat ${lectura.lat.toFixed(6)}`;
+  $('cLon').textContent = `Lon ${lectura.lon.toFixed(6)}`;
+  $('cLatG').textContent = gms(lectura.lat, 'N', 'S');
+  $('cLonG').textContent = gms(lectura.lon, 'E', 'W');
   $('cFuente').textContent = lectura.fuente;
 }
 function alGPS(p) {
