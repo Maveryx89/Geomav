@@ -30,7 +30,7 @@ function pintar() {
   vista.clearLayers();
   const lls = coords.map(c => [c[1], c[0]]);
   const pol = cerrado && coords.length > 2;
-  const forma = lls.length > 1 ? (pol ? L.polygon : L.polyline)(lls, { color: '#1565c0', weight: 3, fillOpacity: 0.15, interactive: false }).addTo(vista) : null;
+  const forma = lls.length > 1 ? (pol ? L.polygon : L.polyline)(lls, { color: '#2C6B7E', weight: 3, fillOpacity: 0.15, interactive: false }).addTo(vista) : null;
   const crs = coords.length ? crsPlano(ctx.crs(), coords[0][0]) : null;
   const P = coords.map(c => aPlano(crs, c));
   const T = tramos(P, cerrado);

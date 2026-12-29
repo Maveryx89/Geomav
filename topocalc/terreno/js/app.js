@@ -35,7 +35,7 @@ function alGPS(p) {
   const e = $('gps');
   e.textContent = `${p.solucion || 'GPS'} ±${p.precision < 1 ? gnss.precision(p.precision) : num(p.precision, 0) + ' m'}`;
   e.className = 'gps ' + (p.solucion === 'FLOAT' ? 'medio' : p.precision <= 5 ? 'ok' : p.precision <= 15 ? 'medio' : 'mal');
-  if (!marcaGPS) { marcaGPS = L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).addTo(mapa); halo = L.circle([p.lat, p.lon], { radius: p.precision, weight: 1, fillOpacity: 0.08, interactive: false }).addTo(mapa); }
+  if (!marcaGPS) { marcaGPS = L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2C6B7E', fillOpacity: 1 }).addTo(mapa); halo = L.circle([p.lat, p.lon], { radius: p.precision, weight: 1, fillOpacity: 0.08, interactive: false }).addTo(mapa); }
   marcaGPS.setLatLng([p.lat, p.lon]); halo.setLatLng([p.lat, p.lon]).setRadius(p.precision);
   replanteo.posicion(p); gnss.posicion(p);
   if (primero && !replanteo.activoReplanteo()) mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 17));

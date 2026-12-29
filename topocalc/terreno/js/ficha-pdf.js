@@ -35,7 +35,7 @@ export async function crear(e, crsElegido, opciones = {}) {
   const xs = todos.map(p => p.x), ys = todos.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const k = Math.min((marco.w - 40) / Math.max(x1 - x0, 0.01), (marco.h - 34) / Math.max(y1 - y0, 0.01));   // mm por metro
   const P = p => [marco.x + marco.w / 2 + (p.x - (x0 + x1) / 2) * k, marco.y + marco.h / 2 - (p.y - (y0 + y1) / 2) * k];
-  doc.setLineWidth(0.6); doc.setDrawColor(13, 71, 161); doc.setFillColor(227, 236, 248);
+  doc.setLineWidth(0.6); doc.setDrawColor(44, 107, 126); doc.setFillColor(221, 232, 234);
   const pl = todos.map(P);
   doc.lines(pl.slice(1).map((p, i) => [p[0] - pl[i][0], p[1] - pl[i][1]]), pl[0][0], pl[0][1], [1, 1], 'FD', true);
   const centro = K.reduce((c, p) => { const q = P(p); return [c[0] + q[0] / K.length, c[1] + q[1] / K.length]; }, [0, 0]);
@@ -50,7 +50,7 @@ export async function crear(e, crsElegido, opciones = {}) {
     const lado = (m[0] - centro[0]) * n[0] + (m[1] - centro[1]) * n[1] >= 0 ? 1.6 : -3.4;   // hacia afuera
     doc.text(rot, m[0] + n[0] * lado - Math.cos(r) * ancho, m[1] + n[1] * lado + Math.sin(r) * ancho, { angle: ang });
   }
-  fuente(8, true); doc.setFillColor(13, 71, 161);
+  fuente(8, true); doc.setFillColor(44, 107, 126);
   K.forEach((p, i) => {
     const q = P(p), dx = q[0] - centro[0], dy = q[1] - centro[1], d = Math.hypot(dx, dy) || 1;
     doc.circle(q[0], q[1], 0.8, 'F');
@@ -88,7 +88,7 @@ export async function crear(e, crsElegido, opciones = {}) {
   y = Math.max(y, qy + lado + 9);
   const col = [16, 44, 74, 106, 130, 156, 194], cab = ['Vértice', 'Este (m)', 'Norte (m)', 'Cota (m)', 'Tramo', 'Distancia (m)', 'Azimut'];
   const encabezado = () => {
-    doc.setFillColor(227, 236, 248); doc.rect(14, y - 4, 182, 6, 'F'); fuente(8, true);
+    doc.setFillColor(221, 232, 234); doc.rect(14, y - 4, 182, 6, 'F'); fuente(8, true);
     cab.forEach((t, i) => texto(t, col[i], y, i === 6 ? { align: 'right' } : undefined)); y += 6; fuente(8);
   };
   encabezado();

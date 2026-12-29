@@ -5,7 +5,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 
 | App | Dónde se define | Versión | Caché (service worker) |
 |---|---|---|---|
-| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.21.0 · v74 | `topocalc/service-worker.js` → `topocalc-v74` |
+| Topo de Bolsillo | `topocalc/_comun/rutas.js` → `TOPO_VERSION` (novedades en `topocalc/_comun/novedades-topo.js`) | 1.21.1 · v75 | `topocalc/service-worker.js` → `topocalc-v75` |
 | La Cocina de Emi (cliente y panel) | `data-version` en `comida/index.html` y `comida/dueno.html` | 1.0.0 · v4 | `comida/sw.js` → `comida-v4` |
 | Familia | `data-version` en `familia/index.html` | 1.0.0 · v16 | `familia/sw.js` → `familia-v16` |
 | Bitácora de viaje | `data-version` en `viaje/index.html` | 1.1.1 · v3 | `viaje/sw.js` → `viaje-v3` |
@@ -20,6 +20,7 @@ Cada app muestra su versión en el botón ⓘ («Acerca de»). **Regla:** cada v
 - **vNN:** sube en *cada* publicación; es lo que permite saber si el teléfono cargó la última versión.
 
 ## Historial de Topo de Bolsillo
+- **1.21.1 · v75** — Terreno con la paleta de colores de Topo de Bolsillo.
 - **1.21.0 · v74** — Terreno fase 5: ficha PDF del predio (plano, coordenadas y QR) y vista de cámara AR.
 - **1.20.0 · v73** — Terreno fase 4: receptor GNSS/RTK por NMEA (USB, Bluetooth y BLE), altura de jalón y captura promediando épocas.
 - **1.19.0 · v72** — Terreno fase 3: replanteo guiado (flecha, voz, registro y CSV), aviso de límite, elevación y pendiente (cotas propias o DEM abierto).

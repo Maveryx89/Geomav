@@ -4,7 +4,7 @@ db.version(1).stores({ proyectos: '++id, nombre, modificado', capas: '++id, proy
 db.version(2).stores({ fotos: '++id, proyectoId, elementoId' });
 db.version(3).stores({ registros: '++id, proyectoId' });
 
-export const COLORES = ['#e53935', '#1565c0', '#f9a825', '#2e7d32', '#8e24aa', '#00838f', '#ef6c00', '#000000'];
+export const COLORES = ['#e53935', '#2C6B7E', '#f9a825', '#2e7d32', '#8e24aa', '#00838f', '#ef6c00', '#000000'];
 export const tocar = id => db.proyectos.update(id, { modificado: Date.now() });
 export const crearProyecto = nombre => db.proyectos.add({ nombre, creado: Date.now(), modificado: Date.now() });
 
