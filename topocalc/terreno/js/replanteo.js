@@ -5,6 +5,7 @@ import { mapa } from './mapa.js';
 import * as C from './calculo.js';
 import { crsPlano, aPlano } from './geo.js';
 import * as gps from './gps.js';
+import { precision as txtPrec } from './gnss.js';
 
 const UMBRALES = [1, 2, 5, 10, 20];
 let ctx, activo = false, modo = 'puntos', objetivos = [], poligonos = [], grupos = [], grupo = 0, idx = 0, polIdx = 0;
@@ -41,7 +42,8 @@ function decir(texto) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-CL'; speechSynthesis.speak(u);
 }
-const metros = v => Math.abs(v) < 10 ? num(Math.abs(v), 1) : num(Math.abs(v), 0);
+// Con receptor de precisión se muestran centímetros.
+const metros = v => Math.abs(v) < 10 ? num(Math.abs(v), (gps.ultima?.precision ?? 9) < 0.5 ? 2 : 1) : num(Math.abs(v), 0);
 
 /* ---------- Apertura ---------- */
 export async function abrir(elemento, modoInicial) {
@@ -154,8 +156,8 @@ export function posicion(p) {
     if (promedio) sumarLectura(p);
     const r = flecha(); if (!r) return;
     $('rDist').textContent = `${metros(r.d)} m`;
-    $('rDelta').textContent = `ΔE ${metros(r.dx)} m al ${r.dx >= 0 ? 'este' : 'oeste'} · ΔN ${metros(r.dy)} m al ${r.dy >= 0 ? 'norte' : 'sur'} · GPS ±${num(p.precision, 1)} m`;
-    const ahora = Date.now(), llegada = Math.max(1, Math.min(p.precision, 3));
+    $('rDelta').textContent = `ΔE ${metros(r.dx)} m al ${r.dx >= 0 ? 'este' : 'oeste'} · ΔN ${metros(r.dy)} m al ${r.dy >= 0 ? 'norte' : 'sur'} · ${p.solucion || 'GPS'} ±${txtPrec(p.precision)}`;
+    const ahora = Date.now(), llegada = Math.max(0.03, Math.min(p.precision * 1.5, 3));
     if (r.d <= llegada) { if (ahora - ultimoTono > 1500) { ultimoTono = ahora; tono(1320, 300); navigator.vibrate?.(200); } }
     else if (ahora - ultimaVoz > 7000) { ultimaVoz = ahora; decir(`${r.o.nombre}, a ${metros(r.d)} metros. ${$('rRel').textContent.replace(/ m /g, ' metros ').replace('·', ',')}`); }
   } else {
@@ -166,7 +168,7 @@ export function posicion(p) {
     $('rEstado').textContent = texto;
     $('rEstado').className = 'estado ' + (cerca ? 'cerca' : r.dentro ? 'dentro' : 'fuera');
     $('rLim').textContent = `A ${metros(r.d)} m del límite`;
-    $('rPrec').textContent = `Teléfono ±${num(p.precision, 1)} m` + (p.precision >= umbral ? ' — la precisión es peor que la distancia de aviso: no confíes en el dentro/fuera.' : '');
+    $('rPrec').textContent = `${p.solucion || 'Teléfono'} ±${txtPrec(p.precision)}` + (p.precision >= umbral ? ' — la precisión es peor que la distancia de aviso: no confíes en el dentro/fuera.' : '');
     if (cerca && Date.now() - ultimaVoz > 5000) { ultimaVoz = Date.now(); tono(660, 250); navigator.vibrate?.([200, 100, 200]); setTimeout(() => decir(`${texto}, a ${metros(r.d)} metros`), 350); }
   }
 }
@@ -188,15 +190,16 @@ async function guardarRegistro() {
   if (objetivos[idx] !== o) return;
   const m = k => lect.reduce((s, q) => s + q[k], 0) / lect.length, conZ = lect.every(q => Number.isFinite(q.z));
   const p = { lat: m('lat'), lon: m('lon'), z: conZ ? m('z') : null, precision: m('precision') };
+  const solucion = lect.find(q => q.solucion && q.solucion !== 'FIX')?.solucion || lect[0].solucion || 'Teléfono';
   const r = datosObjetivo(p), error = C.dist(r.a, r.b);
-  await db.registros.add({ proyectoId: await ctx.proyecto(), fecha: Date.now(), nombre: o.nombre, objetivo: o.coord, medido: [p.lon, p.lat, p.z], precision: p.precision, error, lecturas: lect.length });
+  await db.registros.add({ proyectoId: await ctx.proyecto(), fecha: Date.now(), nombre: o.nombre, objetivo: o.coord, medido: [p.lon, p.lat, p.z], precision: p.precision, error, lecturas: lect.length, solucion, jalon: lect[0].jalon });
   tono(1760, 200); navigator.vibrate?.(100);
-  avisar(`${o.nombre} registrado: error ${num(error, 2)} m (GPS ±${num(p.precision, 1)} m, ${lect.length} lectura(s)).`, 7000);
+  avisar(`${o.nombre} registrado: error ${num(error, 2)} m (${solucion} ±${txtPrec(p.precision)}, ${lect.length} lectura(s)).`, 7000);
 }
 async function registros() {
   const pid = await ctx.proyecto(), lista = (await db.registros.where('proyectoId').equals(pid).sortBy('fecha')).reverse();
   ctx.abrirPanel('Registros de replanteo', `<div class="botones"><button id="rVolver">‹ Volver</button>${lista.length ? '<button class="prim" id="rCsv">⬇ Exportar CSV</button>' : ''}</div>
-    ${lista.map(r => `<div class="item"><div class="crece"><b>${esc(r.nombre)} · error ${num(r.error, 2)} m</b><small>${new Date(r.fecha).toLocaleString('es-CL')} · GPS ±${num(r.precision, 1)} m · ${r.lecturas} lectura(s)</small></div><button class="peligro" data-borrar="${r.id}" aria-label="Eliminar">🗑</button></div>`).join('') || '<p class="nota">Sin registros.</p>'}`, true);
+    ${lista.map(r => `<div class="item"><div class="crece"><b>${esc(r.nombre)} · error ${num(r.error, 2)} m</b><small>${new Date(r.fecha).toLocaleString('es-CL')} · ${r.solucion || 'GPS'} ±${txtPrec(r.precision)} · ${r.lecturas} lectura(s)</small></div><button class="peligro" data-borrar="${r.id}" aria-label="Eliminar">🗑</button></div>`).join('') || '<p class="nota">Sin registros.</p>'}`, true);
   $('rVolver').onclick = dibujarPanel;
   $('panelCuerpo').querySelectorAll('[data-borrar]').forEach(b => b.onclick = async () => { if (confirm('¿Eliminar este registro?')) { await db.registros.delete(+b.dataset.borrar); registros(); } });
   if ($('rCsv')) $('rCsv').onclick = () => {
@@ -204,8 +207,8 @@ async function registros() {
     const filas = [...lista].reverse().map(r => {
       const t = aPlano(crs, r.objetivo), m = aPlano(crs, r.medido);
       const n = (v, d) => v.toFixed(d).replace('.', ',');
-      return [r.nombre.replace(/[;\n]/g, ' '), new Date(r.fecha).toLocaleString('es-CL').replace(',', ''), n(t.x, 3), n(t.y, 3), n(m.x, 3), n(m.y, 3), m.z === null ? '' : n(m.z, 2), n(r.error, 3), n(r.precision, 2), r.lecturas].join(';');
+      return [r.nombre.replace(/[;\n]/g, ' '), new Date(r.fecha).toLocaleString('es-CL').replace(',', ''), n(t.x, 3), n(t.y, 3), n(m.x, 3), n(m.y, 3), m.z === null ? '' : n(m.z, 2), n(r.error, 3), n(r.precision, 3), r.lecturas, r.solucion || '', r.jalon == null ? '' : n(r.jalon, 3)].join(';');
     });
-    descargar(new Blob(['﻿Punto;Fecha;E teórico;N teórico;E medido;N medido;Cota aprox;Error m;Precisión m;Lecturas;CRS ' + crs + '\n' + filas.join('\n')], { type: 'text/csv' }), 'replanteo.csv');
+    descargar(new Blob(['﻿Punto;Fecha;E teórico;N teórico;E medido;N medido;Cota aprox;Error m;Precisión m;Lecturas;Solución;Jalón m;CRS ' + crs + '\n' + filas.join('\n')], { type: 'text/csv' }), 'replanteo.csv');
   };
 }

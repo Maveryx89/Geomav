@@ -10,6 +10,7 @@ import * as medir from './medir.js';
 import * as cogo from './cogo.js';
 import * as cartera from './cartera.js';
 import * as replanteo from './replanteo.js';
+import * as gnss from './gnss.js';
 
 let crs = ajuste.leer('crs', 'EPSG:5361');
 if (!CRS[crs]) crs = 'EPSG:5361';
@@ -28,15 +29,15 @@ function mostrarCoords() {
   $('cFuente').textContent = lectura.fuente;
 }
 function alGPS(p) {
-  const primero = !lectura || lectura.fuente !== 'Posición GPS · Z aproximada';
-  lectura = { ...p, fuente: 'Posición GPS · Z aproximada' };
+  const primero = !lectura?.gps;
+  lectura = { ...p, gps: true, fuente: p.solucion ? `GNSS ${p.solucion}${p.sats != null ? ` · ${p.sats} sat` : ''}${p.jalon ? ` · jalón ${num(p.jalon, 2)} m` : ''}` : 'Posición GPS · Z aproximada' };
   mostrarCoords();
   const e = $('gps');
-  e.textContent = `GPS ±${num(p.precision, p.precision < 1 ? 1 : 0)} m`;
-  e.className = 'gps ' + (p.precision <= 5 ? 'ok' : p.precision <= 15 ? 'medio' : 'mal');
+  e.textContent = `${p.solucion || 'GPS'} ±${p.precision < 1 ? gnss.precision(p.precision) : num(p.precision, 0) + ' m'}`;
+  e.className = 'gps ' + (p.solucion === 'FLOAT' ? 'medio' : p.precision <= 5 ? 'ok' : p.precision <= 15 ? 'medio' : 'mal');
   if (!marcaGPS) { marcaGPS = L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).addTo(mapa); halo = L.circle([p.lat, p.lon], { radius: p.precision, weight: 1, fillOpacity: 0.08, interactive: false }).addTo(mapa); }
   marcaGPS.setLatLng([p.lat, p.lon]); halo.setLatLng([p.lat, p.lon]).setRadius(p.precision);
-  replanteo.posicion(p);
+  replanteo.posicion(p); gnss.posicion(p);
   if (primero && !replanteo.activoReplanteo()) mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 17));
 }
 let marcaGPS = null, halo = null;
@@ -53,7 +54,13 @@ function encenderGPS() {
   $('btnGps').classList.add('activo'); $('gps').textContent = 'Buscando señal…';
   gps.iniciar(alGPS, err => { if (err.code === 1 || !gps.ultima) apagarGPS('GPS: ' + (err.code === 1 ? 'permiso denegado. Actívalo en el navegador.' : err.message)); else $('gps').className = 'gps mal'; });
 }
-$('gps').onclick = () => { if (gps.activo()) apagarGPS('GPS apagado'); };
+function estadoGNSS(texto) { $('gps').textContent = texto; $('gps').className = 'gps mal'; gnss.alEstado(texto); }
+async function conectarGNSS(tipo, baud) {
+  await gps.conectar(tipo, baud, alGPS, err => { apagarGPS(err.message); gnss.alEstado(err.message); }, estadoGNSS);
+  $('btnGps').classList.add('activo');
+}
+function panelGNSS() { elegirTab(null); gnss.abrir(); }
+$('gps').onclick = panelGNSS;
 $('crs').innerHTML = opcionesCRS(crs);
 function cambiarCRS(c) { crs = c; $('crs').value = c; ajuste.guardar('crs', c); mostrarCoords(); }
 $('crs').onchange = e => cambiarCRS(e.target.value);
@@ -76,7 +83,7 @@ function abrirPanel(titulo, html, bajo = false) {
   $('panel').classList.toggle('bajo', bajo); document.body.classList.toggle('midiendo', bajo); $('panel').hidden = false;
 }
 function cerrarPanel() { salirModos(); $('panel').hidden = true; document.body.classList.remove('midiendo'); tab = null; marcarTab(); }
-function salirModos() { medir.cerrar(); cogo.cerrar(); replanteo.cerrar(); }
+function salirModos() { medir.cerrar(); cogo.cerrar(); replanteo.cerrar(); gnss.cerrar(); }
 const marcarTab = () => document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('activo', b.dataset.tab === tab));
 function elegirTab(t) { salirModos(); terminarDibujo(false); document.body.classList.remove('midiendo'); tab = t; marcarTab(); $('panel').scrollTop = 0; }
 $('panelX').onclick = cerrarPanel;
@@ -96,9 +103,10 @@ const ctx = {
   activar: async id => { proyectoId = id; ajuste.guardar('proyecto', id); await recargar(true); },
   medir: e => { elegirTab('medir'); medir.abrir(e); },
   replantear: (e, modo) => { elegirTab('replanteo'); replanteo.abrir(e, modo); },
-  activarGPS: () => { if (!gps.activo()) encenderGPS(); }
+  activarGPS: () => { if (!gps.activo()) encenderGPS(); },
+  apagarGPS: () => apagarGPS(), conectarGNSS
 };
-medir.iniciarMedir(ctx); cogo.iniciarCogo(ctx); cartera.iniciarCartera(ctx); replanteo.iniciarReplanteo(ctx);
+medir.iniciarMedir(ctx); cogo.iniciarCogo(ctx); cartera.iniciarCartera(ctx); replanteo.iniciarReplanteo(ctx); gnss.iniciarGNSS(ctx);
 alTocarElemento((e, ev) => {
   if (dib || medir.midiendo() || replanteo.activoReplanteo()) return;                 // el toque sigue al mapa y agrega el vértice
   L.DomEvent.stop(ev);
@@ -130,7 +138,8 @@ async function panelAjustes() {
     <div class="campo">Capa XYZ propia (ortofoto, teselas)<input id="ajXyz" type="url" placeholder="https://…/{z}/{x}/{y}.png" value="${esc(ajuste.leer('xyz', ''))}"></div>
     <div class="botones"><button data-a="xyz">Usar esta capa</button></div>
     <h3>Almacenamiento</h3><p class="nota">${est.usage != null ? `En uso: ${num(est.usage / 1048576, 1)} MB de ${num(est.quota / 1048576, 0)} MB disponibles.` : 'Sin información.'}</p>
-    <p class="nota">GNSS por Bluetooth/NMEA: Fase 4. Mientras tanto puedes usar tu receptor como «ubicación de prueba» desde una app puente en Android.</p>`);
+    <h3>GNSS / RTK</h3><div class="botones"><button id="ajGnss">🛰 Receptor, jalón y captura de puntos</button></div>`);
+  $('ajGnss').onclick = panelGNSS;
   $('ajCrs').onchange = e => cambiarCRS(e.target.value);
 }
 
