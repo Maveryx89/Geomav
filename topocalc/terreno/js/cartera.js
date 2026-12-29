@@ -1,10 +1,12 @@
 /* Pestaña Datos (proyectos como cartera) y ficha de parcela con fotos. */
-import { $, esc, num, avisar, descargar } from './util.js';
+import { $, esc, num, avisar, descargar, ajuste } from './util.js';
 import { db, borrarProyecto, crearProyecto, tocar } from './db.js';
 import { area, largo, cardinal } from './calculo.js';
 import { crsPlano, aPlano, nombrePlano } from './geo.js';
 import { comprimir } from './fotos.js';
 import * as relieve from './relieve.js';
+import * as fichaPdf from './ficha-pdf.js';
+import * as ar from './ar.js';
 
 export const ESTADOS = { tecnico: 'Técnico', venta: 'En venta', alquiler: 'En alquiler', reservado: 'Reservado', vendido: 'Vendido' };
 let ctx, filtro = 'todos', urls = [];
@@ -94,7 +96,7 @@ export async function ficha(id) {
     <div class="botones"><button id="fCam">📷 Tomar foto</button><button id="fGal">🖼 Desde la galería</button></div>
     <div class="fotos">${fotos.map(f => { const u = URL.createObjectURL(f.blob); urls.push(u); return `<figure><img src="${u}" alt="Foto"><button data-ver="${f.id}" aria-label="Guardar foto">⬇</button><button class="peligro" data-quitar="${f.id}" aria-label="Eliminar foto">🗑</button></figure>`; }).join('')}</div>
     <div class="datos">${datos}</div>${e.tipo === 'punto' ? '' : `<p class="nota">Cuadrícula ${esc(nombrePlano(crs))}.</p>`}
-    ${pol ? '<div class="botones"><button id="fLimite">⚠ Aviso de límite</button><button id="fRelieve">⛰ Elevación y pendiente</button></div><div id="relieve"></div>' : ''}
+    ${pol ? '<div class="botones"><button id="fLimite">⚠ Aviso de límite</button><button id="fRelieve">⛰ Elevación y pendiente</button></div><div id="relieve"></div><h3>Ficha PDF</h3><div class="campo">Elaborado por<input id="fAutor" type="text" autocomplete="name"></div><label class="item"><input type="checkbox" id="fComercial"> <span class="crece">Incluir estado y precio del proyecto</span></label><div class="botones"><button id="fPdf" class="prim">📄 Descargar PDF</button><button id="fPdfEnviar">Compartir</button><button id="fAr">📷 Ver en cámara (AR)</button></div>' : ''}
     <div class="botones">${e.tipo === 'punto' ? '' : '<button id="fReplantear">➤ Replantear</button><button class="prim" id="fMedir">📏 Ver y editar en Medir</button>'}<button id="fNombre">✏️ Nombre</button><button class="peligro" id="fBorrar">🗑 Eliminar</button></div>`);
   const agregar = camara => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
@@ -117,6 +119,11 @@ export async function ficha(id) {
   if (pol) {
     $('fLimite').onclick = () => ctx.replantear(e, 'limite');
     $('fRelieve').onclick = () => verRelieve(e);
+    $('fAutor').value = ajuste.leer('autor', '');
+    $('fAutor').onchange = ev => ajuste.guardar('autor', ev.target.value.trim());
+    const pdf = compartir => { const autor = $('fAutor').value.trim(); ajuste.guardar('autor', autor); fichaPdf.generar(e, ctx.crs(), { autor, comercial: $('fComercial').checked }, compartir); };
+    $('fPdf').onclick = () => pdf(false); $('fPdfEnviar').onclick = () => pdf(true);
+    $('fAr').onclick = () => ar.abrir(e, ctx.crs(), ctx.activarGPS);
   }
   $('fNombre').onclick = async () => { const n = prompt('Nombre', e.nombre)?.trim(); if (n) { await db.elementos.update(id, { nombre: n }); await ctx.recargar(); ficha(id); } };
   $('fBorrar').onclick = async () => {

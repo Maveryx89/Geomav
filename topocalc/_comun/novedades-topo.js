@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.21.0 · v74', f: '2026-12-29', t: ['Terreno: ficha PDF del predio con plano, cuadro de coordenadas, escala, norte y QR.', 'Terreno: vista de cámara (AR) que muestra los vértices sobre el terreno, solo como referencia.'] },
   { v: '1.20.0 · v73', f: '2026-12-29', t: ['Terreno: conecta un receptor GNSS/RTK por USB o Bluetooth y ve FIX, FLOAT, satélites y precisión.', 'Terreno: altura de jalón y captura de puntos promediando 1, 5 o 10 épocas.'] },
   { v: '1.19.0 · v72', f: '2026-12-29', t: ['Terreno: Replanteo guiado a vértices y puntos, con flecha, distancia, voz y registro del error.', 'Terreno: Aviso de límite dentro o fuera del predio, con sonido y vibración.', 'Terreno: elevación y pendiente desde las cotas del archivo o un modelo de elevación en línea.'] },
   { v: '1.18.0 · v71', f: '2026-12-29', t: ['Terreno: pestaña Medir con superficie, perímetro, tramos y fachada.', 'Terreno: pestaña COGO con inversa, radiación, intersecciones, cierre de poligonal y subdivisión de predios.', 'Terreno: proyectos con estado y precio, ficha de parcela con fotos, y fotos incluidas en el respaldo.', 'Terreno: ahora se puede dibujar encima de un plano importado.'] },

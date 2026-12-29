@@ -174,3 +174,25 @@ export function pendientesTIN(pts) {
   return areaT ? { media: suma / areaT, max } : null;
 }
 export const cardinal = az => ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(norm360(az) / 45) % 8];
+
+/* ---------- Realidad aumentada ---------- */
+/* Matriz W3C DeviceOrientation (ejes del teléfono expresados en Este, Norte, Arriba). */
+export function matrizOrientacion(alpha, beta, gamma) {
+  const a = rad(alpha), b = rad(beta), g = rad(gamma), cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+  return [[cA * cG - sA * sB * sG, -cB * sA, cA * sG + cG * sA * sB], [cG * sA + cA * sB * sG, cA * cB, sA * sG - cA * cG * sB], [-cB * sG, sB, cB * cG]];
+}
+/* Vector (este, norte, arriba) → cámara: x derecha, y arriba, f hacia adelante. `ajuste` gira el azimut; `giro` es el de la pantalla. */
+export function aCamara(R, v, ajuste = 0, giro = 0) {
+  const k = rad(ajuste), e = v[0] * Math.cos(k) + v[1] * Math.sin(k), n = v[1] * Math.cos(k) - v[0] * Math.sin(k), u = v[2];
+  const x = R[0][0] * e + R[1][0] * n + R[2][0] * u, y = R[0][1] * e + R[1][1] * n + R[2][1] * u, z = R[0][2] * e + R[1][2] * n + R[2][2] * u;
+  const t = rad(giro);
+  return { x: x * Math.cos(t) - y * Math.sin(t), y: x * Math.sin(t) + y * Math.cos(t), f: -z };
+}
+/* Recorta un tramo por el plano delantero de la cámara. */
+export function recortar(a, b, cerca = 0.3) {
+  if (a.f < cerca && b.f < cerca) return null;
+  const corte = (p, q) => { const t = (cerca - p.f) / (q.f - p.f); return { x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y), f: cerca }; };
+  return [a.f < cerca ? corte(a, b) : a, b.f < cerca ? corte(b, a) : b];
+}
+/* Largo «redondo» (1, 2 o 5 ×10ⁿ) para barras de escala. */
+export function redondo(m) { const p = 10 ** Math.floor(Math.log10(m)); return (m >= 5 * p ? 5 : m >= 2 * p ? 2 : 1) * p; }
