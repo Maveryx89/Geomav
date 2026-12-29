@@ -46,7 +46,8 @@ export async function panel() {
   cuerpo.querySelectorAll('[data-c=filtro]').forEach(b => b.onclick = () => { filtro = b.dataset.v; panel(); });
   cuerpo.querySelectorAll('[data-c=editar]').forEach(b => b.onclick = () => editar(+b.dataset.id));
   cuerpo.querySelectorAll('[data-precio]').forEach(i => i.onchange = async () => {
-    const v = Number(i.value.trim().replace(/\./g, '').replace(',', '.'));
+    const t = i.value.trim();                                  // «1.850» y «1.850,5» son miles; «1850.5» es decimal
+    const v = Number((/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) ? t.replace(/\./g, '') : t).replace(',', '.'));
     await db.proyectos.update(+i.dataset.precio, { precio: i.value.trim() && Number.isFinite(v) ? v : null, moneda: cuerpo.querySelector(`[data-moneda="${i.dataset.precio}"]`).value });
     avisar('Precio guardado.', 1500);
   });
