@@ -47,6 +47,9 @@ const etiquetas = L.layerGroup().addTo(mapa);
 let datos = { capas: [], elementos: [] };
 const ll = c => [c[1], c[0]];
 
+let alTocar = null;
+export const alTocarElemento = fn => { alTocar = fn; };
+export const verticesVisibles = () => { const v = new Set(datos.capas.filter(c => c.visible).map(c => c.id)); return datos.elementos.filter(e => v.has(e.capaId)).flatMap(e => e.coords); };
 export function dibujar(capas, elementos, encuadrar) {
   datos = { capas, elementos };
   vectores.clearLayers();
@@ -60,7 +63,7 @@ export function dibujar(capas, elementos, encuadrar) {
     const f = e.tipo === 'poligono' ? L.polygon(pts, { ...est, fillOpacity: 0.12 })
       : e.tipo === 'linea' ? L.polyline(pts, est)
       : L.circleMarker(pts[0], { radius: 5, color: '#fff', weight: 2, fillColor: c.color, fillOpacity: 1 });
-    if (e.nombre || e.desc) f.bindPopup(`<b>${esc(e.nombre)}</b><br>${esc(e.desc)}<br><small>${esc(c.nombre)}</small>`);
+    f.on('click', ev => alTocar?.(e, ev));
     f.addTo(vectores);
     pts.forEach(p => limites.extend(p));
   }

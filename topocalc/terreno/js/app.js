@@ -1,11 +1,14 @@
-/* Terreno · Fase 1: interfaz, barra superior, pestañas y herramientas de dibujo. */
+/* Terreno: interfaz, barra superior, pestañas y herramientas de dibujo. */
 import { CRS, desdeLonLat, aLonLat, esGeografico, opcionesCRS } from './crs.js';
 import { $, esc, num, ajuste, avisar } from './util.js';
-import { db, crearProyecto, borrarProyecto, borrarCapa, capaPorNombre, tocar, guardarImportacion } from './db.js';
-import { mapa, ponerBase, dibujar, refrescarEtiquetas } from './mapa.js';
+import { db, crearProyecto, borrarCapa, capaPorNombre, tocar, guardarImportacion } from './db.js';
+import { mapa, ponerBase, dibujar, refrescarEtiquetas, alTocarElemento, verticesVisibles } from './mapa.js';
 import * as gps from './gps.js';
 import { importarArchivo, ACEPTA } from './importar/index.js';
 import { exportar, restaurar } from './respaldo.js';
+import * as medir from './medir.js';
+import * as cogo from './cogo.js';
+import * as cartera from './cartera.js';
 
 let crs = ajuste.leer('crs', 'EPSG:5361');
 if (!CRS[crs]) crs = 'EPSG:5361';
@@ -37,7 +40,7 @@ function alGPS(p) {
 let marcaGPS = null, halo = null;
 function apagarGPS(msg) {
   gps.detener(); marcaGPS?.remove(); halo?.remove(); marcaGPS = halo = null;
-  $('gps').textContent = 'GPS apagado'; $('gps').className = 'gps off'; $('btnGps').classList.remove('activo');
+  $('gps').textContent = 'Sin GPS'; $('gps').className = 'gps off'; $('btnGps').classList.remove('activo');
   if (msg) avisar(msg);
 }
 $('btnGps').onclick = () => {
@@ -63,33 +66,40 @@ const elementosDe = id => db.elementos.where('proyectoId').equals(id).toArray();
 async function recargar(encuadrar) { const id = await asegurarProyecto(); dibujar(await capasDe(id), await elementosDe(id), encuadrar); }
 
 /* ---------- Panel y pestañas ---------- */
-function abrirPanel(titulo, html) { $('panelTit').textContent = titulo; $('panelCuerpo').innerHTML = html; $('panel').hidden = false; }
-function cerrarPanel() { $('panel').hidden = true; tab = null; marcarTab(); }
+function abrirPanel(titulo, html, bajo = false) {
+  $('panelTit').textContent = titulo; $('panelCuerpo').innerHTML = html;
+  $('panel').classList.toggle('bajo', bajo); document.body.classList.toggle('midiendo', bajo); $('panel').hidden = false;
+}
+function cerrarPanel() { salirModos(); $('panel').hidden = true; document.body.classList.remove('midiendo'); tab = null; marcarTab(); }
+function salirModos() { medir.cerrar(); cogo.cerrar(); }
 const marcarTab = () => document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('activo', b.dataset.tab === tab));
+function elegirTab(t) { salirModos(); terminarDibujo(false); document.body.classList.remove('midiendo'); tab = t; marcarTab(); $('panel').scrollTop = 0; }
 $('panelX').onclick = cerrarPanel;
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   if (tab === b.dataset.tab) return cerrarPanel();
-  terminarDibujo(false);
-  tab = b.dataset.tab; marcarTab(); $('panel').scrollTop = 0;
-  if (tab === 'datos') panelDatos();
+  elegirTab(b.dataset.tab);
+  if (tab === 'datos') cartera.panel();
   else if (tab === 'ajustes') panelAjustes();
-  else abrirPanel(b.querySelector('span').textContent, `<p>${{ medir: 'Superficie, perímetro, tramos y fachada', replanteo: 'Guiado a vértices, voz y aviso de límite', cogo: 'Inversa, radiación, intersecciones y cierre' }[tab]}: llega en la <b>${tab === 'replanteo' ? 'Fase 3' : 'Fase 2'}</b>.</p>`);
+  else if (tab === 'medir') medir.abrir();
+  else if (tab === 'cogo') cogo.abrir();
+  else abrirPanel('Replanteo', '<p>Guiado a vértices, voz y aviso de límite: llega en la <b>Fase 3</b>.</p>');
 });
 
-async function panelDatos() {
-  await asegurarProyecto();
-  const ps = await db.proyectos.orderBy('modificado').reverse().toArray();
-  abrirPanel('Proyectos', `
-    <div class="botones"><button class="prim" data-a="importar">⬆ Importar archivo</button><button data-a="nuevo">＋ Proyecto</button></div>
-    ${ps.map(p => `<div class="item"><div class="crece"><b>${p.id === proyectoId ? '● ' : ''}${esc(p.nombre)}</b><small>${new Date(p.modificado).toLocaleString('es-CL')}</small></div>
-      ${p.id === proyectoId ? '' : `<button data-a="abrir" data-id="${p.id}">Abrir</button>`}
-      <button data-a="renombrar" data-id="${p.id}" aria-label="Renombrar">✏️</button><button data-a="compartir" data-id="${p.id}" aria-label="Exportar">⬇</button><button class="peligro" data-a="borrar" data-id="${p.id}" aria-label="Eliminar">🗑</button></div>`).join('')}
-    <h3>Respaldo</h3><p class="nota">Si borras los datos del navegador se pierden los proyectos. Guarda un respaldo después de cada jornada.</p>
-    <div class="botones"><button data-a="respaldo">⬇ Respaldar todo (.zip)</button><button data-a="restaurar">⬆ Restaurar respaldo</button></div>`);
-}
+/* Contexto compartido con las pestañas */
+const ctx = {
+  abrirPanel, cerrarPanel, recargar: enc => recargar(enc), proyecto: asegurarProyecto, crs: () => crs,
+  activar: async id => { proyectoId = id; ajuste.guardar('proyecto', id); await recargar(true); },
+  medir: e => { elegirTab('medir'); medir.abrir(e); }
+};
+medir.iniciarMedir(ctx); cogo.iniciarCogo(ctx); cartera.iniciarCartera(ctx);
+alTocarElemento((e, ev) => {
+  if (dib || medir.midiendo()) return;                 // el toque sigue al mapa y agrega el vértice
+  L.DomEvent.stop(ev);
+  elegirTab(null); cartera.ficha(e.id);
+});
 
 async function panelCapas() {
-  tab = null; marcarTab();
+  elegirTab(null);
   const id = await asegurarProyecto(), capas = await capasDe(id), els = await elementosDe(id), base = ajuste.leer('base', 'osm');
   abrirPanel('Capas', `
     <div class="campo">Mapa base<select id="selBase">${[['osm', 'Calles (OpenStreetMap)'], ['sat', 'Satélite (solo en línea)'], ['xyz', 'XYZ propio'], ['nada', 'Sin mapa base']].map(([v, t]) => `<option value="${v}" ${v === base ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -122,7 +132,7 @@ function pedirArchivo(acepta) {
   return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = acepta; i.onchange = () => ok(i.files[0]); i.click(); });
 }
 function panelImportar() {
-  tab = 'datos'; marcarTab();
+  elegirTab('datos');
   abrirPanel('Importar', `
     <p class="nota">DXF · KML/KMZ · GeoJSON · CSV/TXT. DWG: convertir a DXF. NCZ: próximamente.</p>
     <div class="campo">CRS del archivo (DXF, CSV, GeoJSON proyectado)<select id="impCrs">${opcionesCRS(crs)}</select></div>
@@ -151,18 +161,12 @@ $('panelCuerpo').onclick = async ev => {
   const id = +b.dataset.id, a = b.dataset.a;
   try {
     if (a === 'importar') return panelImportar();
-    if (a === 'nuevo' || a === 'renombrar') {
-      const actual = a === 'renombrar' ? (await db.proyectos.get(id)).nombre : '';
-      const n = prompt('Nombre del proyecto', actual)?.trim(); if (!n) return;
-      if (a === 'nuevo') { proyectoId = await crearProyecto(n); ajuste.guardar('proyecto', proyectoId); await recargar(); }
-      else await db.proyectos.update(id, { nombre: n, modificado: Date.now() });
-      return panelDatos();
-    }
-    if (a === 'abrir') { proyectoId = id; ajuste.guardar('proyecto', id); cerrarPanel(); return recargar(true); }
+    if (a === 'nuevo') return cartera.nuevo();
+    if (a === 'abrir') { cerrarPanel(); return ctx.activar(id); }
     if (a === 'compartir') return exportar(id);
     if (a === 'respaldo') return exportar();
-    if (a === 'restaurar') { const f = await pedirArchivo('.zip,.json'); if (f) { avisar(`Restaurado(s) ${await restaurar(f)} proyecto(s).`); panelDatos(); } return; }
-    if (a === 'borrar') { if (!confirm('¿Eliminar este proyecto y todos sus datos? No se puede deshacer.')) return; await borrarProyecto(id); if (id === proyectoId) proyectoId = null; await recargar(true); return panelDatos(); }
+    if (a === 'restaurar') { const f = await pedirArchivo('.zip,.json'); if (f) { avisar(`Restaurado(s) ${await restaurar(f)} proyecto(s).`); cartera.panel(); } return; }
+    if (a === 'borrar') { if (!await cartera.borrar(id)) return; if (id === proyectoId) proyectoId = null; await recargar(true); return cartera.panel(); }
     if (a === 'borrarCapa') { if (!confirm('¿Eliminar esta capa y sus elementos?')) return; await borrarCapa(id); await recargar(); return panelCapas(); }
     if (a === 'xyz') {
       const u = $('ajXyz').value.trim();
@@ -175,7 +179,7 @@ $('panelCuerpo').onclick = async ev => {
 
 /* ---------- Herramientas rápidas y dibujo ---------- */
 $('btnHerr').onclick = () => {
-  tab = null; marcarTab();
+  elegirTab(null);
   abrirPanel('Herramientas', `<div class="botones">
     ${[['punto', '📍 Punto'], ['gps', '🛰 Punto en mi posición'], ['linea', '╱ Línea'], ['poligono', '⬠ Polígono']].map(([v, t]) => `<button data-a="herr" data-v="${v}">${t}</button>`).join('')}
     <button data-a="importar">⬆ Importar</button></div>`);
@@ -213,17 +217,28 @@ function terminarDibujo(guardar) {
 $('dibTerminar').onclick = () => terminarDibujo(true);
 $('dibCancelar').onclick = () => terminarDibujo(false);
 $('dibDeshacer').onclick = () => { dib.pts.pop(); pintarDibujo(); };
+/* Ajuste (snap): si el toque cae a menos de 14 px de un vértice existente, usa sus coordenadas exactas. */
+function capturar(latlng) {
+  const p = mapa.latLngToContainerPoint(latlng);
+  let mejor = null, d = 14;
+  for (const c of verticesVisibles()) {
+    const q = mapa.latLngToContainerPoint([c[1], c[0]]).distanceTo(p);
+    if (q < d) { d = q; mejor = c; }
+  }
+  return mejor ? [...mejor] : [latlng.lng, latlng.lat, null];
+}
 mapa.on('click', e => {
   if (dib) {
     if (dib.tipo === 'punto') dib.pts = [];
-    dib.pts.push([e.latlng.lng, e.latlng.lat, null]); return pintarDibujo();
+    dib.pts.push(capturar(e.latlng)); return pintarDibujo();
   }
+  if (medir.midiendo()) return medir.agregar(capturar(e.latlng));
   if (!gps.activo()) { lectura = { lat: e.latlng.lat, lon: e.latlng.lng, z: null, fuente: 'Punto tocado en el mapa' }; mostrarCoords(); }
 });
 
 /* ---------- Buscar: coordenadas, proyectos o elementos ---------- */
 $('btnBuscar').onclick = () => {
-  tab = null; marcarTab();
+  elegirTab(null);
   abrirPanel('Buscar', `<div class="campo">Coordenadas («E N» o «lat, lon») o nombre<input id="q" type="search" autocomplete="off"></div>
     <p class="nota">UTM se interpreta en ${esc(CRS[crs].largo)}.</p><div id="res"></div>`);
   const q = $('q'); q.focus();

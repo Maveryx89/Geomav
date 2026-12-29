@@ -39,3 +39,33 @@ h2{font-size:18px}h3{font-size:14px;margin:14px 0 6px}
 #aviso{position:fixed;z-index:2000;left:12px;right:12px;top:130px;background:#0b1220;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
 .vert{background:none;border:0;box-shadow:none;font:700 11px sans-serif;color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
 .vert::before{display:none}
+/* Fase 2: medir, cartera, ficha y COGO */
+#panel.bajo{max-height:44vh}
+body.midiendo #btnHerr{display:none}
+body.midiendo #btnGps{bottom:calc(44vh + 72px)}
+textarea{font:inherit;border:1.5px solid #9aa6b8;border-radius:10px;padding:8px;width:100%}
+.nodo{background:none;border:0}
+.nodo span{display:grid;place-items:center;width:26px;height:26px;margin:2px;border-radius:50%;background:#fff;border:3px solid #1565c0;font:800 11px sans-serif}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;align-items:baseline}
+.datos span{font-size:13px;color:#4a566b}.datos b{font-size:16px;text-align:right}
+.fach{color:#b85000}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button small{display:block;font-size:10.5px;color:#4a566b}
+.chips button.sel{background:#dbe9fb;border-color:#0b4f9e;font-weight:800}
+.tarjeta{border:1.5px solid #c3ccda;border-radius:12px;padding:6px;margin:8px 0}
+.tarjeta.activa{border-color:#0b4f9e;border-width:2.5px}
+.tarjeta .cuerpo{display:flex;gap:10px;align-items:center;width:100%;border:0;text-align:left;padding:2px}
+.tarjeta .crece,.acciones .crece{flex:1;min-width:0;overflow-wrap:anywhere}
+.tarjeta small{display:block;font-size:12.5px}
+.mini{width:60px;height:60px;flex:none;background:#eef2f7;border-radius:8px}
+.mini polygon{fill:#f9a82555;stroke:#b87400;stroke-width:2}
+.est{font-style:normal;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;background:#56617a}
+.est.venta{background:#11813b}.est.alquiler{background:#0b4f9e}.est.reservado{background:#a85f00}.est.vendido{background:#6d1f8c}
+.acciones{display:flex;gap:6px;align-items:center;margin-top:4px}
+.precio{flex:1;display:flex;gap:4px;align-items:center;font-size:12px;min-width:0}
+.precio input{width:100%;min-width:0;min-height:44px;border:1.5px solid #9aa6b8;border-radius:8px;padding:4px 6px;font-size:15px}
+.precio select{padding:2px}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fotos figure{display:flex;flex-wrap:wrap;gap:2px}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.fotos button{flex:1;min-height:40px;padding:0}

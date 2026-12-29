@@ -1,6 +1,7 @@
 /* Topo de Bolsillo · Novedades por versión (se ven en el ⓘ «Acerca de»; las carga tema.js).
    Regla: en cada subida, agregar ARRIBA una entrada con la misma versión que TOPO_VERSION (rutas.js). */
 window.GM_NOVEDADES = [
+  { v: '1.18.0 · v71', f: '2026-12-29', t: ['Terreno: pestaña Medir con superficie, perímetro, tramos y fachada.', 'Terreno: pestaña COGO con inversa, radiación, intersecciones, cierre de poligonal y subdivisión de predios.', 'Terreno: proyectos con estado y precio, ficha de parcela con fotos, y fotos incluidas en el respaldo.', 'Terreno: ahora se puede dibujar encima de un plano importado.'] },
   { v: '1.17.0 · v70', f: '2026-12-29', t: ['Nuevo módulo Terreno (grupo Proyecto y Datos): mapa con coordenadas SIRGAS-Chile y WGS84, importa DXF, KML/KMZ, GeoJSON y CSV, guarda proyectos en el teléfono y permite respaldarlos.'] },
   { v: '1.16.0 · v69', f: '2026-12-28', t: ['Conversor de Coordenadas: botón Compartir coordenadas, que envía los tres formatos y un enlace que abre el punto en Google Maps.', 'Conversor de Coordenadas: botón Pegar en cada formato. Reconoce decimales, GMS, UTM o un enlace largo de Google Maps y completa los tres formatos.'] },
   { v: '1.15.0 · v68', f: '2026-12-28', t: ['Conversor de Coordenadas: botón Copiar en cada formato, con latitud y longitud juntas. Grados decimales y GMS se pegan directo en Google Maps.'] },
