@@ -2,7 +2,7 @@
 // v2: además de la app, guarda para uso SIN INTERNET las librerías externas (mapa, Excel, capturas), las tipografías
 //     y los mosaicos del mapa que ya se hayan visto (hasta MAX_TILES, para no llenar el teléfono).
 importScripts('precache.js');   // PRECACHE_NUEVO: menú por grupos, _comun/ y las carpetas de herramientas (generado)
-const CACHE_VERSION = 'topocalc-v69';
+const CACHE_VERSION = 'topocalc-v70';
 const SHARE_CACHE = 'topocalc-compartido';   // imágenes recibidas desde «Compartir» de la galería (se borran al abrirse en el visor 360°)
 const TILES_CACHE = 'topocalc-tiles-v1';
 const MAX_TILES = 300;
@@ -17,6 +17,28 @@ const APP_SHELL = [
   SCOPE + 'icons/icon-512.png',
   SCOPE + 'icons/icon-maskable-512.png',
   ...PRECACHE_NUEVO,
+  // Terreno (mapa, CRS e importador): completo para trabajar sin señal
+  SCOPE + 'terreno/',
+  SCOPE + 'terreno/estilo.css',
+  SCOPE + 'terreno/index.html',
+  SCOPE + 'terreno/js/app.js',
+  SCOPE + 'terreno/js/crs.js',
+  SCOPE + 'terreno/js/db.js',
+  SCOPE + 'terreno/js/gps.js',
+  SCOPE + 'terreno/js/importar/csv.js',
+  SCOPE + 'terreno/js/importar/dxf.js',
+  SCOPE + 'terreno/js/importar/geo.js',
+  SCOPE + 'terreno/js/importar/index.js',
+  SCOPE + 'terreno/js/mapa.js',
+  SCOPE + 'terreno/js/respaldo.js',
+  SCOPE + 'terreno/js/util.js',
+  SCOPE + 'terreno/vendor/dexie.min.js',
+  SCOPE + 'terreno/vendor/dxf-parser.js',
+  SCOPE + 'terreno/vendor/jszip.min.js',
+  SCOPE + 'terreno/vendor/leaflet.css',
+  SCOPE + 'terreno/vendor/leaflet.js',
+  SCOPE + 'terreno/vendor/proj4.js',
+  SCOPE + 'terreno/vendor/togeojson.umd.js',
   // Pizarra de Planificación (Last Planner): para que abra sin señal en terreno
   SCOPE + 'lastplanner/index.html',
   SCOPE + 'lastplanner/dialogo.js',

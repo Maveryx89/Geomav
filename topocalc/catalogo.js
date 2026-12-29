@@ -1118,6 +1118,13 @@ const CATALOGO = {
 /* Aplicaciones que ya viven en su propia carpeta dentro de /topocalc/ (no son calculadoras). */
 const PAGINAS = [
  {
+  "href": "terreno/",
+  "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M6 30 10 10 26 7 35 22 24 33Z\"/><circle cx=\"20\" cy=\"20\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "name": "Terreno",
+  "desc": "Tu plano DXF/KML sobre el mapa, con GPS y coordenadas SIRGAS",
+  "grupo": "proyecto"
+ },
+ {
   "href": "lastplanner/",
   "icon": "<svg viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><rect x=\"4\" y=\"7\" width=\"32\" height=\"23\" rx=\"1.5\"/><rect x=\"9\" y=\"12\" width=\"9\" height=\"9\" fill=\"currentColor\" fill-opacity=\".15\" stroke-width=\"1.2\"/><path d=\"M23 14h9M23 18.5h9M23 23h6\"/><path d=\"M14 30v4M20 34h-8\" stroke-width=\"1.2\"/></svg>",
   "name": "Pizarra de Planificación",

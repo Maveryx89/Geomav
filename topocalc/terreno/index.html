@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Terreno · Topo de Bolsillo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+<script src="/topocalc/_comun/analitica.js" defer></script>
+</head>
+<body>
+<div id="mapa"></div>
+
+<header id="barra">
+  <div class="fila">
+    <a class="ico" href="../" aria-label="Volver a Topo de Bolsillo">‹</a>
+    <span id="gps" class="gps off">GPS apagado</span>
+    <select id="crs" aria-label="Sistema de coordenadas"></select>
+    <button class="ico" id="btnBuscar" aria-label="Buscar">🔍</button>
+    <button class="ico" id="btnCapas" aria-label="Capas">☰</button>
+  </div>
+  <div class="fila coords"><span id="cE">E —</span><span id="cN">N —</span><span id="cZ">Z —</span></div>
+  <div id="cFuente">Toca el mapa o activa el GPS</div>
+</header>
+
+<button class="flotante" id="btnHerr">✏️ Herram.</button>
+<button class="flotante" id="btnGps" aria-label="Centrar en mi ubicación">◎</button>
+
+<div id="dibujo" hidden>
+  <strong id="dibujoTxt"></strong>
+  <button id="dibDeshacer">Deshacer</button>
+  <button id="dibTerminar" class="prim">Terminar</button>
+  <button id="dibCancelar">Cancelar</button>
+</div>
+
+<section id="panel" hidden>
+  <div class="panel-cab"><h2 id="panelTit"></h2><button class="ico" id="panelX" aria-label="Cerrar">✕</button></div>
+  <div id="panelCuerpo"></div>
+</section>
+
+<nav id="tabs">
+  <button data-tab="datos">📁<span>Datos</span></button>
+  <button data-tab="medir">📏<span>Medir</span></button>
+  <button data-tab="replanteo">➤<span>Replanteo</span></button>
+  <button data-tab="cogo">🧮<span>COGO</span></button>
+  <button data-tab="ajustes">⚙️<span>Ajustes</span></button>
+</nav>
+<div id="aviso" role="status" hidden></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/proj4.js"></script>
+<script src="vendor/dexie.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/dxf-parser.js"></script>
+<script src="vendor/togeojson.umd.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
