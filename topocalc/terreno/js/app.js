@@ -32,7 +32,29 @@ function mostrarCoords() {
   $('cLatG').textContent = gms(lectura.lat, 'N', 'S');
   $('cLonG').textContent = gms(lectura.lon, 'E', 'W');
   $('cFuente').textContent = lectura.fuente;
+  $('btnCopiar').hidden = false;
 }
+/* Las tres coordenadas como texto, para pegar en un mensaje o correo. */
+function textoCoords() {
+  const { lat, lon, z, fuente } = lectura;
+  const cota = Number.isFinite(z) ? ` · Z ${num(z, 2)}${/aproximada/.test(fuente) ? ' (aprox.)' : ''}` : '';
+  const dec = `Grados decimales: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  const sexa = `GMS: ${gms(lat, 'N', 'S')} ${gms(lon, 'E', 'W')}`;
+  if (esGeografico(crs)) return [dec + cota, sexa].join('\n');
+  const [x, y] = desdeLonLat(crs, lon, lat);
+  return [`${CRS[crs].nombre}: E ${num(x)} · N ${num(y)}${cota}`, dec, sexa].join('\n');
+}
+$('btnCopiar').onclick = async () => {
+  const texto = textoCoords();
+  try { await navigator.clipboard.writeText(texto); }
+  catch {   // navegadores sin permiso de portapapeles
+    const a = Object.assign(document.createElement('textarea'), { value: texto });
+    document.body.append(a); a.select();
+    const ok = document.execCommand('copy'); a.remove();
+    if (!ok) return avisar('No se pudo copiar.');
+  }
+  avisar('Coordenadas copiadas.');
+};
 function alGPS(p) {
   const primero = !lectura?.gps;
   lectura = { ...p, gps: true, fuente: p.solucion ? `GNSS ${p.solucion}${p.sats != null ? ` · ${p.sats} sat` : ''}${p.jalon ? ` · jalón ${num(p.jalon, 2)} m` : ''}` : 'Posición GPS · Z aproximada' };
