@@ -69,3 +69,18 @@ textarea{font:inherit;border:1.5px solid #9aa6b8;border-radius:10px;padding:8px;
 .fotos figure{display:flex;flex-wrap:wrap;gap:2px}
 .fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .fotos button{flex:1;min-height:40px;padding:0}
+/* Fase 3: replanteo y límite */
+.paginas{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.paginas button{min-width:56px;font-size:22px}
+.paginas b{font-size:22px;text-align:center;flex:1;overflow-wrap:anywhere}.paginas small{font-size:13px;color:#4a566b}
+.guia{display:flex;gap:12px;align-items:center;margin:8px 0}
+.guia svg{flex:none}.guia circle{fill:none;stroke:#c3ccda;stroke-width:3}.guia path{fill:#1565c0}
+.guia div{min-width:0}.guia b,.grande{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.guia span{display:block;font-size:13.5px}
+#rProm{width:auto}
+.estado{font-weight:800;font-size:17px;padding:6px 10px;border-radius:10px;background:#eef2f7}
+.estado.dentro{background:#d8f2df;color:#0b6128}.estado.fuera{background:#eef2f7}.estado.cerca{background:#ffdede;color:#a3161a}
+#panel.bajo:has(.guia){height:60vh;max-height:60vh}
+#panel.bajo:has(.estado){max-height:60vh}
+#panelCuerpo .paginas{margin:6px 0}#panelCuerpo .guia{margin:4px 0}
+#panelCuerpo .guia svg{width:88px;height:88px}

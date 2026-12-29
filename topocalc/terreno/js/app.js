@@ -9,6 +9,7 @@ import { exportar, restaurar } from './respaldo.js';
 import * as medir from './medir.js';
 import * as cogo from './cogo.js';
 import * as cartera from './cartera.js';
+import * as replanteo from './replanteo.js';
 
 let crs = ajuste.leer('crs', 'EPSG:5361');
 if (!CRS[crs]) crs = 'EPSG:5361';
@@ -35,7 +36,8 @@ function alGPS(p) {
   e.className = 'gps ' + (p.precision <= 5 ? 'ok' : p.precision <= 15 ? 'medio' : 'mal');
   if (!marcaGPS) { marcaGPS = L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).addTo(mapa); halo = L.circle([p.lat, p.lon], { radius: p.precision, weight: 1, fillOpacity: 0.08, interactive: false }).addTo(mapa); }
   marcaGPS.setLatLng([p.lat, p.lon]); halo.setLatLng([p.lat, p.lon]).setRadius(p.precision);
-  if (primero) mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 17));
+  replanteo.posicion(p);
+  if (primero && !replanteo.activoReplanteo()) mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 17));
 }
 let marcaGPS = null, halo = null;
 function apagarGPS(msg) {
@@ -45,9 +47,12 @@ function apagarGPS(msg) {
 }
 $('btnGps').onclick = () => {
   if (gps.activo()) { if (gps.ultima) mapa.setView([gps.ultima.lat, gps.ultima.lon], Math.max(mapa.getZoom(), 18)); else apagarGPS(); return; }
+  encenderGPS();
+};
+function encenderGPS() {
   $('btnGps').classList.add('activo'); $('gps').textContent = 'Buscando señal…';
   gps.iniciar(alGPS, err => { if (err.code === 1 || !gps.ultima) apagarGPS('GPS: ' + (err.code === 1 ? 'permiso denegado. Actívalo en el navegador.' : err.message)); else $('gps').className = 'gps mal'; });
-};
+}
 $('gps').onclick = () => { if (gps.activo()) apagarGPS('GPS apagado'); };
 $('crs').innerHTML = opcionesCRS(crs);
 function cambiarCRS(c) { crs = c; $('crs').value = c; ajuste.guardar('crs', c); mostrarCoords(); }
@@ -71,7 +76,7 @@ function abrirPanel(titulo, html, bajo = false) {
   $('panel').classList.toggle('bajo', bajo); document.body.classList.toggle('midiendo', bajo); $('panel').hidden = false;
 }
 function cerrarPanel() { salirModos(); $('panel').hidden = true; document.body.classList.remove('midiendo'); tab = null; marcarTab(); }
-function salirModos() { medir.cerrar(); cogo.cerrar(); }
+function salirModos() { medir.cerrar(); cogo.cerrar(); replanteo.cerrar(); }
 const marcarTab = () => document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('activo', b.dataset.tab === tab));
 function elegirTab(t) { salirModos(); terminarDibujo(false); document.body.classList.remove('midiendo'); tab = t; marcarTab(); $('panel').scrollTop = 0; }
 $('panelX').onclick = cerrarPanel;
@@ -82,18 +87,20 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   else if (tab === 'ajustes') panelAjustes();
   else if (tab === 'medir') medir.abrir();
   else if (tab === 'cogo') cogo.abrir();
-  else abrirPanel('Replanteo', '<p>Guiado a vértices, voz y aviso de límite: llega en la <b>Fase 3</b>.</p>');
+  else replanteo.abrir();
 });
 
 /* Contexto compartido con las pestañas */
 const ctx = {
   abrirPanel, cerrarPanel, recargar: enc => recargar(enc), proyecto: asegurarProyecto, crs: () => crs,
   activar: async id => { proyectoId = id; ajuste.guardar('proyecto', id); await recargar(true); },
-  medir: e => { elegirTab('medir'); medir.abrir(e); }
+  medir: e => { elegirTab('medir'); medir.abrir(e); },
+  replantear: (e, modo) => { elegirTab('replanteo'); replanteo.abrir(e, modo); },
+  activarGPS: () => { if (!gps.activo()) encenderGPS(); }
 };
-medir.iniciarMedir(ctx); cogo.iniciarCogo(ctx); cartera.iniciarCartera(ctx);
+medir.iniciarMedir(ctx); cogo.iniciarCogo(ctx); cartera.iniciarCartera(ctx); replanteo.iniciarReplanteo(ctx);
 alTocarElemento((e, ev) => {
-  if (dib || medir.midiendo()) return;                 // el toque sigue al mapa y agrega el vértice
+  if (dib || medir.midiendo() || replanteo.activoReplanteo()) return;                 // el toque sigue al mapa y agrega el vértice
   L.DomEvent.stop(ev);
   elegirTab(null); cartera.ficha(e.id);
 });

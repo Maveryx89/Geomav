@@ -1,9 +1,10 @@
 /* Pestaña Datos (proyectos como cartera) y ficha de parcela con fotos. */
 import { $, esc, num, avisar, descargar } from './util.js';
 import { db, borrarProyecto, crearProyecto, tocar } from './db.js';
-import { area, largo } from './calculo.js';
+import { area, largo, cardinal } from './calculo.js';
 import { crsPlano, aPlano, nombrePlano } from './geo.js';
 import { comprimir } from './fotos.js';
+import * as relieve from './relieve.js';
 
 export const ESTADOS = { tecnico: 'Técnico', venta: 'En venta', alquiler: 'En alquiler', reservado: 'Reservado', vendido: 'Vendido' };
 let ctx, filtro = 'todos', urls = [];
@@ -93,7 +94,8 @@ export async function ficha(id) {
     <div class="botones"><button id="fCam">📷 Tomar foto</button><button id="fGal">🖼 Desde la galería</button></div>
     <div class="fotos">${fotos.map(f => { const u = URL.createObjectURL(f.blob); urls.push(u); return `<figure><img src="${u}" alt="Foto"><button data-ver="${f.id}" aria-label="Guardar foto">⬇</button><button class="peligro" data-quitar="${f.id}" aria-label="Eliminar foto">🗑</button></figure>`; }).join('')}</div>
     <div class="datos">${datos}</div>${e.tipo === 'punto' ? '' : `<p class="nota">Cuadrícula ${esc(nombrePlano(crs))}.</p>`}
-    <div class="botones">${e.tipo === 'punto' ? '' : '<button class="prim" id="fMedir">📏 Ver y editar en Medir</button>'}<button id="fNombre">✏️ Nombre</button><button class="peligro" id="fBorrar">🗑 Eliminar</button></div>`);
+    ${pol ? '<div class="botones"><button id="fLimite">⚠ Aviso de límite</button><button id="fRelieve">⛰ Elevación y pendiente</button></div><div id="relieve"></div>' : ''}
+    <div class="botones">${e.tipo === 'punto' ? '' : '<button id="fReplantear">➤ Replantear</button><button class="prim" id="fMedir">📏 Ver y editar en Medir</button>'}<button id="fNombre">✏️ Nombre</button><button class="peligro" id="fBorrar">🗑 Eliminar</button></div>`);
   const agregar = camara => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
     if (camara) i.capture = 'environment'; else i.multiple = true;
@@ -111,10 +113,34 @@ export async function ficha(id) {
   cuerpo.querySelectorAll('[data-ver]').forEach(b => b.onclick = async () => descargar((await db.fotos.get(+b.dataset.ver)).blob, `${e.nombre || 'foto'}-${b.dataset.ver}.webp`));
   cuerpo.querySelectorAll('[data-quitar]').forEach(b => b.onclick = async () => { if (confirm('¿Eliminar esta foto?')) { await db.fotos.delete(+b.dataset.quitar); ficha(id); } });
   if ($('fMedir')) $('fMedir').onclick = () => ctx.medir(e);
+  if ($('fReplantear')) $('fReplantear').onclick = () => ctx.replantear(e, 'puntos');
+  if (pol) {
+    $('fLimite').onclick = () => ctx.replantear(e, 'limite');
+    $('fRelieve').onclick = () => verRelieve(e);
+  }
   $('fNombre').onclick = async () => { const n = prompt('Nombre', e.nombre)?.trim(); if (n) { await db.elementos.update(id, { nombre: n }); await ctx.recargar(); ficha(id); } };
   $('fBorrar').onclick = async () => {
     if (!confirm('¿Eliminar este elemento y sus fotos?')) return;
     await db.transaction('rw', db.elementos, db.fotos, async () => { await db.fotos.where('elementoId').equals(id).delete(); await db.elementos.delete(id); });
     ctx.cerrarPanel(); ctx.recargar();
+  };
+}
+
+/* Elevación y pendiente: primero las cotas del archivo; el DEM en línea solo si se pide. */
+function htmlRelieve(r) {
+  const pct = v => num(v, 1) + ' %';
+  return `<h3>${r.fuente} (${r.n} puntos)</h3><div class="datos"><span>Elevación</span><b>${num(r.min, 1)} a ${num(r.max, 1)} m</b><span>Media</span><b>${num(r.media, 1)} m</b>
+    ${r.tin ? `<span>Pendiente media / máx.</span><b>${pct(r.tin.media)} / ${pct(r.tin.max)}</b>` : ''}
+    ${r.plano ? `<span>Pendiente general</span><b>${pct(r.plano.pendiente)}${r.plano.pendiente >= 1 ? ' hacia ' + cardinal(r.plano.bajaHacia) : ''}</b>` : ''}</div>
+    ${r.fuente.startsWith('DEM') ? `<p class="nota">Aproximado: incluye árboles y construcciones y no reemplaza un levantamiento.${r.chico ? ' El predio es pequeño para esta resolución: la pendiente no es fiable.' : ''}<br>Terrain Tiles (AWS Open Data / Mapzen); SRTM cortesía del U.S. Geological Survey.</p>` : ''}`;
+}
+async function verRelieve(e) {
+  const caja = $('relieve');
+  const propio = relieve.desdeArchivo(e, await db.elementos.where('proyectoId').equals(e.proyectoId).toArray());
+  caja.innerHTML = (propio ? htmlRelieve(propio) : '<p class="nota">El archivo no trae cotas dentro de este predio.</p>') + '<div class="botones"><button id="fDem">Estimar con DEM en línea</button></div>';
+  $('fDem').onclick = async () => {
+    const b = $('fDem'); b.disabled = true; b.textContent = 'Descargando…';
+    try { const d = await relieve.desdeDEM(e); b.parentElement.remove(); caja.insertAdjacentHTML('beforeend', htmlRelieve(d)); }
+    catch (err) { b.disabled = false; b.textContent = 'Reintentar DEM'; avisar(navigator.onLine ? err.message : 'Sin conexión: el DEM necesita internet.', 7000); }
   };
 }

@@ -97,3 +97,80 @@ export function subdividir(p, lado, objetivo) {
   if (A.cruces !== 2 || Math.abs(area(A.out) - objetivo) > 0.01) return null;
   return { lote: A.out, resto: B.out, corte: A.out.filter(q => q.corte) };
 }
+
+/* ---------- Replanteo y límite ---------- */
+export function distSegmento(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+export function dentro(p, pol) {
+  let in_ = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const a = pol[i], b = pol[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) in_ = !in_;
+  }
+  return in_;
+}
+export function limite(p, pol) {
+  let d = Infinity, lado = 0;
+  for (let i = 0; i < pol.length; i++) { const k = distSegmento(p, pol[i], pol[(i + 1) % pol.length]); if (k < d) { d = k; lado = i; } }
+  return { d, lado, dentro: dentro(p, pol) };
+}
+/* Posición del objetivo respecto de quien mira hacia `rumboEquipo`. */
+export function relativo(az, d, rumboEquipo) {
+  const a = rad(az - rumboEquipo);
+  return { adelante: d * Math.cos(a), derecha: d * Math.sin(a) };
+}
+
+/* ---------- Pendientes ---------- */
+/* Plano z = a·x + b·y + c por mínimos cuadrados: pendiente general (%) y hacia dónde baja (azimut). */
+export function planoMedio(p) {
+  const n = p.length; if (n < 3) return null;
+  const m = k => p.reduce((s, q) => s + q[k], 0) / n, mx = m('x'), my = m('y'), mz = m('z');
+  let xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+  for (const q of p) { const x = q.x - mx, y = q.y - my, z = q.z - mz; xx += x * x; xy += x * y; yy += y * y; xz += x * z; yz += y * z; }
+  const det = xx * yy - xy * xy; if (Math.abs(det) < 1e-6 * (xx * yy || 1)) return null;
+  const a = (xz * yy - yz * xy) / det, b = (yz * xx - xz * xy) / det;
+  return { pendiente: Math.hypot(a, b) * 100, bajaHacia: norm360(Math.atan2(-a, -b) * 180 / Math.PI) };
+}
+/* Triangulación de Delaunay (Bowyer-Watson). Suficiente para algunos miles de puntos. */
+export function delaunay(pts) {
+  const n = pts.length; if (n < 3) return [];
+  const ox = pts[0].x, oy = pts[0].y, P = pts.map(q => ({ x: q.x - ox, y: q.y - oy }));
+  const R = 20 * Math.max(1, ...P.map(q => Math.abs(q.x) + Math.abs(q.y)));
+  P.push({ x: -R, y: -R }, { x: R, y: -R }, { x: 0, y: R });
+  const tri = (a, b, c) => {
+    const A = P[a], B = P[b], C = P[c], d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    if (Math.abs(d) < 1e-9) return null;
+    const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+    const x = (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d, y = (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d;
+    return { v: [a, b, c], x, y, r2: (A.x - x) ** 2 + (A.y - y) ** 2 };
+  };
+  let T = [tri(n, n + 1, n + 2)];
+  for (let i = 0; i < n; i++) {
+    const q = P[i], bordes = new Map();
+    T = T.filter(t => {
+      if ((q.x - t.x) ** 2 + (q.y - t.y) ** 2 > t.r2 * (1 + 1e-12)) return true;
+      for (let k = 0; k < 3; k++) { const a = t.v[k], b = t.v[(k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a; bordes.set(key, bordes.has(key) ? null : [a, b]); }
+      return false;
+    });
+    for (const e of bordes.values()) if (e) { const t = tri(e[0], e[1], i); if (t) T.push(t); }
+  }
+  return T.filter(t => t.v.every(v => v < n)).map(t => t.v);
+}
+/* Pendiente media y máxima (%) de los triángulos, ponderada por área; omite astillas (ángulos < 10°). */
+export function pendientesTIN(pts) {
+  let suma = 0, areaT = 0, max = 0;
+  for (const [i, j, k] of delaunay(pts)) {
+    const a = pts[i], b = pts[j], c = pts[k];
+    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    const nz = ux * vy - uy * vx, A = Math.abs(nz) / 2;
+    const L2 = Math.max(ux * ux + uy * uy, vx * vx + vy * vy, (c.x - b.x) ** 2 + (c.y - b.y) ** 2);
+    if (A / L2 < 0.08) continue;
+    const s = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz) / Math.abs(nz) * 100;
+    suma += s * A; areaT += A; max = Math.max(max, s);
+  }
+  return areaT ? { media: suma / areaT, max } : null;
+}
+export const cardinal = az => ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(norm360(az) / 45) % 8];
